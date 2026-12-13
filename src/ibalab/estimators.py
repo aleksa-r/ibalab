@@ -44,7 +44,9 @@ def logistic(C: float = 1.0, **kw):
 
     if "alpha" in inspect.signature(LogisticRegression).parameters:
         return LogisticRegression(alpha=1.0 / C, **kw)
-    return logistic(C=C, **kw)
+    if kw.get("l1_ratio") == 1.0:  # older versions select the lasso penalty by name
+        kw = {k: v for k, v in kw.items() if k != "l1_ratio"} | {"penalty": "l1"}
+    return LogisticRegression(C=C, **kw)
 
 
 class Estimator:
