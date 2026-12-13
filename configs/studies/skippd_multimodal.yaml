@@ -1,0 +1,5 @@
+name: skippd-multimodal
+data: {source: skippd}
+task: {kind: regression}
+embeddings: {mode: prototype, n_components: 4}
+iba: {init: correlation, search: none}

@@ -1,0 +1,4 @@
+name: crop-per-class
+data: {source: crop}
+task: {kind: multiclass}
+iba: {init: correlation, per_class: true}

@@ -1,0 +1,189 @@
+"""Study configuration: one YAML file describes a complete, reproducible study.
+
+Every section has defaults, so a minimal study needs only ``data`` and ``task``::
+
+    name: occupancy-iba
+    data: {source: occupancy}
+    task: {kind: binary, target: Occupancy}
+    groups: {mode: source}                 # or: {mode: auto, method: hierarchical, k: auto}
+    iba: {init: correlation, search: abc, budget: 400}
+    estimator: {name: linear}
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass, field, fields
+from pathlib import Path
+from typing import Any
+
+TASKS = ("regression", "binary", "multiclass", "anomaly")
+TRANSFORMS = ("raw", "zscore", "diff", "lag", "rolling_mean", "rolling_std", "log")
+GROUP_MODES = ("source", "manual", "auto", "single", "none")
+CLUSTER_METHODS = ("hierarchical", "spectral", "kmeans", "varclus")
+EMBEDDING_MODES = ("prototype", "probe", "pca", "raw", "exclude")
+INITS = ("correlation", "random", "empty", "manual", "llm")
+SEARCHES = ("none", "abc", "random")
+ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest")
+REPRESENTATIONS = ("iba", "raw", "pca", "group_pca", "lasso")
+
+
+@dataclass
+class DataConfig:
+    source: str = "occupancy"
+    params: dict[str, Any] = field(default_factory=dict)  # source-specific options (e.g. resample)
+    max_rows: int | None = None  # keep the last rows (time series) or a stratified sample
+
+
+@dataclass
+class TaskConfig:
+    kind: str = "regression"
+    target: str | None = None  # default: the source's default target for this kind
+    horizon: int = 0  # time series: predict the target h steps ahead (0 = now / nowcast)
+    target_transform: str = "level"  # level | change (y[t+h] - y[t]) — regression only
+    threshold_quantile: float | None = None  # binary from a numeric target: y > training quantile
+
+
+@dataclass
+class TransformConfig:
+    """Per-group transformation recipe; ``per_group`` overrides the default for named groups."""
+
+    default: list[str] = field(default_factory=lambda: ["raw"])
+    windows: list[int] = field(default_factory=lambda: [24])  # for zscore / rolling_*
+    lags: list[int] = field(default_factory=lambda: [1])  # for lag / diff
+    per_group: dict[str, list[str]] = field(default_factory=dict)
+
+
+@dataclass
+class GroupConfig:
+    mode: str = "source"  # source groups | manual | auto (clustering) | single | none (1 col = 1 group)
+    manual: dict[str, list[str]] = field(default_factory=dict)
+    method: str = "hierarchical"
+    k: int | str = "auto"  # number of groups or "auto"
+    k_range: list[int] = field(default_factory=lambda: [2, 12])
+    max_group_size: int = 8
+    include: list[str] = field(default_factory=list)  # empty = all
+    exclude: list[str] = field(default_factory=list)
+
+
+@dataclass
+class EmbeddingConfig:
+    mode: str = "prototype"
+    n_components: int = 4  # prototypes / principal components / raw dimensions kept
+
+
+@dataclass
+class IBAConfig:
+    representation: str = "iba"  # iba | raw | pca | group_pca | lasso (benchmarks)
+    scaler: str = "rank"
+    tnorm: str = "product"
+    max_literals: int = 2
+    init: str = "correlation"
+    manual_formula: dict[str, dict[str, list[str]]] = field(default_factory=dict)
+    llm_formula_file: str | None = None
+    search: str = "none"
+    budget: int = 400
+    colony: int = 16
+    literal_penalty: float = 0.002  # relative fitness penalty per literal (parsimony)
+    per_class: bool = False  # multiclass: one formula per class (one against the rest)
+    seed: int = 0
+
+
+@dataclass
+class EstimatorConfig:
+    name: str = "linear"
+    params: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class EvalConfig:
+    protocol: str = "auto"  # auto | walkforward | cv | fixed (source-defined test sets)
+    n_splits: int = 4
+    repeats: int = 1
+    test_fraction: float = 0.15  # confirmation hold-out kept aside (never used in development)
+    stage: str = "development"  # development | confirmation
+    inner_splits: int = 3
+    seed: int = 0  # fixes the hold-out and the folds (kept apart from iba.seed so that
+    # seeds of a randomised method are compared on identical splits)
+
+
+@dataclass
+class StudyConfig:
+    name: str = "study"
+    data: DataConfig = field(default_factory=DataConfig)
+    task: TaskConfig = field(default_factory=TaskConfig)
+    transforms: TransformConfig = field(default_factory=TransformConfig)
+    groups: GroupConfig = field(default_factory=GroupConfig)
+    embeddings: EmbeddingConfig = field(default_factory=EmbeddingConfig)
+    iba: IBAConfig = field(default_factory=IBAConfig)
+    estimator: EstimatorConfig = field(default_factory=EstimatorConfig)
+    evaluation: EvalConfig = field(default_factory=EvalConfig)
+
+    def validate(self) -> StudyConfig:
+        checks = [
+            (self.task.kind, TASKS, "task.kind"),
+            (self.groups.mode, GROUP_MODES, "groups.mode"),
+            (self.groups.method, CLUSTER_METHODS, "groups.method"),
+            (self.embeddings.mode, EMBEDDING_MODES, "embeddings.mode"),
+            (self.iba.init, INITS, "iba.init"),
+            (self.iba.search, SEARCHES, "iba.search"),
+            (self.iba.representation, REPRESENTATIONS, "iba.representation"),
+            (self.estimator.name, ESTIMATORS, "estimator.name"),
+        ]
+        for value, allowed, name in checks:
+            if value not in allowed:
+                raise ValueError(f"{name} = {value!r}; choose from {allowed}")
+        for t in self.transforms.default + [t for v in self.transforms.per_group.values() for t in v]:
+            if t not in TRANSFORMS:
+                raise ValueError(f"unknown transformation {t!r}; choose from {TRANSFORMS}")
+        if self.iba.max_literals < 1:
+            raise ValueError("iba.max_literals must be at least 1")
+        return self
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    def fingerprint(self) -> str:
+        """Short hash of everything that affects results (not the name)."""
+        d = self.to_dict()
+        d.pop("name")
+        return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> StudyConfig:
+        sections = {f.name: f.type for f in fields(cls)}
+        kwargs: dict[str, Any] = {}
+        for key, value in (d or {}).items():
+            if key not in sections:
+                raise KeyError(f"unknown config section {key!r}")
+            if key == "name":
+                kwargs[key] = value
+                continue
+            sub = {f.name: f for f in fields(cls)}[key].default_factory()  # type: ignore[misc]
+            for k, v in (value or {}).items():
+                if not hasattr(sub, k):
+                    raise KeyError(f"unknown option {key}.{k}")
+                setattr(sub, k, v)
+            kwargs[key] = sub
+        return cls(**kwargs).validate()
+
+    @classmethod
+    def from_yaml(cls, path: str | Path) -> StudyConfig:
+        import yaml
+
+        return cls.from_dict(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+
+    def to_yaml(self) -> str:
+        import yaml
+
+        return yaml.safe_dump(self.to_dict(), sort_keys=False)
+
+
+def override(cfg: StudyConfig, **dotted: Any) -> StudyConfig:
+    """Copy of ``cfg`` with options changed by dotted names, e.g. ``override(c, **{"iba.init": "random"})``."""
+    d = cfg.to_dict()
+    for key, value in dotted.items():
+        section, option = key.split(".", 1)
+        d[section][option] = value
+    return StudyConfig.from_dict(d)

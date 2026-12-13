@@ -1,0 +1,493 @@
+"""Public datasets, each turned into a :class:`Frame` with expert feature groups.
+
+| name | domain | tasks | protocol |
+|---|---|---|---|
+| ``ett`` | energy: transformer, hourly 2016-18 | regression (6-h oil temp. change), binary | walk-forward |
+| ``jena`` | weather: Jena station, hourly 2009-16 | regression (6-h temp. change), binary (frost) | walk-forward |
+| ``skab`` | industry: Skoltech pump/valve testbed, 1 Hz | anomaly | by experiment |
+| ``occupancy`` | buildings: office room sensors, per minute | binary (occupied) | two fixed test periods |
+| ``crop`` | agriculture: soil and climate per field | multiclass (22 crops, balanced) | stratified CV |
+| ``skippd`` | energy, multimodal: sky images + weather + PV | regression (PV 15 min ahead) | by day |
+| ``dsads`` | sport, multimodal: 5 body-worn IMUs | multiclass (19 activities, balanced) | unseen people |
+
+Raw files are downloaded on first use and cached in ``~/.cache/ibalab`` (``IBALAB_CACHE``).
+The two multimodal frames are pre-computed (see ``scripts/build_multimodal.py``) and ship with
+the package, because their embeddings come from models trained in sister projects.
+"""
+
+from __future__ import annotations
+
+import os
+import urllib.request
+from collections.abc import Callable
+from importlib import resources
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .frame import Frame
+
+SOURCES: dict[str, Callable[..., Frame]] = {}
+
+
+def register(name: str):
+    def deco(fn):
+        SOURCES[name] = fn
+        return fn
+
+    return deco
+
+
+def load(name: str, **params) -> Frame:
+    if name not in SOURCES:
+        raise KeyError(f"unknown source {name!r}; choose from {sorted(SOURCES)}")
+    return SOURCES[name](**params).check()
+
+
+def cache_dir() -> Path:
+    path = Path(os.environ.get("IBALAB_CACHE", Path.home() / ".cache" / "ibalab"))
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def fetch(url: str, name: str | None = None) -> Path:
+    target = cache_dir() / (name or url.rsplit("/", 1)[-1])
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_suffix(target.suffix + ".part")
+        with urllib.request.urlopen(url, timeout=300) as r, open(tmp, "wb") as fh:  # noqa: S310
+            fh.write(r.read())
+        tmp.replace(target)
+    return target
+
+
+def calendar(index: pd.DatetimeIndex, prefix: str = "") -> pd.DataFrame:
+    """Hour-of-day and day-of-year as sine/cosine pairs."""
+    hour = index.hour + index.minute / 60
+    doy = index.dayofyear
+    return pd.DataFrame(
+        {
+            f"{prefix}hour_sin": np.sin(2 * np.pi * hour / 24),
+            f"{prefix}hour_cos": np.cos(2 * np.pi * hour / 24),
+            f"{prefix}season_sin": np.sin(2 * np.pi * doy / 365.25),
+            f"{prefix}season_cos": np.cos(2 * np.pi * doy / 365.25),
+        },
+        index=index,
+    )
+
+
+CAL = ["hour_sin", "hour_cos", "season_sin", "season_cos"]
+CAL_DESC = {
+    "hour_sin": "time of day (sine)",
+    "hour_cos": "time of day (cosine)",
+    "season_sin": "time of year (sine)",
+    "season_cos": "time of year (cosine)",
+}
+
+
+# --------------------------------------------------------------------------- A. ETTh1
+@register("ett")
+def ett(horizon_hours: int = 6) -> Frame:
+    """ETTh1 electricity transformer, hourly: oil-temperature change over the next hours."""
+    path = fetch("https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv", "ETTh1.csv")
+    raw = pd.read_csv(path, parse_dates=["date"]).set_index("date")
+    df = pd.concat([raw, calendar(raw.index)], axis=1)
+    future = df["OT"].shift(-horizon_hours)
+    df["OT_change"] = future - df["OT"]
+    df["no_change"] = 0.0
+    df = df.iloc[:-horizon_hours].reset_index()
+    loads = ["HUFL", "HULL", "MUFL", "MULL", "LUFL", "LULL"]
+    return Frame(
+        df=df,
+        features=loads + ["OT"] + CAL,
+        targets={"regression": "OT_change", "binary": "OT_change"},
+        groups={
+            "high_voltage_load": ["HUFL", "HULL"],
+            "middle_voltage_load": ["MUFL", "MULL"],
+            "low_voltage_load": ["LUFL", "LULL"],
+            "oil_temperature": ["OT"],
+            "calendar": CAL,
+        },
+        label_span=horizon_hours,
+        descriptions={
+            "HUFL": "high-voltage useful load",
+            "HULL": "high-voltage useless load",
+            "MUFL": "middle-voltage useful load",
+            "MULL": "middle-voltage useless load",
+            "LUFL": "low-voltage useful load",
+            "LULL": "low-voltage useless load",
+            "OT": "transformer oil temperature now",
+            "OT_change": f"change of the oil temperature over the next {horizon_hours} h",
+            **CAL_DESC,
+        },
+        meta={
+            "title": "ETTh1 electricity transformer (Zhou et al., AAAI 2021)",
+            "licence": "CC BY-ND 4.0",
+            "naive_regression": "no_change",
+            "url": "https://github.com/zhouhaoyi/ETDataset",
+            "horizon": f"{horizon_hours} hours",
+        },
+    )
+
+
+# --------------------------------------------------------------------------- B. Jena climate
+@register("jena")
+def jena(horizon_hours: int = 24, change_hours: int = 6) -> Frame:
+    """Jena weather station, hourly: temperature change in the next hours (regression), frost within a day (binary)."""
+    path = fetch(
+        "https://huggingface.co/datasets/sayanroy058/Jena-Climate/resolve/main/jena_climate_2009_2016.csv",
+        "jena_climate_2009_2016.csv",
+    )
+    raw = pd.read_csv(path)
+    raw.index = pd.to_datetime(raw.pop("Date Time"), format="%d.%m.%Y %H:%M:%S")
+    raw = raw[~raw.index.duplicated()].sort_index()
+    for c in ("wv (m/s)", "max. wv (m/s)"):
+        raw.loc[raw[c] < 0, c] = 0.0  # sensor error code -9999
+    rad = np.radians(raw.pop("wd (deg)"))
+    raw["wind_x"], raw["wind_y"] = raw["wv (m/s)"] * np.cos(rad), raw["wv (m/s)"] * np.sin(rad)
+    hourly = raw.resample("1h").mean().interpolate(limit=3).dropna()
+    hourly = hourly.asfreq("1h").interpolate(limit=6).dropna()
+    rename = {
+        "p (mbar)": "pressure",
+        "T (degC)": "T",
+        "Tpot (K)": "T_potential",
+        "Tdew (degC)": "dew_point",
+        "rh (%)": "rel_humidity",
+        "VPmax (mbar)": "vp_max",
+        "VPact (mbar)": "vp_actual",
+        "VPdef (mbar)": "vp_deficit",
+        "sh (g/kg)": "specific_humidity",
+        "H2OC (mmol/mol)": "h2o_conc",
+        "rho (g/m**3)": "air_density",
+        "wv (m/s)": "wind_speed",
+        "max. wv (m/s)": "wind_gust",
+    }
+    hourly = hourly.rename(columns=rename)
+    df = pd.concat([hourly, calendar(hourly.index)], axis=1)
+    fut = df["T"][::-1].rolling(horizon_hours, min_periods=horizon_hours).min()[::-1].shift(-1)
+    df["T_change"] = df["T"].shift(-change_hours) - df["T"]
+    df["no_change"] = 0.0
+    df["frost_next_24h"] = (fut < 0).astype(float).where(fut.notna())
+    df = df.dropna(subset=["T_change", "frost_next_24h"]).reset_index(names="time")
+    groups = {
+        "pressure": ["pressure", "air_density"],
+        "temperature": ["T", "T_potential", "dew_point"],
+        "humidity": ["rel_humidity", "vp_max", "vp_actual", "vp_deficit", "specific_humidity", "h2o_conc"],
+        "wind": ["wind_speed", "wind_gust", "wind_x", "wind_y"],
+        "calendar": CAL,
+    }
+    return Frame(
+        df=df,
+        features=[c for g in groups.values() for c in g],
+        targets={"regression": "T_change", "binary": "frost_next_24h"},
+        groups=groups,
+        label_span=horizon_hours,
+        descriptions={
+            "pressure": "air pressure",
+            "air_density": "air density",
+            "T": "air temperature",
+            "T_potential": "potential temperature",
+            "dew_point": "dew point",
+            "rel_humidity": "relative humidity",
+            "vp_max": "saturation vapour pressure",
+            "vp_actual": "vapour pressure",
+            "vp_deficit": "vapour pressure deficit (dryness)",
+            "specific_humidity": "specific humidity",
+            "h2o_conc": "water vapour concentration",
+            "wind_speed": "wind speed",
+            "wind_gust": "maximum wind speed",
+            "wind_x": "wind towards the east",
+            "wind_y": "wind towards the north",
+            "T_change": f"temperature change over the next {change_hours} h",
+            "frost_next_24h": "frost (below 0 °C) within the next 24 h",
+            **CAL_DESC,
+        },
+        meta={
+            "title": "Jena Climate, Max Planck Institute for Biogeochemistry, 2009-2016",
+            "naive_regression": "no_change",
+            "licence": "free for research (MPI-BGC)",
+            "url": "https://www.bgc-jena.mpg.de/wetter/",
+        },
+    )
+
+
+# --------------------------------------------------------------------------- C. SKAB
+SKAB_FILES = (
+    [f"valve1/{i}.csv" for i in range(16)]
+    + [f"valve2/{i}.csv" for i in range(4)]
+    + [f"other/{i}.csv" for i in range(1, 15)]
+)
+
+
+@register("skab")
+def skab(resample_seconds: int = 5) -> Frame:
+    """SKAB water-pump testbed: anomaly labels from valve and rotor experiments."""
+    parts = []
+    for k, f in enumerate(SKAB_FILES):
+        path = fetch(f"https://raw.githubusercontent.com/waico/SKAB/master/data/{f}", "skab_" + f.replace("/", "_"))
+        d = pd.read_csv(path, sep=";", parse_dates=["datetime"]).set_index("datetime").sort_index()
+        if resample_seconds > 1:
+            d = d.resample(f"{resample_seconds}s").mean().dropna()
+            d["anomaly"] = (d["anomaly"] > 0.5).astype(float)
+        d["experiment"] = k
+        parts.append(d.reset_index())
+    df = pd.concat(parts, ignore_index=True)
+    df = df.rename(
+        columns={
+            "Accelerometer1RMS": "vibration_1",
+            "Accelerometer2RMS": "vibration_2",
+            "Current": "current",
+            "Voltage": "voltage",
+            "Temperature": "temperature",
+            "Thermocouple": "thermocouple",
+            "Pressure": "pressure",
+            "Volume Flow RateRMS": "flow_rate",
+        }
+    )
+    groups = {
+        "vibration": ["vibration_1", "vibration_2"],
+        "electrical": ["current", "voltage"],
+        "thermal": ["temperature", "thermocouple"],
+        "hydraulic": ["pressure", "flow_rate"],
+    }
+    return Frame(
+        df=df,
+        features=[c for g in groups.values() for c in g],
+        targets={"anomaly": "anomaly", "binary": "anomaly"},
+        groups=groups,
+        blocks=df["experiment"].to_numpy(),
+        descriptions={
+            "vibration_1": "vibration (accelerometer 1, RMS)",
+            "vibration_2": "vibration (accelerometer 2, RMS)",
+            "current": "motor current",
+            "voltage": "motor voltage",
+            "temperature": "motor temperature",
+            "thermocouple": "fluid temperature",
+            "pressure": "pump outlet pressure",
+            "flow_rate": "fluid flow rate",
+            "anomaly": "fault present",
+        },
+        meta={
+            "title": "SKAB: Skoltech Anomaly Benchmark (Katser & Kozitsin, 2020)",
+            "licence": "GPL-3.0",
+            "url": "https://github.com/waico/SKAB",
+        },
+    )
+
+
+# --------------------------------------------------------------------------- D. Occupancy
+@register("occupancy")
+def occupancy() -> Frame:
+    """Office room occupancy from temperature, humidity, light and CO2 (UCI)."""
+    base = "https://raw.githubusercontent.com/LuisM78/Occupancy-detection-data/master/"
+    parts = []
+    for name in ("datatraining.txt", "datatest.txt", "datatest2.txt"):
+        d = pd.read_csv(fetch(base + name, "occupancy_" + name), parse_dates=["date"])
+        d["part"] = name.split(".")[0]
+        parts.append(d)
+    df = pd.concat(parts, ignore_index=True).sort_values("date").reset_index(drop=True)
+    df = pd.concat(
+        [df, calendar(pd.DatetimeIndex(df["date"]))[["hour_sin", "hour_cos"]].reset_index(drop=True)], axis=1
+    )
+    df["weekday"] = (pd.DatetimeIndex(df["date"]).dayofweek < 5).astype(float)
+    groups = {
+        "thermal": ["Temperature", "Humidity", "HumidityRatio"],
+        "light": ["Light"],
+        "air": ["CO2"],
+        "calendar": ["hour_sin", "hour_cos", "weekday"],
+    }
+    return Frame(
+        df=df,
+        features=[c for g in groups.values() for c in g],
+        targets={"binary": "Occupancy"},
+        groups=groups,
+        fixed_test={
+            "test (door closed)": (df["part"] == "datatest").to_numpy(),
+            "test 2 (door open)": (df["part"] == "datatest2").to_numpy(),
+        },
+        descriptions={
+            "Temperature": "room temperature",
+            "Humidity": "relative humidity",
+            "HumidityRatio": "humidity ratio (kg water / kg air)",
+            "Light": "illuminance (lux)",
+            "CO2": "CO2 concentration (ppm)",
+            "weekday": "working day",
+            "hour_sin": "time of day (sine)",
+            "hour_cos": "time of day (cosine)",
+            "Occupancy": "room occupied",
+        },
+        meta={
+            "title": "Occupancy detection (Candanedo & Feldheim, Energy and Buildings 2016)",
+            "licence": "CC BY 4.0 (UCI)",
+            "url": "https://github.com/LuisM78/Occupancy-detection-data",
+        },
+    )
+
+
+# --------------------------------------------------------------------------- E. Crop
+@register("crop")
+def crop() -> Frame:
+    """Crop recommendation from soil nutrients and climate (22 crops, balanced)."""
+    path = fetch(
+        "https://huggingface.co/datasets/randalakab/Crop-recommendation/resolve/main/crop_recommendation.csv",
+        "crop_recommendation.csv",
+    )
+    df = pd.read_csv(path)
+    groups = {"soil": ["N", "P", "K", "ph"], "climate": ["temperature", "humidity", "rainfall"]}
+    return Frame(
+        df=df,
+        features=[c for g in groups.values() for c in g],
+        targets={"multiclass": "label"},
+        groups=groups,
+        time_series=False,
+        descriptions={
+            "N": "soil nitrogen",
+            "P": "soil phosphorus",
+            "K": "soil potassium",
+            "ph": "soil pH",
+            "temperature": "mean temperature",
+            "humidity": "relative humidity",
+            "rainfall": "rainfall",
+            "label": "crop best suited",
+        },
+        meta={
+            "title": "Crop recommendation dataset (Kaggle, A. Ingle), Hugging Face mirror",
+            "licence": "unspecified on the mirror; used for research only",
+            "url": "https://huggingface.co/datasets/randalakab/Crop-recommendation",
+        },
+    )
+
+
+# --------------------------------------------------------------------------- F/G. pre-computed multimodal frames
+def _asset(name: str) -> pd.DataFrame:
+    ref = resources.files("ibalab.data").joinpath("assets", name)
+    with resources.as_file(ref) as p:
+        return pd.read_parquet(p)
+
+
+@register("skippd")
+def skippd() -> Frame:
+    """SKIPP'D solar: 15-minute PV power from history, clear sky, weather forecast and sky-image embeddings."""
+    df = _asset("skippd_multimodal.parquet")
+    emb_cols = [c for c in df.columns if c.startswith("sky_emb_")]
+    E = df[emb_cols].to_numpy(np.float32)
+    df = df.drop(columns=emb_cols)
+    df["smart_persistence"] = df["k_lag0"] * df["pv_clear_target"]
+    groups = {
+        "power_history": ["k_lag10", "k_lag5", "k_lag0", "k_trend", "pv_now"],
+        "clear_sky": ["pv_clear_now", "pv_clear_target"],
+        "sun": ["cos_zenith", "sin_azimuth", "cos_azimuth"],
+        "weather_forecast": [
+            "gfs_dswrf",
+            "gfs_cloud_cover",
+            "gfs_precipitable_water",
+            "gfs_humidity",
+            "gfs_temperature",
+            "gfs_precipitation",
+            "gfs_wind_u",
+            "gfs_wind_v",
+        ],
+    }
+    return Frame(
+        df=df,
+        features=[c for g in groups.values() for c in g],
+        targets={"regression": "pv_target"},
+        groups=groups,
+        embeddings={"sky_image": E},
+        blocks=df["day_id"].to_numpy(),
+        descriptions={
+            "k_lag10": "clear-sky index 10 min ago",
+            "k_lag5": "clear-sky index 5 min ago",
+            "k_lag0": "clear-sky index now",
+            "k_trend": "change of the clear-sky index over 10 min",
+            "pv_now": "PV power now",
+            "pv_clear_now": "clear-sky power now",
+            "pv_clear_target": "clear-sky power in 15 min",
+            "cos_zenith": "sun height",
+            "sin_azimuth": "sun direction (east-west)",
+            "cos_azimuth": "sun direction (north-south)",
+            "gfs_dswrf": "forecast sunshine",
+            "gfs_cloud_cover": "forecast cloud cover",
+            "gfs_precipitable_water": "forecast water vapour",
+            "gfs_humidity": "forecast humidity",
+            "gfs_temperature": "forecast temperature",
+            "gfs_precipitation": "forecast precipitation",
+            "gfs_wind_u": "forecast wind east-west",
+            "gfs_wind_v": "forecast wind north-south",
+            "pv_target": "PV power in 15 min (kW)",
+            "sky_image": "fish-eye sky camera image (embedding from a sky CNN)",
+        },
+        meta={
+            "title": "SKIPP'D test days (Nie et al., Solar Energy 2023) with sky-image embeddings from skycast",
+            "naive_regression": "smart_persistence",
+            "licence": "CC BY 4.0",
+            "url": "https://github.com/aleksa-r/skycast",
+        },
+    )
+
+
+@register("dsads")
+def dsads() -> Frame:
+    """Daily and sports activities (19 classes) from body-worn IMUs, with motionprint embeddings."""
+    df = _asset("dsads_multimodal.parquet")
+    emb_cols = [c for c in df.columns if c.startswith("motion_code_")]
+    E = df[emb_cols].to_numpy(np.float32)
+    df = df.drop(columns=emb_cols)
+    feats = [c for c in df.columns if c not in ("activity", "person", "segment")]
+    groups: dict[str, list[str]] = {}
+    for c in feats:
+        unit, sensor = c.split("__")[0], c.split("__")[1]
+        groups.setdefault(f"{unit}_{sensor}", []).append(c)
+    return Frame(
+        df=df,
+        features=feats,
+        targets={"multiclass": "activity"},
+        groups=groups,
+        embeddings={"motion_code": E},
+        time_series=False,
+        blocks=df["person"].to_numpy(),
+        fixed_test={"people 7-8": (df["person"] >= 7).to_numpy()},
+        descriptions={c: c.replace("__", " ").replace("_", " ") for c in feats}
+        | {"motion_code": "16-number motion code of the right-arm sensor (motionprint VAE)"},
+        meta={
+            "title": "Daily and Sports Activities (Altun & Barshan, UCI) with motionprint codes",
+            "licence": "CC BY 4.0",
+            "url": "https://github.com/aleksa-r/motionprint",
+        },
+    )
+
+
+# --------------------------------------------------------------------------- your own data
+@register("csv")
+def csv(
+    path: str = "",
+    target: str = "",
+    kind: str = "regression",
+    time_column: str | None = None,
+    groups: dict[str, list[str]] | None = None,
+    block_column: str | None = None,
+    sep: str = ",",
+) -> Frame:
+    """Your own CSV: numeric columns become features, one column is the target; groups by prefix or clustering."""
+    df = pd.read_csv(path, sep=sep)
+    time_series = False
+    if time_column:
+        df[time_column] = pd.to_datetime(df[time_column])
+        df = df.sort_values(time_column).reset_index(drop=True)
+        time_series = True
+    skip = {target, time_column, block_column}
+    features = [c for c in df.columns if c not in skip and pd.api.types.is_numeric_dtype(df[c])]
+    if groups is None:  # columns sharing a prefix before "_" form a group; the rest are singletons
+        groups = {}
+        for c in features:
+            groups.setdefault(c.split("_")[0], []).append(c)
+    return Frame(
+        df=df,
+        features=features,
+        targets={kind: target},
+        groups=groups,
+        time_series=time_series,
+        blocks=df[block_column].to_numpy() if block_column else None,
+        meta={"title": Path(path).name},
+    )

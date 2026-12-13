@@ -1,0 +1,5 @@
+name: jena-frost
+data: {source: jena}
+task: {kind: binary}
+transforms: {default: [raw], per_group: {pressure: [raw, diff]}, lags: [3]}
+iba: {init: correlation, search: none}

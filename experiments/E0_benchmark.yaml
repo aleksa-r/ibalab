@@ -1,0 +1,17 @@
+name: E0_benchmark
+question: >
+  How close do IBA formulas (one readable feature per group) come to models that see every raw variable?
+  Benchmarks: raw variables, PCA with as many components as groups, one PCA component per group, lasso.
+datasets: standard
+base: {iba: {init: correlation, search: none}}
+variants:
+  iba_linear: {iba.representation: iba, estimator.name: linear}
+  iba_lightgbm: {iba.representation: iba, estimator.name: lightgbm}
+  iba_xgboost: {iba.representation: iba, estimator.name: xgboost}
+  raw_linear: {iba.representation: raw, estimator.name: linear}
+  raw_lightgbm: {iba.representation: raw, estimator.name: lightgbm}
+  raw_xgboost: {iba.representation: raw, estimator.name: xgboost}
+  pca_linear: {iba.representation: pca, estimator.name: linear}
+  group_pca_linear: {iba.representation: group_pca, estimator.name: linear}
+  lasso_linear: {iba.representation: lasso, estimator.name: linear}
+reference: raw_linear

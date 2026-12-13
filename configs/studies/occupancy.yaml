@@ -1,0 +1,6 @@
+name: occupancy
+data: {source: occupancy}
+task: {kind: binary}
+groups: {mode: source}
+iba: {init: correlation, search: abc, budget: 200}
+estimator: {name: linear}

@@ -1,0 +1,12 @@
+name: E6_multiclass
+question: >
+  Multiclass: one shared formula per group (few features, same for all classes) or one formula per class
+  (one against the rest; more features, class-specific readings)?
+datasets: multiclass
+base: {iba: {init: correlation, search: none}}
+variants:
+  shared: {iba.per_class: false}
+  per_class: {iba.per_class: true}
+  shared_lightgbm: {iba.per_class: false, estimator.name: lightgbm}
+  per_class_lightgbm: {iba.per_class: true, estimator.name: lightgbm}
+reference: shared

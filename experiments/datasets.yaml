@@ -1,0 +1,48 @@
+# Dataset/task catalogue shared by the experiment specs (development stage unless a spec says otherwise).
+standard:
+  - id: ett_change
+    data: {source: ett}
+    task: {kind: regression}
+    transforms: {default: [raw, diff]}
+  - id: ett_rise
+    data: {source: ett}
+    task: {kind: binary, threshold_quantile: 0.8}
+    transforms: {default: [raw, diff]}
+  - id: jena_change
+    data: {source: jena}
+    task: {kind: regression}
+    transforms: {default: [raw, diff]}
+  - id: jena_frost
+    data: {source: jena}
+    task: {kind: binary}
+  - id: skab
+    data: {source: skab}
+    task: {kind: anomaly}
+    transforms: {default: [raw, rolling_std]}
+  - id: occupancy
+    data: {source: occupancy}
+    task: {kind: binary}
+  - id: crop
+    data: {source: crop}
+    task: {kind: multiclass}
+    iba: {per_class: true}
+  - id: skippd
+    data: {source: skippd}
+    task: {kind: regression}
+  - id: dsads
+    data: {source: dsads}
+    task: {kind: multiclass}
+multimodal:
+  - id: skippd
+    data: {source: skippd}
+    task: {kind: regression}
+  - id: dsads
+    data: {source: dsads}
+    task: {kind: multiclass}
+multiclass:
+  - id: crop
+    data: {source: crop}
+    task: {kind: multiclass}
+  - id: dsads
+    data: {source: dsads}
+    task: {kind: multiclass}

@@ -1,0 +1,13 @@
+name: E3_design
+question: >
+  Sensitivity to the design choices: how predicates are scaled (rank vs min-max), the t-norm (product vs minimum),
+  and how many literals a formula may have.
+datasets: standard
+base: {iba: {init: correlation, search: none}}
+variants:
+  default: {}
+  minmax: {iba.scaler: minmax}
+  minimum_tnorm: {iba.tnorm: minimum}
+  one_literal: {iba.max_literals: 1}
+  three_literals: {iba.max_literals: 3}
+reference: default

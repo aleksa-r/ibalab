@@ -1,0 +1,14 @@
+name: E2_search
+question: >
+  Does searching the formula space (artificial bee colony, 400 evaluations scored on inner time-ordered folds)
+  improve on the starting formula, and does the starting state matter once we search?
+datasets: standard
+base: {iba: {budget: 400, colony: 16}}
+variants:
+  correlation_none: {iba.init: correlation, iba.search: none}
+  correlation_abc: {iba.init: correlation, iba.search: abc}
+  random_abc: {iba.init: random, iba.search: abc}
+  empty_abc: {iba.init: empty, iba.search: abc}
+  correlation_random_search: {iba.init: correlation, iba.search: random}
+seeds: {random_abc: [0, 1, 2]}
+reference: correlation_none

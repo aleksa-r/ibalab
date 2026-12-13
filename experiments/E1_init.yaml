@@ -1,0 +1,11 @@
+name: E1_init
+question: >
+  Is a formula chosen greedily from correlations (on training rows) a better starting state than a random formula?
+  No search: the initial state is the model.
+datasets: standard
+base: {iba: {search: none}}
+variants:
+  correlation: {iba.init: correlation}
+  random: {iba.init: random}
+seeds: {random: [0, 1, 2, 3, 4]}
+reference: correlation

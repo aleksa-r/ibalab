@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+demo_output/
+*.log
+
+# experiment outputs and secrets
+results/
+runs/
+.env
+*.parquet
+
+# bundled multimodal assets are small and part of the package
+!src/ibalab/data/assets/*.parquet

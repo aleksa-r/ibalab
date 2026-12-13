@@ -1,0 +1,6 @@
+name: ett-auto-groups
+data: {source: ett}
+task: {kind: regression}
+transforms: {default: [raw, diff]}
+groups: {mode: auto, method: spectral, k: auto, max_group_size: 6}
+iba: {init: correlation, search: none}

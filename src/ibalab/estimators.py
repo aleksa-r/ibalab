@@ -1,0 +1,177 @@
+"""Estimators on top of a representation, with one interface for every task.
+
+``fit(Z, y)``; ``predict(Z)`` returns predictions for regression, P(positive) for binary and
+anomaly, and a (rows x classes) probability matrix for multiclass (columns = ``classes_``).
+All run single-threaded so that studies can run in parallel processes.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import numpy as np
+
+DEFAULTS: dict[str, dict[str, Any]] = {
+    "lightgbm": {
+        "n_estimators": 300,
+        "learning_rate": 0.05,
+        "num_leaves": 15,
+        "min_child_samples": 20,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_lambda": 1.0,
+    },
+    "xgboost": {
+        "n_estimators": 300,
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "min_child_weight": 5,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "reg_lambda": 1.0,
+        "tree_method": "hist",
+    },
+}
+
+
+def logistic(C: float = 1.0, **kw):
+    """LogisticRegression with inverse regularisation ``C`` on every scikit-learn version
+    (1.10 renamed it to ``alpha = 1 / C``)."""
+    import inspect
+
+    from sklearn.linear_model import LogisticRegression
+
+    if "alpha" in inspect.signature(LogisticRegression).parameters:
+        return LogisticRegression(alpha=1.0 / C, **kw)
+    return logistic(C=C, **kw)
+
+
+class Estimator:
+    def __init__(self, name: str, task: str, params: dict[str, Any] | None = None, seed: int = 0):
+        self.name, self.task, self.params, self.seed = name, task, dict(params or {}), seed
+
+    def _model(self):
+        clf = self.task != "regression"
+        if self.name == "linear":
+            from sklearn.linear_model import RidgeCV
+            from sklearn.pipeline import make_pipeline
+            from sklearn.preprocessing import StandardScaler
+
+            if not clf:
+                return make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-3, 3, 13)))
+            return make_pipeline(StandardScaler(), logistic(C=self.params.get("C", 1.0), max_iter=2000))
+        if self.name == "lightgbm":
+            import lightgbm as lgb
+
+            p = {**DEFAULTS["lightgbm"], **self.params, "random_state": self.seed, "n_jobs": 1, "verbose": -1}
+            return lgb.LGBMClassifier(**p) if clf else lgb.LGBMRegressor(**p)
+        if self.name == "isolation_forest":
+            from sklearn.ensemble import IsolationForest
+
+            return IsolationForest(n_estimators=200, random_state=self.seed, n_jobs=1, **self.params)
+        if self.name == "xgboost":
+            import xgboost as xgb
+
+            p = {**DEFAULTS["xgboost"], **self.params, "random_state": self.seed, "n_jobs": 1}
+            return xgb.XGBClassifier(**p) if clf else xgb.XGBRegressor(**p)
+        raise ValueError(f"unknown estimator {self.name!r}")
+
+    def fit(self, Z: np.ndarray, y: np.ndarray) -> Estimator:
+        self.constant_ = Z.shape[1] == 0
+        if self.task == "multiclass":
+            self.classes_, y_enc = np.unique(y, return_inverse=True)
+        else:
+            y_enc = y
+        if self.constant_ or (self.task != "regression" and len(np.unique(y_enc)) < 2):
+            self.constant_ = True
+            if self.task == "regression":
+                self.mean_ = float(np.mean(y))
+            elif self.task == "multiclass":
+                self.prior_ = np.bincount(y_enc, minlength=len(self.classes_)) / len(y_enc)
+            else:
+                self.mean_ = float(np.mean(y_enc))
+            return self
+        if self.name == "isolation_forest":  # unsupervised: ignores the labels
+            self.model_ = self._model().fit(Z)
+            self.train_scores_ = np.sort(-self.model_.score_samples(Z))
+            return self
+        self.model_ = self._model().fit(Z, y_enc)
+        if self.task == "multiclass":
+            self.model_classes_ = self._final().classes_
+        return self
+
+    def _final(self):
+        return self.model_[-1] if hasattr(self.model_, "steps") else self.model_
+
+    def predict(self, Z: np.ndarray) -> np.ndarray:
+        n = len(Z)
+        if self.constant_:
+            if self.task == "multiclass":
+                return np.tile(self.prior_, (n, 1))
+            return np.full(n, self.mean_)
+        if self.task == "regression":
+            return self.model_.predict(Z)
+        if self.name == "isolation_forest":  # anomaly score as its rank among the training scores
+            s = -self.model_.score_samples(Z)
+            return np.clip(np.searchsorted(self.train_scores_, s) / len(self.train_scores_), 1e-4, 1 - 1e-4)
+        proba = self.model_.predict_proba(Z)
+        if self.task == "multiclass":
+            out = np.zeros((n, len(self.classes_)))
+            out[:, self.model_classes_] = proba
+            return out
+        return proba[:, 1]
+
+    def contributions(self, Z: np.ndarray) -> np.ndarray | None:
+        """Linear models: per-feature contribution ``coef * standardised value`` (rows x features
+        for regression/binary; rows x features x classes for multiclass)."""
+        if self.name != "linear" or self.constant_:
+            return None
+        scaler, model = self.model_[0], self.model_[-1]
+        Zs = scaler.transform(Z)
+        coef = np.atleast_2d(model.coef_)
+        if self.task == "multiclass":
+            return Zs[:, :, None] * coef.T[None, :, :]
+        return Zs * coef[0]
+
+
+def quick_loss(task: str):
+    """Fast loss used inside the formula search: closed-form ridge (regression) or a few
+    Newton steps of L2-logistic regression; multinomial for multiclass."""
+
+    def ridge(Ztr, ytr, Zva, yva):
+        if Ztr.shape[1] == 0:
+            return float(np.mean((yva - ytr.mean()) ** 2))
+        mu, sd = Ztr.mean(0), Ztr.std(0) + 1e-9
+        A = np.column_stack([np.ones(len(Ztr)), (Ztr - mu) / sd])
+        lam = np.eye(A.shape[1]) * 1.0
+        lam[0, 0] = 0
+        beta = np.linalg.solve(A.T @ A + lam, A.T @ ytr)
+        pred = np.column_stack([np.ones(len(Zva)), (Zva - mu) / sd]) @ beta
+        return float(np.mean((yva - pred) ** 2))
+
+    def logistic(Ztr, ytr, Zva, yva):
+        eps = 1e-6
+        if Ztr.shape[1] == 0 or len(np.unique(ytr)) < 2:
+            p = np.clip(ytr.mean(), eps, 1 - eps)
+            return float(-np.mean(yva * np.log(p) + (1 - yva) * np.log(1 - p)))
+        mu, sd = Ztr.mean(0), Ztr.std(0) + 1e-9
+        m = logistic(C=1.0, max_iter=200).fit((Ztr - mu) / sd, ytr)
+        p = np.clip(m.predict_proba((Zva - mu) / sd)[:, 1], eps, 1 - eps)
+        return float(-np.mean(yva * np.log(p) + (1 - yva) * np.log(1 - p)))
+
+    def multinomial(Ztr, ytr, Zva, yva):
+        eps = 1e-6
+        classes = np.unique(np.concatenate([ytr, yva]))
+        if Ztr.shape[1] == 0:
+            prior = np.array([(ytr == c).mean() for c in classes])
+            p = np.clip(prior[np.searchsorted(classes, yva)], eps, 1)
+            return float(-np.mean(np.log(p)))
+        mu, sd = Ztr.mean(0), Ztr.std(0) + 1e-9
+        m = logistic(C=1.0, max_iter=300).fit((Ztr - mu) / sd, ytr)
+        P = m.predict_proba((Zva - mu) / sd)
+        col = {c: i for i, c in enumerate(m.classes_)}
+        p = np.array([P[i, col[c]] if c in col else eps for i, c in enumerate(yva)])
+        return float(-np.mean(np.log(np.clip(p, eps, 1))))
+
+    return {"regression": ridge, "binary": logistic, "anomaly": logistic, "multiclass": multinomial}[task]

@@ -1,0 +1,418 @@
+"""Running a study: every split learns everything from its own training rows only.
+
+prepare(cfg)            load the source, build the target and the transformed design matrix
+run_split(...)          groups -> predicates -> formula (init + search) -> estimator -> predictions
+run_study(cfg)          all development (or confirmation) splits, predictions and metrics
+"""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from .algebra import PredicateScaler
+from .config import StudyConfig
+from .data.frame import Frame
+from .data.sources import load
+from .embeddings import EmbeddingPredicates
+from .estimators import Estimator, quick_loss
+from .evaluation import PRIMARY, holdout_mask, inner_folds, metrics, pointwise_loss, splits
+from .features import build_design
+from .formula import PredicateSpace, correlation_init, empty_solution, n_literals, random_solution
+from .grouping import auto_groups
+from .search import Fitness, abc, random_search
+
+
+@dataclass
+class Prepared:
+    cfg: StudyConfig
+    frame: Frame
+    task: str
+    y_raw: np.ndarray  # numeric or class labels; NaN rows are not eligible
+    X: pd.DataFrame  # transformed design matrix (all rows)
+    origin: dict[str, str]  # design column -> base column
+    rows: np.ndarray  # eligible rows
+    naive: np.ndarray | None
+    purge: int
+
+
+def _target(frame: Frame, cfg: StudyConfig) -> tuple[np.ndarray, np.ndarray | None]:
+    t = cfg.task
+    col = t.target or frame.targets.get(t.kind) or frame.targets.get("binary")
+    if col is None or col not in frame.df.columns:
+        raise KeyError(f"no target column for task {t.kind!r}; available: {frame.targets}")
+    s = frame.df[col]
+    naive_col = frame.meta.get(f"naive_{t.kind}") if isinstance(frame.meta, dict) else None
+    naive = frame.df[naive_col].to_numpy(float) if naive_col else None
+    if t.horizon:
+        g = frame.blocks if frame.blocks is not None else np.zeros(len(s))
+        fut = s.groupby(g, sort=False).shift(-t.horizon)
+        if t.target_transform == "change":
+            fut = fut - s
+            naive = np.zeros(len(s))
+        elif naive is None and t.kind == "regression":
+            naive = s.to_numpy(float)  # persistence
+        s = fut
+    if t.kind in ("regression",) or t.threshold_quantile is not None:
+        return pd.to_numeric(s, errors="coerce").to_numpy(float), naive
+    return s.to_numpy(), naive
+
+
+def prepare(cfg: StudyConfig, frame: Frame | None = None) -> Prepared:
+    frame = frame if frame is not None else load(cfg.data.source, **cfg.data.params)
+    if cfg.data.max_rows and len(frame) > cfg.data.max_rows:
+        n = cfg.data.max_rows
+        frame = frame.subset(
+            np.arange(len(frame) - n, len(frame))
+            if frame.time_series
+            else np.sort(np.random.default_rng(cfg.evaluation.seed).choice(len(frame), n, replace=False))
+        )
+    y_raw, naive = _target(frame, cfg)
+    base_group = {c: g for g, cols in frame.groups.items() for c in cols}
+    X, origin = build_design(frame.df, frame.features, cfg.transforms, base_group, frame.blocks, frame.time_series)
+    ok = pd.notna(y_raw) if y_raw.dtype == object else np.isfinite(y_raw.astype(float))
+    rows = np.flatnonzero(ok)
+    purge = int(frame.label_span + cfg.task.horizon)
+    return Prepared(cfg, frame, cfg.task.kind, y_raw, X, origin, rows, naive, purge)
+
+
+# ----------------------------------------------------------------------------- one split
+def resolve_groups(prep: Prepared, train: np.ndarray) -> dict[str, list[str]]:
+    """Base-column groups for this split (auto groups are clustered on the training rows)."""
+    g = prep.cfg.groups
+    feats = prep.frame.features
+    if g.mode == "source":
+        groups = dict(prep.frame.groups)
+    elif g.mode == "manual":
+        groups = {k: [c for c in v if c in feats] for k, v in g.manual.items()}
+    elif g.mode == "single":
+        groups = {"all": list(feats)}
+    elif g.mode == "none":
+        groups = {c: [c] for c in feats}
+    else:
+        base = prep.frame.df[feats].iloc[train]
+        base = base.loc[:, base.std() > 0]
+        groups = auto_groups(base, g.method, g.k, tuple(g.k_range), g.max_group_size, prep.cfg.iba.seed)
+    if g.include:
+        groups = {k: v for k, v in groups.items() if k in g.include}
+    groups = {k: v for k, v in groups.items() if k not in g.exclude and v}
+    return groups
+
+
+def _binary_labels(prep: Prepared, train: np.ndarray) -> np.ndarray:
+    q = prep.cfg.task.threshold_quantile
+    if q is None:
+        return prep.y_raw.astype(float)
+    thr = np.nanquantile(prep.y_raw[train].astype(float), q)
+    return (prep.y_raw.astype(float) > thr).astype(float)
+
+
+@dataclass
+class SplitResult:
+    test: np.ndarray
+    pred: np.ndarray
+    y: np.ndarray
+    info: dict[str, Any] = field(default_factory=dict)
+
+
+def _impute(X: pd.DataFrame, train: np.ndarray) -> np.ndarray:
+    med = X.iloc[train].median()
+    return X.fillna(med).fillna(0.0).to_numpy(np.float64)
+
+
+def _embedding_blocks(prep: Prepared, train, y_train, task) -> list[tuple[str, np.ndarray, list[str]]]:
+    cfg = prep.cfg
+    out = []
+    if cfg.embeddings.mode == "exclude":
+        return out
+    for name, E in prep.frame.embeddings.items():
+        if f"emb:{name}" in cfg.groups.exclude or (cfg.groups.include and f"emb:{name}" not in cfg.groups.include):
+            continue
+        ep = EmbeddingPredicates(cfg.embeddings.mode, cfg.embeddings.n_components, task, cfg.iba.seed)
+        P_tr = ep.fit_transform(E[train], y_train)
+        P = ep.transform(E)
+        P[train] = P_tr  # training rows keep their out-of-fold (probe) values
+        out.append((f"emb:{name}", P, ep.names_))
+    return out
+
+
+def build_space(prep: Prepared, groups, X_full: np.ndarray, train, y_train, task) -> PredicateSpace:
+    cols = list(prep.X.columns)
+    blocks_P, names, gnames, members = [], [], [], []
+    start = 0
+    for gname, base_cols in groups.items():
+        idx = [i for i, c in enumerate(cols) if prep.origin[c] in base_cols]
+        if not idx:
+            continue
+        sc = PredicateScaler(prep.cfg.iba.scaler).fit(X_full[np.ix_(train, idx)])
+        blocks_P.append(sc.transform(X_full[:, idx]))
+        names += [cols[i] for i in idx]
+        gnames.append(gname)
+        members.append(list(range(start, start + len(idx))))
+        start += len(idx)
+    for gname, P, pnames in _embedding_blocks(prep, train, y_train, task):
+        blocks_P.append(P)
+        names += [f"{gname}:{n}" for n in pnames]
+        gnames.append(gname)
+        members.append(list(range(start, start + P.shape[1])))
+        start += P.shape[1]
+    P = np.hstack(blocks_P) if blocks_P else np.zeros((len(X_full), 0))
+    return PredicateSpace(P, names, gnames, members)
+
+
+def choose_formula(
+    prep: Prepared, space: PredicateSpace, train: np.ndarray, y_train: np.ndarray, task: str, blocks_train
+) -> tuple[tuple, dict]:
+    cfg = prep.cfg.iba
+    tr_space = PredicateSpace(space.P[train], space.names, space.groups, space.members)
+    rng = np.random.default_rng(cfg.seed)
+    if cfg.init == "correlation":
+        start = correlation_init(tr_space, y_train, task, cfg.max_literals, cfg.tnorm)
+    elif cfg.init == "random":
+        start = random_solution(tr_space, rng, cfg.max_literals)
+    elif cfg.init == "empty":
+        start = empty_solution(tr_space)
+    elif cfg.init in ("manual", "llm"):
+        formula = cfg.manual_formula
+        if cfg.init == "llm":
+            import yaml
+
+            formula = yaml.safe_load(open(cfg.llm_formula_file, encoding="utf-8"))["formula"]
+        start = tr_space.from_dict(formula, prep.origin)
+    else:
+        raise ValueError(cfg.init)
+    info = {"start": tr_space.describe(start), "evaluations": 0}
+    if cfg.search == "none":
+        return start, info
+    folds = inner_folds(
+        len(train),
+        time_series=prep.frame.time_series and blocks_train is None,
+        blocks=blocks_train,
+        y=y_train if task != "regression" else None,
+        n_splits=prep.cfg.evaluation.inner_splits,
+        purge=prep.purge,
+        seed=cfg.seed,
+    )
+    fit = Fitness(tr_space, y_train, folds, quick_loss(task), cfg.tnorm, cfg.literal_penalty)
+    if cfg.search == "abc":
+        best = abc(
+            fit,
+            start,
+            cfg.budget,
+            rng,
+            cfg.max_literals,
+            cfg.colony,
+            start_mode="spread" if cfg.init == "random" else "anchored",
+        )
+    else:
+        best = random_search(fit, start, cfg.budget, rng, cfg.max_literals)
+    info.update(
+        evaluations=fit.n_evals,
+        start_fitness=fit(start),
+        best_fitness=fit(best),
+        history=fit.history[-1:] if fit.history else [],
+    )
+    return best, info
+
+
+def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train) -> tuple[np.ndarray, dict]:
+    """Features for every row (fitted on ``train``) and a description of the representation."""
+    rep = prep.cfg.iba.representation
+    cols = list(prep.X.columns)
+    if rep == "iba":
+        space = build_space(prep, groups, X_full, train, y_train, task)
+        if task == "multiclass" and prep.cfg.iba.per_class:
+            Zs, formulas = [], {}
+            for c in np.unique(y_train):
+                yc = (y_train == c).astype(float)
+                sol, info = choose_formula(prep, space, train, yc, "binary", blocks_train)
+                Zs.append(space.features(sol, prep.cfg.iba.tnorm))
+                formulas[str(c)] = space.describe(sol)
+            return np.hstack(Zs), {"formula_per_class": formulas}
+        sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
+        Z = space.features(sol, prep.cfg.iba.tnorm)
+        active = [space.groups[g] for g, s in enumerate(sol) if s is not None]
+        return Z, {
+            "formula": space.describe(sol),
+            "formula_dict": space.to_dict(sol),
+            "feature_names": active,
+            "n_literals": n_literals(sol),
+            "groups": groups,
+            "search": info,
+        }
+    emb = [] if prep.cfg.embeddings.mode == "exclude" else list(prep.frame.embeddings.items())
+    mu, sd = X_full[train].mean(0), X_full[train].std(0) + 1e-9
+    Xs = (X_full - mu) / sd
+    if rep == "raw":
+        parts = [Xs] + [(E - E[train].mean(0)) / (E[train].std(0) + 1e-9) for _, E in emb]
+        return np.hstack(parts), {"n_features": int(sum(p.shape[1] for p in parts))}
+    from sklearn.decomposition import PCA
+
+    if rep == "pca":
+        parts = [Xs] + [(E - E[train].mean(0)) / (E[train].std(0) + 1e-9) for _, E in emb]
+        A = np.hstack(parts)
+        k = min(len(groups) + len(emb), A.shape[1])
+        p = PCA(k, random_state=0).fit(A[train])
+        return p.transform(A), {"components": k, "explained": float(p.explained_variance_ratio_.sum())}
+    if rep == "group_pca":
+        out = []
+        for base_cols in groups.values():
+            idx = [i for i, c in enumerate(cols) if prep.origin[c] in base_cols]
+            if idx:
+                out.append(PCA(1).fit(Xs[np.ix_(train, idx)]).transform(Xs[:, idx]))
+        for _, E in emb:
+            Es = (E - E[train].mean(0)) / (E[train].std(0) + 1e-9)
+            out.append(PCA(1).fit(Es[train]).transform(Es))
+        return np.hstack(out), {"components": len(out)}
+    if rep == "lasso":
+        from sklearn.linear_model import LassoCV
+
+        from .estimators import logistic
+
+        A = np.hstack([Xs] + [(E - E[train].mean(0)) / (E[train].std(0) + 1e-9) for _, E in emb])
+        if task == "regression":
+            coef = LassoCV(cv=3, random_state=0).fit(A[train], y_train).coef_
+        else:
+            m = logistic(C=0.05, l1_ratio=1.0, solver="saga", max_iter=500).fit(A[train], y_train)
+            coef = np.abs(m.coef_).sum(axis=0)
+        keep = np.flatnonzero(np.abs(coef) > 1e-8)
+        if len(keep) == 0:
+            keep = np.array([int(np.argmax(np.abs(coef)))])
+        return A[:, keep], {"selected": int(len(keep))}
+    raise ValueError(rep)
+
+
+def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.ndarray | None = None) -> SplitResult:
+    t0 = time.time()
+    task = prep.task
+    y_all = _binary_labels(prep, train) if task in ("binary", "anomaly") else prep.y_raw
+    y_train = y_all[train]
+    X_full = _impute(prep.X, train) if X_full is None else X_full
+    groups = resolve_groups(prep, train)
+    blocks_train = None if prep.frame.blocks is None else prep.frame.blocks[train]
+    Z, info = represent(prep, groups, X_full, train, y_train, task, blocks_train)
+    est = Estimator(prep.cfg.estimator.name, task, prep.cfg.estimator.params, prep.cfg.iba.seed).fit(Z[train], y_train)
+    pred = est.predict(Z[test])
+    info["seconds"] = round(time.time() - t0, 2)
+    if est.name == "linear" and not est.constant_ and task != "multiclass":
+        info["coefficients"] = dict(
+            zip(info.get("feature_names", []), np.atleast_2d(est._final().coef_)[0].round(4).tolist())
+        )
+    info["classes"] = list(est.classes_) if task == "multiclass" else None
+    res = SplitResult(test, pred, y_all[test], info)
+    res.model = (est, Z)  # kept in memory for explanations (not serialised)
+    return res
+
+
+# ----------------------------------------------------------------------------- a study
+@dataclass
+class StudyResult:
+    cfg: StudyConfig
+    splits: list[SplitResult]
+    metrics: dict[str, float]
+    split_metrics: list[dict[str, float]]
+    predictions: pd.DataFrame
+    seconds: float
+
+    @property
+    def primary(self) -> float:
+        return self.metrics[PRIMARY[self.cfg.task.kind]]
+
+
+def study_splits(prep: Prepared) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    cfg, fr = prep.cfg, prep.frame
+    ev = cfg.evaluation
+    y_strat = (
+        prep.y_raw if prep.task in ("multiclass", "binary", "anomaly") and cfg.task.threshold_quantile is None else None
+    )
+    if fr.fixed_test:
+        conf = np.zeros(len(fr), bool)
+        for m in fr.fixed_test.values():
+            conf |= m
+    else:
+        conf = holdout_mask(len(fr), fr.time_series, fr.blocks, y_strat, ev.test_fraction, ev.seed)
+    eligible = np.zeros(len(fr), bool)
+    eligible[prep.rows] = True
+    dev_rows = np.flatnonzero(eligible & ~conf)
+    if ev.stage == "confirmation":
+        if fr.fixed_test:
+            return [(name, dev_rows, np.flatnonzero(eligible & m)) for name, m in fr.fixed_test.items()]
+        tr = dev_rows
+        if fr.time_series and fr.blocks is None:
+            first = np.flatnonzero(conf & eligible)[0]
+            tr = dev_rows[dev_rows < first - prep.purge]
+        return [("confirmation", tr, np.flatnonzero(eligible & conf))]
+    out = splits(
+        dev_rows,
+        time_series=fr.time_series,
+        blocks=fr.blocks,
+        y=y_strat,
+        n_splits=ev.n_splits,
+        purge=prep.purge,
+        repeats=ev.repeats,
+        seed=ev.seed,
+    )
+    return [(f"split{i}", tr, te) for i, (tr, te) in enumerate(out)]
+
+
+def run_study(cfg: StudyConfig, frame: Frame | None = None, prep: Prepared | None = None, progress=None) -> StudyResult:
+    t0 = time.time()
+    prep = prep or prepare(cfg, frame)
+    if prep.cfg is not cfg:
+        prep = Prepared(
+            cfg, prep.frame, cfg.task.kind, prep.y_raw, prep.X, prep.origin, prep.rows, prep.naive, prep.purge
+        )
+    results, rows = [], []
+    plan = study_splits(prep)
+    for i, (name, tr, te) in enumerate(plan):
+        if progress:
+            progress(i, len(plan), name)
+        r = run_split(prep, tr, te)
+        r.info["split"] = name
+        results.append(r)
+    task = cfg.task.kind
+    split_metrics = []
+    for r in results:
+        naive = None if prep.naive is None else prep.naive[r.test]
+        split_metrics.append(
+            {
+                "split": r.info["split"],
+                "n_test": len(r.test),
+                **metrics(task, r.y, r.pred, r.info.get("classes"), naive),
+            }
+        )
+        df = pd.DataFrame({"row": r.test, "split": r.info["split"], "y": r.y})
+        if task == "multiclass":
+            df["loss"] = pointwise_loss(task, r.y, r.pred, r.info["classes"])
+            df["pred"] = np.asarray(r.info["classes"])[np.argmax(r.pred, axis=1)]
+        else:
+            df["pred"] = r.pred
+            df["loss"] = pointwise_loss(task, r.y, r.pred)
+        if prep.naive is not None:
+            df["naive"] = prep.naive[r.test]
+        rows.append(df)
+    pred = pd.concat(rows, ignore_index=True)
+    if task == "multiclass":
+        classes = results[0].info["classes"]
+        P = np.vstack([r.pred if r.info["classes"] == classes else _align(r, classes) for r in results])
+        overall = metrics(task, pred["y"].to_numpy(), P, classes)
+    else:
+        overall = metrics(
+            task,
+            pred["y"].to_numpy(),
+            pred["pred"].to_numpy(),
+            None,
+            pred["naive"].to_numpy() if "naive" in pred else None,
+        )
+    return StudyResult(cfg, results, overall, split_metrics, pred, round(time.time() - t0, 1))
+
+
+def _align(r: SplitResult, classes) -> np.ndarray:
+    out = np.zeros((len(r.pred), len(classes)))
+    for j, c in enumerate(r.info["classes"]):
+        out[:, classes.index(c)] = r.pred[:, j]
+    return out

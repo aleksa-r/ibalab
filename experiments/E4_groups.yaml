@@ -1,0 +1,15 @@
+name: E4_groups
+question: >
+  Can groups found by clustering the training correlations replace expert groups? Compared with no grouping
+  (each variable its own group) and one group holding everything.
+datasets: standard
+base: {iba: {init: correlation, search: none}}
+variants:
+  expert: {groups.mode: source}
+  hierarchical: {groups.mode: auto, groups.method: hierarchical}
+  spectral: {groups.mode: auto, groups.method: spectral}
+  kmeans: {groups.mode: auto, groups.method: kmeans}
+  varclus: {groups.mode: auto, groups.method: varclus}
+  singletons: {groups.mode: none}
+  single_group: {groups.mode: single}
+reference: expert

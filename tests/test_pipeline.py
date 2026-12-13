@@ -1,0 +1,69 @@
+import numpy as np
+import pytest
+
+from ibalab.config import StudyConfig
+from ibalab.evaluation import walk_forward
+from ibalab.pipeline import run_study
+
+
+def cfg(kind, **iba):
+    return StudyConfig.from_dict(
+        {
+            "name": "t",
+            "data": {"source": "toy"},
+            "task": {"kind": kind},
+            "evaluation": {"n_splits": 3},
+            "iba": {"seed": 0, **iba},
+        }
+    )
+
+
+def test_regression_finds_planted_formula(toy_frame):
+    res = run_study(cfg("regression", search="abc", budget=60), frame=toy_frame)
+    assert res.metrics["r2"] > 0.5
+    formula = res.splits[-1].info["formula"]["first"]
+    assert "b NOT high" in formula and ("a high" in formula or "a2 high" in formula)
+
+
+@pytest.mark.parametrize("kind", ["binary", "multiclass"])
+def test_classification_runs(toy_frame, kind):
+    res = run_study(cfg(kind), frame=toy_frame)
+    assert np.isfinite(res.metrics["log_loss"])
+
+
+@pytest.mark.parametrize("rep", ["raw", "pca", "group_pca", "lasso"])
+def test_benchmark_representations(toy_frame, rep):
+    assert np.isfinite(run_study(cfg("regression", representation=rep), frame=toy_frame).metrics["rmse"])
+
+
+def test_auto_groups_and_per_class(toy_frame):
+    c = StudyConfig.from_dict(
+        {
+            "data": {"source": "toy"},
+            "task": {"kind": "multiclass"},
+            "groups": {"mode": "auto", "method": "hierarchical", "k": 2},
+            "iba": {"per_class": True},
+            "evaluation": {"n_splits": 2},
+        }
+    )
+    res = run_study(c, frame=toy_frame)
+    assert set(res.splits[0].info["formula_per_class"]) == {"hi", "lo", "mid"}
+
+
+def test_walk_forward_respects_purge():
+    rows = np.arange(1000)
+    for tr, te in walk_forward(rows, n_splits=4, purge=24):
+        assert tr.max() + 24 < te.min()
+
+
+def test_confirmation_never_trains_on_test(toy_frame):
+    c = StudyConfig.from_dict(
+        {
+            "data": {"source": "toy"},
+            "task": {"kind": "regression"},
+            "evaluation": {"stage": "confirmation", "test_fraction": 0.2},
+        }
+    )
+    res = run_study(c, frame=toy_frame)
+    (split,) = res.splits
+    assert split.test.min() >= int(0.8 * len(toy_frame.df)) - 1

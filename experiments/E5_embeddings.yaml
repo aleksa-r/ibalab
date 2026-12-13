@@ -1,0 +1,15 @@
+name: E5_embeddings
+question: >
+  How should an embedding (sky-image CNN features, motion VAE codes) enter an IBA model? As predicates
+  "similar to prototype k" (default), a supervised probe score, principal components, raw dimensions with 1 - x
+  as negation, or not at all.
+datasets: multimodal
+base: {iba: {init: correlation, search: none}}
+variants:
+  exclude: {embeddings.mode: exclude}
+  prototype: {embeddings.mode: prototype}
+  probe: {embeddings.mode: probe}
+  pca: {embeddings.mode: pca}
+  raw_dims: {embeddings.mode: raw}
+  raw_model_lightgbm: {iba.representation: raw, estimator.name: lightgbm}
+reference: exclude
