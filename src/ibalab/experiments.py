@@ -152,7 +152,17 @@ def _json_default(o: Any):
     return str(o)
 
 
-def run(spec_path: str | Path, jobs: int = 1, root: str | Path = "results", only: str | None = None) -> None:
+def run(
+    spec_path: str | Path,
+    jobs: int = 1,
+    root: str | Path = "results",
+    only: str | None = None,
+    max_seconds: float | None = None,
+) -> int:
+    """Run the studies of a spec that are not done yet; returns how many are still to do.
+
+    ``max_seconds`` stops starting new studies after that time (finished studies are kept), so a long
+    experiment can be run in slices from an environment that limits the length of a command."""
     spec = load_spec(spec_path)
     out = results_dir(spec, root)
     todo = []
@@ -165,13 +175,30 @@ def run(spec_path: str | Path, jobs: int = 1, root: str | Path = "results", only
         todo.append((sid, cfg.to_dict()))
     print(f"{spec['name']}: {len(todo)} studies to run -> {out}", flush=True)
     if not todo:
-        return
+        return 0
     t0 = time.time()
+    done = 0
     with ProcessPoolExecutor(max_workers=jobs) as ex:
-        futs = [ex.submit(_run_one, sid, d, str(out)) for sid, d in todo]
-        for i, f in enumerate(as_completed(futs), 1):
+        queue = list(todo)
+        running = {}
+        while queue or running:
+            late = max_seconds is not None and time.time() - t0 > max_seconds
+            while queue and len(running) < jobs and not late:
+                sid, d = queue.pop(0)
+                running[ex.submit(_run_one, sid, d, str(out))] = sid
+            if not running:
+                break
+            f = next(as_completed(running))
+            running.pop(f)
             sid, status, sec = f.result()
-            print(f"[{i}/{len(todo)}] {status:5s} {sec:7.1f}s  {sid}   (elapsed {time.time() - t0:.0f}s)", flush=True)
+            done += 1
+            print(
+                f"[{done}/{len(todo)}] {status:5s} {sec:7.1f}s  {sid}   (elapsed {time.time() - t0:.0f}s)", flush=True
+            )
+    left = len(todo) - done
+    if left:
+        print(f"{spec['name']}: stopped after {max_seconds:.0f}s, {left} studies left", flush=True)
+    return left
 
 
 # ----------------------------------------------------------------------------- report
@@ -330,6 +357,7 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 0))
     r.add_argument("--root", default="results")
     r.add_argument("--only")
+    r.add_argument("--max-seconds", type=float, help="stop starting new studies after this many seconds")
     p = sub.add_parser("report")
     p.add_argument("spec", nargs="+")
     p.add_argument("--root", default="results")
@@ -337,7 +365,7 @@ def main(argv: list[str] | None = None) -> None:
     a = ap.parse_args(argv)
     for s in a.spec:
         if a.cmd == "run":
-            run(s, a.jobs, a.root, a.only)
+            run(s, a.jobs, a.root, a.only, a.max_seconds)
         else:
             report(s, a.root, a.docs)
 
