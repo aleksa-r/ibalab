@@ -156,8 +156,8 @@ with st.sidebar.expander("3 · Transformations"):
     )
     auto_tf = st.checkbox(
         "Choose per group automatically",
-        help="Each group tries raw, +difference, +z-score, +lag, +rolling std and +difference+z-score on the training rows "
-        "and keeps the recipe whose formula scores best on inner folds.",
+        help="Each group tries raw, +difference, +z-score, +lag, +rolling std and +difference+z-score on the "
+        "training rows and keeps the recipe whose formula scores best on inner folds.",
     )
     window = st.number_input("Window (z-score, rolling)", 2, 500, 24)
     lag = st.number_input("Lag (lag, difference)", 1, 500, 1)

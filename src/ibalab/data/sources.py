@@ -491,3 +491,68 @@ def csv(
         blocks=df[block_column].to_numpy() if block_column else None,
         meta={"title": Path(path).name},
     )
+
+
+# --------------------------------------------------------------------------- finance + text
+@register("stocknet")
+def stocknet(text: bool = True) -> Frame:
+    """StockNet: next-day moves of 88 US stocks (2014-15) from prices and tweets with text embeddings."""
+    df = _asset("stocknet_text.parquet")
+    df["date"] = pd.to_datetime(df["date"])
+    small = (df["move"] > -0.005) & (df["move"] < 0.0055)  # the paper drops these small moves
+    df["up"] = (df["move"] > 0).astype(float).where(~small)
+    df["abs_move"] = df["move"].abs()
+    df["weekday"] = df["date"].dt.dayofweek.astype(float)
+    df["naive_abs_move"] = df["vol_20d"] * np.sqrt(2 / np.pi)  # E|r| under a normal with the recent volatility
+    groups = {
+        "momentum": ["ret_1d", "ret_5d", "ret_20d"],
+        "volatility": ["vol_5d", "vol_20d", "abs_ret_1d"],
+        "volume": ["volume_vs_20d"],
+        "market": ["market_ret_1d", "market_vol_20d"],
+        "calendar": ["weekday"],
+    }
+    if text:
+        groups["attention"] = ["tweets_1d", "tweets_5d"]
+        groups["sentiment"] = ["share_positive", "share_negative"]
+    emb = {}
+    if text:
+        for name in ("finbert", "bge"):
+            cols = [c for c in df.columns if c.startswith(f"emb_{name}_")]
+            emb[f"tweets_{name}"] = df[cols].to_numpy(np.float64)
+    df = df.drop(columns=[c for c in df.columns if c.startswith("emb_")])
+    n_stocks = df["symbol"].nunique()
+    return Frame(
+        df=df,
+        features=[c for g in groups.values() for c in g],
+        targets={"binary": "up", "regression": "abs_move"},
+        groups=groups,
+        embeddings=emb,
+        time_series=True,
+        entities=df["symbol"].to_numpy(),
+        fixed_test={"paper test period (Oct-Dec 2015)": (df["date"] >= "2015-10-01").to_numpy()},
+        label_span=n_stocks,  # rows are (date, stock): one trading day of rows between train and test
+        descriptions={
+            "ret_1d": "the stock's return yesterday",
+            "ret_5d": "return over the last 5 days",
+            "ret_20d": "return over the last 20 days",
+            "vol_5d": "volatility over the last 5 days",
+            "vol_20d": "volatility over the last 20 days",
+            "abs_ret_1d": "size of yesterday's move",
+            "volume_vs_20d": "yesterday's trading volume against its 20-day average",
+            "market_ret_1d": "the market's (88 stocks') return yesterday",
+            "market_vol_20d": "the market's volatility over the last 20 days",
+            "weekday": "day of the week (0 = Monday)",
+            "tweets_1d": "number of tweets about the stock yesterday (log)",
+            "tweets_5d": "number of tweets about the stock in the last 5 days (log)",
+            "share_positive": "share of the last 5 days' tweets that FinBERT reads as positive",
+            "share_negative": "share of the last 5 days' tweets that FinBERT reads as negative",
+            "up": "the stock closes higher today than yesterday (moves under 0.5% left out)",
+            "abs_move": "size of today's move (absolute return)",
+        },
+        meta={
+            "title": "StockNet: 88 US stocks, prices and tweets, 2014-2015 (Xu and Cohen, ACL 2018)",
+            "licence": "MIT",
+            "url": "https://github.com/yumoxu/stocknet-dataset",
+            "naive_regression": "naive_abs_move",
+        },
+    )

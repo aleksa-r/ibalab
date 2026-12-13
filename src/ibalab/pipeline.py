@@ -49,7 +49,8 @@ def _target(frame: Frame, cfg: StudyConfig) -> tuple[np.ndarray, np.ndarray | No
     naive_col = frame.meta.get(f"naive_{t.kind}") if isinstance(frame.meta, dict) else None
     naive = frame.df[naive_col].to_numpy(float) if naive_col else None
     if t.horizon:
-        g = frame.blocks if frame.blocks is not None else np.zeros(len(s))
+        g = frame.entities if frame.entities is not None else frame.blocks
+        g = g if g is not None else np.zeros(len(s))
         fut = s.groupby(g, sort=False).shift(-t.horizon)
         if t.target_transform == "change":
             fut = fut - s
@@ -77,7 +78,8 @@ def prepare(cfg: StudyConfig, frame: Frame | None = None) -> Prepared:
     if tcfg.select == "auto":  # build every candidate column once; each split then picks per group
         union = list(dict.fromkeys(t for c in candidates(cfg, frame) for t in c))
         tcfg = TransformConfig(default=union, windows=tcfg.windows, lags=tcfg.lags)
-    X, origin = build_design(frame.df, frame.features, tcfg, base_group, frame.blocks, frame.time_series)
+    within = frame.entities if frame.entities is not None else frame.blocks  # transformations never cross these
+    X, origin = build_design(frame.df, frame.features, tcfg, base_group, within, frame.time_series)
     ok = pd.notna(y_raw) if y_raw.dtype == object else np.isfinite(y_raw.astype(float))
     rows = np.flatnonzero(ok)
     purge = int(frame.label_span + cfg.task.horizon)

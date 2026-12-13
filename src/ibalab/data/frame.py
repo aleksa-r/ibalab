@@ -22,6 +22,8 @@ class Frame:
         time_series: Whether rows are ordered in time (enables walk-forward evaluation).
         blocks: Optional block id per row (an experiment, a day, a person); transformations never
             cross blocks and splits keep blocks whole.
+        entities: Optional entity id per row in a panel (a stock, a sensor): transformations never
+            cross entities, but unlike blocks they do not constrain the splits, which follow time.
         fixed_test: Optional ``{name: boolean mask}`` of source-defined test sets.
         label_span: How many rows after ``t`` a label already looks at (purge gap for splits).
         descriptions: Column -> plain-language description (shown in the app and given to the LLM).
@@ -35,6 +37,7 @@ class Frame:
     embeddings: dict[str, np.ndarray] = field(default_factory=dict)
     time_series: bool = True
     blocks: np.ndarray | None = None
+    entities: np.ndarray | None = None
     fixed_test: dict[str, np.ndarray] = field(default_factory=dict)
     label_span: int = 0
     descriptions: dict[str, str] = field(default_factory=dict)
@@ -69,6 +72,7 @@ class Frame:
             embeddings={k: v[rows] for k, v in self.embeddings.items()},
             time_series=self.time_series,
             blocks=None if self.blocks is None else self.blocks[rows],
+            entities=None if self.entities is None else self.entities[rows],
             fixed_test={k: v[rows] for k, v in self.fixed_test.items()},
             label_span=self.label_span,
             descriptions=self.descriptions,
