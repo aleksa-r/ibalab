@@ -1,0 +1,77 @@
+source: Occupancy detection (Candanedo & Feldheim, Energy and Buildings 2016)
+kind: binary
+target: Occupancy
+model: claude-opus-5-5
+target_text: null
+prompt_sha256: 653ca5351adce26db7c5651e56ce14a233082a1bfca7150aa8ecf6d0b844e36c
+groups:
+  thermal:
+  - Temperature
+  - Humidity
+  - HumidityRatio
+  light:
+  - Light
+  air:
+  - CO2
+  calendar:
+  - hour_sin
+  - hour_cos
+  - weekday
+attempts:
+- id: msg_011ChzDCknEz7MYtjfhYTxnS
+  stop_reason: end_turn
+  usage:
+    input_tokens: 1802
+    output_tokens: 602
+  problems: []
+answer:
+  thermal:
+    literals:
+    - variable: Temperature
+      state: high
+    - variable: HumidityRatio
+      state: high
+    rationale: People give off sensible heat and exhale moisture, so an occupied office
+      tends to be both warmer and to hold more absolute moisture. The combination
+      separates occupant load from ambient warming, which raises temperature without
+      adding water vapour.
+  light:
+    literals:
+    - variable: Light
+      state: high
+    rationale: Occupants switch on the office lighting, which produces high illuminance
+      readings. This is the strongest single documented predictor in this dataset.
+  air:
+    literals:
+    - variable: CO2
+      state: high
+    rationale: Exhaled breath raises indoor CO2 well above the outdoor baseline of
+      roughly 400 ppm while people are present.
+  calendar:
+    literals:
+    - variable: weekday
+      state: high
+    - variable: hour_cos
+      state: not_high
+    rationale: The office is occupied during daytime hours on working days. A low
+      hour_cos marks the midday half of the day, and combining it with weekday excludes
+      weekends.
+formula:
+  thermal:
+    asserted:
+    - Temperature
+    - HumidityRatio
+    negated: []
+  light:
+    asserted:
+    - Light
+    negated: []
+  air:
+    asserted:
+    - CO2
+    negated: []
+  calendar:
+    asserted:
+    - weekday
+    negated:
+    - hour_cos

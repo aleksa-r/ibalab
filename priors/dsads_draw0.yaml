@@ -1,0 +1,269 @@
+source: Daily and Sports Activities (Altun & Barshan, UCI) with motionprint codes
+kind: multiclass
+target: activity
+model: claude-opus-5-5
+target_text: which of 19 daily or sports activities the person performs
+prompt_sha256: 102c42858024cd1db6c82a42507aa1fbbd7f1d45bd07d230f3e090f327938b7f
+groups:
+  torso_acc:
+  - torso__acc__x_mean
+  - torso__acc__x_std
+  - torso__acc__y_mean
+  - torso__acc__y_std
+  - torso__acc__z_mean
+  - torso__acc__z_std
+  torso_gyro:
+  - torso__gyro__x_mean
+  - torso__gyro__x_std
+  - torso__gyro__y_mean
+  - torso__gyro__y_std
+  - torso__gyro__z_mean
+  - torso__gyro__z_std
+  torso_mag:
+  - torso__mag__x_mean
+  - torso__mag__x_std
+  - torso__mag__y_mean
+  - torso__mag__y_std
+  - torso__mag__z_mean
+  - torso__mag__z_std
+  right_arm_acc:
+  - right_arm__acc__x_mean
+  - right_arm__acc__x_std
+  - right_arm__acc__y_mean
+  - right_arm__acc__y_std
+  - right_arm__acc__z_mean
+  - right_arm__acc__z_std
+  right_arm_gyro:
+  - right_arm__gyro__x_mean
+  - right_arm__gyro__x_std
+  - right_arm__gyro__y_mean
+  - right_arm__gyro__y_std
+  - right_arm__gyro__z_mean
+  - right_arm__gyro__z_std
+  right_arm_mag:
+  - right_arm__mag__x_mean
+  - right_arm__mag__x_std
+  - right_arm__mag__y_mean
+  - right_arm__mag__y_std
+  - right_arm__mag__z_mean
+  - right_arm__mag__z_std
+  left_arm_acc:
+  - left_arm__acc__x_mean
+  - left_arm__acc__x_std
+  - left_arm__acc__y_mean
+  - left_arm__acc__y_std
+  - left_arm__acc__z_mean
+  - left_arm__acc__z_std
+  left_arm_gyro:
+  - left_arm__gyro__x_mean
+  - left_arm__gyro__x_std
+  - left_arm__gyro__y_mean
+  - left_arm__gyro__y_std
+  - left_arm__gyro__z_mean
+  - left_arm__gyro__z_std
+  left_arm_mag:
+  - left_arm__mag__x_mean
+  - left_arm__mag__x_std
+  - left_arm__mag__y_mean
+  - left_arm__mag__y_std
+  - left_arm__mag__z_mean
+  - left_arm__mag__z_std
+  right_leg_acc:
+  - right_leg__acc__x_mean
+  - right_leg__acc__x_std
+  - right_leg__acc__y_mean
+  - right_leg__acc__y_std
+  - right_leg__acc__z_mean
+  - right_leg__acc__z_std
+  right_leg_gyro:
+  - right_leg__gyro__x_mean
+  - right_leg__gyro__x_std
+  - right_leg__gyro__y_mean
+  - right_leg__gyro__y_std
+  - right_leg__gyro__z_mean
+  - right_leg__gyro__z_std
+  right_leg_mag:
+  - right_leg__mag__x_mean
+  - right_leg__mag__x_std
+  - right_leg__mag__y_mean
+  - right_leg__mag__y_std
+  - right_leg__mag__z_mean
+  - right_leg__mag__z_std
+  left_leg_acc:
+  - left_leg__acc__x_mean
+  - left_leg__acc__x_std
+  - left_leg__acc__y_mean
+  - left_leg__acc__y_std
+  - left_leg__acc__z_mean
+  - left_leg__acc__z_std
+  left_leg_gyro:
+  - left_leg__gyro__x_mean
+  - left_leg__gyro__x_std
+  - left_leg__gyro__y_mean
+  - left_leg__gyro__y_std
+  - left_leg__gyro__z_mean
+  - left_leg__gyro__z_std
+  left_leg_mag:
+  - left_leg__mag__x_mean
+  - left_leg__mag__x_std
+  - left_leg__mag__y_mean
+  - left_leg__mag__y_std
+  - left_leg__mag__z_mean
+  - left_leg__mag__z_std
+attempts:
+- id: msg_011ChzDLiRb1cSQ2CVPqw4M9
+  stop_reason: end_turn
+  usage:
+    input_tokens: 3243
+    output_tokens: 2931
+  problems: []
+answer:
+  torso_acc:
+    literals:
+    - variable: torso__acc__x_mean
+      state: high
+    - variable: torso__acc__x_std
+      state: high
+    rationale: The torso x-axis runs along the trunk, so gravity loading it means
+      an upright posture rather than lying. High vertical variability on top of that
+      marks upright dynamic locomotion such as walking, running, jumping or basketball,
+      separating it from static standing and from lying.
+  torso_gyro:
+    literals:
+    - variable: torso__gyro__x_std
+      state: high
+    rationale: Variable rotation about the trunk's long axis reflects pelvic and trunk
+      twisting in gait, running and basketball. It is nearly absent in static postures,
+      cycling and elevator rides.
+  torso_mag:
+    literals:
+    - variable: torso__mag__x_mean
+      state: high
+    rationale: The projection of Earth's magnetic field onto the trunk axis depends
+      on trunk inclination. It therefore separates upright postures from lying on
+      the back or on the side.
+  right_arm_acc:
+    literals:
+    - variable: right_arm__acc__x_mean
+      state: high
+    - variable: right_arm__acc__x_std
+      state: not_high
+    rationale: Gravity along the arm axis with little variability means the arm hangs
+      passively. This occurs when standing or riding the elevator, unlike arms held
+      forward on handles (cycling, cross trainer, rowing) or arms swinging during
+      running.
+  right_arm_gyro:
+    literals:
+    - variable: right_arm__gyro__z_std
+      state: high
+    rationale: Variable angular velocity about a transverse arm axis captures sagittal
+      arm swing and pulling. This is strong in running, rowing, cross-trainer use
+      and basketball.
+  right_arm_mag:
+    literals: []
+    rationale: Arm orientation is already captured by the gravity components of the
+      accelerometer, so the magnetometer adds mostly heading noise.
+  left_arm_acc:
+    literals:
+    - variable: left_arm__acc__x_std
+      state: high
+    rationale: High variability along the arm axis reflects vigorous arm motion and
+      impacts. These occur in running, jumping, rowing and basketball.
+  left_arm_gyro:
+    literals:
+    - variable: left_arm__gyro__z_std
+      state: high
+    rationale: Left arm sagittal swing intensity distinguishes energetic gait and
+      sports from passive or handle-fixed arm activities.
+  left_arm_mag:
+    literals: []
+    rationale: This group is redundant with the accelerometer-based orientation information
+      and is dominated by heading.
+  right_leg_acc:
+    literals:
+    - variable: right_leg__acc__x_mean
+      state: high
+    - variable: right_leg__acc__x_std
+      state: not_high
+    rationale: A vertical thigh with little acceleration variability means static
+      upright stance, as in standing or the still elevator. It is distinct from sitting,
+      cycling and lying, where the thigh is horizontal, and from locomotion.
+  right_leg_gyro:
+    literals:
+    - variable: right_leg__gyro__z_std
+      state: high
+    rationale: Thigh flexion-extension angular velocity variability measures cyclic
+      leg motion. It is highest in running, cycling, stepper and stairs, and near
+      zero in static postures.
+  right_leg_mag:
+    literals: []
+    rationale: Thigh inclination is better captured by the gravity component of the
+      accelerometer, and the magnetometer mostly adds heading variation.
+  left_leg_acc:
+    literals:
+    - variable: left_leg__acc__x_mean
+      state: high
+    - variable: left_leg__acc__x_std
+      state: high
+    rationale: A vertical thigh combined with strong impact variability marks weight-bearing
+      locomotion such as walking, running, jumping and basketball. It differs from
+      seated cyclic exercise like cycling and rowing.
+  left_leg_gyro:
+    literals:
+    - variable: left_leg__gyro__z_std
+      state: high
+    rationale: Left thigh swing intensity separates cyclic leg activities from static
+      ones and grades their vigor.
+  left_leg_mag:
+    literals: []
+    rationale: This group is redundant with the accelerometer orientation and mostly
+      reflects heading.
+formula:
+  torso_acc:
+    asserted:
+    - torso__acc__x_mean
+    - torso__acc__x_std
+    negated: []
+  torso_gyro:
+    asserted:
+    - torso__gyro__x_std
+    negated: []
+  torso_mag:
+    asserted:
+    - torso__mag__x_mean
+    negated: []
+  right_arm_acc:
+    asserted:
+    - right_arm__acc__x_mean
+    negated:
+    - right_arm__acc__x_std
+  right_arm_gyro:
+    asserted:
+    - right_arm__gyro__z_std
+    negated: []
+  left_arm_acc:
+    asserted:
+    - left_arm__acc__x_std
+    negated: []
+  left_arm_gyro:
+    asserted:
+    - left_arm__gyro__z_std
+    negated: []
+  right_leg_acc:
+    asserted:
+    - right_leg__acc__x_mean
+    negated:
+    - right_leg__acc__x_std
+  right_leg_gyro:
+    asserted:
+    - right_leg__gyro__z_std
+    negated: []
+  left_leg_acc:
+    asserted:
+    - left_leg__acc__x_mean
+    - left_leg__acc__x_std
+    negated: []
+  left_leg_gyro:
+    asserted:
+    - left_leg__gyro__z_std
+    negated: []

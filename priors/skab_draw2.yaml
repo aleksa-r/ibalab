@@ -1,0 +1,78 @@
+source: 'SKAB: Skoltech Anomaly Benchmark (Katser & Kozitsin, 2020)'
+kind: anomaly
+target: anomaly
+model: claude-opus-5-5
+target_text: null
+prompt_sha256: 93b7dfa86f835ebde01688de2a5e14d3bc815a9b7f46cda258f45debb90d7784
+groups:
+  vibration:
+  - vibration_1
+  - vibration_2
+  electrical:
+  - current
+  - voltage
+  thermal:
+  - temperature
+  - thermocouple
+  hydraulic:
+  - pressure
+  - flow_rate
+attempts:
+- id: msg_011ChzDCxJY4im9JuEiKh9bc
+  stop_reason: end_turn
+  usage:
+    input_tokens: 1824
+    output_tokens: 417
+  problems: []
+answer:
+  vibration:
+    literals:
+    - variable: vibration_1
+      state: high
+    - variable: vibration_2
+      state: high
+    rationale: SKAB faults such as rotor imbalance, shaft misalignment and cavitation
+      raise vibration RMS at both accelerometers together. Requiring both to be high
+      separates a mechanical fault state from a local spike on a single sensor.
+  electrical:
+    literals:
+    - variable: current
+      state: high
+    rationale: Extra mechanical load from imbalance or a partially closed valve shows
+      up as higher motor current. Supply voltage is largely set by the grid, so it
+      adds little information.
+  thermal:
+    literals:
+    - variable: temperature
+      state: high
+    rationale: Motor overheating from overload or friction is a typical consequence
+      of faults. Fluid temperature drifts slowly with operating conditions and is
+      less specific to a fault.
+  hydraulic:
+    literals:
+    - variable: pressure
+      state: high
+    - variable: flow_rate
+      state: not_high
+    rationale: Valve closures and blockages in SKAB raise outlet pressure while cutting
+      flow. This is a restricted-flow operating point that departs from the normal
+      pump curve.
+formula:
+  vibration:
+    asserted:
+    - vibration_1
+    - vibration_2
+    negated: []
+  electrical:
+    asserted:
+    - current
+    negated: []
+  thermal:
+    asserted:
+    - temperature
+    negated: []
+  hydraulic:
+    asserted:
+    - pressure
+    negated:
+    - flow_rate

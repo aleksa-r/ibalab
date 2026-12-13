@@ -1,0 +1,82 @@
+source: 'SKAB: Skoltech Anomaly Benchmark (Katser & Kozitsin, 2020)'
+kind: anomaly
+target: anomaly
+model: claude-opus-5-5
+target_text: null
+prompt_sha256: 93b7dfa86f835ebde01688de2a5e14d3bc815a9b7f46cda258f45debb90d7784
+groups:
+  vibration:
+  - vibration_1
+  - vibration_2
+  electrical:
+  - current
+  - voltage
+  thermal:
+  - temperature
+  - thermocouple
+  hydraulic:
+  - pressure
+  - flow_rate
+attempts:
+- id: msg_011ChzDC9Xgxv6wppn3PW7uV
+  stop_reason: end_turn
+  usage:
+    input_tokens: 1824
+    output_tokens: 445
+  problems: []
+answer:
+  vibration:
+    literals:
+    - variable: vibration_1
+      state: high
+    - variable: vibration_2
+      state: high
+    rationale: Faults in SKAB (rotor imbalance, cavitation, valve closures) raise
+      mechanical vibration across the whole pump-motor frame. Both accelerometers
+      reading high together marks a genuine mechanical disturbance rather than local
+      sensor noise.
+  electrical:
+    literals:
+    - variable: current
+      state: high
+    rationale: Imbalance, partial blockage or abnormal hydraulic load increases the
+      torque demand, which raises motor current. Voltage is supply-regulated and carries
+      little extra information.
+  thermal:
+    literals:
+    - variable: temperature
+      state: high
+    - variable: thermocouple
+      state: not_high
+    rationale: The motor heating above what the fluid temperature would explain points
+      to internal motor losses from overload or friction. This separates fault heating
+      from slow ambient or fluid warming.
+  hydraulic:
+    literals:
+    - variable: pressure
+      state: high
+    - variable: flow_rate
+      state: not_high
+    rationale: High outlet pressure with low flow is the signature of a closed or
+      partially closed valve or a downstream restriction. These are the main fault
+      types injected in SKAB.
+formula:
+  vibration:
+    asserted:
+    - vibration_1
+    - vibration_2
+    negated: []
+  electrical:
+    asserted:
+    - current
+    negated: []
+  thermal:
+    asserted:
+    - temperature
+    negated:
+    - thermocouple
+  hydraulic:
+    asserted:
+    - pressure
+    negated:
+    - flow_rate

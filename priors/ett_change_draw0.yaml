@@ -1,0 +1,88 @@
+source: ETTh1 electricity transformer (Zhou et al., AAAI 2021)
+kind: regression
+target: OT_change
+model: claude-opus-5-5
+target_text: null
+prompt_sha256: 85e04aa607b17dbd5cb0996b2c3c2dea3e8ae58d46073ebf6e92e745e2628f2b
+groups:
+  high_voltage_load:
+  - HUFL
+  - HULL
+  middle_voltage_load:
+  - MUFL
+  - MULL
+  low_voltage_load:
+  - LUFL
+  - LULL
+  oil_temperature:
+  - OT
+  calendar:
+  - hour_sin
+  - hour_cos
+  - season_sin
+  - season_cos
+attempts:
+- id: msg_011ChzDC8ipifkYRWVTZkssK
+  stop_reason: end_turn
+  usage:
+    input_tokens: 2180
+    output_tokens: 475
+  problems: []
+answer:
+  high_voltage_load:
+    literals:
+    - variable: HUFL
+      state: high
+    rationale: Useful (active) load drives copper losses (I²R), so high active load
+      heats the oil over the following hours. The reactive 'useless' load adds less
+      independent information.
+  middle_voltage_load:
+    literals:
+    - variable: MUFL
+      state: high
+    rationale: Middle-voltage active load tracks the transformer throughput. Its winding
+      losses push oil temperature upward with a lag of hours.
+  low_voltage_load:
+    literals:
+    - variable: LUFL
+      state: high
+    rationale: Low-voltage active load reflects the local consumption peak. Sustained
+      high load raises losses and therefore the future oil temperature.
+  oil_temperature:
+    literals:
+    - variable: OT
+      state: high
+    rationale: Oil temperature relaxes toward its load- and ambient-driven equilibrium.
+      When it is already high, there is more room to cool and less room to rise (mean
+      reversion).
+  calendar:
+    literals:
+    - variable: hour_sin
+      state: high
+    - variable: hour_cos
+      state: not_high
+    rationale: High sine with low cosine marks late morning to afternoon. In this
+      window, solar heating of the ambient air and the rising daytime load drive the
+      oil temperature up over the next 6 h, while night hours drive cooling.
+formula:
+  high_voltage_load:
+    asserted:
+    - HUFL
+    negated: []
+  middle_voltage_load:
+    asserted:
+    - MUFL
+    negated: []
+  low_voltage_load:
+    asserted:
+    - LUFL
+    negated: []
+  oil_temperature:
+    asserted:
+    - OT
+    negated: []
+  calendar:
+    asserted:
+    - hour_sin
+    negated:
+    - hour_cos

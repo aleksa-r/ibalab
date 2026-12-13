@@ -1,0 +1,78 @@
+source: Occupancy detection (Candanedo & Feldheim, Energy and Buildings 2016)
+kind: binary
+target: Occupancy
+model: claude-opus-5-5
+target_text: null
+prompt_sha256: 653ca5351adce26db7c5651e56ce14a233082a1bfca7150aa8ecf6d0b844e36c
+groups:
+  thermal:
+  - Temperature
+  - Humidity
+  - HumidityRatio
+  light:
+  - Light
+  air:
+  - CO2
+  calendar:
+  - hour_sin
+  - hour_cos
+  - weekday
+attempts:
+- id: msg_011ChzDC8iaJKFgDThRNDtfd
+  stop_reason: end_turn
+  usage:
+    input_tokens: 1802
+    output_tokens: 547
+  problems: []
+answer:
+  thermal:
+    literals:
+    - variable: Temperature
+      state: high
+    - variable: HumidityRatio
+      state: high
+    rationale: Occupants give off sensible heat and exhaled moisture, so the room
+      gets warmer and its absolute moisture content rises together. Requiring both
+      separates people-driven heating from outdoor temperature swings, which change
+      relative humidity without adding moisture.
+  light:
+    literals:
+    - variable: Light
+      state: high
+    rationale: In this office, electric lighting is switched on when people are present,
+      which pushes illuminance to high levels. This is the strongest documented occupancy
+      cue in the dataset.
+  air:
+    literals:
+    - variable: CO2
+      state: high
+    rationale: Human respiration accumulates CO2 above the ambient baseline while
+      the room is occupied.
+  calendar:
+    literals:
+    - variable: weekday
+      state: high
+    - variable: hour_cos
+      state: not_high
+    rationale: The office is used during daytime hours on working days. A low hour
+      cosine marks the midday part of the day, and combining it with a working day
+      identifies office hours better than either alone.
+formula:
+  thermal:
+    asserted:
+    - Temperature
+    - HumidityRatio
+    negated: []
+  light:
+    asserted:
+    - Light
+    negated: []
+  air:
+    asserted:
+    - CO2
+    negated: []
+  calendar:
+    asserted:
+    - weekday
+    negated:
+    - hour_cos

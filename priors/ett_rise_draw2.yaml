@@ -1,0 +1,90 @@
+source: ETTh1 electricity transformer (Zhou et al., AAAI 2021)
+kind: binary
+target: OT_change
+model: claude-opus-5-5
+target_text: a large rise of the oil temperature over the next 6 h (top fifth of past
+  rises)
+prompt_sha256: 753af30990477766bcb5f10b46325495cd2eaae344b0c4b7d027ef7ac41cc1df
+groups:
+  high_voltage_load:
+  - HUFL
+  - HULL
+  middle_voltage_load:
+  - MUFL
+  - MULL
+  low_voltage_load:
+  - LUFL
+  - LULL
+  oil_temperature:
+  - OT
+  calendar:
+  - hour_sin
+  - hour_cos
+  - season_sin
+  - season_cos
+attempts:
+- id: msg_011ChzDDcRESv7etf8Qqt4Xf
+  stop_reason: end_turn
+  usage:
+    input_tokens: 2193
+    output_tokens: 858
+  problems: []
+answer:
+  high_voltage_load:
+    literals:
+    - variable: HUFL
+      state: high
+    rationale: High useful load through the transformer increases copper (I²R) losses.
+      The extra heat drives the oil temperature upward over the following hours, given
+      the oil's thermal time constant.
+  middle_voltage_load:
+    literals:
+    - variable: MUFL
+      state: high
+    rationale: Middle-voltage useful load is the main share of the power flow on the
+      winding. When it is heavy, more heat is generated in the windings and passed
+      to the oil.
+  low_voltage_load:
+    literals:
+    - variable: LUFL
+      state: high
+    rationale: High low-voltage useful load marks the daytime consumption peak. Sustained
+      heat input during this peak precedes oil temperature rises.
+  oil_temperature:
+    literals:
+    - variable: OT
+      state: not_high
+    rationale: Oil that is currently cool has the most headroom relative to its equilibrium
+      temperature under load. Large rises therefore start from low states, as the
+      temperature reverts toward the equilibrium set by load and ambient conditions.
+  calendar:
+    literals:
+    - variable: hour_sin
+      state: high
+    - variable: hour_cos
+      state: not_high
+    rationale: Together these two literals pick out the morning (roughly 6–11 h).
+      The next 6 h then span rising solar and ambient temperature and the build-up
+      of daytime load, the typical window for large oil-temperature increases.
+formula:
+  high_voltage_load:
+    asserted:
+    - HUFL
+    negated: []
+  middle_voltage_load:
+    asserted:
+    - MUFL
+    negated: []
+  low_voltage_load:
+    asserted:
+    - LUFL
+    negated: []
+  oil_temperature:
+    asserted: []
+    negated:
+    - OT
+  calendar:
+    asserted:
+    - hour_sin
+    negated:
+    - hour_cos

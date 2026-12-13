@@ -1,0 +1,53 @@
+source: Crop recommendation dataset (Kaggle, A. Ingle), Hugging Face mirror
+kind: multiclass
+target: label
+model: claude-opus-5-5
+target_text: which of 22 crops suits the field
+prompt_sha256: cd07fae5c64efcd19475ace368ef05ef63337aa5d1339ba58821df13362613f7
+groups:
+  soil:
+  - N
+  - P
+  - K
+  - ph
+  climate:
+  - temperature
+  - humidity
+  - rainfall
+attempts:
+- id: msg_011ChzDCviHdTfh4ZKJEFwvf
+  stop_reason: end_turn
+  usage:
+    input_tokens: 1264
+    output_tokens: 598
+  problems: []
+answer:
+  soil:
+    literals:
+    - variable: P
+      state: high
+    - variable: K
+      state: high
+    rationale: Soil that is rich in both phosphorus and potassium is typical of heavily
+      fertilized fruit-orchard soils such as those for apple and grapes. Together
+      the two nutrients mark these crops more sharply than either nutrient alone.
+  climate:
+    literals:
+    - variable: humidity
+      state: high
+    - variable: rainfall
+      state: high
+    rationale: A humid, high-rainfall regime is the wet tropical or paddy state that
+      suits rice, jute, coconut and papaya. It contrasts with the dry-season pulses
+      such as chickpea and kidney beans, which grow at low humidity.
+formula:
+  soil:
+    asserted:
+    - P
+    - K
+    negated: []
+  climate:
+    asserted:
+    - humidity
+    - rainfall
+    negated: []

@@ -1,0 +1,102 @@
+source: Jena Climate, Max Planck Institute for Biogeochemistry, 2009-2016
+kind: regression
+target: T_change
+model: claude-opus-5-5
+target_text: null
+prompt_sha256: 3a9670b5366cb1146d48a8ea3a2655d07c2494f4216c470e389c57de092aee12
+groups:
+  pressure:
+  - pressure
+  - air_density
+  temperature:
+  - T
+  - T_potential
+  - dew_point
+  humidity:
+  - rel_humidity
+  - vp_max
+  - vp_actual
+  - vp_deficit
+  - specific_humidity
+  - h2o_conc
+  wind:
+  - wind_speed
+  - wind_gust
+  - wind_x
+  - wind_y
+  calendar:
+  - hour_sin
+  - hour_cos
+  - season_sin
+  - season_cos
+attempts:
+- id: msg_011ChzDCDc1mt4RadJ1fLEQF
+  stop_reason: end_turn
+  usage:
+    input_tokens: 2306
+    output_tokens: 1159
+  problems: []
+answer:
+  pressure:
+    literals:
+    - variable: pressure
+      state: high
+    rationale: High pressure marks anticyclonic, mostly clear-sky weather. Under those
+      skies radiative heating and cooling are strongest, so the size of the 6-h temperature
+      swing is largest.
+  temperature:
+    literals:
+    - variable: T
+      state: high
+    - variable: dew_point
+      state: not_high
+    rationale: Warm air with a low dew point means a large dew-point depression, typical
+      of a dry afternoon peak. Such a state is usually followed by strong evening
+      radiative cooling, i.e. temperature falling back toward its mean.
+  humidity:
+    literals:
+    - variable: vp_deficit
+      state: high
+    rationale: A high vapour pressure deficit occurs in dry afternoons near the daily
+      temperature maximum. That timing precedes cooling, whereas a low deficit (humid
+      night or early morning) tends to precede warming.
+  wind:
+    literals:
+    - variable: wind_speed
+      state: not_high
+    rationale: Calm conditions allow a stable nocturnal boundary layer and strong
+      surface heating by day, which amplifies the diurnal temperature change. Wind
+      mixes the air and damps it.
+  calendar:
+    literals:
+    - variable: hour_sin
+      state: high
+    - variable: season_cos
+      state: not_high
+    rationale: Assuming hour_sin peaks around 06:00, this marks the morning, when
+      the next 6 h bring the strongest warming. Assuming season_cos is lowest in midsummer,
+      'not high' marks the warm half of the year, when solar forcing and the diurnal
+      amplitude are largest.
+formula:
+  pressure:
+    asserted:
+    - pressure
+    negated: []
+  temperature:
+    asserted:
+    - T
+    negated:
+    - dew_point
+  humidity:
+    asserted:
+    - vp_deficit
+    negated: []
+  wind:
+    asserted: []
+    negated:
+    - wind_speed
+  calendar:
+    asserted:
+    - hour_sin
+    negated:
+    - season_cos

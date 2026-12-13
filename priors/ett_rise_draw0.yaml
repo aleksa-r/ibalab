@@ -1,0 +1,91 @@
+source: ETTh1 electricity transformer (Zhou et al., AAAI 2021)
+kind: binary
+target: OT_change
+model: claude-opus-5-5
+target_text: a large rise of the oil temperature over the next 6 h (top fifth of past
+  rises)
+prompt_sha256: 753af30990477766bcb5f10b46325495cd2eaae344b0c4b7d027ef7ac41cc1df
+groups:
+  high_voltage_load:
+  - HUFL
+  - HULL
+  middle_voltage_load:
+  - MUFL
+  - MULL
+  low_voltage_load:
+  - LUFL
+  - LULL
+  oil_temperature:
+  - OT
+  calendar:
+  - hour_sin
+  - hour_cos
+  - season_sin
+  - season_cos
+attempts:
+- id: msg_011ChzDC8r1o8ScvV1VFz5Wz
+  stop_reason: end_turn
+  usage:
+    input_tokens: 2193
+    output_tokens: 900
+  problems: []
+answer:
+  high_voltage_load:
+    literals:
+    - variable: HUFL
+      state: high
+    rationale: Copper losses scale with the square of the current, so a high useful
+      (active) load on the HV side injects heat. The oil temperature lags this heat
+      input by hours, so it should rise over the next 6 h.
+  middle_voltage_load:
+    literals:
+    - variable: MUFL
+      state: high
+    rationale: High active load drawn through the middle-voltage winding adds winding
+      losses. These heat the oil with a thermal lag of hours.
+  low_voltage_load:
+    literals:
+    - variable: LUFL
+      state: high
+    rationale: The low-voltage useful load tracks the daily consumption cycle. A high
+      value signals a loading period whose losses have not yet fully shown up in the
+      oil temperature.
+  oil_temperature:
+    literals:
+    - variable: OT
+      state: not_high
+    rationale: Oil temperature mean-reverts toward its load- and ambient-driven equilibrium.
+      A currently cool oil has the most headroom for a large rise, while hot oil tends
+      to plateau or cool.
+  calendar:
+    literals:
+    - variable: hour_sin
+      state: high
+    - variable: season_cos
+      state: not_high
+    rationale: Mornings (hour_sin high) precede the daytime rise in ambient temperature,
+      solar heating and load. Mid-year (season_cos low) gives the largest diurnal
+      swing, so summer mornings should mark the strongest upcoming oil-temperature
+      rises.
+formula:
+  high_voltage_load:
+    asserted:
+    - HUFL
+    negated: []
+  middle_voltage_load:
+    asserted:
+    - MUFL
+    negated: []
+  low_voltage_load:
+    asserted:
+    - LUFL
+    negated: []
+  oil_temperature:
+    asserted: []
+    negated:
+    - OT
+  calendar:
+    asserted:
+    - hour_sin
+    negated:
+    - season_cos

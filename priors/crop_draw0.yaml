@@ -1,0 +1,58 @@
+source: Crop recommendation dataset (Kaggle, A. Ingle), Hugging Face mirror
+kind: multiclass
+target: label
+model: claude-opus-5-5
+target_text: which of 22 crops suits the field
+prompt_sha256: cd07fae5c64efcd19475ace368ef05ef63337aa5d1339ba58821df13362613f7
+groups:
+  soil:
+  - N
+  - P
+  - K
+  - ph
+  climate:
+  - temperature
+  - humidity
+  - rainfall
+attempts:
+- id: msg_011ChzDC8qGdPmRPWMadTByB
+  stop_reason: end_turn
+  usage:
+    input_tokens: 1264
+    output_tokens: 955
+  problems: []
+answer:
+  soil:
+    literals:
+    - variable: N
+      state: not_high
+    - variable: P
+      state: high
+    rationale: Pulses such as chickpea, lentil, blackgram, kidney beans and pigeonpea
+      fix their own nitrogen, so they are grown with little N fertilizer but substantial
+      phosphorus for nodulation. Apple and grapes also show low N with very high P.
+      Together, low N and high P separate these crops from N-hungry crops (cotton,
+      banana, coffee, rice, melons) and from low-input fruits that have both low N
+      and low P.
+  climate:
+    literals:
+    - variable: humidity
+      state: high
+    - variable: rainfall
+      state: high
+    rationale: A humid, high-rainfall monsoon or tropical state marks water-loving
+      crops such as rice, jute, coconut, papaya and coffee. It contrasts with the
+      dry-humidity crops (chickpea, kidney beans) and with fruits that are humid but
+      irrigated with low rainfall (muskmelon, watermelon, orange), so the conjunction
+      carries more information than either variable alone.
+formula:
+  soil:
+    asserted:
+    - P
+    negated:
+    - N
+  climate:
+    asserted:
+    - humidity
+    - rainfall
+    negated: []

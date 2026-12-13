@@ -1,0 +1,89 @@
+source: SKIPP'D test days (Nie et al., Solar Energy 2023) with sky-image embeddings
+  from skycast
+kind: regression
+target: pv_target
+model: claude-opus-5-5
+target_text: null
+prompt_sha256: 8c5e09ed30fcd5d6765a7905f654fec3b059fe395a807e6357eaeb9fc393c959
+groups:
+  power_history:
+  - k_lag10
+  - k_lag5
+  - k_lag0
+  - k_trend
+  - pv_now
+  clear_sky:
+  - pv_clear_now
+  - pv_clear_target
+  sun:
+  - cos_zenith
+  - sin_azimuth
+  - cos_azimuth
+  weather_forecast:
+  - gfs_dswrf
+  - gfs_cloud_cover
+  - gfs_precipitable_water
+  - gfs_humidity
+  - gfs_temperature
+  - gfs_precipitation
+  - gfs_wind_u
+  - gfs_wind_v
+attempts:
+- id: msg_011ChzDCXmQbkSCpp1uQ3Kdj
+  stop_reason: end_turn
+  usage:
+    input_tokens: 2185
+    output_tokens: 436
+  problems: []
+answer:
+  power_history:
+    literals:
+    - variable: pv_now
+      state: high
+    - variable: k_lag0
+      state: high
+    rationale: Persistence is the strongest short-term predictor. High current power
+      combined with a high clear-sky index marks a sunny, clear period that tends
+      to persist 15 minutes ahead. The clear-sky index term separates true clear sky
+      from high power caused only by sun geometry.
+  clear_sky:
+    literals:
+    - variable: pv_clear_target
+      state: high
+    rationale: Clear-sky power at the target time sets the physical upper envelope
+      of PV output 15 minutes ahead. This makes it the dominant geometric scaling
+      factor.
+  sun:
+    literals:
+    - variable: cos_zenith
+      state: high
+    rationale: A high sun means short air mass and strong irradiance on the panels,
+      so sun height governs achievable power. Azimuth adds little beyond this.
+  weather_forecast:
+    literals:
+    - variable: gfs_dswrf
+      state: high
+    - variable: gfs_cloud_cover
+      state: not_high
+    rationale: High forecast downward shortwave radiation together with low forecast
+      cloud cover describes a clear-sky regime. In that regime, high output is likely
+      to be sustained.
+formula:
+  power_history:
+    asserted:
+    - pv_now
+    - k_lag0
+    negated: []
+  clear_sky:
+    asserted:
+    - pv_clear_target
+    negated: []
+  sun:
+    asserted:
+    - cos_zenith
+    negated: []
+  weather_forecast:
+    asserted:
+    - gfs_dswrf
+    negated:
+    - gfs_cloud_cover

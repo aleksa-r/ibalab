@@ -50,6 +50,32 @@ sentences. Use only the variable names listed for each group. You are not shown 
 
 
 def _schema(groups: dict[str, list[str]], max_literals: int) -> dict[str, Any]:
+    """JSON schema of the answer. Variable names are constrained to each group's list when the lists are
+    short; with many variables the constraint grammar becomes too large and ``validate`` checks names instead."""
+    strict = sum(len(c) for c in groups.values()) <= 60
+    literal = {
+        "type": "object",
+        "properties": {"variable": {"type": "string"}, "state": {"type": "string", "enum": ["high", "not_high"]}},
+        "required": ["variable", "state"],
+        "additionalProperties": False,
+    }
+    if not strict:  # compact form: a list of {group, literals, rationale}, turned into the dict form by _unflatten
+        item = {
+            "type": "object",
+            "properties": {
+                "group": {"type": "string", "enum": list(groups)},
+                "literals": {"type": "array", "items": literal},
+                "rationale": {"type": "string"},
+            },
+            "required": ["group", "literals", "rationale"],
+            "additionalProperties": False,
+        }
+        return {
+            "type": "object",
+            "properties": {"formulas": {"type": "array", "items": item}},
+            "required": ["formulas"],
+            "additionalProperties": False,
+        }
     group_props = {}
     for g, cols in groups.items():
         group_props[g] = {
@@ -57,7 +83,6 @@ def _schema(groups: dict[str, list[str]], max_literals: int) -> dict[str, Any]:
             "properties": {
                 "literals": {
                     "type": "array",
-                    "maxItems": max_literals,
                     "items": {
                         "type": "object",
                         "properties": {
@@ -96,6 +121,15 @@ def build_prompt(
         lines += [f"    {c}: {frame.descriptions.get(c, c)}" for c in cols]
     lines.append("\nAnswer with one formula per group, following the manual.")
     return system, "\n".join(lines)
+
+
+def _unflatten(answer: dict[str, Any], groups: dict[str, list[str]]) -> dict[str, Any]:
+    if "formulas" not in answer:
+        return answer
+    out = {g: {"literals": [], "rationale": ""} for g in groups}
+    for f in answer["formulas"]:
+        out[f["group"]] = {"literals": f["literals"], "rationale": f["rationale"]}
+    return out
 
 
 def validate(answer: dict[str, Any], groups: dict[str, list[str]], max_literals: int) -> list[str]:
@@ -178,7 +212,7 @@ def elicit(
             "usage": {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens},
         }
         if resp.stop_reason == "end_turn":
-            answer = json.loads(next(b.text for b in resp.content if b.type == "text"))
+            answer = _unflatten(json.loads(next(b.text for b in resp.content if b.type == "text")), groups)
             att["problems"] = validate(answer, groups, max_literals)
             record["attempts"].append(att)
             if not att["problems"]:

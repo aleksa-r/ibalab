@@ -1,0 +1,15 @@
+name: E7_llm_prior
+question: >
+  Can a language model that sees only the variable descriptions (no data) propose a useful starting formula?
+  Three independent draws per task (priors/), compared with the formula chosen from training correlations,
+  with and without a search from each start.
+datasets: standard
+base: {iba: {search: none}}
+variants:
+  correlation: {iba.init: correlation}
+  llm_draw0: {iba.init: llm, iba.llm_formula_file: "priors/{id}_draw0.yaml"}
+  llm_draw1: {iba.init: llm, iba.llm_formula_file: "priors/{id}_draw1.yaml"}
+  llm_draw2: {iba.init: llm, iba.llm_formula_file: "priors/{id}_draw2.yaml"}
+  correlation_abc: {iba.init: correlation, iba.search: abc}
+  llm_draw0_abc: {iba.init: llm, iba.llm_formula_file: "priors/{id}_draw0.yaml", iba.search: abc}
+reference: correlation

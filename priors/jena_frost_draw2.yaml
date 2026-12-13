@@ -1,0 +1,102 @@
+source: Jena Climate, Max Planck Institute for Biogeochemistry, 2009-2016
+kind: binary
+target: frost_next_24h
+model: claude-opus-5-5
+target_text: null
+prompt_sha256: cca49a2c97b3bc281783163d9b196ff44cf6c14a25e53332c4ac001cb9249fce
+groups:
+  pressure:
+  - pressure
+  - air_density
+  temperature:
+  - T
+  - T_potential
+  - dew_point
+  humidity:
+  - rel_humidity
+  - vp_max
+  - vp_actual
+  - vp_deficit
+  - specific_humidity
+  - h2o_conc
+  wind:
+  - wind_speed
+  - wind_gust
+  - wind_x
+  - wind_y
+  calendar:
+  - hour_sin
+  - hour_cos
+  - season_sin
+  - season_cos
+attempts:
+- id: msg_011ChzDDmKmSRQLh2ZE9RqdG
+  stop_reason: end_turn
+  usage:
+    input_tokens: 2312
+    output_tokens: 1073
+  problems: []
+answer:
+  pressure:
+    literals:
+    - variable: pressure
+      state: high
+    - variable: air_density
+      state: high
+    rationale: High pressure with dense air marks a cold anticyclone. Its clear skies
+      and subsidence favour strong nocturnal radiative cooling and frost.
+  temperature:
+    literals:
+    - variable: T
+      state: not_high
+    - variable: dew_point
+      state: not_high
+    rationale: Air that is already cold and also has a low dew point has little latent-heat
+      buffering, so the temperature can drop below 0 °C overnight.
+  humidity:
+    literals:
+    - variable: vp_actual
+      state: not_high
+    rationale: Low absolute water vapour means a weak atmospheric greenhouse effect,
+      which allows strong longwave cooling. It is also characteristic of cold continental
+      air masses.
+  wind:
+    literals:
+    - variable: wind_speed
+      state: not_high
+    - variable: wind_x
+      state: not_high
+    rationale: Calm conditions let a surface inversion form and radiative frost develop.
+      Flow towards the west (easterly wind) advects cold continental air into central
+      Germany in the cold season.
+  calendar:
+    literals:
+    - variable: season_cos
+      state: high
+    rationale: This assumes season_cos peaks around the turn of the year. Frost at
+      Jena is overwhelmingly a winter phenomenon, and the 24 h horizon makes time
+      of day less informative than season.
+formula:
+  pressure:
+    asserted:
+    - pressure
+    - air_density
+    negated: []
+  temperature:
+    asserted: []
+    negated:
+    - T
+    - dew_point
+  humidity:
+    asserted: []
+    negated:
+    - vp_actual
+  wind:
+    asserted: []
+    negated:
+    - wind_speed
+    - wind_x
+  calendar:
+    asserted:
+    - season_cos
+    negated: []

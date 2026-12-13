@@ -1,0 +1,88 @@
+source: SKIPP'D test days (Nie et al., Solar Energy 2023) with sky-image embeddings
+  from skycast
+kind: regression
+target: pv_target
+model: claude-opus-5-5
+target_text: null
+prompt_sha256: 8c5e09ed30fcd5d6765a7905f654fec3b059fe395a807e6357eaeb9fc393c959
+groups:
+  power_history:
+  - k_lag10
+  - k_lag5
+  - k_lag0
+  - k_trend
+  - pv_now
+  clear_sky:
+  - pv_clear_now
+  - pv_clear_target
+  sun:
+  - cos_zenith
+  - sin_azimuth
+  - cos_azimuth
+  weather_forecast:
+  - gfs_dswrf
+  - gfs_cloud_cover
+  - gfs_precipitable_water
+  - gfs_humidity
+  - gfs_temperature
+  - gfs_precipitation
+  - gfs_wind_u
+  - gfs_wind_v
+attempts:
+- id: msg_011ChzDC8qXEfaq5NrGNRKVM
+  stop_reason: end_turn
+  usage:
+    input_tokens: 2185
+    output_tokens: 412
+  problems: []
+answer:
+  power_history:
+    literals:
+    - variable: pv_now
+      state: high
+    - variable: k_lag0
+      state: high
+    rationale: Persistence is the strongest short-term predictor. High current power
+      together with a high clear-sky index marks a clear, sunny state that tends to
+      persist over 15 min. This separates it from high power caused by cloud-edge
+      enhancement or from geometry alone.
+  clear_sky:
+    literals:
+    - variable: pv_clear_target
+      state: high
+    rationale: The clear-sky power at the target time sets the upper envelope of achievable
+      output, accounting for sun geometry 15 min ahead.
+  sun:
+    literals:
+    - variable: cos_zenith
+      state: high
+    rationale: Sun elevation controls incident irradiance and air mass. A high sun
+      means high potential output.
+  weather_forecast:
+    literals:
+    - variable: gfs_dswrf
+      state: high
+    - variable: gfs_cloud_cover
+      state: not_high
+    rationale: Forecast high downward shortwave radiation combined with low cloud
+      cover identifies a forecast clear-sky regime. In that regime, irradiance is
+      reliably high and variability is low.
+formula:
+  power_history:
+    asserted:
+    - pv_now
+    - k_lag0
+    negated: []
+  clear_sky:
+    asserted:
+    - pv_clear_target
+    negated: []
+  sun:
+    asserted:
+    - cos_zenith
+    negated: []
+  weather_forecast:
+    asserted:
+    - gfs_dswrf
+    negated:
+    - gfs_cloud_cover

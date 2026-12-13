@@ -16,6 +16,7 @@ Spec::
       correlation: {iba.init: correlation}
       random: {iba.init: random}
     seeds: {random: [0, 1, 2, 3, 4]}    # variants repeated with iba.seed = s
+    # "{id}" in a string option is replaced by the dataset id, e.g. iba.llm_formula_file: priors/{id}_draw0.yaml
     reference: correlation              # paired comparisons are against this variant
 """
 
@@ -77,6 +78,7 @@ def expand(spec: dict) -> list[tuple[str, StudyConfig]]:
             if ov is None:  # a dataset can switch a variant off with `variant: null`
                 continue
             for seed in spec.get("seeds", {}).get(vname, [None]):
+                ov = {k: v.replace("{id}", ds_id) if isinstance(v, str) else v for k, v in ov.items()}
                 d = _dotted(_merge(spec.get("base", {}), ds), ov)
                 d.setdefault("evaluation", {})["stage"] = stage
                 if seed is not None:
