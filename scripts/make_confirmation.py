@@ -22,7 +22,7 @@ HIGHER = {"pr_auc"}
 def main(csv: str) -> None:
     e10 = yaml.safe_load((ROOT / "experiments" / "E10_search.yaml").read_text())
     res = pd.read_csv(csv)
-    res["family"] = res["variant"].map(lambda v: re.sub(r"_s\d+$", "", v))
+    res["family"] = res["variant"]  # the report already splits a trailing _s<seed> into the seed column
     datasets, chosen = [], {}
     for ds in e10["datasets"]:
         g = res[res.dataset == ds["id"]]
@@ -33,9 +33,12 @@ def main(csv: str) -> None:
         variants = {}
         for label, family in picks.items():
             members = sorted(v for v in ds["variants"] if re.sub(r"_s\d+$", "", v) == family)
-            for v in members:
-                seed = re.search(r"_s(\d+)$", v)
-                variants[f"{label}" + (f"_s{seed.group(1)}" if seed else "")] = ds["variants"][v]
+            ov = ds["variants"][members[0]]
+            if ov.get("iba.search", "none") != "none":  # a search set-up is confirmed with three seeds
+                for seed in (0, 1, 2):
+                    variants[f"{label}_s{seed}"] = {**ov, "iba.seed": seed}
+            else:
+                variants[label] = ov
         default_tf = {
             "ett_change": ["raw", "diff"],
             "ett_rise": ["raw", "diff"],
