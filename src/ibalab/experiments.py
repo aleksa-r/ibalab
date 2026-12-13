@@ -18,6 +18,9 @@ Spec::
     seeds: {random: [0, 1, 2, 3, 4]}    # variants repeated with iba.seed = s
     # "{id}" in a string option is replaced by the dataset id, e.g. iba.llm_formula_file: priors/{id}_draw0.yaml
     reference: correlation              # paired comparisons are against this variant
+    grid:                               # optional: every combination of named option bundles becomes a variant
+      scaler: {rank: {iba.scaler: rank}, minmax: {iba.scaler: minmax}}
+      lit: {L2: {iba.max_literals: 2}, sqrt: {iba.max_literals: sqrt}}
 """
 
 from __future__ import annotations
@@ -61,6 +64,22 @@ def _dotted(d: dict, overrides: dict) -> dict:
     return out
 
 
+def _grid_variants(grid: dict) -> dict:
+    """Cartesian product of named option bundles: ``{axis: {name: {dotted: value}}}`` -> variants named
+    ``name1.name2...`` in axis order. An axis set to null by a dataset is left out."""
+    import itertools
+
+    axes = [(k, v) for k, v in grid.items() if v]
+    out = {}
+    for combo in itertools.product(*[list(v.items()) for _, v in axes]):
+        name = ".".join(n for n, _ in combo)
+        ov: dict = {}
+        for _, o in combo:
+            ov.update(o or {})
+        out[name] = ov
+    return out
+
+
 def expand(spec: dict) -> list[tuple[str, StudyConfig]]:
     """(study id, config) for every dataset x variant x seed in the spec."""
     out = []
@@ -73,7 +92,8 @@ def expand(spec: dict) -> list[tuple[str, StudyConfig]]:
     for ds in datasets:
         ds = dict(ds)
         ds_id = ds.pop("id")
-        variants = _merge(spec.get("variants", {}), ds.pop("variants", {}))
+        grid = _merge(spec.get("grid", {}), ds.pop("grid", {}))
+        variants = _merge(_grid_variants(grid), _merge(spec.get("variants", {}), ds.pop("variants", {})))
         for vname, ov in variants.items():
             if ov is None:  # a dataset can switch a variant off with `variant: null`
                 continue

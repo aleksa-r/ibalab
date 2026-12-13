@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .formula import PredicateSpace, Solution, n_literals, random_solution
+from .formula import PredicateSpace, Solution, limit, n_literals, random_solution
 
 
 def key(sol: Solution):
@@ -31,7 +31,7 @@ def neighbour(space: PredicateSpace, sol: Solution, rng: np.random.Generator, ma
     lits = set(cur)
     used = {j for j, _ in lits}
     moves = ["flip", "off"]
-    if len(lits) < min(max_literals, size):
+    if len(lits) < min(limit(max_literals, g), size):
         moves.append("add")
     if len(lits) > 1:
         moves.append("drop")
@@ -42,16 +42,16 @@ def neighbour(space: PredicateSpace, sol: Solution, rng: np.random.Generator, ma
         out[g] = None
         return tuple(out)
     if move == "flip":
-        j, pos = list(lits)[int(rng.integers(len(lits)))]
+        j, pos = sorted(lits)[int(rng.integers(len(lits)))]
         lits.remove((j, pos))
         lits.add((j, not pos))
     elif move == "add":
         free = [j for j in range(size) if j not in used]
         lits.add((int(rng.choice(free)), bool(rng.random() < 0.5)))
     elif move == "drop":
-        lits.remove(list(lits)[int(rng.integers(len(lits)))])
+        lits.remove(sorted(lits)[int(rng.integers(len(lits)))])
     elif move == "swap":
-        j, pos = list(lits)[int(rng.integers(len(lits)))]
+        j, pos = sorted(lits)[int(rng.integers(len(lits)))]
         free = [k for k in range(size) if k not in used]
         lits.remove((j, pos))
         lits.add((int(rng.choice(free)), pos))

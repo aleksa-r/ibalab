@@ -22,7 +22,7 @@ from .embeddings import EmbeddingPredicates
 from .estimators import Estimator, quick_loss
 from .evaluation import PRIMARY, holdout_mask, inner_folds, metrics, pointwise_loss, splits
 from .features import build_design
-from .formula import PredicateSpace, correlation_init, empty_solution, n_literals, random_solution
+from .formula import PredicateSpace, correlation_init, empty_solution, literal_limits, n_literals, random_solution
 from .grouping import auto_groups
 from .search import Fitness, abc, random_search
 
@@ -164,16 +164,26 @@ def build_space(prep: Prepared, groups, X_full: np.ndarray, train, y_train, task
     return PredicateSpace(P, names, gnames, members)
 
 
+def group_limits(prep: Prepared, space: PredicateSpace):
+    """``iba.max_literals`` as a number, or per-group limits from a rule on each group's distinct variables."""
+    rule = prep.cfg.iba.max_literals
+    if not isinstance(rule, str):
+        return int(rule)
+    sizes = [len({prep.origin.get(space.names[i], space.names[i]) for i in m}) for m in space.members]
+    return literal_limits(rule, sizes)
+
+
 def choose_formula(
     prep: Prepared, space: PredicateSpace, train: np.ndarray, y_train: np.ndarray, task: str, blocks_train
 ) -> tuple[tuple, dict]:
     cfg = prep.cfg.iba
     tr_space = PredicateSpace(space.P[train], space.names, space.groups, space.members)
     rng = np.random.default_rng(cfg.seed)
+    max_lit = group_limits(prep, space)
     if cfg.init == "correlation":
-        start = correlation_init(tr_space, y_train, task, cfg.max_literals, cfg.tnorm)
+        start = correlation_init(tr_space, y_train, task, max_lit, cfg.tnorm)
     elif cfg.init == "random":
-        start = random_solution(tr_space, rng, cfg.max_literals)
+        start = random_solution(tr_space, rng, max_lit)
     elif cfg.init == "empty":
         start = empty_solution(tr_space)
     elif cfg.init in ("manual", "llm"):
@@ -204,12 +214,12 @@ def choose_formula(
             start,
             cfg.budget,
             rng,
-            cfg.max_literals,
+            max_lit,
             cfg.colony,
             start_mode="spread" if cfg.init == "random" else "anchored",
         )
     else:
-        best = random_search(fit, start, cfg.budget, rng, cfg.max_literals)
+        best = random_search(fit, start, cfg.budget, rng, max_lit)
     info.update(
         evaluations=fit.n_evals,
         start_fitness=fit(start),

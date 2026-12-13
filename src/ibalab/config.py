@@ -26,6 +26,7 @@ EMBEDDING_MODES = ("prototype", "probe", "pca", "raw", "exclude")
 INITS = ("correlation", "random", "empty", "manual", "llm")
 SEARCHES = ("none", "abc", "random")
 ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest")
+LITERAL_RULES = ("sqrt", "log2")
 REPRESENTATIONS = ("iba", "raw", "pca", "group_pca", "lasso")
 
 
@@ -78,7 +79,7 @@ class IBAConfig:
     representation: str = "iba"  # iba | raw | pca | group_pca | lasso (benchmarks)
     scaler: str = "rank"
     tnorm: str = "product"
-    max_literals: int = 2
+    max_literals: int | str = 2  # literals per formula: a number, or "sqrt" / "log2" of each group's size
     init: str = "correlation"
     manual_formula: dict[str, dict[str, list[str]]] = field(default_factory=dict)
     llm_formula_file: str | None = None
@@ -137,8 +138,9 @@ class StudyConfig:
         for t in self.transforms.default + [t for v in self.transforms.per_group.values() for t in v]:
             if t not in TRANSFORMS:
                 raise ValueError(f"unknown transformation {t!r}; choose from {TRANSFORMS}")
-        if self.iba.max_literals < 1:
-            raise ValueError("iba.max_literals must be at least 1")
+        ml = self.iba.max_literals
+        if isinstance(ml, str) and ml not in LITERAL_RULES or not isinstance(ml, str) and int(ml) < 1:
+            raise ValueError(f"iba.max_literals must be a whole number >= 1 or one of {LITERAL_RULES}")
         return self
 
     def to_dict(self) -> dict[str, Any]:

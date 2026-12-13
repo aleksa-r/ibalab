@@ -84,6 +84,31 @@ class PredicateSpace:
         return tuple(sol)
 
 
+def limit(max_literals, g: int) -> int:
+    """Literal limit of group ``g``: one number for all groups, or one number per group."""
+    return int(max_literals) if isinstance(max_literals, (int, np.integer)) else int(max_literals[g])
+
+
+def literal_limits(rule, sizes: list[int], cap: int = 6) -> tuple[int, ...]:
+    """Per-group literal limits from a rule and each group's number of distinct variables.
+
+    ``sqrt``: ceil(sqrt(n)), ``log2``: 1 + floor(log2(n)); both at least 1 and at most ``cap`` (and n).
+    A number gives the same limit to every group."""
+    import math
+
+    out = []
+    for n in sizes:
+        n = max(int(n), 1)
+        if rule == "sqrt":
+            k = math.ceil(math.sqrt(n))
+        elif rule == "log2":
+            k = 1 + int(math.floor(math.log2(n)))
+        else:
+            k = int(rule)
+        out.append(max(1, min(k, cap, n)) if isinstance(rule, str) else max(1, k))
+    return tuple(out)
+
+
 def n_literals(sol: Solution) -> int:
     return sum(len(s) for s in sol if s is not None)
 
@@ -129,7 +154,7 @@ def correlation_init(
         if best_lits is None:
             sol.append(None)
             continue
-        while len(best_lits) < max_literals:
+        while len(best_lits) < limit(max_literals, g):
             used = {j for j, _ in best_lits}
             cand = None
             for j in range(len(idx)):
@@ -152,11 +177,11 @@ def random_solution(
     space: PredicateSpace, rng: np.random.Generator, max_literals: int = 2, p_on: float = 0.8
 ) -> Solution:
     sol: list[GroupSol] = []
-    for idx in space.members:
+    for g, idx in enumerate(space.members):
         if rng.random() > p_on:
             sol.append(None)
             continue
-        k = int(rng.integers(1, min(max_literals, len(idx)) + 1))
+        k = int(rng.integers(1, min(limit(max_literals, g), len(idx)) + 1))
         js = rng.choice(len(idx), size=k, replace=False)
         sol.append(frozenset((int(j), bool(rng.random() < 0.5)) for j in js))
     return tuple(sol)

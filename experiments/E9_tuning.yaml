@@ -1,0 +1,55 @@
+name: E9_tuning
+question: >
+  Round 2, stage A: which IBA set-up is best for each task when the design choices are tuned jointly rather than
+  one at a time? Every combination of predicate scaling, grouping, transformations, literal limit (fixed 2 or 3,
+  or growing with the group's size) and the model on top, without formula search, on the development splits only.
+  The best few per task go on to stage B (E10: formula search, several seeds).
+datasets:
+  - id: ett_change
+    data: {source: ett}
+    task: {kind: regression}
+    grid: {tf: {raw: {transforms.default: [raw]}, raw_diff: {transforms.default: [raw, diff]}, raw_diff_z: {transforms.default: [raw, diff, zscore]}}}
+  - id: ett_rise
+    data: {source: ett}
+    task: {kind: binary, threshold_quantile: 0.8}
+    grid: {tf: {raw: {transforms.default: [raw]}, raw_diff: {transforms.default: [raw, diff]}, raw_diff_z: {transforms.default: [raw, diff, zscore]}}}
+  - id: jena_change
+    data: {source: jena}
+    task: {kind: regression}
+    grid: {tf: {raw: {transforms.default: [raw]}, raw_diff: {transforms.default: [raw, diff]}, raw_diff_z: {transforms.default: [raw, diff, zscore]}}}
+  - id: jena_frost
+    data: {source: jena}
+    task: {kind: binary}
+    grid: {tf: {raw: {transforms.default: [raw]}, raw_diff: {transforms.default: [raw, diff]}, raw_diff_z: {transforms.default: [raw, diff, zscore]}}}
+  - id: skab
+    data: {source: skab}
+    task: {kind: anomaly}
+    grid: {tf: {raw: {transforms.default: [raw]}, raw_std: {transforms.default: [raw, rolling_std]}, raw_std_diff: {transforms.default: [raw, rolling_std, diff]}}}
+  - id: occupancy
+    data: {source: occupancy}
+    task: {kind: binary}
+    grid: {tf: {raw: {transforms.default: [raw]}, raw_diff: {transforms.default: [raw, diff]}, raw_mean: {transforms.default: [raw, rolling_mean]}}}
+  - id: crop
+    data: {source: crop}
+    task: {kind: multiclass}
+    iba: {per_class: true}
+    grid: {tf: {raw: {transforms.default: [raw]}, raw_log: {transforms.default: [raw, log]}}}
+  - id: skippd
+    data: {source: skippd}
+    task: {kind: regression}
+    grid: {emb: {proto: {embeddings.mode: prototype}, pca: {embeddings.mode: pca}}}
+  - id: dsads
+    data: {source: dsads}
+    task: {kind: multiclass}
+    iba: {per_class: true}
+    grid: {emb: {proto: {embeddings.mode: prototype}, pca: {embeddings.mode: pca}}}
+base: {iba: {init: correlation, search: none}}
+grid:
+  scaler: {rank: {iba.scaler: rank}, minmax: {iba.scaler: minmax}}
+  groups:
+    expert: {groups.mode: source}
+    singletons: {groups.mode: none}
+    hier: {groups.mode: auto, groups.method: hierarchical}
+    varclus: {groups.mode: auto, groups.method: varclus}
+  lit: {L2: {iba.max_literals: 2}, L3: {iba.max_literals: 3}, sqrt: {iba.max_literals: sqrt}}
+  est: {linear: {estimator.name: linear}, lgbm: {estimator.name: lightgbm}}

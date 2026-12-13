@@ -73,3 +73,13 @@ def test_confirmation_never_trains_on_test(toy_frame):
 def test_search_for_classification(toy_frame, kind):
     res = run_study(cfg(kind, search="abc", budget=30), frame=toy_frame)
     assert res.splits[0].info["search"]["evaluations"] > 1
+
+
+def test_literal_limits_follow_group_size(toy_frame):
+    from ibalab.formula import literal_limits
+
+    assert literal_limits("sqrt", [1, 4, 9, 30]) == (1, 2, 3, 6)
+    assert literal_limits("log2", [1, 2, 8]) == (1, 2, 4)
+    assert literal_limits(2, [1, 5]) == (2, 2)
+    res = run_study(cfg("regression", max_literals="sqrt", search="abc", budget=40), frame=toy_frame)
+    assert np.isfinite(res.metrics["rmse"])

@@ -182,7 +182,12 @@ with st.sidebar.expander("4 · Formulas", expanded=True):
         format_func={"none": "no search", "abc": "artificial bee colony", "random": "random search"}.get,
     )
     budget = st.slider("Search budget (formulas evaluated)", 50, 1000, 200, 50) if search != "none" else 200
-    max_lit = st.slider("Literals per formula", 1, 3, 2)
+    max_lit = st.selectbox(
+        "Literals per formula",
+        [2, 1, 3, 4, "sqrt", "log2"],
+        format_func=lambda v: {"sqrt": "√ of group size", "log2": "1 + log₂ of group size"}.get(v, str(v)),
+        help="A fixed number for every group, or a limit that grows with the number of variables in each group.",
+    )
     scaler = st.radio(
         "Predicate scaling",
         ["minmax", "rank"],
