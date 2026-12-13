@@ -77,8 +77,10 @@ class Fitness:
         if k not in self.cache:
             Z = self.space.features(sol, self.tnorm)
             losses = [self.loss_fn(Z[tr], self.y[tr], Z[va], self.y[va]) for tr, va in self.folds]
-            loss = float(np.mean(losses))
-            self.cache[k] = loss * (1 + self.penalty * n_literals(sol))
+            loss = float(np.mean(losses)) * (1 + self.penalty * n_literals(sol))
+            # 9 significant digits: different CPUs and BLAS builds differ in the last bits of a sum, and without
+            # rounding those bits decide comparisons in the search and send it down different paths
+            self.cache[k] = float(f"{loss:.9g}")
             best = min(self.cache.values())
             self.history.append((len(self.cache), self.cache[k], best))
         return self.cache[k]
