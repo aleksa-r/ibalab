@@ -67,3 +67,9 @@ def test_confirmation_never_trains_on_test(toy_frame):
     res = run_study(c, frame=toy_frame)
     (split,) = res.splits
     assert split.test.min() >= int(0.8 * len(toy_frame.df)) - 1
+
+
+@pytest.mark.parametrize("kind", ["binary", "multiclass"])
+def test_search_for_classification(toy_frame, kind):
+    res = run_study(cfg(kind, search="abc", budget=30), frame=toy_frame)
+    assert res.splits[0].info["search"]["evaluations"] > 1

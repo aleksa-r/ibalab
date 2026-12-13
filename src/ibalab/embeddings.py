@@ -20,7 +20,7 @@ from __future__ import annotations
 import numpy as np
 
 from .algebra import PredicateScaler
-from .estimators import logistic
+from .estimators import logistic_regression
 
 
 class EmbeddingPredicates:
@@ -34,7 +34,7 @@ class EmbeddingPredicates:
 
         if self.task == "regression":
             return make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-2, 4, 13)))
-        return make_pipeline(StandardScaler(), logistic(C=0.5, max_iter=2000))
+        return make_pipeline(StandardScaler(), logistic_regression(C=0.5, max_iter=2000))
 
     def _raw_scores(self, E: np.ndarray, fitting: bool, y=None) -> np.ndarray:
         if self.mode == "prototype":

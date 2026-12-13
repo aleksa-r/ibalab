@@ -35,7 +35,7 @@ DEFAULTS: dict[str, dict[str, Any]] = {
 }
 
 
-def logistic(C: float = 1.0, **kw):
+def logistic_regression(C: float = 1.0, **kw):
     """LogisticRegression with inverse regularisation ``C`` on every scikit-learn version
     (1.10 renamed it to ``alpha = 1 / C``)."""
     import inspect
@@ -62,7 +62,7 @@ class Estimator:
 
             if not clf:
                 return make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-3, 3, 13)))
-            return make_pipeline(StandardScaler(), logistic(C=self.params.get("C", 1.0), max_iter=2000))
+            return make_pipeline(StandardScaler(), logistic_regression(C=self.params.get("C", 1.0), max_iter=2000))
         if self.name == "lightgbm":
             import lightgbm as lgb
 
@@ -158,7 +158,7 @@ def quick_loss(task: str):
             p = np.clip(ytr.mean(), eps, 1 - eps)
             return float(-np.mean(yva * np.log(p) + (1 - yva) * np.log(1 - p)))
         mu, sd = Ztr.mean(0), Ztr.std(0) + 1e-9
-        m = logistic(C=1.0, max_iter=200).fit((Ztr - mu) / sd, ytr)
+        m = logistic_regression(C=1.0, max_iter=200).fit((Ztr - mu) / sd, ytr)
         p = np.clip(m.predict_proba((Zva - mu) / sd)[:, 1], eps, 1 - eps)
         return float(-np.mean(yva * np.log(p) + (1 - yva) * np.log(1 - p)))
 
@@ -170,7 +170,7 @@ def quick_loss(task: str):
             p = np.clip(prior[np.searchsorted(classes, yva)], eps, 1)
             return float(-np.mean(np.log(p)))
         mu, sd = Ztr.mean(0), Ztr.std(0) + 1e-9
-        m = logistic(C=1.0, max_iter=300).fit((Ztr - mu) / sd, ytr)
+        m = logistic_regression(C=1.0, max_iter=300).fit((Ztr - mu) / sd, ytr)
         P = m.predict_proba((Zva - mu) / sd)
         col = {c: i for i, c in enumerate(m.classes_)}
         p = np.array([P[i, col[c]] if c in col else eps for i, c in enumerate(yva)])
