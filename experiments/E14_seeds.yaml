@@ -1,0 +1,614 @@
+name: E14_seeds
+stage: confirmation
+question: How much does the formula search depend on its seed, and do two machines (Apple-silicon VM and an x86 cloud machine,
+  same package versions) give the same answer? The search set-ups chosen in E12, ten seeds each, on the hold-out; fitness
+  values are rounded to 9 significant digits before the search compares them.
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: jena_change
+  data:
+    source: jena
+  task:
+    kind: regression
+  variants:
+    tuned_readable_s0:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: &id001
+      - raw
+      - diff
+      iba.seed: 0
+    tuned_readable_s1:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id001
+      iba.seed: 1
+    tuned_readable_s2:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id001
+      iba.seed: 2
+    tuned_readable_s3:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id001
+      iba.seed: 3
+    tuned_readable_s4:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id001
+      iba.seed: 4
+    tuned_readable_s5:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id001
+      iba.seed: 5
+    tuned_readable_s6:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id001
+      iba.seed: 6
+    tuned_readable_s7:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id001
+      iba.seed: 7
+    tuned_readable_s8:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id001
+      iba.seed: 8
+    tuned_readable_s9:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id001
+      iba.seed: 9
+- id: jena_frost
+  data:
+    source: jena
+  task:
+    kind: binary
+  variants:
+    tuned_readable_s0:
+      estimator.name: linear
+      groups.method: hierarchical
+      groups.mode: auto
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: &id002
+      - raw
+      - diff
+      - zscore
+      transforms.select: auto
+      iba.seed: 0
+    tuned_readable_s1:
+      estimator.name: linear
+      groups.method: hierarchical
+      groups.mode: auto
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id002
+      transforms.select: auto
+      iba.seed: 1
+    tuned_readable_s2:
+      estimator.name: linear
+      groups.method: hierarchical
+      groups.mode: auto
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id002
+      transforms.select: auto
+      iba.seed: 2
+    tuned_readable_s3:
+      estimator.name: linear
+      groups.method: hierarchical
+      groups.mode: auto
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id002
+      transforms.select: auto
+      iba.seed: 3
+    tuned_readable_s4:
+      estimator.name: linear
+      groups.method: hierarchical
+      groups.mode: auto
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id002
+      transforms.select: auto
+      iba.seed: 4
+    tuned_readable_s5:
+      estimator.name: linear
+      groups.method: hierarchical
+      groups.mode: auto
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id002
+      transforms.select: auto
+      iba.seed: 5
+    tuned_readable_s6:
+      estimator.name: linear
+      groups.method: hierarchical
+      groups.mode: auto
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id002
+      transforms.select: auto
+      iba.seed: 6
+    tuned_readable_s7:
+      estimator.name: linear
+      groups.method: hierarchical
+      groups.mode: auto
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id002
+      transforms.select: auto
+      iba.seed: 7
+    tuned_readable_s8:
+      estimator.name: linear
+      groups.method: hierarchical
+      groups.mode: auto
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id002
+      transforms.select: auto
+      iba.seed: 8
+    tuned_readable_s9:
+      estimator.name: linear
+      groups.method: hierarchical
+      groups.mode: auto
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id002
+      transforms.select: auto
+      iba.seed: 9
+    tuned_overall_s0:
+      estimator.name: linear
+      groups.mode: none
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: &id003
+      - raw
+      - diff
+      - zscore
+      iba.seed: 0
+    tuned_overall_s1:
+      estimator.name: linear
+      groups.mode: none
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id003
+      iba.seed: 1
+    tuned_overall_s2:
+      estimator.name: linear
+      groups.mode: none
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id003
+      iba.seed: 2
+    tuned_overall_s3:
+      estimator.name: linear
+      groups.mode: none
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id003
+      iba.seed: 3
+    tuned_overall_s4:
+      estimator.name: linear
+      groups.mode: none
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id003
+      iba.seed: 4
+    tuned_overall_s5:
+      estimator.name: linear
+      groups.mode: none
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id003
+      iba.seed: 5
+    tuned_overall_s6:
+      estimator.name: linear
+      groups.mode: none
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id003
+      iba.seed: 6
+    tuned_overall_s7:
+      estimator.name: linear
+      groups.mode: none
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id003
+      iba.seed: 7
+    tuned_overall_s8:
+      estimator.name: linear
+      groups.mode: none
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id003
+      iba.seed: 8
+    tuned_overall_s9:
+      estimator.name: linear
+      groups.mode: none
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id003
+      iba.seed: 9
+- id: occupancy
+  data:
+    source: occupancy
+  task:
+    kind: binary
+  variants:
+    tuned_readable_s0:
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: &id004
+      - raw
+      - diff
+      iba.seed: 0
+    tuned_readable_s1:
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id004
+      iba.seed: 1
+    tuned_readable_s2:
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id004
+      iba.seed: 2
+    tuned_readable_s3:
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id004
+      iba.seed: 3
+    tuned_readable_s4:
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id004
+      iba.seed: 4
+    tuned_readable_s5:
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id004
+      iba.seed: 5
+    tuned_readable_s6:
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id004
+      iba.seed: 6
+    tuned_readable_s7:
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id004
+      iba.seed: 7
+    tuned_readable_s8:
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id004
+      iba.seed: 8
+    tuned_readable_s9:
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+      iba.max_literals: sqrt
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id004
+      iba.seed: 9
+- id: crop
+  data:
+    source: crop
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    tuned_readable_s0:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: 3
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: &id005
+      - raw
+      - log
+      iba.seed: 0
+    tuned_readable_s1:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: 3
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id005
+      iba.seed: 1
+    tuned_readable_s2:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: 3
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id005
+      iba.seed: 2
+    tuned_readable_s3:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: 3
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id005
+      iba.seed: 3
+    tuned_readable_s4:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: 3
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id005
+      iba.seed: 4
+    tuned_readable_s5:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: 3
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id005
+      iba.seed: 5
+    tuned_readable_s6:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: 3
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id005
+      iba.seed: 6
+    tuned_readable_s7:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: 3
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id005
+      iba.seed: 7
+    tuned_readable_s8:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: 3
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id005
+      iba.seed: 8
+    tuned_readable_s9:
+      estimator.name: linear
+      groups.method: varclus
+      groups.mode: auto
+      iba.max_literals: 3
+      iba.scaler: minmax
+      iba.search: abc
+      transforms.default: *id005
+      iba.seed: 9
+- id: skippd
+  data:
+    source: skippd
+  task:
+    kind: regression
+  variants:
+    tuned_readable_s0:
+      embeddings.mode: prototype
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      iba.seed: 0
+    tuned_readable_s1:
+      embeddings.mode: prototype
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      iba.seed: 1
+    tuned_readable_s2:
+      embeddings.mode: prototype
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      iba.seed: 2
+    tuned_readable_s3:
+      embeddings.mode: prototype
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      iba.seed: 3
+    tuned_readable_s4:
+      embeddings.mode: prototype
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      iba.seed: 4
+    tuned_readable_s5:
+      embeddings.mode: prototype
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      iba.seed: 5
+    tuned_readable_s6:
+      embeddings.mode: prototype
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      iba.seed: 6
+    tuned_readable_s7:
+      embeddings.mode: prototype
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      iba.seed: 7
+    tuned_readable_s8:
+      embeddings.mode: prototype
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      iba.seed: 8
+    tuned_readable_s9:
+      embeddings.mode: prototype
+      estimator.name: linear
+      groups.mode: source
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.max_literals: 2
+      iba.scaler: minmax
+      iba.search: abc
+      iba.seed: 9
