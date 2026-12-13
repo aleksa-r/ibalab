@@ -45,14 +45,16 @@ pip install -e ".[app]"        # add ,llm for language-model priors, ,dev for te
 ```python
 from ibalab import StudyConfig, run_study
 
-cfg = StudyConfig.from_dict({
-    "data": {"source": "occupancy"},
-    "task": {"kind": "binary"},
-    "iba": {"init": "correlation", "search": "abc", "budget": 200},
-})
+cfg = StudyConfig.from_dict(
+    {
+        "data": {"source": "occupancy"},
+        "task": {"kind": "binary"},
+        "iba": {"init": "correlation", "search": "abc", "budget": 200},
+    }
+)
 res = run_study(cfg)
-print(res.metrics)                       # log_loss, roc_auc, ...
-print(res.splits[-1].info["formula"])    # {'light': 'Light NOT high', 'air': 'CO2 NOT high', ...}
+print(res.metrics)  # log_loss, roc_auc, ...
+print(res.splits[-1].info["formula"])  # {'light': 'Light NOT high', 'air': 'CO2 NOT high', ...}
 ```
 
 Or from the command line with a YAML study file (see [`configs/studies`](configs/studies)):

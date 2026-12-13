@@ -143,6 +143,7 @@ def elicit(
     model: str = MODEL,
     retries: int = 2,
     client=None,
+    target_text: str | None = None,
 ) -> dict[str, Any]:
     """One elicitation (re-asked at most ``retries`` times when the answer breaks the manual)."""
     groups = groups or {g: [c for c in cols if c in frame.features] for g, cols in frame.groups.items()}
@@ -150,12 +151,13 @@ def elicit(
         import anthropic
 
         client = anthropic.Anthropic(api_key=api_key())
-    system, user = build_prompt(frame, kind, target, groups, max_literals)
+    system, user = build_prompt(frame, kind, target, groups, max_literals, target_text)
     record: dict[str, Any] = {
         "source": frame.meta.get("title"),
         "kind": kind,
         "target": target,
         "model": model,
+        "target_text": target_text,
         "prompt_sha256": hashlib.sha256((system + user).encode()).hexdigest(),
         "groups": groups,
         "attempts": [],
@@ -196,6 +198,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--source", required=True)
     ap.add_argument("--kind", required=True)
     ap.add_argument("--target")
+    ap.add_argument("--target-text", help="plain-language target, e.g. for a binary target made from a threshold")
     ap.add_argument("--max-literals", type=int, default=2)
     ap.add_argument("--draws", type=int, default=1)
     ap.add_argument("--out", required=True)
@@ -205,7 +208,7 @@ def main(argv: list[str] | None = None) -> None:
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     for d in range(a.draws):
-        rec = elicit(frame, a.kind, target, max_literals=a.max_literals)
+        rec = elicit(frame, a.kind, target, max_literals=a.max_literals, target_text=a.target_text)
         path = out if a.draws == 1 else out.with_name(f"{out.stem}_draw{d}{out.suffix}")
         path.write_text(yaml.safe_dump(rec, sort_keys=False, allow_unicode=True))
         print(path, json.dumps(rec["formula"]))
