@@ -15,3 +15,4 @@ variants:
   raw_linear: {iba.representation: raw}
   raw_lightgbm: {iba.representation: raw, estimator.name: lightgbm}
 reference: iba
+show_formulas: [iba, iba_abc]

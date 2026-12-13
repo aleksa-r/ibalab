@@ -215,6 +215,7 @@ def choose_formula(
         start_fitness=fit(start),
         best_fitness=fit(best),
         history=fit.history[-1:] if fit.history else [],
+        _history=list(fit.history),
     )
     return best, info
 
@@ -226,13 +227,21 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
     if rep == "iba":
         space = build_space(prep, groups, X_full, train, y_train, task)
         if task == "multiclass" and prep.cfg.iba.per_class:
-            Zs, formulas = [], {}
+            Zs, formulas, sols = [], {}, {}
             for c in np.unique(y_train):
                 yc = (y_train == c).astype(float)
                 sol, info = choose_formula(prep, space, train, yc, "binary", blocks_train)
                 Zs.append(space.features(sol, prep.cfg.iba.tnorm))
                 formulas[str(c)] = space.describe(sol)
-            return np.hstack(Zs), {"formula_per_class": formulas}
+                sols[str(c)] = sol
+            names = [f"{c}: {space.groups[g]}" for c, sol in sols.items() for g, x in enumerate(sol) if x is not None]
+            # names starting with "_" hold objects for the app; they are not written to result files
+            return np.hstack(Zs), {
+                "formula_per_class": formulas,
+                "feature_names": names,
+                "_space": space,
+                "_solutions": sols,
+            }
         sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
         Z = space.features(sol, prep.cfg.iba.tnorm)
         active = [space.groups[g] for g, s in enumerate(sol) if s is not None]
@@ -242,7 +251,10 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
             "feature_names": active,
             "n_literals": n_literals(sol),
             "groups": groups,
-            "search": info,
+            "search": {k: v for k, v in info.items() if not k.startswith("_")},
+            "_history": info.get("_history", []),
+            "_space": space,
+            "_solution": sol,
         }
     emb = [] if prep.cfg.embeddings.mode == "exclude" else list(prep.frame.embeddings.items())
     mu, sd = X_full[train].mean(0), X_full[train].std(0) + 1e-9
@@ -298,7 +310,8 @@ def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.nd
     est = Estimator(prep.cfg.estimator.name, task, prep.cfg.estimator.params, prep.cfg.iba.seed).fit(Z[train], y_train)
     pred = est.predict(Z[test])
     info["seconds"] = round(time.time() - t0, 2)
-    if est.name == "linear" and not est.constant_ and task != "multiclass":
+    info["_train"] = train
+    if est.name == "linear" and not est.constant_ and task != "multiclass" and "feature_names" in info:
         info["coefficients"] = dict(
             zip(info.get("feature_names", []), np.atleast_2d(est._final().coef_)[0].round(4).tolist())
         )

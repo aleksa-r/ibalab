@@ -243,6 +243,7 @@ def summarise(spec: dict, root: str | Path = "results") -> pd.DataFrame:
                 "_loss": r["_loss_path"],
                 "_ts": r["config"]["data"]["source"],
                 "_split_metrics": r["split_metrics"],
+                "_splits": r["splits"],
             }
         )
     return pd.DataFrame(rows)
@@ -296,6 +297,33 @@ def _mean_loss(g: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(parts).groupby("row")[["loss"]].mean()
 
 
+def _formula_section(df: pd.DataFrame, variants: list[str]) -> list[str]:
+    """Formulas of the final split (first seed) for the listed variants, with linear coefficients."""
+    out = []
+    for v in variants:
+        g = df[(df.variant == v) & (df.seed.isna() | (df.seed.astype(str) == "0"))]
+        if g.empty or not any(sp[-1].get("formula") or sp[-1].get("formula_per_class") for sp in g["_splits"]):
+            continue
+        out += [f"## Formulas of `{v}` (final split)", ""]
+        for _, r in g.iterrows():
+            last = r["_splits"][-1]
+            if last.get("formula"):
+                coef = last.get("coefficients", {})
+                out += [f"**{r.dataset}**", "", "| group | formula | coefficient |", "|---|---|---|"]
+                for grp, f in last["formula"].items():
+                    c = coef.get(grp)
+                    out.append(f"| {grp} | {f} | {'' if c is None else f'{c:+.3f}'} |")
+                out.append("")
+            elif last.get("formula_per_class"):
+                fpc = last["formula_per_class"]
+                shown = list(fpc)[:4]
+                out += [f"**{r.dataset}** (one formula per class; {len(shown)} of {len(fpc)} classes shown)", ""]
+                for c in shown:
+                    out.append(f"- *{c}*: " + " · ".join(f"{grp}: {f}" for grp, f in fpc[c].items()))
+                out.append("")
+    return out
+
+
 def report(spec_path: str | Path, root: str | Path = "results", docs: str | Path = "docs/results") -> Path:
     spec = load_spec(spec_path)
     df = summarise(spec, root)
@@ -339,11 +367,13 @@ def report(spec_path: str | Path, root: str | Path = "results", docs: str | Path
                 "|---|---|---|---|---|---|---|---|",
             ]
             for _, r in pt.iterrows():
+                ft = "–" if pd.isna(r.fold_t_p) else f"{r.fold_t_p:.3f}"
                 lines.append(
                     f"| {r.dataset} | {r.variant} | {r.n} | {r.mean_loss_diff:+.5f} | {r['rel_diff_%']:+.2f} | "
-                    f"[{r.ci_low:+.5f}, {r.ci_high:+.5f}] | {r.dm_p:.3f} | {r.fold_t_p:.3f} |"
+                    f"[{r.ci_low:+.5f}, {r.ci_high:+.5f}] | {r.dm_p:.3f} | {ft} |"
                 )
             lines.append("")
+    lines += _formula_section(df, spec.get("show_formulas", [ref] if ref else []))
     path = Path(docs) / f"{spec['name']}_{spec.get('stage', 'development')}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines))
