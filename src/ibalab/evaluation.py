@@ -136,6 +136,8 @@ def metrics(task: str, y, pred, classes=None, naive=None) -> dict[str, float]:
         out["roc_auc"] = float(M.roc_auc_score(y, pred))
         out["pr_auc"] = float(M.average_precision_score(y, pred))
     out["f1"] = float(M.f1_score(y, pred >= 0.5)) if y.sum() else float("nan")
+    out["accuracy"] = float(np.mean(y == (pred >= 0.5)))
+    out["mcc"] = float(M.matthews_corrcoef(y, pred >= 0.5))
     out["base_rate"] = float(y.mean())
     return out
 

@@ -1,0 +1,74 @@
+"""Write the round-2 confirmation spec (E12) from the stage-B results (E10), chosen on development splits only.
+
+Per task: the best readable set-up and the best set-up overall from E10 (a search set-up is judged by its mean over
+seeds and confirmed with the same three seeds), next to the default IBA model and the raw-variable benchmarks.
+
+    python scripts/make_confirmation.py docs/results/E10_search_development.csv
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+HIGHER = {"pr_auc"}
+
+
+def main(csv: str) -> None:
+    e10 = yaml.safe_load((ROOT / "experiments" / "E10_search.yaml").read_text())
+    res = pd.read_csv(csv)
+    res["family"] = res["variant"].map(lambda v: re.sub(r"_s\d+$", "", v))
+    datasets, chosen = [], {}
+    for ds in e10["datasets"]:
+        g = res[res.dataset == ds["id"]]
+        hi = g["primary"].iloc[0] in HIGHER
+        fam = g.groupby("family")["value"].mean().sort_values(ascending=not hi)
+        readable_fams = [f for f in fam.index if not f.startswith("best")]
+        picks = {"tuned_readable": readable_fams[0], "tuned_overall": fam.index[0]}
+        variants = {}
+        for label, family in picks.items():
+            members = sorted(v for v in ds["variants"] if re.sub(r"_s\d+$", "", v) == family)
+            for v in members:
+                seed = re.search(r"_s(\d+)$", v)
+                variants[f"{label}" + (f"_s{seed.group(1)}" if seed else "")] = ds["variants"][v]
+        default_tf = {
+            "ett_change": ["raw", "diff"],
+            "ett_rise": ["raw", "diff"],
+            "jena_change": ["raw", "diff"],
+            "skab": ["raw", "rolling_std"],
+        }.get(ds["id"], ["raw"])
+        variants["default_iba"] = {"transforms.default": default_tf, "iba.search": "none"}
+        variants["raw_linear"] = {"transforms.default": default_tf, "iba.representation": "raw"}
+        variants["raw_lightgbm"] = {
+            "transforms.default": default_tf,
+            "iba.representation": "raw",
+            "estimator.name": "lightgbm",
+        }
+        entry = {k: v for k, v in ds.items() if k != "variants"}
+        entry["variants"] = variants
+        datasets.append(entry)
+        chosen[ds["id"]] = {k: f"{v} ({fam[v]:.4f} in development)" for k, v in picks.items()}
+    spec = {
+        "name": "E12_confirmation",
+        "stage": "confirmation",
+        "question": "Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once on the hold-out "
+        "next to the default IBA model and the raw-variable benchmarks.",
+        "chosen_in_development": chosen,
+        "base": e10["base"],
+        "datasets": datasets,
+        "reference": "default_iba",
+        "show_formulas": ["tuned_readable", "tuned_readable_s0"],
+    }
+    out = ROOT / "experiments" / "E12_confirmation.yaml"
+    out.write_text(yaml.safe_dump(spec, sort_keys=False, width=120))
+    print(out, sum(len(d["variants"]) for d in datasets), "studies")
+    print(yaml.safe_dump(chosen, sort_keys=False))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

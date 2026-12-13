@@ -338,7 +338,19 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
             "_space": space,
             "_solution": sol,
         }
-    emb = [] if prep.cfg.embeddings.mode == "exclude" else list(prep.frame.embeddings.items())
+    # benchmarks see the same variables as the formulas: the selected groups' columns and embeddings
+    g_cfg = prep.cfg.groups
+    emb = [
+        (name, E)
+        for name, E in prep.frame.embeddings.items()
+        if prep.cfg.embeddings.mode != "exclude"
+        and f"emb:{name}" not in g_cfg.exclude
+        and (not g_cfg.include or f"emb:{name}" in g_cfg.include)
+    ]
+    in_groups = {c for cols in groups.values() for c in cols}
+    keep = [i for i, c in enumerate(cols) if prep.origin[c] in in_groups]
+    X_full = X_full[:, keep]
+    cols = [cols[i] for i in keep]
     mu, sd = X_full[train].mean(0), X_full[train].std(0) + 1e-9
     Xs = (X_full - mu) / sd
     if rep == "raw":
