@@ -149,6 +149,7 @@ def _run_one(sid: str, cfg_dict: dict, out: str) -> tuple[str, str, float]:
         "n_features",
         "seconds",
         "split",
+        "transforms",
     )
     record = {
         "id": sid,

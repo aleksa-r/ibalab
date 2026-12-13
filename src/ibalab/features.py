@@ -54,6 +54,20 @@ def transform_column(s: pd.Series, recipe: list[str], cfg: TransformConfig, bloc
     return pd.DataFrame(out, index=s.index)
 
 
+TAGS = {"z": "zscore", "mean": "rolling_mean", "std": "rolling_std", "diff": "diff", "lag": "lag", "log": "log"}
+
+
+def transform_of(column: str) -> str:
+    """The transformation that made a design column (``raw`` for an untransformed one)."""
+    if "__" not in column:
+        return "raw"
+    tag = column.rsplit("__", 1)[1].rstrip("0123456789")
+    return TAGS.get(tag, "raw")
+
+
+TIME_TRANSFORMS = {"zscore", "rolling_mean", "rolling_std", "diff", "lag"}
+
+
 def build_design(
     df: pd.DataFrame,
     columns: list[str],

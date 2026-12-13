@@ -15,13 +15,13 @@ import numpy as np
 import pandas as pd
 
 from .algebra import PredicateScaler
-from .config import StudyConfig
+from .config import StudyConfig, TransformConfig
 from .data.frame import Frame
 from .data.sources import load
 from .embeddings import EmbeddingPredicates
 from .estimators import Estimator, quick_loss
 from .evaluation import PRIMARY, holdout_mask, inner_folds, metrics, pointwise_loss, splits
-from .features import build_design
+from .features import TIME_TRANSFORMS, build_design, transform_of
 from .formula import PredicateSpace, correlation_init, empty_solution, literal_limits, n_literals, random_solution
 from .grouping import auto_groups
 from .search import Fitness, abc, random_search
@@ -73,7 +73,11 @@ def prepare(cfg: StudyConfig, frame: Frame | None = None) -> Prepared:
         )
     y_raw, naive = _target(frame, cfg)
     base_group = {c: g for g, cols in frame.groups.items() for c in cols}
-    X, origin = build_design(frame.df, frame.features, cfg.transforms, base_group, frame.blocks, frame.time_series)
+    tcfg = cfg.transforms
+    if tcfg.select == "auto":  # build every candidate column once; each split then picks per group
+        union = list(dict.fromkeys(t for c in candidates(cfg, frame) for t in c))
+        tcfg = TransformConfig(default=union, windows=tcfg.windows, lags=tcfg.lags)
+    X, origin = build_design(frame.df, frame.features, tcfg, base_group, frame.blocks, frame.time_series)
     ok = pd.notna(y_raw) if y_raw.dtype == object else np.isfinite(y_raw.astype(float))
     rows = np.flatnonzero(ok)
     purge = int(frame.label_span + cfg.task.horizon)
@@ -140,12 +144,60 @@ def _embedding_blocks(prep: Prepared, train, y_train, task) -> list[tuple[str, n
     return out
 
 
-def build_space(prep: Prepared, groups, X_full: np.ndarray, train, y_train, task) -> PredicateSpace:
+def candidates(cfg: StudyConfig, frame: Frame) -> list[list[str]]:
+    """Candidate recipes for automatic selection; time-based ones only for time-ordered data."""
+    out = [c for c in cfg.transforms.candidates if frame.time_series or not set(c) & TIME_TRANSFORMS]
+    return out or [["raw"]]
+
+
+def select_transforms(prep: Prepared, groups, X_full, train, y_train, task, blocks_train):
+    """Per group, the candidate recipe whose correlation-chosen formula has the lowest inner-fold loss on the
+    training rows (a simpler recipe is kept unless a richer one lowers the loss by more than 0.5%).
+    Returns the allowed design columns and the choice per group."""
+    cols = list(prep.X.columns)
+    folds = _inner(prep, train, y_train, task, blocks_train)
+    loss = quick_loss(task)
+    allowed, choice = set(), {}
+    for gname, base_cols in groups.items():
+        best = None
+        for recipe in candidates(prep.cfg, prep.frame):
+            idx = [i for i, c in enumerate(cols) if prep.origin[c] in base_cols and transform_of(c) in recipe]
+            if not idx:
+                continue
+            sc = PredicateScaler(prep.cfg.iba.scaler).fit(X_full[np.ix_(train, idx)])
+            space = PredicateSpace(
+                sc.transform(X_full[np.ix_(train, idx)]), [cols[i] for i in idx], [gname], [list(range(len(idx)))]
+            )
+            lim = group_limits(prep, space)
+            sol = correlation_init(space, y_train, task, lim, prep.cfg.iba.tnorm)
+            fit = Fitness(space, y_train, folds, loss, prep.cfg.iba.tnorm, prep.cfg.iba.literal_penalty)
+            value = fit(sol)
+            if best is None or value < best[0] * (1 - 0.005):
+                best = (value, recipe, idx)
+        if best is not None:
+            allowed.update(cols[i] for i in best[2])
+            choice[gname] = best[1]
+    return allowed, choice
+
+
+def _inner(prep: Prepared, train, y_train, task, blocks_train):
+    return inner_folds(
+        len(train),
+        time_series=prep.frame.time_series and blocks_train is None,
+        blocks=blocks_train,
+        y=y_train if task != "regression" else None,
+        n_splits=prep.cfg.evaluation.inner_splits,
+        purge=prep.purge,
+        seed=prep.cfg.iba.seed,
+    )
+
+
+def build_space(prep: Prepared, groups, X_full: np.ndarray, train, y_train, task, allowed=None) -> PredicateSpace:
     cols = list(prep.X.columns)
     blocks_P, names, gnames, members = [], [], [], []
     start = 0
     for gname, base_cols in groups.items():
-        idx = [i for i, c in enumerate(cols) if prep.origin[c] in base_cols]
+        idx = [i for i, c in enumerate(cols) if prep.origin[c] in base_cols and (allowed is None or c in allowed)]
         if not idx:
             continue
         sc = PredicateScaler(prep.cfg.iba.scaler).fit(X_full[np.ix_(train, idx)])
@@ -235,7 +287,10 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
     rep = prep.cfg.iba.representation
     cols = list(prep.X.columns)
     if rep == "iba":
-        space = build_space(prep, groups, X_full, train, y_train, task)
+        allowed, tchoice = None, None
+        if prep.cfg.transforms.select == "auto":
+            allowed, tchoice = select_transforms(prep, groups, X_full, train, y_train, task, blocks_train)
+        space = build_space(prep, groups, X_full, train, y_train, task, allowed)
         if task == "multiclass" and prep.cfg.iba.per_class:
             Zs, formulas, sols = [], {}, {}
             for c in np.unique(y_train):
@@ -249,6 +304,7 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
             return np.hstack(Zs), {
                 "formula_per_class": formulas,
                 "feature_names": names,
+                "transforms": tchoice,
                 "_space": space,
                 "_solutions": sols,
             }
@@ -261,6 +317,7 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
             "feature_names": active,
             "n_literals": n_literals(sol),
             "groups": groups,
+            "transforms": tchoice,
             "search": {k: v for k, v in info.items() if not k.startswith("_")},
             "_history": info.get("_history", []),
             "_space": space,

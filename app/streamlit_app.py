@@ -154,6 +154,11 @@ with st.sidebar.expander("3 · Transformations"):
         default=default_tf,
         help="All causal: a value at time t uses only data up to t.",
     )
+    auto_tf = st.checkbox(
+        "Choose per group automatically",
+        help="Each group tries raw, +difference, +z-score, +lag, +rolling std and +difference+z-score on the training rows "
+        "and keeps the recipe whose formula scores best on inner folds.",
+    )
     window = st.number_input("Window (z-score, rolling)", 2, 500, 24)
     lag = st.number_input("Lag (lag, difference)", 1, 500, 1)
 
@@ -216,7 +221,12 @@ cfg_dict = {
     "name": "app",
     "data": {"source": source, "params": params},
     "task": {"kind": kind, **preset.get("task", {})},
-    "transforms": {"default": tfs or ["raw"], "windows": [int(window)], "lags": [int(lag)]},
+    "transforms": {
+        "default": tfs or ["raw"],
+        "windows": [int(window)],
+        "lags": [int(lag)],
+        "select": "auto" if auto_tf else None,
+    },
     "groups": gcfg,
     "embeddings": {"mode": emb_mode, "n_components": n_comp},
     "iba": {

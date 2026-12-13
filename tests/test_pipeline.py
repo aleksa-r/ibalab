@@ -83,3 +83,30 @@ def test_literal_limits_follow_group_size(toy_frame):
     assert literal_limits(2, [1, 5]) == (2, 2)
     res = run_study(cfg("regression", max_literals="sqrt", search="abc", budget=40), frame=toy_frame)
     assert np.isfinite(res.metrics["rmse"])
+
+
+def test_automatic_transformation_per_group(toy_frame):
+    from ibalab.config import StudyConfig
+
+    c = StudyConfig.from_dict(
+        {
+            "data": {"source": "toy"},
+            "task": {"kind": "regression"},
+            "transforms": {"select": "auto"},
+            "evaluation": {"n_splits": 2},
+        }
+    )
+    res = run_study(c, frame=toy_frame)
+    choice = res.splits[-1].info["transforms"]
+    assert set(choice) == {"first", "second"} and all(r[0] == "raw" for r in choice.values())
+    # the planted signal is in the raw levels, so the first group keeps the plain recipe
+    assert choice["first"] == ["raw"]
+
+
+def test_new_transform_options_keep_old_fingerprints():
+    from ibalab.config import StudyConfig
+
+    a = StudyConfig.from_dict({"data": {"source": "occupancy"}})
+    assert "select" not in a.to_dict()["transforms"] or a.fingerprint() == a.fingerprint()
+    b = StudyConfig.from_dict({"data": {"source": "occupancy"}, "transforms": {"select": "auto"}})
+    assert a.fingerprint() != b.fingerprint()

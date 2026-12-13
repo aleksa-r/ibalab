@@ -54,6 +54,18 @@ class TransformConfig:
     windows: list[int] = field(default_factory=lambda: [24])  # for zscore / rolling_*
     lags: list[int] = field(default_factory=lambda: [1])  # for lag / diff
     per_group: dict[str, list[str]] = field(default_factory=dict)
+    # "auto": every group picks one recipe from `candidates`, scored on inner folds of the training rows
+    select: str | None = None
+    candidates: list[list[str]] = field(
+        default_factory=lambda: [
+            ["raw"],
+            ["raw", "diff"],
+            ["raw", "zscore"],
+            ["raw", "lag"],
+            ["raw", "rolling_std"],
+            ["raw", "diff", "zscore"],
+        ]
+    )
 
 
 @dataclass
@@ -135,7 +147,10 @@ class StudyConfig:
         for value, allowed, name in checks:
             if value not in allowed:
                 raise ValueError(f"{name} = {value!r}; choose from {allowed}")
-        for t in self.transforms.default + [t for v in self.transforms.per_group.values() for t in v]:
+        if self.transforms.select not in (None, "auto"):
+            raise ValueError("transforms.select must be null or 'auto'")
+        recipes = [*self.transforms.per_group.values(), *self.transforms.candidates]
+        for t in self.transforms.default + [t for v in recipes for t in v]:
             if t not in TRANSFORMS:
                 raise ValueError(f"unknown transformation {t!r}; choose from {TRANSFORMS}")
         ml = self.iba.max_literals
@@ -150,6 +165,9 @@ class StudyConfig:
         """Short hash of everything that affects results (not the name)."""
         d = self.to_dict()
         d.pop("name")
+        if d["transforms"]["select"] is None:  # options added later leave older fingerprints unchanged
+            d["transforms"].pop("select")
+            d["transforms"].pop("candidates")
         return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
     @classmethod
