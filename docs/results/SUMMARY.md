@@ -104,3 +104,54 @@ The confirmation reports list the formulas of the final models, with their coeff
   occupancy). Read it as "usually helps" rather than a rule.
 - Language-model draws were made once, with `claude-opus-5-5`, and stored in `priors/` with their prompt
   hashes. Rerunning the elicitation may give different formulas.
+
+## Round 2: tuning the set-up per task (E9, E10, E12)
+
+All design choices tuned jointly on the development splits:
+
+- **E9:** 1,128 combinations of scaling × grouping × literal limit × model × transformations or embedding mode
+  (see `E9_tuning_summary.md`).
+- **E10:** the best few per task with formula search (three seeds), automatic per-group transformations and
+  language-model starts.
+- **E12:** the chosen set-ups run once on the hold-out.
+
+| task | metric | default IBA | tuned readable | tuned overall | raw, linear | raw, LightGBM |
+|---|---|---|---|---|---|---|
+| crop | log loss ↓ | 0.229 | 0.155 | 0.152 | 0.313 | **0.146** |
+| dsads | log loss ↓ | 0.493 | 0.471 | 0.471 | **0.319** | 0.488 |
+| ett_change | RMSE ↓ | 1.471 | **1.466** | 1.526 | 1.622 | 2.456 |
+| ett_rise | log loss ↓ | **0.359** | 0.376 | 0.365 | 0.396 | 0.545 |
+| jena_change | RMSE ↓ | 2.635 | 2.392 | 1.753 | 2.340 | **1.739** |
+| jena_frost | log loss ↓ | 0.204 | 0.201 | 0.201 | **0.197** | 0.207 |
+| occupancy | log loss ↓ | 0.134 | **0.054** | 0.054 | 0.070 | 0.096 |
+| skab | PR-AUC ↑ | 0.361 | 0.364 | 0.398 | 0.367 | **0.420** |
+| skippd | RMSE ↓ | 3.919 | **3.629** | 3.629 | 3.657 | 3.663 |
+
+"Readable" means a linear model on grouped formulas; "overall" may use LightGBM or one variable per group. The
+tuned readable set-up beat the default by more than 1% on 6 of 9 tasks and lost on ETT rise.
+
+- **Where tuning helped most.** Occupancy (−60% log loss) and crop (−32%).
+- **Best model of all.** The tuned readable set-up now beats every model on occupancy, SKIPP'D and ETT change.
+- **What carried over from development.** Choices with large effects carried over to the hold-out: min-max
+  predicates, per-class formulas and the model on top. Small differences between set-ups did not.
+- **Literal limits.** A limit that grows with group size (`iba.max_literals: sqrt`) won on the tasks with large
+  groups (DSADS, SKIPP'D). Overall the limit mattered little, because under the product t-norm a long conjunction
+  averages about 2⁻ᵏ and carries less signal.
+- **Automatic per-group transformations.** `transforms.select: auto` matched the best fixed recipe on ETT change
+  and DSADS, and lost on Jena change and occupancy.
+- **Search on tuned set-ups.** The search added little once the set-up was tuned. Its spread across seeds on one
+  machine was small (standard deviation ≤ 0.021); the variation comes from floating-point differences between
+  machines.
+
+## Finance with text: StockNet (E11)
+
+The task is to forecast 88 US stocks for 2014–2015 from prices plus the last five days' tweets. The tweets enter
+as counts, FinBERT sentiment shares, and FinBERT or BGE-small embeddings used as prototype predicates. Results on
+the paper's test period (October–December 2015):
+
+- **Direction.** It stays near chance for every model: log loss 0.690–0.694 and accuracy 0.50–0.54. The best MCC
+  is 0.086, from a linear model on all variables, close to the StockNet paper's 0.08. LightGBM overfits.
+- **Text.** It lowers the loss by 0.2–0.3% at most. BGE prototypes gave −0.2% (Diebold–Mariano p = 0.03). The
+  general BGE embedder did as well as the finance-specific FinBERT.
+- **Size of the move.** It is predictable from volatility, not text: skill 2–4% over the recent-volatility
+  forecast. IBA with search reaches 0.035, level with the raw-variable models.
