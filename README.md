@@ -78,6 +78,7 @@ All are public and download on first use (cached in `~/.cache/ibalab`).
 | `crop` | agriculture: soil nutrients and climate | 22 crops (balanced) | stratified CV | not stated by the mirror |
 | `skippd` | energy, **multimodal**: sky images + weather forecast + PV | PV power 15 min ahead | by day | CC BY 4.0 |
 | `dsads` | sport, **multimodal**: 5 body-worn IMUs (UCI) | 19 activities | unseen people | CC BY 4.0 |
+| `stocknet` | finance, **text**: 88 US stocks, prices + tweets (Xu and Cohen, ACL 2018) | next-day up/down; size of the move | walk-forward, paper's test period | MIT |
 | `csv` | your own file | any | by type | yours |
 
 The two multimodal frames ship with the package. Their embeddings come from models trained in sister
@@ -89,10 +90,10 @@ outside the rows used here; see [`scripts/build_multimodal.py`](scripts/build_mu
 
 | section | options |
 |---|---|
-| `transforms` | raw, causal z-score, difference, lag, rolling mean / std, log; per group |
+| `transforms` | raw, causal z-score, difference, lag, rolling mean / std, log; per group, or chosen per group automatically (`select: auto`) |
 | `groups` | source (expert), manual, **auto** (hierarchical, spectral, k-means on correlations, VARCLUS; k fixed or estimated by silhouette / eigengap / Kaiser), single, none; include / exclude |
 | `embeddings` | prototype similarity (default), supervised probe, PCA, raw dimensions (1 − x as negation), exclude |
-| `iba` | scaler rank / min-max; t-norm product / minimum; max literals; init correlation / random / empty / manual / LLM; search none / ABC / random; per-class formulas for multiclass |
+| `iba` | scaler rank / min-max; t-norm product / minimum; max literals (a number, or `sqrt` / `log2` of each group's size); init correlation / random / empty / manual / LLM; search none / ABC / random; per-class formulas for multiclass |
 | `estimator` | linear (ridge / logistic), LightGBM, XGBoost, isolation forest (anomaly) |
 | `evaluation` | walk-forward, grouped or stratified CV; a confirmation hold-out kept aside |
 
@@ -128,6 +129,10 @@ python -m ibalab.experiments report experiments/E1_init.yaml   # -> docs/results
 | E6 | Multiclass: shared vs per-class formulas |
 | E7 | Formulas proposed by a language model from variable descriptions only |
 | E8 | Confirmation of the frozen variants on held-out data |
+| E9 | Round 2: 1,128 set-ups per task (scaling × grouping × literal limit × model × transformations) |
+| E10 | Round 2: search, seeds, automatic transformations and LLM starts on the best set-ups |
+| E11 | Finance with text: StockNet stocks and tweets, FinBERT and BGE embeddings |
+| E12 | Round 2: the chosen set-ups on the held-out data |
 
 ### Results at a glance
 

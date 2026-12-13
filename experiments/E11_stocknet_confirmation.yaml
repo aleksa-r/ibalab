@@ -1,0 +1,80 @@
+name: E11_stocknet
+question: Confirmation of E11 on the StockNet paper's test period (1 October - 31 December 2015), never used in development;
+  all variants as in E11, trained on 2014 - September 2015.
+datasets:
+- id: stocknet_up
+  data:
+    source: stocknet
+  task:
+    kind: binary
+- id: stocknet_size
+  data:
+    source: stocknet
+  task:
+    kind: regression
+base:
+  iba:
+    init: correlation
+    search: none
+    scaler: minmax
+  evaluation:
+    n_splits: 4
+variants:
+  prices_only:
+    groups.exclude:
+    - attention
+    - sentiment
+    - emb:tweets_finbert
+    - emb:tweets_bge
+  prices_tweet_stats:
+    groups.exclude:
+    - emb:tweets_finbert
+    - emb:tweets_bge
+  finbert_prototypes:
+    groups.exclude:
+    - emb:tweets_bge
+  bge_prototypes:
+    groups.exclude:
+    - emb:tweets_finbert
+  both_prototypes: {}
+  finbert_probe:
+    groups.exclude:
+    - emb:tweets_bge
+    embeddings.mode: probe
+  both_prototypes_abc_s0:
+    iba.search: abc
+    iba.seed: 0
+  both_prototypes_abc_s1:
+    iba.search: abc
+    iba.seed: 1
+  both_prototypes_abc_s2:
+    iba.search: abc
+    iba.seed: 2
+  raw_linear_prices:
+    iba.representation: raw
+    groups.exclude:
+    - attention
+    - sentiment
+    - emb:tweets_finbert
+    - emb:tweets_bge
+    embeddings.mode: exclude
+  raw_linear_all:
+    iba.representation: raw
+    embeddings.mode: raw
+  raw_lightgbm_prices:
+    iba.representation: raw
+    estimator.name: lightgbm
+    groups.exclude:
+    - attention
+    - sentiment
+    - emb:tweets_finbert
+    - emb:tweets_bge
+    embeddings.mode: exclude
+  raw_lightgbm_all:
+    iba.representation: raw
+    estimator.name: lightgbm
+    embeddings.mode: raw
+reference: prices_only
+show_formulas:
+- both_prototypes
+stage: confirmation

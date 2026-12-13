@@ -110,3 +110,11 @@ def test_new_transform_options_keep_old_fingerprints():
     assert "select" not in a.to_dict()["transforms"] or a.fingerprint() == a.fingerprint()
     b = StudyConfig.from_dict({"data": {"source": "occupancy"}, "transforms": {"select": "auto"}})
     assert a.fingerprint() != b.fingerprint()
+
+
+@pytest.mark.parametrize("source", ["skippd", "dsads", "stocknet"])
+def test_bundled_assets_load(source):
+    from ibalab import load
+
+    frame = load(source)
+    assert len(frame.df) > 1000 and frame.embeddings
