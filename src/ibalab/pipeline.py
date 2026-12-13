@@ -7,6 +7,7 @@ run_study(cfg)          all development (or confirmation) splits, predictions an
 
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -295,9 +296,21 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
         space = build_space(prep, groups, X_full, train, y_train, task, allowed)
         if task == "multiclass" and prep.cfg.iba.per_class:
             Zs, formulas, sols = [], {}, {}
-            for c in np.unique(y_train):
-                yc = (y_train == c).astype(float)
-                sol, info = choose_formula(prep, space, train, yc, "binary", blocks_train)
+            classes = list(np.unique(y_train))
+            jobs = int(os.environ.get("IBALAB_CLASS_JOBS", "1"))
+            if jobs > 1 and prep.cfg.iba.search != "none":  # one process per class formula search
+                from joblib import Parallel, delayed
+
+                found = Parallel(n_jobs=jobs)(
+                    delayed(choose_formula)(prep, space, train, (y_train == c).astype(float), "binary", blocks_train)
+                    for c in classes
+                )
+            else:
+                found = [
+                    choose_formula(prep, space, train, (y_train == c).astype(float), "binary", blocks_train)
+                    for c in classes
+                ]
+            for c, (sol, _info) in zip(classes, found):
                 Zs.append(space.features(sol, prep.cfg.iba.tnorm))
                 formulas[str(c)] = space.describe(sol)
                 sols[str(c)] = sol
