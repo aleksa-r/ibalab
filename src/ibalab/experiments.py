@@ -158,6 +158,7 @@ def run(
     root: str | Path = "results",
     only: str | None = None,
     max_seconds: float | None = None,
+    exclude: str | None = None,
 ) -> int:
     """Run the studies of a spec that are not done yet; returns how many are still to do.
 
@@ -168,6 +169,8 @@ def run(
     todo = []
     for sid, cfg in expand(spec):
         if only and only not in sid:
+            continue
+        if exclude and any(x and x in sid for x in exclude.split(",")):
             continue
         done = (out / sid).with_suffix(".json")
         if done.exists() and json.loads(done.read_text()).get("fingerprint") == cfg.fingerprint():
@@ -357,6 +360,7 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 0))
     r.add_argument("--root", default="results")
     r.add_argument("--only")
+    r.add_argument("--exclude", help="comma-separated substrings of study ids to skip")
     r.add_argument("--max-seconds", type=float, help="stop starting new studies after this many seconds")
     p = sub.add_parser("report")
     p.add_argument("spec", nargs="+")
@@ -365,7 +369,7 @@ def main(argv: list[str] | None = None) -> None:
     a = ap.parse_args(argv)
     for s in a.spec:
         if a.cmd == "run":
-            run(s, a.jobs, a.root, a.only, a.max_seconds)
+            run(s, a.jobs, a.root, a.only, a.max_seconds, a.exclude)
         else:
             report(s, a.root, a.docs)
 
