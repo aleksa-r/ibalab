@@ -42,7 +42,8 @@ datasets:
     data: {source: dsads}
     task: {kind: multiclass}
     iba: {per_class: true}
-    grid: {emb: {proto: {embeddings.mode: prototype}, pca: {embeddings.mode: pca}}}
+    # 106 one-variable groups x 19 class formulas would be ~2,000 statements: not a readable model, and too slow
+    grid: {emb: {proto: {embeddings.mode: prototype}, pca: {embeddings.mode: pca}}, groups: {singletons: null}}
 base: {iba: {init: correlation, search: none}}
 grid:
   scaler: {rank: {iba.scaler: rank}, minmax: {iba.scaler: minmax}}

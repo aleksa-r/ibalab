@@ -69,7 +69,9 @@ def _grid_variants(grid: dict) -> dict:
     ``name1.name2...`` in axis order. An axis set to null by a dataset is left out."""
     import itertools
 
-    axes = [(k, v) for k, v in grid.items() if v]
+    # an axis or an option set to null (e.g. by one dataset) is left out
+    axes = [(k, {n: o for n, o in v.items() if o is not None}) for k, v in grid.items() if v]
+    axes = [(k, v) for k, v in axes if v]
     if not axes:
         return {}
     out = {}
