@@ -70,6 +70,8 @@ def _grid_variants(grid: dict) -> dict:
     import itertools
 
     axes = [(k, v) for k, v in grid.items() if v]
+    if not axes:
+        return {}
     out = {}
     for combo in itertools.product(*[list(v.items()) for _, v in axes]):
         name = ".".join(n for n, _ in combo)
@@ -155,8 +157,8 @@ def _run_one(sid: str, cfg_dict: dict, out: str) -> tuple[str, str, float]:
         "seconds": res.seconds,
         "splits": [{k: v for k, v in r.info.items() if k in keep} for r in res.splits],
     }
-    path.with_suffix(".json").write_text(json.dumps(record, indent=1, default=_json_default))
-    res.predictions[["row", "split", "loss"]].to_parquet(path.with_suffix(".parquet"), index=False)
+    path.parent.joinpath(path.name + ".json").write_text(json.dumps(record, indent=1, default=_json_default))
+    res.predictions[["row", "split", "loss"]].to_parquet(path.parent / (path.name + ".parquet"), index=False)
     return sid, "ok", time.time() - t0
 
 
@@ -192,7 +194,7 @@ def run(
             continue
         if exclude and any(x and x in sid for x in exclude.split(",")):
             continue
-        done = (out / sid).with_suffix(".json")
+        done = out / f"{sid}.json"  # sid may contain dots (grid variants), so no with_suffix
         if done.exists() and json.loads(done.read_text()).get("fingerprint") == cfg.fingerprint():
             continue
         todo.append((sid, cfg.to_dict()))
@@ -230,7 +232,7 @@ def load_results(spec: dict, root: str | Path = "results") -> list[dict]:
     recs = []
     for p in sorted(out.rglob("*.json")):
         r = json.loads(p.read_text())
-        r["_loss_path"] = str(p.with_suffix(".parquet"))
+        r["_loss_path"] = str(p.parent / (p.name[: -len(".json")] + ".parquet"))
         recs.append(r)
     return recs
 
