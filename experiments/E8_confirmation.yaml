@@ -1,0 +1,17 @@
+name: E8_confirmation
+stage: confirmation
+question: >
+  Confirmation on data never used during development (the last 15% of each time series, the last experiments
+  or days, the fixed test periods of occupancy and dsads, a stratified 15% of crop). The variants were frozen
+  from E0-E7 before this run: the default IBA model, IBA with a formula search from the correlation start and
+  from the language-model start (draw 0), IBA with min-max predicates, and two models on all raw variables.
+datasets: confirmation
+base: {iba: {init: correlation, search: none}}
+variants:
+  iba: {}
+  iba_abc: {iba.search: abc}
+  iba_llm_abc: {iba.init: llm, iba.llm_formula_file: "priors/{id}_draw0.yaml", iba.search: abc}
+  iba_minmax: {iba.scaler: minmax}
+  raw_linear: {iba.representation: raw}
+  raw_lightgbm: {iba.representation: raw, estimator.name: lightgbm}
+reference: iba
