@@ -139,7 +139,7 @@ class Estimator:
 
 def quick_loss(task: str):
     """Fast loss used inside the formula search: closed-form ridge (regression) or a few
-    Newton steps of L2-logistic regression; multinomial for multiclass."""
+    Newton steps of L2-logistic regression; least squares on one-hot classes with the Brier score for multiclass."""
 
     def ridge(Ztr, ytr, Zva, yva):
         if Ztr.shape[1] == 0:
@@ -162,18 +162,20 @@ def quick_loss(task: str):
         p = np.clip(m.predict_proba((Zva - mu) / sd)[:, 1], eps, 1 - eps)
         return float(-np.mean(yva * np.log(p) + (1 - yva) * np.log(1 - p)))
 
-    def multinomial(Ztr, ytr, Zva, yva):
-        eps = 1e-6
-        classes = np.unique(np.concatenate([ytr, yva]))
+    def multiclass_brier(Ztr, ytr, Zva, yva):
+        # Least squares on one-hot classes (closed form) scored by the Brier score: a fast, smooth proxy
+        # for the multinomial log loss that ranks candidate formulas in the same way.
+        classes = np.unique(ytr)
+        Ytr = (ytr[:, None] == classes[None, :]).astype(float)
+        Yva = (yva[:, None] == classes[None, :]).astype(float)
         if Ztr.shape[1] == 0:
-            prior = np.array([(ytr == c).mean() for c in classes])
-            p = np.clip(prior[np.searchsorted(classes, yva)], eps, 1)
-            return float(-np.mean(np.log(p)))
+            return float(np.mean(np.sum((Yva - Ytr.mean(0)) ** 2, axis=1)))
         mu, sd = Ztr.mean(0), Ztr.std(0) + 1e-9
-        m = logistic_regression(C=1.0, max_iter=300).fit((Ztr - mu) / sd, ytr)
-        P = m.predict_proba((Zva - mu) / sd)
-        col = {c: i for i, c in enumerate(m.classes_)}
-        p = np.array([P[i, col[c]] if c in col else eps for i, c in enumerate(yva)])
-        return float(-np.mean(np.log(np.clip(p, eps, 1))))
+        A = np.column_stack([np.ones(len(Ztr)), (Ztr - mu) / sd])
+        lam = np.eye(A.shape[1])
+        lam[0, 0] = 0
+        B = np.linalg.solve(A.T @ A + lam, A.T @ Ytr)
+        P = np.clip(np.column_stack([np.ones(len(Zva)), (Zva - mu) / sd]) @ B, 0, 1)
+        return float(np.mean(np.sum((Yva - P) ** 2, axis=1)))
 
-    return {"regression": ridge, "binary": logistic, "anomaly": logistic, "multiclass": multinomial}[task]
+    return {"regression": ridge, "binary": logistic, "anomaly": logistic, "multiclass": multiclass_brier}[task]
