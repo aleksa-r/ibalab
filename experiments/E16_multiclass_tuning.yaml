@@ -1,0 +1,31 @@
+name: E16_multiclass_tuning
+question: >
+  Can IBA formulas catch up with gradient boosting on crop choice? Crop classes sit in bands of each variable
+  (a crop wants a typical pH, rainfall, temperature), which "x is high" cannot express. Per-class formulas may now
+  also use "x about v" (closeness to the class's typical value, fitted on that class's training rows), and formula
+  values can enter the model as logarithms (a product of literals becomes a sum, like a naive-Bayes score).
+  Grid on the development splits, with XGBoost added to the models on top; DSADS checks whether the options carry
+  over to another multiclass task.
+datasets:
+  - id: crop
+    data: {source: crop}
+    task: {kind: multiclass}
+    grid: {tf: {raw: {transforms.default: [raw]}, raw_log: {transforms.default: [raw, log]}}}
+  - id: dsads
+    data: {source: dsads}
+    task: {kind: multiclass}
+    grid:
+      groups: {singletons: null}
+      lit: {L4: null}
+      est: {lgbm: null, xgb: null}
+base: {iba: {init: correlation, search: none, per_class: true}}
+grid:
+  scaler: {rank: {iba.scaler: rank}, minmax: {iba.scaler: minmax}}
+  groups:
+    expert: {groups.mode: source}
+    singletons: {groups.mode: none}
+    varclus: {groups.mode: auto, groups.method: varclus}
+  lit: {L2: {iba.max_literals: 2}, L4: {iba.max_literals: 4}, sqrt: {iba.max_literals: sqrt}}
+  about: {plain: {iba.about: false}, about: {iba.about: true}}
+  link: {id: {iba.link: identity}, log: {iba.link: log}}
+  est: {linear: {estimator.name: linear}, lgbm: {estimator.name: lightgbm}, xgb: {estimator.name: xgboost}}

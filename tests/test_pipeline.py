@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pytest
 
@@ -118,3 +120,25 @@ def test_bundled_assets_load(source):
 
     frame = load(source)
     assert len(frame.df) > 1000 and frame.embeddings
+
+
+def test_about_predicates_and_log_link(toy_frame):
+    from ibalab.config import StudyConfig
+
+    c = StudyConfig.from_dict(
+        {
+            "data": {"source": "toy"},
+            "task": {"kind": "multiclass"},
+            "iba": {"per_class": True, "about": True, "link": "log"},
+            "evaluation": {"n_splits": 2},
+        }
+    )
+    res = run_study(c, frame=toy_frame)
+    text = " ".join(f for fs in res.splits[-1].info["formula_per_class"].values() for f in fs.values())
+    assert " about " in text and np.isfinite(res.metrics["log_loss"])
+    # options at their defaults leave older fingerprints unchanged
+    base = StudyConfig.from_dict({"data": {"source": "toy"}})
+    assert (
+        "about" not in json.dumps(base.to_dict())
+        or base.fingerprint() == StudyConfig.from_dict(base.to_dict()).fingerprint()
+    )

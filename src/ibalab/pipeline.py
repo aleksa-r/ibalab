@@ -153,6 +153,35 @@ def candidates(cfg: StudyConfig, frame: Frame) -> list[list[str]]:
     return out or [["raw"]]
 
 
+def with_about(
+    prep: Prepared, space: PredicateSpace, X_full: np.ndarray, train: np.ndarray, in_class
+) -> PredicateSpace:
+    """Add an "about" predicate for every untransformed variable: a Gaussian membership around the class's
+    median, with the class's robust spread (both from training rows of the class only). It reads
+    "rainfall about 202" and stays a graded attribute in [0, 1], so the algebra on top is unchanged."""
+    cols = {c: i for i, c in enumerate(prep.X.columns)}
+    eps = 0.01
+    P, names, members = [space.P], list(space.names), [list(m) for m in space.members]
+    k = space.P.shape[1]
+    for g, m in enumerate(space.members):
+        for j in m:
+            name = space.names[j]
+            if name not in cols or transform_of(name) != "raw":
+                continue
+            x = X_full[:, cols[name]]
+            xc = x[train][np.asarray(in_class)]
+            if len(xc) < 3:
+                continue
+            mu = float(np.median(xc))
+            q75, q25 = np.percentile(xc, [75, 25])
+            s = max((q75 - q25) / 1.349, 0.5 * float(np.std(xc)), 1e-6 * (abs(mu) + 1.0))
+            P.append(np.clip(np.exp(-0.5 * ((x - mu) / s) ** 2), eps, 1 - eps)[:, None])
+            names.append(f"{name} about {mu:.3g}")
+            members[g].append(k)
+            k += 1
+    return PredicateSpace(np.hstack(P), names, space.groups, members)
+
+
 def select_transforms(prep: Prepared, groups, X_full, train, y_train, task, blocks_train):
     """Per group, the candidate recipe whose correlation-chosen formula has the lowest inner-fold loss on the
     training rows (a simpler recipe is kept unless a richer one lowers the loss by more than 0.5%).
@@ -295,25 +324,32 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
             allowed, tchoice = select_transforms(prep, groups, X_full, train, y_train, task, blocks_train)
         space = build_space(prep, groups, X_full, train, y_train, task, allowed)
         if task == "multiclass" and prep.cfg.iba.per_class:
-            Zs, formulas, sols = [], {}, {}
+            Zs, formulas, sols, spaces = [], {}, {}, {}
             classes = list(np.unique(y_train))
+            cspace = {
+                c: with_about(prep, space, X_full, train, y_train == c) if prep.cfg.iba.about else space
+                for c in classes
+            }
             jobs = int(os.environ.get("IBALAB_CLASS_JOBS", "1"))
             if jobs > 1 and prep.cfg.iba.search != "none":  # one process per class formula search
                 from joblib import Parallel, delayed
 
                 found = Parallel(n_jobs=jobs)(
-                    delayed(choose_formula)(prep, space, train, (y_train == c).astype(float), "binary", blocks_train)
+                    delayed(choose_formula)(
+                        prep, cspace[c], train, (y_train == c).astype(float), "binary", blocks_train
+                    )
                     for c in classes
                 )
             else:
                 found = [
-                    choose_formula(prep, space, train, (y_train == c).astype(float), "binary", blocks_train)
+                    choose_formula(prep, cspace[c], train, (y_train == c).astype(float), "binary", blocks_train)
                     for c in classes
                 ]
             for c, (sol, _info) in zip(classes, found):
-                Zs.append(space.features(sol, prep.cfg.iba.tnorm))
-                formulas[str(c)] = space.describe(sol)
+                Zs.append(cspace[c].features(sol, prep.cfg.iba.tnorm))
+                formulas[str(c)] = cspace[c].describe(sol)
                 sols[str(c)] = sol
+                spaces[str(c)] = cspace[c]
             names = [f"{c}: {space.groups[g]}" for c, sol in sols.items() for g, x in enumerate(sol) if x is not None]
             # names starting with "_" hold objects for the app; they are not written to result files
             return np.hstack(Zs), {
@@ -321,6 +357,7 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
                 "feature_names": names,
                 "transforms": tchoice,
                 "_space": space,
+                "_spaces": spaces,
                 "_solutions": sols,
             }
         sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
@@ -401,6 +438,8 @@ def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.nd
     groups = resolve_groups(prep, train)
     blocks_train = None if prep.frame.blocks is None else prep.frame.blocks[train]
     Z, info = represent(prep, groups, X_full, train, y_train, task, blocks_train)
+    if prep.cfg.iba.representation == "iba" and prep.cfg.iba.link == "log":
+        Z = np.log(np.clip(Z, 1e-6, 1.0))
     est = Estimator(prep.cfg.estimator.name, task, prep.cfg.estimator.params, prep.cfg.iba.seed).fit(Z[train], y_train)
     pred = est.predict(Z[test])
     info["seconds"] = round(time.time() - t0, 2)

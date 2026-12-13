@@ -100,6 +100,11 @@ class IBAConfig:
     colony: int = 16
     literal_penalty: float = 0.002  # relative fitness penalty per literal (parsimony)
     per_class: bool = False  # multiclass: one formula per class (one against the rest)
+    # per-class formulas may also use "x about v": closeness to the class's typical value v (training rows only)
+    about: bool = False
+    # how formula values enter the model: as degrees of truth, or as their logarithm ("log": a product of literals
+    # becomes a sum of log-degrees, which a linear model can weigh like a naive-Bayes score)
+    link: str = "identity"
     seed: int = 0
 
 
@@ -153,6 +158,8 @@ class StudyConfig:
         for t in self.transforms.default + [t for v in recipes for t in v]:
             if t not in TRANSFORMS:
                 raise ValueError(f"unknown transformation {t!r}; choose from {TRANSFORMS}")
+        if self.iba.link not in ("identity", "log"):
+            raise ValueError("iba.link must be 'identity' or 'log'")
         ml = self.iba.max_literals
         if isinstance(ml, str) and ml not in LITERAL_RULES or not isinstance(ml, str) and int(ml) < 1:
             raise ValueError(f"iba.max_literals must be a whole number >= 1 or one of {LITERAL_RULES}")
@@ -168,6 +175,10 @@ class StudyConfig:
         if d["transforms"]["select"] is None:  # options added later leave older fingerprints unchanged
             d["transforms"].pop("select")
             d["transforms"].pop("candidates")
+        if not d["iba"]["about"]:
+            d["iba"].pop("about")
+        if d["iba"]["link"] == "identity":
+            d["iba"].pop("link")
         return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
     @classmethod

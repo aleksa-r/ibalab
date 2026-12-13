@@ -18,6 +18,13 @@ GroupSol = frozenset | None
 Solution = tuple[GroupSol, ...]
 
 
+def _literal_text(name: str, asserted: bool) -> str:
+    """'x high' / 'x NOT high'; an 'about' predicate reads 'x about 100' / 'x NOT about 100'."""
+    if " about " in name:
+        return name if asserted else name.replace(" about ", " NOT about ", 1)
+    return f"{name} {'high' if asserted else 'NOT high'}"
+
+
 @dataclass
 class PredicateSpace:
     """Predicate matrix (rows x predicates) organised in groups."""
@@ -45,7 +52,7 @@ class PredicateSpace:
             if lits is None:
                 continue
             parts = [
-                f"{self.names[self.members[g][j]]} {'high' if pos else 'NOT high'}"
+                _literal_text(self.names[self.members[g][j]], pos)
                 for j, pos in sorted(lits, key=lambda x: (not x[1], x[0]))
             ]
             out[self.groups[g]] = " AND ".join(parts)

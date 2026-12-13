@@ -202,6 +202,18 @@ with st.sidebar.expander("4 · Formulas", expanded=True):
     )
     tnorm = st.radio("Conjunction (t-norm)", ["product", "minimum"], horizontal=True)
     per_class = kind == "multiclass" and st.checkbox("One formula per class", value=True)
+    about = per_class and st.checkbox(
+        "Also 'x about v' predicates",
+        value=True,
+        help="Per class, each variable also gets 'x is about its typical value for this class' (a bell-shaped "
+        "degree of truth fitted on that class's training rows).",
+    )
+    link = st.radio(
+        "Formula values enter the model as",
+        ["identity", "log"],
+        horizontal=True,
+        format_func={"identity": "degrees of truth", "log": "log degrees (naive-Bayes-like)"}.get,
+    )
     seed = st.number_input("Seed", 0, 10_000, 0)
 
 with st.sidebar.expander("5 · Model and evaluation"):
