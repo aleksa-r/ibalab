@@ -104,7 +104,7 @@ IBA negation needs a predicate whose value means "how much does the statement ho
 dimension of a learned embedding has no such meaning, so "dimension 17 is NOT high" is valid algebra
 but says nothing. By default ibalab clusters the training embeddings into a few prototypes and uses
 cosine similarity to each prototype. That gives predicates like "the sky looks like prototype 2", and
-the app shows each prototype. Raw dimensions remain available as an ablation (experiment E5).
+the app describes each prototype by the training rows closest to it. Raw dimensions remain available as an ablation (experiment E5).
 
 ## Experiments
 
@@ -127,8 +127,34 @@ python -m ibalab.experiments report experiments/E1_init.yaml   # -> docs/results
 | E5 | How embeddings should enter (prototype, probe, PCA, raw dims) |
 | E6 | Multiclass: shared vs per-class formulas |
 | E7 | Formulas proposed by a language model from variable descriptions only |
+| E8 | Confirmation of the frozen variants on held-out data |
 
-Results are in [`docs/results`](docs/results), and the design is in [`docs/DESIGN.md`](docs/DESIGN.md).
+### Results at a glance
+
+Confirmation on held-out data (E8), never used while developing. The full discussion is in
+[`docs/results/SUMMARY.md`](docs/results/SUMMARY.md).
+
+| task | metric | IBA (default) | IBA + search | IBA + LLM start + search | IBA, min-max | raw, linear | raw, LightGBM |
+|---|---|---|---|---|---|---|---|
+| crop | log loss ↓ | 0.229 | 0.228 | 0.231 | 0.195 | 0.313 | **0.146** |
+| dsads | log loss ↓ | 0.493 | 0.452 | 0.510 | 0.510 | **0.319** | 0.488 |
+| ett_change | RMSE ↓ | 1.471 | 1.463 | 1.434 | **1.428** | 1.622 | 2.456 |
+| ett_rise | log loss ↓ | 0.359 | **0.337** | 0.340 | 0.342 | 0.396 | 0.545 |
+| jena_change | RMSE ↓ | 2.635 | 2.484 | 2.525 | 2.563 | 2.340 | **1.739** |
+| jena_frost | log loss ↓ | 0.204 | 0.206 | 0.207 | 0.199 | **0.197** | 0.207 |
+| occupancy | log loss ↓ | 0.134 | 0.065 | 0.065 | **0.059** | 0.070 | 0.096 |
+| skab | PR-AUC ↑ | 0.361 | **0.474** | 0.366 | 0.390 | 0.367 | 0.420 |
+| skippd | RMSE ↓ | 3.919 | 3.805 | **3.572** | 3.713 | 3.657 | 3.663 |
+
+- An IBA model with 4–5 readable statements is the best model on 5 of 9 tasks.
+- Gradient boosting on all raw variables keeps a clear lead on 24-h-ahead weather and crop choice.
+- Correlation starts beat random ones everywhere.
+- Formula search helps on most tasks.
+- Language-model formulas are good starting points for the search.
+- Min-max predicates beat rank predicates on 8 of 9 tasks: use `iba.scaler: minmax`. The library default
+  stays `rank` only so that the reported experiments reproduce exactly.
+
+All reports are in [`docs/results`](docs/results), and the design is in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Language-model priors (optional)
 

@@ -14,7 +14,7 @@ demo_output/
 *.log
 
 # experiment outputs and secrets
-results/
+/results/
 runs/
 .env
 *.parquet

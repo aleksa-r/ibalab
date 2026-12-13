@@ -185,9 +185,10 @@ with st.sidebar.expander("4 · Formulas", expanded=True):
     max_lit = st.slider("Literals per formula", 1, 3, 2)
     scaler = st.radio(
         "Predicate scaling",
-        ["rank", "minmax"],
+        ["minmax", "rank"],
         horizontal=True,
-        help="How 'x is high' is measured: rank among training values, or min-max.",
+        help="How 'x is high' is measured: min-max between the training extremes (better in the experiments) "
+        "or rank among training values (robust to outliers).",
     )
     tnorm = st.radio("Conjunction (t-norm)", ["product", "minimum"], horizontal=True)
     per_class = kind == "multiclass" and st.checkbox("One formula per class", value=True)

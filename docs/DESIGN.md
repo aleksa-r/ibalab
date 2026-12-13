@@ -107,11 +107,15 @@ Groups larger than `max_group_size` are split again; names come from the most ce
 
 **Search.** Discrete ABC from iba-interpretable (employed / onlooker / scout bees over the
 "neighbour" moves: add, drop, flip, swap a literal, switch a group off/on), and random search
-with the same budget as the control. Fitness = mean inner-CV loss with the linear estimator plus
-a small penalty per literal. Fitness evaluations are cached by formula.
+with the same budget as the control. Fitness is the mean inner-CV loss of a fast closed-form
+model (ridge, a few logistic iterations, or one-hot least squares), plus a small penalty per
+literal. Fitness evaluations are cached by formula.
 
-**Multiclass.** Shared formulas + multinomial model (default); per-class formulas (one against
-the rest) as an option.
+**Multiclass.** Shared formulas + multinomial model (library default), or per-class formulas (one
+against the rest). Experiment E6 found per-class formulas far better, so the app and the
+confirmation stage use them. Inside the search, multiclass fitness is the Brier score of a
+closed-form least-squares fit on one-hot classes: about 50 times faster than a multinomial fit, and
+it ranks formulas the same way.
 
 **Error handling.** Configs are validated before any computation (unknown columns, groups,
 estimators); a failing configuration is recorded in the registry with its exception and the
@@ -145,3 +149,14 @@ results written atomically so an interrupted run resumes where it stopped.
 
 **Revisit as it grows:** a job queue for the app's long runs; mutual-information grouping;
 graded (weighted) literals from iba-interpretable; GPU embeddings for new image/audio sources.
+
+## 7. How the experiments were run (December 2026)
+
+- **Machine.** The 4-core VM on the author's Mac (Python 3.10, scikit-learn 1.7, LightGBM 4.7,
+  XGBoost 3.2). Commands there run for at most three minutes, so the runner has `--max-seconds`.
+  It stops starting new studies after that time, and the next call resumes where it stopped:
+  finished studies are skipped by their configuration fingerprint.
+- **Language-model priors.** Elicited once (`scripts/elicit_priors.sh`) and stored in `priors/`.
+  The experiments read the stored files and never call the API.
+- **Order.** Development E0–E7 first. The confirmation variants (E8) were then frozen from those
+  results and run once.
