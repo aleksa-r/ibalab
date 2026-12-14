@@ -117,7 +117,9 @@ class EstimatorConfig:
 
 @dataclass
 class EvalConfig:
-    protocol: str = "auto"  # auto | walkforward | cv | fixed (source-defined test sets)
+    # the protocol follows from the data: walk-forward for time series, whole blocks for blocked data, stratified folds
+    # for tables, the source's own test sets where it has them; "auto" is the only value (kept for old result files)
+    protocol: str = "auto"
     n_splits: int = 4
     repeats: int = 1
     test_fraction: float = 0.15  # confirmation hold-out kept aside (never used in development)
@@ -160,6 +162,14 @@ class StudyConfig:
         for t in self.transforms.default + [t for v in recipes for t in v]:
             if t not in TRANSFORMS:
                 raise ValueError(f"unknown transformation {t!r}; choose from {TRANSFORMS}")
+        if self.evaluation.protocol != "auto":
+            raise ValueError("evaluation.protocol must be 'auto': the split protocol follows from the data")
+        if self.evaluation.stage not in ("development", "confirmation", "rolling"):
+            raise ValueError("evaluation.stage must be 'development', 'confirmation' or 'rolling'")
+        if self.iba.tnorm not in ("product", "minimum"):
+            raise ValueError("iba.tnorm must be 'product' or 'minimum'")
+        if self.iba.scaler not in ("rank", "minmax"):
+            raise ValueError("iba.scaler must be 'rank' or 'minmax'")
         if self.iba.link not in ("identity", "log"):
             raise ValueError("iba.link must be 'identity' or 'log'")
         ml = self.iba.max_literals

@@ -1,0 +1,180 @@
+# How the method was developed: experiment history
+
+The [README](../README.md) reports the final method and its final results. This document records how the project
+got there: the first round of development experiments (E0–E7) and their confirmation (E8), the second round that
+tuned the set-up per task (E9, E10, E16), and the development of the StockNet task (E11). Numbers here describe
+earlier set-ups and are kept for the record; the README's tables supersede them. Every experiment has a spec in
+[`experiments/`](../experiments) and a report in [`docs/results/`](results).
+
+## Experiment index
+
+| id | stage | question | report |
+|---|---|---|---|
+| E0 | development | How close do IBA formulas come to models on all raw variables (linear, LightGBM, XGBoost, PCA, lasso)? | [E0](results/E0_benchmark_development.md) |
+| E1 | development | Starting formula: from training correlations or random? | [E1](results/E1_init_development.md) |
+| E2 | development | Does the artificial bee colony search improve on the start? | [E2](results/E2_search_development.md) |
+| E3 | development | Design: rank or min-max attributes, product or minimum ⊗, 1 / 2 / 3 literals | [E3](results/E3_design_development.md) |
+| E4 | development | Groups found by clustering against expert groups | [E4](results/E4_groups_development.md) |
+| E5 | development | How embeddings should enter (prototype, probe, PCA, raw dimensions) | [E5](results/E5_embeddings_development.md) |
+| E6 | development | Multiclass: shared or per-class formulas | [E6](results/E6_multiclass_development.md) |
+| E7 | development | Formulas proposed by a language model from variable descriptions only | [E7](results/E7_llm_prior_development.md) |
+| E8 | confirmation | The frozen round-1 variants on the hold-out | [E8](results/E8_confirmation_confirmation.md) |
+| E9 | development | Round 2: every combination of scaling, grouping, literal limit, model on top and transformations | [E9](results/E9_tuning_summary.md) |
+| E16 | development | Round 2, multiclass: the same grid plus "about" attributes and the log link | [E16](results/E16_multiclass_tuning_development.csv) |
+| E10 | development | Round 2: search, seeds, automatic transformations and language-model starts on the best set-ups | [E10](results/E10_search_development.md) |
+| E19 | development | Tuning the comparison models on the same development splits | [E19](results/E19_baseline_tuning_summary.md) |
+| E12 | confirmation | The tuned set-ups and the comparison models on the hold-out (first nine tasks) | [E12](results/E12_confirmation_confirmation.md) |
+| E13 | rolling | The confirmation set-ups over three held-out windows | [E13](results/E13_rolling_summary.md) |
+| E14 | confirmation | Ten seeds of the search on two machines | [E14](results/E14_seeds_confirmation.md) |
+| E15 | development, confirmation | A second dataset per domain, one recipe fixed in advance | [E15](results/E15_second_datasets_confirmation_confirmation.md) |
+| E11 | development, confirmation | Finance with text: StockNet prices and tweets | [E11](results/E11_stocknet_confirmation.md) |
+| E17 | development | Interpretability measured: size, stability, faithfulness | [E17](results/E17_interpretability.md) |
+| E18 | development, confirmation | Multilabel tasks by binary relevance | [E18](results/E18_multilabel_confirmation_confirmation.md) |
+
+## Round 1 (E0–E8): the first design
+
+The first nine tasks, on seven datasets, were used to decide the design on development splits (E0–E7). Four
+variants were then frozen and run once on the hold-out (E8). All IBA models of round 1 use one formula per group,
+at most two literals, rank attributes and a linear model on top unless stated otherwise.
+
+### Development findings (E0–E7)
+
+1. **Formulas vs raw variables (E0).** With a linear model on top, IBA formulas beat the same model on all
+   raw variables on 5 of 9 tasks:
+   - ETT change 1.90 vs 2.21;
+   - ETT rise 0.384 vs 0.446;
+   - SKIPP'D 3.08 vs 3.81;
+   - crop 0.20 vs 0.32;
+   - skab PR-AUC 0.60 vs 0.45.
+
+   Gradient boosting on raw variables remains clearly better on Jena temperature change, dsads and skab.
+   On IBA features, a linear model was usually as good as LightGBM or XGBoost. The exceptions were crop,
+   Jena change, occupancy and skab, where a nonlinear combination of the formulas helped.
+2. **Initial state (E1).** A formula chosen greedily from training correlations beat random formulas on
+   all 9 tasks, often by a lot (for example SKIPP'D 3.08 vs 4.70, crop 0.20 vs 1.81). With no search, the
+   starting state is the model.
+3. **Search (E2).** The artificial bee colony, scored on inner time-ordered folds, improved the formula on:
+   - Jena change (RMSE 2.76 → 2.64) and Jena frost (0.209 → 0.196);
+   - skab (PR-AUC 0.60 → 0.66);
+   - SKIPP'D (3.08 → 3.00);
+   - dsads (0.628 → 0.584).
+
+   It did not help on crop, and it overfit in development on occupancy (0.053 → 0.105) and ETT change. With search, the
+   starting state matters much less. On confirmation, search improved on the default for 8 of 9 tasks (on crop and ETT change by under 1%).
+4. **Language-model priors (E7).** The model received only the variable descriptions, never any data, and
+   gave three draws per task. Used as they are, draw-0 formulas were weaker than correlation starts on
+   8 of 9 tasks. As starting points for search they were the best or near-best variant: Jena change
+   2.61, ETT rise 0.369, skab 0.73, SKIPP'D 2.92. On confirmation, the LLM start plus search gave the best
+   SKIPP'D model of all (RMSE 3.57 vs 3.92 for default IBA). Draws were stable: on 8 of 9 tasks at least
+   two of the three draws gave the same model.
+5. **Design (E3).** Min-max predicates helped on 6 of 9 tasks. The minimum t-norm (except on occupancy, where it hurt) and the
+   number of literals (1, 2 or 3) made little difference, so two literals is a good default for readability.
+6. **Groups (E4).** Groups found automatically by clustering training correlations (hierarchical, k-means,
+   spectral, VARCLUS) were as good as the expert groups on most tasks, and better on dsads (0.30–0.42 vs
+   0.63). They were clearly worse on SKIPP'D and occupancy (except VARCLUS), and hierarchical and k-means
+   grouping were worse on ETT change. Treating every variable as its own group
+   was also competitive. Grouping mainly serves readability, so it costs little accuracy. A single group
+   for everything was usually worst.
+7. **Embeddings (E5).** Adding the sky-image embedding improved SKIPP'D by 5% (3.26 → 3.08 with
+   prototypes). Prototype similarity, PCA and raw dimensions scored about the same. Raw dimensions with
+   1 − x as negation work numerically but give unreadable predicates, so prototypes are the default.
+8. **Multiclass (E6).** One formula per class (one against the rest) was far better than one shared
+   formula per group: crop 0.20 vs 1.47, dsads 0.27 vs 0.63. It is the default in the app.
+
+### Confirmation of round 1 (E8)
+
+| task | metric | IBA (default) | IBA + search | IBA + LLM start + search | IBA, min-max predicates | raw variables, linear | raw variables, LightGBM |
+|---|---|---|---|---|---|---|---|
+| crop | log_loss ↓ | 0.229 | 0.228 | 0.231 | 0.195 | 0.313 | **0.146** |
+| dsads | log_loss ↓ | 0.493 | 0.452 | 0.510 | 0.510 | **0.319** | 0.488 |
+| ett_change | rmse ↓ | 1.471 | 1.463 | 1.434 | **1.428** | 1.622 | 2.456 |
+| ett_rise | log_loss ↓ | 0.359 | **0.337** | 0.340 | 0.342 | 0.396 | 0.545 |
+| jena_change | rmse ↓ | 2.635 | 2.484 | 2.525 | 2.563 | 2.340 | **1.739** |
+| jena_frost | log_loss ↓ | 0.204 | 0.206 | 0.207 | 0.199 | **0.197** | 0.207 |
+| occupancy | log_loss ↓ | 0.134 | 0.065 | 0.065 | **0.059** | 0.070 | 0.096 |
+| skab | pr_auc ↑ | 0.361 | **0.474** | 0.366 | 0.390 | 0.367 | 0.420 |
+| skippd | rmse ↓ | 3.919 | 3.805 | **3.572** | 3.713 | 3.657 | 3.663 |
+
+- **An IBA variant is the best model on 5 of 9 tasks**: both ETT tasks, occupancy, skab and skippd. Each
+  of those models has only 4–5 readable statements as inputs. The raw-variable models win on Jena
+  temperature change (LightGBM, by a wide margin), on crop (LightGBM), and on dsads (linear on all 106
+  variables). Jena frost is a tie within noise.
+- Four IBA variants were frozen, so "the best IBA variant" involves a choice. Against the raw linear
+  model, a fair single comparison:
+  - IBA with search beats it on 5 of 9 tasks (crop, ETT ×2, occupancy, skab);
+  - default IBA beats it on 3 of 9 (crop, ETT ×2).
+- All regression models beat the naive forecast. Skill is 1 − RMSE / RMSE of the naive forecast:
+  - ETT, IBA: 0.12–0.15;
+  - Jena, IBA: 0.34–0.38, against 0.56 for LightGBM;
+  - SKIPP'D, IBA: 0.18–0.25, against smart persistence.
+- **Min-max predicates beat rank predicates on 8 of 9 confirmation tasks**, and on 6 of 9 in development
+  (E3). The original IBA method scales this way. The library default stays `rank` so that the reported
+  experiments reproduce exactly. The app starts with min-max, and new studies should use it.
+
+The confirmation reports list the formulas of the final models, with their coefficients. Examples:
+
+- **Jena frost:** "dew point NOT high" carries most of the weight (+6.9). Next come "air density high"
+  (cold, dense air) and "water-vapour concentration NOT high" (dry air).
+- **Occupancy:** "Light high" (+4.3) and "CO2 high" (+4.2), with "Temperature high" counting against
+  occupancy (−1.7).
+- **SKIPP'D:** "PV now high" and "clear-sky PV high" (+3.3, +3.1), plus "the sky image looks like
+  prototype 3" (+1.6).
+
+### Caveats of round 1
+
+- One dataset per domain. The ranking of models varies by task, and four datasets carry most of the wins.
+- Confirmation is a single hold-out per task: the last 15% of each time series, the last experiments of
+  skab, the last days of SKIPP'D, the fixed occupancy test periods, people 7–8 of dsads, and a stratified
+  15% of crop. The paired tests in `E8_confirmation_confirmation.md` treat rows within that hold-out
+  as the unit, so they say nothing about variation across periods.
+- Search improved confirmation results more often than development results predicted (for example
+  occupancy). Read it as "usually helps" rather than a rule.
+- Language-model draws were made once, with `claude-opus-5-5`, and stored in `priors/` with their prompt
+  hashes. Rerunning the elicitation may give different formulas.
+
+## Round 2 (E9, E10, E16): tuning the set-up per task
+
+Round 1 changed one design choice at a time. Round 2 tuned all of them jointly, per task, on the development
+splits only, and confirmed the chosen set-ups once on the same hold-outs (E12).
+
+- **E9** crossed predicate scaling (rank, min-max) × grouping (expert, one variable per group, and clustering by
+  hierarchical, VARCLUS, spectral and k-means methods) × literal limit (2, 3, √ of the group size) × model on top
+  (linear, LightGBM, XGBoost) × transformation recipe or embedding mode ([summary](results/E9_tuning_summary.md)).
+  Spectral and k-means grouping were added to the grid in December 2026, after round 1 had shown them competitive
+  in E4.
+- **E16** did the same for the multiclass tasks, adding "x about v" attributes and the log link.
+- **E10** took the three best readable set-ups and the best set-up overall per task and ran each with the bee-colony
+  search (three seeds), with transformations chosen per group automatically, and with the language-model start.
+- **E19** gave the comparison models a tuning grid of their own on the same splits (December 2026), so that the
+  hold-out comparison (E12) does not set tuned IBA against untuned baselines.
+
+![Mean regret per design choice](figures/tuning_regret.png)
+
+Findings from the tuning:
+
+- **XGBoost on top of the formulas** rarely helps: it is the best model on top only on ETT change and occupancy
+  in development, and on occupancy it overfits the hold-out (0.104 against 0.059 for the readable set-up).
+- **"About" predicates and the log link** are the largest single gain of round 2 (crop 0.124 → 0.110, DSADS
+  0.218 → 0.197 in development).
+- **Literal limits.** A limit that grows with group size (`iba.max_literals: sqrt`) won on the tasks with large
+  groups (DSADS, SKIPP'D). Overall the limit mattered little, because under the product t-norm a long conjunction
+  averages about 2⁻ᵏ and carries less signal.
+- **Automatic per-group transformations** (`transforms.select: auto`) were chosen in development for ETT change and DSADS.
+- **Search on tuned set-ups** added little once the set-up was tuned. Rounding the search's fitness to nine
+  significant digits made it reproducible across machines (E14: ten seeds identical on both machines on four of
+  five tasks; on crop the two differ by at most 0.0004).
+
+![Ten seeds on two machines](figures/seeds.png)
+
+## StockNet development (E11)
+
+The task is to forecast 88 US stocks for 2014–2015 from prices plus the last five days' tweets. The tweets enter
+as counts, FinBERT sentiment shares, and FinBERT or BGE-small embeddings used as prototype predicates. Results on
+the paper's test period (October–December 2015):
+
+- **Direction.** It stays near chance for every model: log loss 0.690–0.694 and accuracy 0.50–0.54. The best MCC
+  is 0.086, from a linear model on all variables, close to the StockNet paper's 0.08. LightGBM overfits.
+- **Text.** It lowers the loss by 0.2–0.3% at most. BGE prototypes gave −0.2% (Diebold–Mariano p = 0.03). The
+  general BGE embedder did as well as the finance-specific FinBERT.
+- **Size of the move.** It is predictable from volatility, not text: skill 2–4% over the recent-volatility
+  forecast. IBA with search reaches a skill of 3.5%, level with the raw-variable models.

@@ -4,6 +4,8 @@ Per task: the best readable set-up and the best set-up overall from E10 (a searc
 seeds and confirmed with the same three seeds), next to the default IBA model, the raw-variable benchmarks and
 established interpretable models (lasso, Explainable Boosting Machine, a depth-4 decision tree, RuleFit, symbolic
 regression; for multiclass tasks also a linear model on the same "about" inputs the formulas use, without formulas).
+The comparison models also run with the settings tuned for them on the same development splits (E19), as
+``raw_<model>_tuned``, so that tuned IBA is not set against untuned baselines.
 
     python scripts/make_confirmation.py docs/results/E10_search_development.csv
 """
@@ -21,8 +23,29 @@ ROOT = Path(__file__).resolve().parents[1]
 HIGHER = {"pr_auc"}
 
 
+def tuned_baselines() -> dict[str, dict[str, dict]]:
+    """task -> {raw_<model>_tuned: overrides} from the best E19 development result per task and model."""
+    csv = ROOT / "docs" / "results" / "E19_baseline_tuning_development.csv"
+    if not csv.exists():
+        return {}
+    spec = yaml.safe_load((ROOT / "experiments" / "E19_baseline_tuning.yaml").read_text())
+    res = pd.read_csv(csv)
+    res["model"] = res["variant"].str.split(".").str[0]
+    out: dict[str, dict[str, dict]] = {}
+    for ds in spec["datasets"]:
+        g = res[res.dataset == ds["id"]]
+        if g.empty:
+            continue
+        hi = g["primary"].iloc[0] in HIGHER
+        for model, gm in g.groupby("model"):
+            best = gm.sort_values("value", ascending=not hi)["variant"].iloc[0]
+            out.setdefault(ds["id"], {})[f"raw_{model}_tuned"] = ds["variants"][best]
+    return out
+
+
 def main(csv: str) -> None:
     e10 = yaml.safe_load((ROOT / "experiments" / "E10_search.yaml").read_text())
+    tuned = tuned_baselines()
     res = pd.read_csv(csv)
     res["family"] = res["variant"]  # the report already splits a trailing _s<seed> into the seed column
     datasets, chosen = [], {}
@@ -64,6 +87,7 @@ def main(csv: str) -> None:
             }
         if ds["task"]["kind"] == "multiclass":  # control for the "about" predicates: same inputs, no formulas
             variants["raw_about_linear"] = {"transforms.default": default_tf, "iba.representation": "raw_about"}
+        variants.update(tuned.get(ds["id"], {}))  # comparison models tuned in development (E19)
         entry = {k: v for k, v in ds.items() if k != "variants"}
         entry["variants"] = variants
         datasets.append(entry)

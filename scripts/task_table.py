@@ -1,7 +1,7 @@
 """Write the README's task table: every task id used in the results, its dataset, domain, target, metric and size.
 
 Sizes come from the data (development rows and hold-out rows of the confirmation split), so the table cannot drift
-from what was run. Replaces the text between <!-- tasks:start --> and <!-- tasks:end --> in README.md.
+from what was run. Fills the block ``tasks`` of README.md and README.sr.md.
 
     python scripts/task_table.py
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+from readme_blocks import fill
 
 from ibalab.config import override
 from ibalab.evaluation import PRIMARY
@@ -82,26 +83,84 @@ SPECS = {  # where each task's confirmation is
 METRIC = {"rmse": "RMSE ↓", "log_loss": "log loss ↓", "pr_auc": "PR-AUC ↑"}
 
 
-def table() -> str:
+TASKS_SR = {
+    "ett_change": ("energetika", "transformator ETTh1", "promena temperature ulja za 6 h", "poslednji period"),
+    "ett_rise": ("energetika", "transformator ETTh1", "veliki rast temperature ulja (gornjih 20%)", "poslednji period"),
+    "ett2_change": ("energetika", "transformator ETTh2", "promena temperature ulja za 6 h", "poslednji period"),
+    "ett2_rise": (
+        "energetika",
+        "transformator ETTh2",
+        "veliki rast temperature ulja (gornjih 20%)",
+        "poslednji period",
+    ),
+    "jena_change": ("meteorologija", "stanica Jena", "promena temperature za 6 h", "poslednji period"),
+    "jena_frost": ("meteorologija", "stanica Jena", "mraz u narednih 24 h", "poslednji period"),
+    "beijing_change": ("meteorologija", "Peking, Aotizhongxin", "promena temperature za 6 h", "poslednji period"),
+    "beijing_frost": ("meteorologija", "Peking, Aotizhongxin", "mraz u narednih 24 h", "poslednji period"),
+    "skab": ("industrijske anomalije", "SKAB, pumpa i ventili", "anomalno očitavanje", "neviđeni eksperimenti"),
+    "smd": ("industrijske anomalije", "SMD, server machine-1-1", "anomalno očitavanje", "poslednji period"),
+    "occupancy": ("zgrade", "Zauzetost kancelarije (UCI)", "prostorija je zauzeta", "dva zadata test perioda"),
+    "appliances_change": ("zgrade", "Potrošnja uređaja (UCI)", "promena potrošnje u narednom satu", "poslednji period"),
+    "appliances_spike": (
+        "zgrade",
+        "Potrošnja uređaja (UCI)",
+        "veliki rast potrošnje (gornjih 20%)",
+        "poslednji period",
+    ),
+    "crop": ("poljoprivreda", "Preporuka useva", "koji od 22 useva odgovara parceli", "stratifikovani uzorak"),
+    "drybean": ("poljoprivreda", "Dry Bean (UCI)", "koja od 7 sorti pasulja", "stratifikovani uzorak"),
+    "dsads": (
+        "aktivnost, multimodalno",
+        "DSADS, 5 IMU senzora + vektor pokreta",
+        "koja od 19 aktivnosti",
+        "neviđene osobe",
+    ),
+    "skippd": (
+        "solarna energija, multimodalno",
+        "SKIPP'D slike neba + vreme",
+        "snaga panela 15 min unapred",
+        "neviđeni dani",
+    ),
+    "stocknet_up": (
+        "finansije, tekst",
+        "StockNet: 88 akcija + tvitovi",
+        "akcija sutra zatvara više",
+        "test period iz rada",
+    ),
+    "stocknet_size": (
+        "finansije, tekst",
+        "StockNet: 88 akcija + tvitovi",
+        "veličina sutrašnje promene",
+        "test period iz rada",
+    ),
+    "emotions": ("više oznaka", "Emocije u muzici (MULAN)", "koje od 6 emocija pesma nosi", "stratifikovani uzorak"),
+    "yeast": ("više oznaka", "Geni kvasca (MULAN)", "koje od 14 funkcija gena", "stratifikovani uzorak"),
+}
+METRIC_SR = {"rmse": "RMSE ↓", "log_loss": "log gubitak ↓", "pr_auc": "PR-AUC ↑"}
+EXPERIMENTS = {"E12": "E0–E10, E12–E14, E17, E19", "E15": "E13, E15, E17", "E11": "E11, E17", "E18": "E17, E18"}
+
+
+def table() -> dict[str, str]:
     found = {}
     for spec, tag in SPECS.items():
         for sid, cfg in expand(load_spec(ROOT / "experiments" / f"{spec}.yaml")):
             task = sid.split("/")[0]
             found.setdefault(task, (cfg, tag))
-    lines = [
-        "| task | domain | dataset | predicts | metric | development / hold-out rows | inputs (groups) | "
+    head = {
+        "en": "| task | domain | dataset | predicts | metric | development / hold-out rows | inputs (groups) | "
         "held out by | experiments |",
-        "|---|---|---|---|---|---|---|---|---|",
-    ]
-    for task, (domain, dataset, what, held) in TASKS.items():
+        "sr": "| zadatak | domen | skup podataka | predviđa | metrika | redova razvoj / zadržano | ulazi (grupe) | "
+        "zadržano po | eksperimenti |",
+    }
+    lines = {k: [v, "|---|---|---|---|---|---|---|---|---|"] for k, v in head.items()}
+    for task in TASKS:
         cfg, tag = found[task]
         c = override(cfg, **{"evaluation.stage": "confirmation"})
         if c.task.kind == "multilabel":
-            c1 = override(c, **{"task.kind": "binary", "task.target": None, "task.labels": None})
             from ibalab.data.sources import load
 
             fr = load(c.data.source)
-            c1 = override(c1, **{"task.target": fr.meta["labels"][0]})
+            c1 = override(c, **{"task.kind": "binary", "task.target": fr.meta["labels"][0], "task.labels": None})
             prep = prepare(c1, fr)
         else:
             prep = prepare(c)
@@ -109,23 +168,27 @@ def table() -> str:
         tr, te = plan[0][1], np.concatenate([p[2] for p in plan])
         n_in, n_g = prep.frame.features, prep.frame.groups
         emb = sum(E.shape[1] for E in prep.frame.embeddings.values())
-        inputs = f"{len(n_in)}{f' + {emb} embedding' if emb else ''} ({len(n_g)}{' + emb' if emb else ''})"
-        exps = {"E12": "E0–E14, E17", "E15": "E13, E15, E17", "E11": "E11, E17", "E18": "E17, E18"}[tag]
-        lines.append(
-            f"| {task} | {domain} | {dataset} | {what} | {METRIC[PRIMARY[c.task.kind]]} | "
-            f"{len(tr):,} / {len(te):,} | {inputs} | {held} | {exps} |"
-        )
-    return "\n".join(lines)
+        exps = EXPERIMENTS[tag] + (", E16" if task in ("crop", "dsads") else "")
+        for lang, names, metric, emb_word in (
+            ("en", TASKS, METRIC, "embedding"),
+            ("sr", TASKS_SR, METRIC_SR, "ugrađeni vektor"),
+        ):
+            domain, dataset, what, held = names[task]
+            inputs = f"{len(n_in)}{f' + {emb} {emb_word}' if emb else ''} ({len(n_g)}{' + emb' if emb else ''})"
+            rows = f"{len(tr):,} / {len(te):,}"
+            if lang == "sr":
+                rows = rows.replace(",", ".")
+            lines[lang].append(
+                f"| {task} | {domain} | {dataset} | {what} | {metric[PRIMARY[c.task.kind]]} | {rows} | {inputs} | "
+                f"{held} | {exps} |"
+            )
+    return {k: "\n".join(v) for k, v in lines.items()}
 
 
 def main() -> None:
     t = table()
-    readme = ROOT / "README.md"
-    text = readme.read_text()
-    a, b = "<!-- tasks:start -->", "<!-- tasks:end -->"
-    i, j = text.index(a) + len(a), text.index(b)
-    readme.write_text(text[:i] + "\n" + t + "\n" + text[j:])
-    print(t)
+    fill("tasks", t)
+    print(t["en"])
 
 
 if __name__ == "__main__":

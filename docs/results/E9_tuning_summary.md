@@ -8,13 +8,13 @@ Readable = a linear model on grouped formulas (one coefficient per group stateme
 
 | task | metric | default | best readable | readable set-up | best overall | overall set-up |
 |---|---|---|---|---|---|---|
-| crop | log_loss | 0.1970 | 0.1335 | `minmax.varclus.L3.linear.raw_log` | 0.1237 | `minmax.singletons.L3.linear.raw_log` |
+| crop | log_loss | 0.1970 | 0.1293 | `minmax.spectral.L3.linear.raw_log` | 0.1237 | `minmax.singletons.L3.linear.raw_log` |
 | dsads | log_loss | 0.2671 | 0.2181 | `minmax.expert.sqrt.linear.proto` | 0.2181 | `minmax.expert.sqrt.linear.proto` |
 | ett_change | rmse | 1.8668 | 1.8584 | `minmax.expert.sqrt.linear.raw_diff_z` | 1.8451 | `rank.singletons.L3.xgb.raw_diff_z` |
 | ett_rise | log_loss | 0.3576 | 0.3412 | `rank.hier.L3.linear.raw_diff_z` | 0.3372 | `minmax.singletons.L3.linear.raw_diff_z` |
 | jena_change | rmse | 2.7184 | 2.5631 | `minmax.hier.L2.linear.raw_diff` | 1.8931 | `rank.singletons.sqrt.lgbm.raw_diff` |
 | jena_frost | log_loss | 0.2090 | 0.1944 | `minmax.hier.L2.linear.raw_diff_z` | 0.1888 | `minmax.singletons.sqrt.linear.raw_diff_z` |
-| occupancy | log_loss | 0.0535 | 0.0330 | `minmax.expert.L2.linear.raw_diff` | 0.0215 | `minmax.expert.L2.xgb.raw` |
+| occupancy | log_loss | 0.0535 | 0.0330 | `minmax.expert.L3.linear.raw_diff` | 0.0215 | `minmax.expert.sqrt.xgb.raw` |
 | skab | pr_auc | 0.6853 | 0.6853 | `rank.expert.L3.linear.raw` | 0.8182 | `minmax.singletons.L3.lgbm.raw_std_diff` |
 | skippd | rmse | 3.0826 | 2.9144 | `minmax.expert.sqrt.linear.proto` | 2.9144 | `minmax.expert.sqrt.linear.proto` |
 
@@ -28,71 +28,71 @@ Mean regret (%) of every set-up that uses the option, per task: lower is better.
 
 | task | minmax | rank |
 |---|---|---|
-| crop | **34.1** | 44.3 |
-| dsads | 85.7 | **77.4** |
-| ett_change | **10.3** | 10.7 |
-| ett_rise | 18.5 | **16.3** |
-| jena_change | **22.3** | 23.0 |
-| jena_frost | **13.1** | 14.5 |
-| occupancy | **155.2** | 185.4 |
-| skab | 20.1 | **19.9** |
-| skippd | **17.0** | 17.0 |
+| crop | **33.0** | 43.2 |
+| dsads | 92.1 | **74.3** |
+| ett_change | **9.5** | 10.6 |
+| ett_rise | 17.8 | **15.8** |
+| jena_change | **23.1** | 23.8 |
+| jena_frost | **13.5** | 14.9 |
+| occupancy | **196.9** | 276.8 |
+| skab | **21.9** | 21.9 |
+| skippd | **18.2** | 20.0 |
 
 **groups**
 
-| task | expert | hier | singletons | varclus |
-|---|---|---|---|---|
-| crop | 41.9 | 40.8 | **35.8** | 38.4 |
-| dsads | **69.7** | 78.7 |  | 96.4 |
-| ett_change | 7.4 | 12.1 | 16.3 | **6.3** |
-| ett_rise | 15.6 | 17.6 | 26.3 | **10.1** |
-| jena_change | 29.9 | 20.0 | **16.8** | 24.0 |
-| jena_frost | 18.7 | 11.4 | **8.2** | 16.9 |
-| occupancy | **90.8** | 266.1 | 106.9 | 217.3 |
-| skab | 16.9 | 24.9 | **14.2** | 24.0 |
-| skippd | **10.1** | 25.5 | 15.1 | 17.2 |
+| task | expert | hier | kmeans | singletons | spectral | varclus |
+|---|---|---|---|---|---|---|
+| crop | 41.9 | 40.8 | 38.6 | 35.8 | **33.1** | 38.4 |
+| dsads | **69.7** | 78.7 | 88.9 |  | 82.2 | 96.4 |
+| ett_change | 7.4 | 12.1 | 12.1 | 16.3 | **6.0** | 6.3 |
+| ett_rise | 15.6 | 17.6 | 16.9 | 26.3 | 14.2 | **10.1** |
+| jena_change | 29.9 | 20.0 | 20.2 | **16.8** | 29.7 | 24.0 |
+| jena_frost | 18.7 | 11.4 | 12.0 | **8.2** | 17.9 | 16.9 |
+| occupancy | **90.8** | 266.1 | 242.6 | 106.9 | 497.5 | 217.3 |
+| skab | 16.9 | 24.9 | 25.6 | **14.2** | 25.9 | 24.0 |
+| skippd | **10.1** | 25.5 | 24.2 | 15.1 | 22.5 | 17.2 |
 
 **literals**
 
 | task | L2 | L3 | sqrt |
 |---|---|---|---|
-| crop | 39.1 | **38.5** | 40.0 |
-| dsads | 86.6 | **77.9** | 80.2 |
-| ett_change | 10.5 | **10.5** | 10.6 |
-| ett_rise | **17.1** | 17.3 | 17.9 |
-| jena_change | 22.9 | 22.5 | **22.5** |
-| jena_frost | 13.8 | **13.7** | 14.0 |
-| occupancy | 168.9 | **168.8** | 173.2 |
-| skab | 19.7 | 20.8 | **19.5** |
-| skippd | **16.8** | 17.2 | 16.9 |
+| crop | 38.0 | **37.1** | 39.2 |
+| dsads | 86.3 | **80.6** | 82.6 |
+| ett_change | 10.1 | 10.1 | **10.0** |
+| ett_rise | **16.2** | 17.0 | 17.1 |
+| jena_change | 23.7 | 23.4 | **23.2** |
+| jena_frost | **14.1** | 14.1 | 14.3 |
+| occupancy | 236.0 | **235.7** | 239.0 |
+| skab | **21.2** | 22.7 | 21.8 |
+| skippd | **18.7** | 19.5 | 19.2 |
 
 **model**
 
 | task | lgbm | linear | xgb |
 |---|---|---|---|
-| crop | **16.0** | 37.0 | 64.7 |
-| dsads | 93.8 | **36.0** | 114.9 |
-| ett_change | 13.8 | **5.6** | 12.2 |
-| ett_rise | 21.5 | **12.8** | 17.9 |
-| jena_change | **13.0** | 40.9 | 14.1 |
-| jena_frost | 22.7 | **5.5** | 13.3 |
-| occupancy | 197.2 | 187.7 | **126.0** |
-| skab | 11.3 | 38.6 | **10.1** |
-| skippd | 19.2 | **8.9** | 22.8 |
+| crop | **14.5** | 35.3 | 64.5 |
+| dsads | 90.2 | **45.8** | 113.4 |
+| ett_change | 12.6 | **5.7** | 11.8 |
+| ett_rise | 21.0 | **12.0** | 17.4 |
+| jena_change | **14.0** | 41.2 | 15.0 |
+| jena_frost | 23.3 | **5.8** | 13.5 |
+| occupancy | 291.1 | 247.0 | **172.5** |
+| skab | 13.3 | 40.1 | **12.3** |
+| skippd | 20.7 | **12.0** | 24.6 |
 
 **last**
 
 | task | pca | proto | raw | raw_diff | raw_diff_z | raw_log | raw_mean | raw_std | raw_std_diff |
 |---|---|---|---|---|---|---|---|---|---|
-| crop |  |  | 41.4 |  |  | **37.0** |  |  |  |
-| dsads | **80.9** | 82.3 |  |  |  |  |  |  |  |
-| ett_change |  |  | 17.1 | 12.5 | **2.0** |  |  |  |  |
-| ett_rise |  |  | 23.8 | 22.5 | **5.9** |  |  |  |  |
-| jena_change |  |  | **20.6** | 21.0 | 26.4 |  |  |  |  |
-| jena_frost |  |  | 14.6 | 14.8 | **12.0** |  |  |  |  |
-| occupancy |  |  | 166.8 | **162.0** |  |  | 182.0 |  |  |
-| skab |  |  | **16.9** |  |  |  |  | 21.5 | 21.6 |
-| skippd | 17.9 | **16.1** |  |  |  |  |  |  |  |
+| crop |  |  | 40.5 |  |  | **35.7** |  |  |  |
+| dsads | **82.7** | 83.7 |  |  |  |  |  |  |  |
+| ett_change |  |  | 15.9 | 11.9 | **2.3** |  |  |  |  |
+| ett_rise |  |  | 23.3 | 21.1 | **5.9** |  |  |  |  |
+| jena_change |  |  | **21.9** | 21.9 | 26.6 |  |  |  |  |
+| jena_frost |  |  | 15.2 | 15.4 | **12.0** |  |  |  |  |
+| occupancy |  |  | 253.0 | **207.0** |  |  | 250.7 |  |  |
+| skab |  |  | **20.3** |  |  |  |  | 22.7 | 22.7 |
+| skippd | 19.9 | **18.2** |  |  |  |  |  |  |  |
 
 ## Top set-ups per task
 
@@ -102,9 +102,9 @@ Mean regret (%) of every set-up that uses the option, per task: lower is better.
 |---|---|---|---|---|
 | `minmax.singletons.L3.linear.raw_log` | 0.1237 | 0.00 |  | 1 |
 | `minmax.singletons.L2.linear.raw_log` | 0.1237 | 0.00 |  | 1 |
-| `minmax.varclus.L3.linear.raw_log` | 0.1335 | 7.91 |  | 1 |
-| `minmax.hier.L2.lgbm.raw` | 0.1347 | 8.93 |  | 9 |
-| `minmax.varclus.L2.linear.raw_log` | 0.1364 | 10.32 |  | 1 |
+| `minmax.spectral.L3.linear.raw_log` | 0.1293 | 4.59 |  | 2 |
+| `rank.spectral.L3.lgbm.raw_log` | 0.1304 | 5.40 |  | 28 |
+| `minmax.spectral.L2.linear.raw_log` | 0.1310 | 5.89 |  | 2 |
 
 **dsads** (log_loss)
 
@@ -142,8 +142,8 @@ Mean regret (%) of every set-up that uses the option, per task: lower is better.
 |---|---|---|---|---|
 | `rank.singletons.sqrt.lgbm.raw_diff` | 1.8931 | 0.00 | 19.0 | 8 |
 | `minmax.singletons.sqrt.lgbm.raw_diff` | 1.8936 | 0.02 | 19.0 | 6 |
-| `minmax.singletons.L3.lgbm.raw_diff` | 1.9153 | 1.17 | 27.8 | 6 |
 | `minmax.singletons.L2.lgbm.raw_diff` | 1.9153 | 1.17 | 27.8 | 6 |
+| `minmax.singletons.L3.lgbm.raw_diff` | 1.9153 | 1.17 | 27.8 | 6 |
 | `rank.singletons.sqrt.xgb.raw_diff` | 1.9213 | 1.49 | 19.0 | 7 |
 
 **jena_frost** (log_loss)
@@ -151,20 +151,20 @@ Mean regret (%) of every set-up that uses the option, per task: lower is better.
 | set-up | value | regret % | literals used | seconds |
 |---|---|---|---|---|
 | `minmax.singletons.sqrt.linear.raw_diff_z` | 0.1888 | 0.00 | 19.0 | 3 |
-| `minmax.singletons.L2.linear.raw_diff_z` | 0.1892 | 0.22 | 22.8 | 4 |
 | `minmax.singletons.L3.linear.raw_diff_z` | 0.1892 | 0.22 | 22.8 | 4 |
+| `minmax.singletons.L2.linear.raw_diff_z` | 0.1892 | 0.22 | 22.8 | 4 |
 | `minmax.singletons.L2.linear.raw` | 0.1897 | 0.47 | 19.0 | 2 |
-| `minmax.singletons.L3.linear.raw` | 0.1897 | 0.47 | 19.0 | 2 |
+| `minmax.singletons.sqrt.linear.raw` | 0.1897 | 0.47 | 19.0 | 2 |
 
 **occupancy** (log_loss)
 
 | set-up | value | regret % | literals used | seconds |
 |---|---|---|---|---|
+| `minmax.expert.sqrt.xgb.raw` | 0.0215 | 0.00 | 4.8 | 0 |
 | `minmax.expert.L2.xgb.raw` | 0.0215 | 0.00 | 4.8 | 0 |
 | `minmax.expert.L3.xgb.raw` | 0.0215 | 0.00 | 4.8 | 0 |
-| `minmax.expert.sqrt.xgb.raw` | 0.0215 | 0.00 | 4.8 | 0 |
 | `minmax.singletons.sqrt.xgb.raw_diff` | 0.0215 | 0.04 | 7.8 | 0 |
-| `rank.singletons.sqrt.xgb.raw_diff` | 0.0219 | 1.83 | 7.8 | 0 |
+| `rank.singletons.L2.xgb.raw_diff` | 0.0219 | 1.83 | 7.8 | 0 |
 
 **skab** (pr_auc)
 
@@ -173,8 +173,8 @@ Mean regret (%) of every set-up that uses the option, per task: lower is better.
 | `minmax.singletons.L3.lgbm.raw_std_diff` | 0.8182 | 0.00 | 11.8 | 1 |
 | `minmax.singletons.L2.lgbm.raw_std_diff` | 0.8164 | 0.22 | 11.0 | 1 |
 | `minmax.expert.L3.xgb.raw_std` | 0.8151 | 0.38 | 6.5 | 1 |
-| `minmax.expert.L2.xgb.raw_std` | 0.8151 | 0.38 | 5.8 | 1 |
 | `minmax.expert.sqrt.xgb.raw_std_diff` | 0.8151 | 0.38 | 5.8 | 1 |
+| `minmax.expert.sqrt.xgb.raw_std` | 0.8151 | 0.38 | 5.8 | 1 |
 
 **skippd** (rmse)
 

@@ -1,6 +1,6 @@
 # E9_tuning (development)
 
-Round 2, stage A: which IBA set-up is best for each task when the design choices are tuned jointly rather than one at a time? Every combination of predicate scaling, grouping, transformations, literal limit (fixed 2 or 3, or growing with the group's size) and the model on top (linear, LightGBM, XGBoost), without formula search, on the development splits only. The best few per task go on to stage B (E10: formula search, several seeds).
+Round 2, stage A: which IBA set-up is best for each task when the design choices are tuned jointly rather than one at a time? Every combination of predicate scaling, grouping (expert, one variable per group, or clustered by one of four methods), transformations, literal limit (fixed 2 or 3, or growing with the group's size) and the model on top (linear, LightGBM, XGBoost), without formula search, on the development splits only. The best few per task go on to stage B (E10: formula search, several seeds).
 
 ## crop — multiclass, log_loss (lower is better)
 
@@ -42,6 +42,24 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.hier.sqrt.linear.raw_log | 0.1535 |  | 1 |  | 1 |
 | minmax.hier.sqrt.xgb.raw | 0.2041 |  | 1 |  | 8 |
 | minmax.hier.sqrt.xgb.raw_log | 0.2068 |  | 1 |  | 9 |
+| minmax.kmeans.L2.lgbm.raw | 0.1419 |  | 1 |  | 14 |
+| minmax.kmeans.L2.lgbm.raw_log | 0.1430 |  | 1 |  | 15 |
+| minmax.kmeans.L2.linear.raw | 0.1593 |  | 1 |  | 2 |
+| minmax.kmeans.L2.linear.raw_log | 0.1346 |  | 1 |  | 2 |
+| minmax.kmeans.L2.xgb.raw | 0.2058 |  | 1 |  | 14 |
+| minmax.kmeans.L2.xgb.raw_log | 0.2026 |  | 1 |  | 15 |
+| minmax.kmeans.L3.lgbm.raw | 0.1415 |  | 1 |  | 14 |
+| minmax.kmeans.L3.lgbm.raw_log | 0.1456 |  | 1 |  | 14 |
+| minmax.kmeans.L3.linear.raw | 0.1585 |  | 1 |  | 2 |
+| minmax.kmeans.L3.linear.raw_log | 0.1322 |  | 1 |  | 2 |
+| minmax.kmeans.L3.xgb.raw | 0.2007 |  | 1 |  | 15 |
+| minmax.kmeans.L3.xgb.raw_log | 0.1985 |  | 1 |  | 15 |
+| minmax.kmeans.sqrt.lgbm.raw | 0.1419 |  | 1 |  | 14 |
+| minmax.kmeans.sqrt.lgbm.raw_log | 0.1419 |  | 1 |  | 15 |
+| minmax.kmeans.sqrt.linear.raw | 0.1593 |  | 1 |  | 1 |
+| minmax.kmeans.sqrt.linear.raw_log | 0.1381 |  | 1 |  | 2 |
+| minmax.kmeans.sqrt.xgb.raw | 0.2058 |  | 1 |  | 15 |
+| minmax.kmeans.sqrt.xgb.raw_log | 0.2027 |  | 1 |  | 15 |
 | minmax.singletons.L2.lgbm.raw | 0.1471 |  | 1 |  | 20 |
 | minmax.singletons.L2.lgbm.raw_log | 0.1436 |  | 1 |  | 20 |
 | minmax.singletons.L2.linear.raw | 0.1461 |  | 1 |  | 1 |
@@ -60,6 +78,24 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.singletons.sqrt.linear.raw_log | 0.1461 |  | 1 |  | 2 |
 | minmax.singletons.sqrt.xgb.raw | 0.2049 |  | 1 |  | 22 |
 | minmax.singletons.sqrt.xgb.raw_log | 0.2049 |  | 1 |  | 22 |
+| minmax.spectral.L2.lgbm.raw | 0.1342 |  | 1 |  | 26 |
+| minmax.spectral.L2.lgbm.raw_log | 0.1336 |  | 1 |  | 25 |
+| minmax.spectral.L2.linear.raw | 0.1539 |  | 1 |  | 2 |
+| minmax.spectral.L2.linear.raw_log | 0.1310 |  | 1 |  | 2 |
+| minmax.spectral.L2.xgb.raw | 0.2008 |  | 1 |  | 29 |
+| minmax.spectral.L2.xgb.raw_log | 0.2004 |  | 1 |  | 26 |
+| minmax.spectral.L3.lgbm.raw | 0.1342 |  | 1 |  | 27 |
+| minmax.spectral.L3.lgbm.raw_log | 0.1315 |  | 1 |  | 27 |
+| minmax.spectral.L3.linear.raw | 0.1539 |  | 1 |  | 2 |
+| minmax.spectral.L3.linear.raw_log | 0.1293 |  | 1 |  | 2 |
+| minmax.spectral.L3.xgb.raw | 0.2008 |  | 1 |  | 30 |
+| minmax.spectral.L3.xgb.raw_log | 0.1938 |  | 1 |  | 27 |
+| minmax.spectral.sqrt.lgbm.raw | 0.1342 |  | 1 |  | 24 |
+| minmax.spectral.sqrt.lgbm.raw_log | 0.1335 |  | 1 |  | 25 |
+| minmax.spectral.sqrt.linear.raw | 0.1539 |  | 1 |  | 2 |
+| minmax.spectral.sqrt.linear.raw_log | 0.1442 |  | 1 |  | 2 |
+| minmax.spectral.sqrt.xgb.raw | 0.2008 |  | 1 |  | 28 |
+| minmax.spectral.sqrt.xgb.raw_log | 0.2030 |  | 1 |  | 29 |
 | minmax.varclus.L2.lgbm.raw | 0.1431 |  | 1 |  | 11 |
 | minmax.varclus.L2.lgbm.raw_log | 0.1417 |  | 1 |  | 12 |
 | minmax.varclus.L2.linear.raw | 0.1600 |  | 1 |  | 1 |
@@ -114,6 +150,24 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.hier.sqrt.linear.raw_log | 0.1967 |  | 1 |  | 1 |
 | rank.hier.sqrt.xgb.raw | 0.1998 |  | 1 |  | 8 |
 | rank.hier.sqrt.xgb.raw_log | 0.2007 |  | 1 |  | 9 |
+| rank.kmeans.L2.lgbm.raw | 0.1441 |  | 1 |  | 16 |
+| rank.kmeans.L2.lgbm.raw_log | 0.1433 |  | 1 |  | 17 |
+| rank.kmeans.L2.linear.raw | 0.1935 |  | 1 |  | 2 |
+| rank.kmeans.L2.linear.raw_log | 0.1857 |  | 1 |  | 2 |
+| rank.kmeans.L2.xgb.raw | 0.2069 |  | 1 |  | 16 |
+| rank.kmeans.L2.xgb.raw_log | 0.2048 |  | 1 |  | 18 |
+| rank.kmeans.L3.lgbm.raw | 0.1436 |  | 1 |  | 16 |
+| rank.kmeans.L3.lgbm.raw_log | 0.1355 |  | 1 |  | 17 |
+| rank.kmeans.L3.linear.raw | 0.1951 |  | 1 |  | 2 |
+| rank.kmeans.L3.linear.raw_log | 0.1754 |  | 1 |  | 2 |
+| rank.kmeans.L3.xgb.raw | 0.2046 |  | 1 |  | 16 |
+| rank.kmeans.L3.xgb.raw_log | 0.2006 |  | 1 |  | 15 |
+| rank.kmeans.sqrt.lgbm.raw | 0.1441 |  | 1 |  | 15 |
+| rank.kmeans.sqrt.lgbm.raw_log | 0.1441 |  | 1 |  | 16 |
+| rank.kmeans.sqrt.linear.raw | 0.1935 |  | 1 |  | 2 |
+| rank.kmeans.sqrt.linear.raw_log | 0.1876 |  | 1 |  | 2 |
+| rank.kmeans.sqrt.xgb.raw | 0.2069 |  | 1 |  | 17 |
+| rank.kmeans.sqrt.xgb.raw_log | 0.2058 |  | 1 |  | 17 |
 | rank.singletons.L2.lgbm.raw | 0.1461 |  | 1 |  | 20 |
 | rank.singletons.L2.lgbm.raw_log | 0.1485 |  | 1 |  | 20 |
 | rank.singletons.L2.linear.raw | 0.1742 |  | 1 |  | 1 |
@@ -132,6 +186,24 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.singletons.sqrt.linear.raw_log | 0.1742 |  | 1 |  | 2 |
 | rank.singletons.sqrt.xgb.raw | 0.2049 |  | 1 |  | 21 |
 | rank.singletons.sqrt.xgb.raw_log | 0.2049 |  | 1 |  | 21 |
+| rank.spectral.L2.lgbm.raw | 0.1330 |  | 1 |  | 28 |
+| rank.spectral.L2.lgbm.raw_log | 0.1321 |  | 1 |  | 30 |
+| rank.spectral.L2.linear.raw | 0.1820 |  | 1 |  | 3 |
+| rank.spectral.L2.linear.raw_log | 0.1586 |  | 1 |  | 3 |
+| rank.spectral.L2.xgb.raw | 0.2055 |  | 1 |  | 30 |
+| rank.spectral.L2.xgb.raw_log | 0.2013 |  | 1 |  | 30 |
+| rank.spectral.L3.lgbm.raw | 0.1330 |  | 1 |  | 30 |
+| rank.spectral.L3.lgbm.raw_log | 0.1304 |  | 1 |  | 28 |
+| rank.spectral.L3.linear.raw | 0.1820 |  | 1 |  | 2 |
+| rank.spectral.L3.linear.raw_log | 0.1552 |  | 1 |  | 2 |
+| rank.spectral.L3.xgb.raw | 0.2055 |  | 1 |  | 33 |
+| rank.spectral.L3.xgb.raw_log | 0.2028 |  | 1 |  | 32 |
+| rank.spectral.sqrt.lgbm.raw | 0.1330 |  | 1 |  | 37 |
+| rank.spectral.sqrt.lgbm.raw_log | 0.1356 |  | 1 |  | 37 |
+| rank.spectral.sqrt.linear.raw | 0.1820 |  | 1 |  | 2 |
+| rank.spectral.sqrt.linear.raw_log | 0.1768 |  | 1 |  | 3 |
+| rank.spectral.sqrt.xgb.raw | 0.2055 |  | 1 |  | 29 |
+| rank.spectral.sqrt.xgb.raw_log | 0.2053 |  | 1 |  | 30 |
 | rank.varclus.L2.lgbm.raw | 0.1453 |  | 1 |  | 11 |
 | rank.varclus.L2.lgbm.raw_log | 0.1445 |  | 1 |  | 12 |
 | rank.varclus.L2.linear.raw | 0.1935 |  | 1 |  | 1 |
@@ -191,6 +263,42 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.hier.sqrt.linear.proto | 0.3478 |  | 1 |  | 13 |
 | minmax.hier.sqrt.xgb.pca | 0.4710 |  | 1 |  | 139 |
 | minmax.hier.sqrt.xgb.proto | 0.4766 |  | 1 |  | 139 |
+| minmax.kmeans.L2.lgbm.pca | 0.4896 |  | 1 |  | 86 |
+| minmax.kmeans.L2.lgbm.proto | 0.5028 |  | 1 |  | 85 |
+| minmax.kmeans.L2.linear.pca | 0.4311 |  | 1 |  | 11 |
+| minmax.kmeans.L2.linear.proto | 0.3865 |  | 1 |  | 11 |
+| minmax.kmeans.L2.xgb.pca | 0.5195 |  | 1 |  | 106 |
+| minmax.kmeans.L2.xgb.proto | 0.5267 |  | 1 |  | 107 |
+| minmax.kmeans.L3.lgbm.pca | 0.4420 |  | 1 |  | 88 |
+| minmax.kmeans.L3.lgbm.proto | 0.4560 |  | 1 |  | 88 |
+| minmax.kmeans.L3.linear.pca | 0.4167 |  | 1 |  | 14 |
+| minmax.kmeans.L3.linear.proto | 0.3488 |  | 1 |  | 14 |
+| minmax.kmeans.L3.xgb.pca | 0.4961 |  | 1 |  | 108 |
+| minmax.kmeans.L3.xgb.proto | 0.5006 |  | 1 |  | 108 |
+| minmax.kmeans.sqrt.lgbm.pca | 0.4461 |  | 1 |  | 87 |
+| minmax.kmeans.sqrt.lgbm.proto | 0.4557 |  | 1 |  | 87 |
+| minmax.kmeans.sqrt.linear.pca | 0.4374 |  | 1 |  | 13 |
+| minmax.kmeans.sqrt.linear.proto | 0.3905 |  | 1 |  | 13 |
+| minmax.kmeans.sqrt.xgb.pca | 0.4808 |  | 1 |  | 103 |
+| minmax.kmeans.sqrt.xgb.proto | 0.4908 |  | 1 |  | 104 |
+| minmax.spectral.L2.lgbm.pca | 0.4501 |  | 1 |  | 94 |
+| minmax.spectral.L2.lgbm.proto | 0.4532 |  | 1 |  | 93 |
+| minmax.spectral.L2.linear.pca | 0.3801 |  | 1 |  | 11 |
+| minmax.spectral.L2.linear.proto | 0.3562 |  | 1 |  | 11 |
+| minmax.spectral.L2.xgb.pca | 0.4825 |  | 1 |  | 123 |
+| minmax.spectral.L2.xgb.proto | 0.4944 |  | 1 |  | 122 |
+| minmax.spectral.L3.lgbm.pca | 0.3862 |  | 1 |  | 95 |
+| minmax.spectral.L3.lgbm.proto | 0.4118 |  | 1 |  | 95 |
+| minmax.spectral.L3.linear.pca | 0.3978 |  | 1 |  | 13 |
+| minmax.spectral.L3.linear.proto | 0.3532 |  | 1 |  | 14 |
+| minmax.spectral.L3.xgb.pca | 0.4423 |  | 1 |  | 124 |
+| minmax.spectral.L3.xgb.proto | 0.4529 |  | 1 |  | 124 |
+| minmax.spectral.sqrt.lgbm.pca | 0.4122 |  | 1 |  | 94 |
+| minmax.spectral.sqrt.lgbm.proto | 0.4199 |  | 1 |  | 94 |
+| minmax.spectral.sqrt.linear.pca | 0.3995 |  | 1 |  | 13 |
+| minmax.spectral.sqrt.linear.proto | 0.3687 |  | 1 |  | 13 |
+| minmax.spectral.sqrt.xgb.pca | 0.4664 |  | 1 |  | 124 |
+| minmax.spectral.sqrt.xgb.proto | 0.4808 |  | 1 |  | 124 |
 | minmax.varclus.L2.lgbm.pca | 0.4435 |  | 1 |  | 103 |
 | minmax.varclus.L2.lgbm.proto | 0.4569 |  | 1 |  | 103 |
 | minmax.varclus.L2.linear.pca | 0.3618 |  | 1 |  | 11 |
@@ -245,6 +353,42 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.hier.sqrt.linear.proto | 0.2826 |  | 1 |  | 13 |
 | rank.hier.sqrt.xgb.pca | 0.4778 |  | 1 |  | 221 |
 | rank.hier.sqrt.xgb.proto | 0.4829 |  | 1 |  | 207 |
+| rank.kmeans.L2.lgbm.pca | 0.3494 |  | 1 |  | 86 |
+| rank.kmeans.L2.lgbm.proto | 0.3666 |  | 1 |  | 86 |
+| rank.kmeans.L2.linear.pca | 0.2719 |  | 1 |  | 11 |
+| rank.kmeans.L2.linear.proto | 0.2819 |  | 1 |  | 11 |
+| rank.kmeans.L2.xgb.pca | 0.4367 |  | 1 |  | 106 |
+| rank.kmeans.L2.xgb.proto | 0.4563 |  | 1 |  | 106 |
+| rank.kmeans.L3.lgbm.pca | 0.3651 |  | 1 |  | 88 |
+| rank.kmeans.L3.lgbm.proto | 0.3616 |  | 1 |  | 88 |
+| rank.kmeans.L3.linear.pca | 0.3180 |  | 1 |  | 14 |
+| rank.kmeans.L3.linear.proto | 0.3360 |  | 1 |  | 14 |
+| rank.kmeans.L3.xgb.pca | 0.4183 |  | 1 |  | 108 |
+| rank.kmeans.L3.xgb.proto | 0.4162 |  | 1 |  | 108 |
+| rank.kmeans.sqrt.lgbm.pca | 0.3636 |  | 1 |  | 87 |
+| rank.kmeans.sqrt.lgbm.proto | 0.3721 |  | 1 |  | 87 |
+| rank.kmeans.sqrt.linear.pca | 0.3078 |  | 1 |  | 13 |
+| rank.kmeans.sqrt.linear.proto | 0.3227 |  | 1 |  | 14 |
+| rank.kmeans.sqrt.xgb.pca | 0.4298 |  | 1 |  | 108 |
+| rank.kmeans.sqrt.xgb.proto | 0.4394 |  | 1 |  | 108 |
+| rank.spectral.L2.lgbm.pca | 0.3283 |  | 1 |  | 94 |
+| rank.spectral.L2.lgbm.proto | 0.3358 |  | 1 |  | 94 |
+| rank.spectral.L2.linear.pca | 0.2881 |  | 1 |  | 11 |
+| rank.spectral.L2.linear.proto | 0.2990 |  | 1 |  | 11 |
+| rank.spectral.L2.xgb.pca | 0.4087 |  | 1 |  | 122 |
+| rank.spectral.L2.xgb.proto | 0.4277 |  | 1 |  | 122 |
+| rank.spectral.L3.lgbm.pca | 0.3956 |  | 1 |  | 95 |
+| rank.spectral.L3.lgbm.proto | 0.3981 |  | 1 |  | 95 |
+| rank.spectral.L3.linear.pca | 0.3363 |  | 1 |  | 14 |
+| rank.spectral.L3.linear.proto | 0.3394 |  | 1 |  | 14 |
+| rank.spectral.L3.xgb.pca | 0.4365 |  | 1 |  | 124 |
+| rank.spectral.L3.xgb.proto | 0.4413 |  | 1 |  | 124 |
+| rank.spectral.sqrt.lgbm.pca | 0.3564 |  | 1 |  | 96 |
+| rank.spectral.sqrt.lgbm.proto | 0.3608 |  | 1 |  | 95 |
+| rank.spectral.sqrt.linear.pca | 0.3117 |  | 1 |  | 13 |
+| rank.spectral.sqrt.linear.proto | 0.3252 |  | 1 |  | 13 |
+| rank.spectral.sqrt.xgb.pca | 0.4530 |  | 1 |  | 124 |
+| rank.spectral.sqrt.xgb.proto | 0.4562 |  | 1 |  | 124 |
 | rank.varclus.L2.lgbm.pca | 0.5272 |  | 1 |  | 104 |
 | rank.varclus.L2.lgbm.proto | 0.5579 |  | 1 |  | 104 |
 | rank.varclus.L2.linear.pca | 0.3016 |  | 1 |  | 11 |
@@ -322,6 +466,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.hier.sqrt.xgb.raw | 2.2170 |  | 1 | 7.0 | 1 |
 | minmax.hier.sqrt.xgb.raw_diff | 2.0762 |  | 1 | 8.5 | 1 |
 | minmax.hier.sqrt.xgb.raw_diff_z | 1.8864 |  | 1 | 8.2 | 1 |
+| minmax.kmeans.L2.lgbm.raw | 2.2212 |  | 1 | 7.5 | 1 |
+| minmax.kmeans.L2.lgbm.raw_diff | 2.1269 |  | 1 | 9.5 | 2 |
+| minmax.kmeans.L2.lgbm.raw_diff_z | 1.8863 |  | 1 | 9.2 | 2 |
+| minmax.kmeans.L2.linear.raw | 1.9405 |  | 1 | 7.5 | 1 |
+| minmax.kmeans.L2.linear.raw_diff | 1.9189 |  | 1 | 9.5 | 1 |
+| minmax.kmeans.L2.linear.raw_diff_z | 1.8931 |  | 1 | 9.2 | 1 |
+| minmax.kmeans.L2.xgb.raw | 2.2372 |  | 1 | 7.5 | 2 |
+| minmax.kmeans.L2.xgb.raw_diff | 2.0899 |  | 1 | 9.5 | 1 |
+| minmax.kmeans.L2.xgb.raw_diff_z | 1.8793 |  | 1 | 9.2 | 2 |
+| minmax.kmeans.L3.lgbm.raw | 2.2212 |  | 1 | 7.5 | 2 |
+| minmax.kmeans.L3.lgbm.raw_diff | 2.1269 |  | 1 | 9.5 | 2 |
+| minmax.kmeans.L3.lgbm.raw_diff_z | 1.8782 |  | 1 | 10.0 | 2 |
+| minmax.kmeans.L3.linear.raw | 1.9405 |  | 1 | 7.5 | 1 |
+| minmax.kmeans.L3.linear.raw_diff | 1.9189 |  | 1 | 9.5 | 1 |
+| minmax.kmeans.L3.linear.raw_diff_z | 1.8902 |  | 1 | 10.0 | 1 |
+| minmax.kmeans.L3.xgb.raw | 2.2372 |  | 1 | 7.5 | 1 |
+| minmax.kmeans.L3.xgb.raw_diff | 2.0899 |  | 1 | 9.5 | 2 |
+| minmax.kmeans.L3.xgb.raw_diff_z | 1.8665 |  | 1 | 10.0 | 2 |
+| minmax.kmeans.sqrt.lgbm.raw | 2.2212 |  | 1 | 7.5 | 1 |
+| minmax.kmeans.sqrt.lgbm.raw_diff | 2.0420 |  | 1 | 9.0 | 1 |
+| minmax.kmeans.sqrt.lgbm.raw_diff_z | 1.8959 |  | 1 | 8.8 | 2 |
+| minmax.kmeans.sqrt.linear.raw | 1.9405 |  | 1 | 7.5 | 1 |
+| minmax.kmeans.sqrt.linear.raw_diff | 1.9180 |  | 1 | 9.0 | 1 |
+| minmax.kmeans.sqrt.linear.raw_diff_z | 1.8941 |  | 1 | 8.8 | 1 |
+| minmax.kmeans.sqrt.xgb.raw | 2.2372 |  | 1 | 7.5 | 1 |
+| minmax.kmeans.sqrt.xgb.raw_diff | 2.0761 |  | 1 | 9.0 | 1 |
+| minmax.kmeans.sqrt.xgb.raw_diff_z | 1.8832 |  | 1 | 8.8 | 2 |
 | minmax.singletons.L2.lgbm.raw | 2.5624 |  | 1 | 11.0 | 1 |
 | minmax.singletons.L2.lgbm.raw_diff | 2.2428 |  | 1 | 14.8 | 1 |
 | minmax.singletons.L2.lgbm.raw_diff_z | 1.8916 |  | 1 | 17.5 | 1 |
@@ -349,6 +520,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.singletons.sqrt.xgb.raw | 2.4867 |  | 1 | 11.0 | 1 |
 | minmax.singletons.sqrt.xgb.raw_diff | 2.2668 |  | 1 | 11.0 | 1 |
 | minmax.singletons.sqrt.xgb.raw_diff_z | 1.8995 |  | 1 | 11.0 | 1 |
+| minmax.spectral.L2.lgbm.raw | 2.0337 |  | 1 | 5.5 | 1 |
+| minmax.spectral.L2.lgbm.raw_diff | 1.9655 |  | 1 | 5.8 | 1 |
+| minmax.spectral.L2.lgbm.raw_diff_z | 1.8933 |  | 1 | 5.2 | 1 |
+| minmax.spectral.L2.linear.raw | 1.9509 |  | 1 | 5.5 | 0 |
+| minmax.spectral.L2.linear.raw_diff | 1.9284 |  | 1 | 5.8 | 0 |
+| minmax.spectral.L2.linear.raw_diff_z | 1.9067 |  | 1 | 5.2 | 1 |
+| minmax.spectral.L2.xgb.raw | 2.0981 |  | 1 | 5.5 | 1 |
+| minmax.spectral.L2.xgb.raw_diff | 2.0092 |  | 1 | 5.8 | 1 |
+| minmax.spectral.L2.xgb.raw_diff_z | 1.8898 |  | 1 | 5.2 | 1 |
+| minmax.spectral.L3.lgbm.raw | 2.0526 |  | 1 | 5.8 | 1 |
+| minmax.spectral.L3.lgbm.raw_diff | 1.9686 |  | 1 | 6.8 | 1 |
+| minmax.spectral.L3.lgbm.raw_diff_z | 1.9018 |  | 1 | 6.0 | 1 |
+| minmax.spectral.L3.linear.raw | 1.9534 |  | 1 | 5.8 | 0 |
+| minmax.spectral.L3.linear.raw_diff | 1.9303 |  | 1 | 6.8 | 0 |
+| minmax.spectral.L3.linear.raw_diff_z | 1.9109 |  | 1 | 6.0 | 1 |
+| minmax.spectral.L3.xgb.raw | 2.1162 |  | 1 | 5.8 | 1 |
+| minmax.spectral.L3.xgb.raw_diff | 1.9852 |  | 1 | 6.8 | 1 |
+| minmax.spectral.L3.xgb.raw_diff_z | 1.8920 |  | 1 | 6.0 | 1 |
+| minmax.spectral.sqrt.lgbm.raw | 2.0337 |  | 1 | 5.5 | 1 |
+| minmax.spectral.sqrt.lgbm.raw_diff | 1.9655 |  | 1 | 5.8 | 1 |
+| minmax.spectral.sqrt.lgbm.raw_diff_z | 1.8923 |  | 1 | 5.5 | 1 |
+| minmax.spectral.sqrt.linear.raw | 1.9509 |  | 1 | 5.5 | 0 |
+| minmax.spectral.sqrt.linear.raw_diff | 1.9284 |  | 1 | 5.8 | 0 |
+| minmax.spectral.sqrt.linear.raw_diff_z | 1.9066 |  | 1 | 5.5 | 1 |
+| minmax.spectral.sqrt.xgb.raw | 2.0981 |  | 1 | 5.5 | 1 |
+| minmax.spectral.sqrt.xgb.raw_diff | 2.0092 |  | 1 | 5.8 | 1 |
+| minmax.spectral.sqrt.xgb.raw_diff_z | 1.8873 |  | 1 | 5.5 | 1 |
 | minmax.varclus.L2.lgbm.raw | 2.0368 |  | 1 | 6.0 | 1 |
 | minmax.varclus.L2.lgbm.raw_diff | 2.0251 |  | 1 | 6.5 | 1 |
 | minmax.varclus.L2.lgbm.raw_diff_z | 1.8982 |  | 1 | 5.8 | 1 |
@@ -430,6 +628,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.hier.sqrt.xgb.raw | 2.2772 |  | 1 | 7.5 | 1 |
 | rank.hier.sqrt.xgb.raw_diff | 2.2301 |  | 1 | 8.2 | 1 |
 | rank.hier.sqrt.xgb.raw_diff_z | 1.8769 |  | 1 | 6.8 | 2 |
+| rank.kmeans.L2.lgbm.raw | 2.3196 |  | 1 | 7.8 | 2 |
+| rank.kmeans.L2.lgbm.raw_diff | 2.3166 |  | 1 | 9.2 | 1 |
+| rank.kmeans.L2.lgbm.raw_diff_z | 1.8660 |  | 1 | 7.8 | 2 |
+| rank.kmeans.L2.linear.raw | 2.1160 |  | 1 | 7.8 | 0 |
+| rank.kmeans.L2.linear.raw_diff | 2.0849 |  | 1 | 9.2 | 1 |
+| rank.kmeans.L2.linear.raw_diff_z | 1.8887 |  | 1 | 7.8 | 1 |
+| rank.kmeans.L2.xgb.raw | 2.3097 |  | 1 | 7.8 | 1 |
+| rank.kmeans.L2.xgb.raw_diff | 2.3343 |  | 1 | 9.2 | 2 |
+| rank.kmeans.L2.xgb.raw_diff_z | 1.8717 |  | 1 | 7.8 | 2 |
+| rank.kmeans.L3.lgbm.raw | 2.3228 |  | 1 | 8.0 | 1 |
+| rank.kmeans.L3.lgbm.raw_diff | 2.4113 |  | 1 | 11.0 | 2 |
+| rank.kmeans.L3.lgbm.raw_diff_z | 1.8684 |  | 1 | 8.2 | 2 |
+| rank.kmeans.L3.linear.raw | 2.1151 |  | 1 | 8.0 | 1 |
+| rank.kmeans.L3.linear.raw_diff | 2.0812 |  | 1 | 11.0 | 1 |
+| rank.kmeans.L3.linear.raw_diff_z | 1.8880 |  | 1 | 8.2 | 2 |
+| rank.kmeans.L3.xgb.raw | 2.3127 |  | 1 | 8.0 | 1 |
+| rank.kmeans.L3.xgb.raw_diff | 2.3693 |  | 1 | 11.0 | 2 |
+| rank.kmeans.L3.xgb.raw_diff_z | 1.8682 |  | 1 | 8.2 | 2 |
+| rank.kmeans.sqrt.lgbm.raw | 2.3196 |  | 1 | 7.8 | 1 |
+| rank.kmeans.sqrt.lgbm.raw_diff | 2.1684 |  | 1 | 8.8 | 2 |
+| rank.kmeans.sqrt.lgbm.raw_diff_z | 1.8624 |  | 1 | 7.2 | 2 |
+| rank.kmeans.sqrt.linear.raw | 2.1160 |  | 1 | 7.8 | 1 |
+| rank.kmeans.sqrt.linear.raw_diff | 2.0936 |  | 1 | 8.8 | 1 |
+| rank.kmeans.sqrt.linear.raw_diff_z | 1.8894 |  | 1 | 7.2 | 1 |
+| rank.kmeans.sqrt.xgb.raw | 2.3097 |  | 1 | 7.8 | 1 |
+| rank.kmeans.sqrt.xgb.raw_diff | 2.2212 |  | 1 | 8.8 | 2 |
+| rank.kmeans.sqrt.xgb.raw_diff_z | 1.8748 |  | 1 | 7.2 | 2 |
 | rank.singletons.L2.lgbm.raw | 2.5487 |  | 1 | 11.0 | 1 |
 | rank.singletons.L2.lgbm.raw_diff | 2.4856 |  | 1 | 13.5 | 1 |
 | rank.singletons.L2.lgbm.raw_diff_z | 1.8520 |  | 1 | 13.5 | 1 |
@@ -457,6 +682,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.singletons.sqrt.xgb.raw | 2.4503 |  | 1 | 11.0 | 1 |
 | rank.singletons.sqrt.xgb.raw_diff | 2.3039 |  | 1 | 11.0 | 1 |
 | rank.singletons.sqrt.xgb.raw_diff_z | 1.8523 |  | 1 | 11.0 | 1 |
+| rank.spectral.L2.lgbm.raw | 1.9607 |  | 1 | 5.5 | 2 |
+| rank.spectral.L2.lgbm.raw_diff | 1.9318 |  | 1 | 5.8 | 2 |
+| rank.spectral.L2.lgbm.raw_diff_z | 1.9398 |  | 1 | 5.2 | 2 |
+| rank.spectral.L2.linear.raw | 1.9500 |  | 1 | 5.5 | 1 |
+| rank.spectral.L2.linear.raw_diff | 1.9379 |  | 1 | 5.8 | 1 |
+| rank.spectral.L2.linear.raw_diff_z | 1.9163 |  | 1 | 5.2 | 1 |
+| rank.spectral.L2.xgb.raw | 2.0071 |  | 1 | 5.5 | 3 |
+| rank.spectral.L2.xgb.raw_diff | 1.9394 |  | 1 | 5.8 | 2 |
+| rank.spectral.L2.xgb.raw_diff_z | 1.9416 |  | 1 | 5.2 | 1 |
+| rank.spectral.L3.lgbm.raw | 1.9607 |  | 1 | 5.5 | 1 |
+| rank.spectral.L3.lgbm.raw_diff | 1.9382 |  | 1 | 6.5 | 1 |
+| rank.spectral.L3.lgbm.raw_diff_z | 1.9344 |  | 1 | 5.8 | 2 |
+| rank.spectral.L3.linear.raw | 1.9500 |  | 1 | 5.5 | 0 |
+| rank.spectral.L3.linear.raw_diff | 1.9398 |  | 1 | 6.5 | 1 |
+| rank.spectral.L3.linear.raw_diff_z | 1.9199 |  | 1 | 5.8 | 1 |
+| rank.spectral.L3.xgb.raw | 2.0071 |  | 1 | 5.5 | 1 |
+| rank.spectral.L3.xgb.raw_diff | 1.9512 |  | 1 | 6.5 | 2 |
+| rank.spectral.L3.xgb.raw_diff_z | 1.9308 |  | 1 | 5.8 | 2 |
+| rank.spectral.sqrt.lgbm.raw | 1.9607 |  | 1 | 5.5 | 1 |
+| rank.spectral.sqrt.lgbm.raw_diff | 1.9318 |  | 1 | 5.8 | 1 |
+| rank.spectral.sqrt.lgbm.raw_diff_z | 1.9398 |  | 1 | 5.2 | 2 |
+| rank.spectral.sqrt.linear.raw | 1.9500 |  | 1 | 5.5 | 0 |
+| rank.spectral.sqrt.linear.raw_diff | 1.9379 |  | 1 | 5.8 | 1 |
+| rank.spectral.sqrt.linear.raw_diff_z | 1.9163 |  | 1 | 5.2 | 1 |
+| rank.spectral.sqrt.xgb.raw | 2.0071 |  | 1 | 5.5 | 1 |
+| rank.spectral.sqrt.xgb.raw_diff | 1.9394 |  | 1 | 5.8 | 1 |
+| rank.spectral.sqrt.xgb.raw_diff_z | 1.9416 |  | 1 | 5.2 | 2 |
 | rank.varclus.L2.lgbm.raw | 1.9735 |  | 1 | 6.0 | 1 |
 | rank.varclus.L2.lgbm.raw_diff | 1.9531 |  | 1 | 6.0 | 1 |
 | rank.varclus.L2.lgbm.raw_diff_z | 1.8968 |  | 1 | 5.8 | 1 |
@@ -543,6 +795,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.hier.sqrt.xgb.raw | 0.4519 |  | 1 | 7.8 | 1 |
 | minmax.hier.sqrt.xgb.raw_diff | 0.4316 |  | 1 | 8.5 | 1 |
 | minmax.hier.sqrt.xgb.raw_diff_z | 0.3486 |  | 1 | 8.0 | 1 |
+| minmax.kmeans.L2.lgbm.raw | 0.4795 |  | 1 | 8.0 | 1 |
+| minmax.kmeans.L2.lgbm.raw_diff | 0.4620 |  | 1 | 10.0 | 2 |
+| minmax.kmeans.L2.lgbm.raw_diff_z | 0.3457 |  | 1 | 9.5 | 2 |
+| minmax.kmeans.L2.linear.raw | 0.3726 |  | 1 | 8.0 | 1 |
+| minmax.kmeans.L2.linear.raw_diff | 0.3653 |  | 1 | 10.0 | 1 |
+| minmax.kmeans.L2.linear.raw_diff_z | 0.3434 |  | 1 | 9.5 | 1 |
+| minmax.kmeans.L2.xgb.raw | 0.4542 |  | 1 | 8.0 | 1 |
+| minmax.kmeans.L2.xgb.raw_diff | 0.4291 |  | 1 | 10.0 | 1 |
+| minmax.kmeans.L2.xgb.raw_diff_z | 0.3441 |  | 1 | 9.5 | 2 |
+| minmax.kmeans.L3.lgbm.raw | 0.4795 |  | 1 | 8.0 | 1 |
+| minmax.kmeans.L3.lgbm.raw_diff | 0.4395 |  | 1 | 11.0 | 2 |
+| minmax.kmeans.L3.lgbm.raw_diff_z | 0.3466 |  | 1 | 10.5 | 2 |
+| minmax.kmeans.L3.linear.raw | 0.3726 |  | 1 | 8.0 | 1 |
+| minmax.kmeans.L3.linear.raw_diff | 0.3697 |  | 1 | 11.0 | 1 |
+| minmax.kmeans.L3.linear.raw_diff_z | 0.3422 |  | 1 | 10.5 | 1 |
+| minmax.kmeans.L3.xgb.raw | 0.4542 |  | 1 | 8.0 | 1 |
+| minmax.kmeans.L3.xgb.raw_diff | 0.4222 |  | 1 | 11.0 | 2 |
+| minmax.kmeans.L3.xgb.raw_diff_z | 0.3443 |  | 1 | 10.5 | 2 |
+| minmax.kmeans.sqrt.lgbm.raw | 0.4795 |  | 1 | 8.0 | 2 |
+| minmax.kmeans.sqrt.lgbm.raw_diff | 0.4779 |  | 1 | 8.8 | 2 |
+| minmax.kmeans.sqrt.lgbm.raw_diff_z | 0.3481 |  | 1 | 8.2 | 2 |
+| minmax.kmeans.sqrt.linear.raw | 0.3726 |  | 1 | 8.0 | 1 |
+| minmax.kmeans.sqrt.linear.raw_diff | 0.3674 |  | 1 | 8.8 | 1 |
+| minmax.kmeans.sqrt.linear.raw_diff_z | 0.3464 |  | 1 | 8.2 | 1 |
+| minmax.kmeans.sqrt.xgb.raw | 0.4542 |  | 1 | 8.0 | 1 |
+| minmax.kmeans.sqrt.xgb.raw_diff | 0.4282 |  | 1 | 8.8 | 1 |
+| minmax.kmeans.sqrt.xgb.raw_diff_z | 0.3461 |  | 1 | 8.2 | 2 |
 | minmax.singletons.L2.lgbm.raw | 0.4972 |  | 1 | 11.0 | 1 |
 | minmax.singletons.L2.lgbm.raw_diff | 0.4859 |  | 1 | 15.2 | 1 |
 | minmax.singletons.L2.lgbm.raw_diff_z | 0.3505 |  | 1 | 17.8 | 1 |
@@ -570,6 +849,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.singletons.sqrt.xgb.raw | 0.4581 |  | 1 | 11.0 | 1 |
 | minmax.singletons.sqrt.xgb.raw_diff | 0.5091 |  | 1 | 11.0 | 1 |
 | minmax.singletons.sqrt.xgb.raw_diff_z | 0.3427 |  | 1 | 11.0 | 1 |
+| minmax.spectral.L2.lgbm.raw | 0.3992 |  | 1 | 5.8 | 1 |
+| minmax.spectral.L2.lgbm.raw_diff | 0.3944 |  | 1 | 5.8 | 1 |
+| minmax.spectral.L2.lgbm.raw_diff_z | 0.3732 |  | 1 | 6.0 | 1 |
+| minmax.spectral.L2.linear.raw | 0.3937 |  | 1 | 5.8 | 0 |
+| minmax.spectral.L2.linear.raw_diff | 0.3723 |  | 1 | 5.8 | 0 |
+| minmax.spectral.L2.linear.raw_diff_z | 0.3535 |  | 1 | 6.0 | 1 |
+| minmax.spectral.L2.xgb.raw | 0.3945 |  | 1 | 5.8 | 1 |
+| minmax.spectral.L2.xgb.raw_diff | 0.3849 |  | 1 | 5.8 | 1 |
+| minmax.spectral.L2.xgb.raw_diff_z | 0.3629 |  | 1 | 6.0 | 1 |
+| minmax.spectral.L3.lgbm.raw | 0.4183 |  | 1 | 6.5 | 1 |
+| minmax.spectral.L3.lgbm.raw_diff | 0.4014 |  | 1 | 7.0 | 1 |
+| minmax.spectral.L3.lgbm.raw_diff_z | 0.3709 |  | 1 | 7.5 | 2 |
+| minmax.spectral.L3.linear.raw | 0.3996 |  | 1 | 6.5 | 0 |
+| minmax.spectral.L3.linear.raw_diff | 0.3765 |  | 1 | 7.0 | 0 |
+| minmax.spectral.L3.linear.raw_diff_z | 0.3531 |  | 1 | 7.5 | 1 |
+| minmax.spectral.L3.xgb.raw | 0.4087 |  | 1 | 6.5 | 1 |
+| minmax.spectral.L3.xgb.raw_diff | 0.3918 |  | 1 | 7.0 | 1 |
+| minmax.spectral.L3.xgb.raw_diff_z | 0.3601 |  | 1 | 7.5 | 2 |
+| minmax.spectral.sqrt.lgbm.raw | 0.4032 |  | 1 | 6.0 | 1 |
+| minmax.spectral.sqrt.lgbm.raw_diff | 0.4035 |  | 1 | 5.5 | 1 |
+| minmax.spectral.sqrt.lgbm.raw_diff_z | 0.3746 |  | 1 | 5.8 | 1 |
+| minmax.spectral.sqrt.linear.raw | 0.3952 |  | 1 | 6.0 | 0 |
+| minmax.spectral.sqrt.linear.raw_diff | 0.3787 |  | 1 | 5.5 | 0 |
+| minmax.spectral.sqrt.linear.raw_diff_z | 0.3550 |  | 1 | 5.8 | 1 |
+| minmax.spectral.sqrt.xgb.raw | 0.3983 |  | 1 | 6.0 | 1 |
+| minmax.spectral.sqrt.xgb.raw_diff | 0.3901 |  | 1 | 5.5 | 1 |
+| minmax.spectral.sqrt.xgb.raw_diff_z | 0.3653 |  | 1 | 5.8 | 1 |
 | minmax.varclus.L2.lgbm.raw | 0.3831 |  | 1 | 5.8 | 1 |
 | minmax.varclus.L2.lgbm.raw_diff | 0.3934 |  | 1 | 6.0 | 1 |
 | minmax.varclus.L2.lgbm.raw_diff_z | 0.3631 |  | 1 | 6.8 | 1 |
@@ -651,6 +957,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.hier.sqrt.xgb.raw | 0.4248 |  | 1 | 7.5 | 1 |
 | rank.hier.sqrt.xgb.raw_diff | 0.3963 |  | 1 | 8.2 | 1 |
 | rank.hier.sqrt.xgb.raw_diff_z | 0.3564 |  | 1 | 7.2 | 1 |
+| rank.kmeans.L2.lgbm.raw | 0.4305 |  | 1 | 8.5 | 1 |
+| rank.kmeans.L2.lgbm.raw_diff | 0.3941 |  | 1 | 10.0 | 2 |
+| rank.kmeans.L2.lgbm.raw_diff_z | 0.3600 |  | 1 | 8.8 | 2 |
+| rank.kmeans.L2.linear.raw | 0.3926 |  | 1 | 8.5 | 1 |
+| rank.kmeans.L2.linear.raw_diff | 0.3634 |  | 1 | 10.0 | 1 |
+| rank.kmeans.L2.linear.raw_diff_z | 0.3490 |  | 1 | 8.8 | 1 |
+| rank.kmeans.L2.xgb.raw | 0.4205 |  | 1 | 8.5 | 1 |
+| rank.kmeans.L2.xgb.raw_diff | 0.3883 |  | 1 | 10.0 | 2 |
+| rank.kmeans.L2.xgb.raw_diff_z | 0.3512 |  | 1 | 8.8 | 2 |
+| rank.kmeans.L3.lgbm.raw | 0.4305 |  | 1 | 8.5 | 2 |
+| rank.kmeans.L3.lgbm.raw_diff | 0.4724 |  | 1 | 12.0 | 2 |
+| rank.kmeans.L3.lgbm.raw_diff_z | 0.3549 |  | 1 | 10.0 | 2 |
+| rank.kmeans.L3.linear.raw | 0.3926 |  | 1 | 8.5 | 1 |
+| rank.kmeans.L3.linear.raw_diff | 0.3881 |  | 1 | 12.0 | 1 |
+| rank.kmeans.L3.linear.raw_diff_z | 0.3445 |  | 1 | 10.0 | 2 |
+| rank.kmeans.L3.xgb.raw | 0.4205 |  | 1 | 8.5 | 1 |
+| rank.kmeans.L3.xgb.raw_diff | 0.4362 |  | 1 | 12.0 | 2 |
+| rank.kmeans.L3.xgb.raw_diff_z | 0.3509 |  | 1 | 10.0 | 2 |
+| rank.kmeans.sqrt.lgbm.raw | 0.4305 |  | 1 | 8.5 | 1 |
+| rank.kmeans.sqrt.lgbm.raw_diff | 0.4007 |  | 1 | 8.8 | 2 |
+| rank.kmeans.sqrt.lgbm.raw_diff_z | 0.3601 |  | 1 | 7.8 | 2 |
+| rank.kmeans.sqrt.linear.raw | 0.3926 |  | 1 | 8.5 | 1 |
+| rank.kmeans.sqrt.linear.raw_diff | 0.3661 |  | 1 | 8.8 | 1 |
+| rank.kmeans.sqrt.linear.raw_diff_z | 0.3491 |  | 1 | 7.8 | 1 |
+| rank.kmeans.sqrt.xgb.raw | 0.4205 |  | 1 | 8.5 | 1 |
+| rank.kmeans.sqrt.xgb.raw_diff | 0.3883 |  | 1 | 8.8 | 2 |
+| rank.kmeans.sqrt.xgb.raw_diff_z | 0.3525 |  | 1 | 7.8 | 2 |
 | rank.singletons.L2.lgbm.raw | 0.5044 |  | 1 | 11.0 | 1 |
 | rank.singletons.L2.lgbm.raw_diff | 0.4764 |  | 1 | 15.2 | 1 |
 | rank.singletons.L2.lgbm.raw_diff_z | 0.3431 |  | 1 | 14.8 | 1 |
@@ -678,6 +1011,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.singletons.sqrt.xgb.raw | 0.4621 |  | 1 | 11.0 | 1 |
 | rank.singletons.sqrt.xgb.raw_diff | 0.4770 |  | 1 | 11.0 | 1 |
 | rank.singletons.sqrt.xgb.raw_diff_z | 0.3397 |  | 1 | 11.0 | 1 |
+| rank.spectral.L2.lgbm.raw | 0.3954 |  | 1 | 5.8 | 1 |
+| rank.spectral.L2.lgbm.raw_diff | 0.3910 |  | 1 | 6.2 | 2 |
+| rank.spectral.L2.lgbm.raw_diff_z | 0.3745 |  | 1 | 6.0 | 2 |
+| rank.spectral.L2.linear.raw | 0.3891 |  | 1 | 5.8 | 1 |
+| rank.spectral.L2.linear.raw_diff | 0.3734 |  | 1 | 6.2 | 1 |
+| rank.spectral.L2.linear.raw_diff_z | 0.3617 |  | 1 | 6.0 | 1 |
+| rank.spectral.L2.xgb.raw | 0.3874 |  | 1 | 5.8 | 1 |
+| rank.spectral.L2.xgb.raw_diff | 0.3828 |  | 1 | 6.2 | 1 |
+| rank.spectral.L2.xgb.raw_diff_z | 0.3697 |  | 1 | 6.0 | 2 |
+| rank.spectral.L3.lgbm.raw | 0.4046 |  | 1 | 6.0 | 1 |
+| rank.spectral.L3.lgbm.raw_diff | 0.3985 |  | 1 | 7.2 | 1 |
+| rank.spectral.L3.lgbm.raw_diff_z | 0.3816 |  | 1 | 7.5 | 2 |
+| rank.spectral.L3.linear.raw | 0.4063 |  | 1 | 6.0 | 0 |
+| rank.spectral.L3.linear.raw_diff | 0.3871 |  | 1 | 7.2 | 1 |
+| rank.spectral.L3.linear.raw_diff_z | 0.3604 |  | 1 | 7.5 | 1 |
+| rank.spectral.L3.xgb.raw | 0.3944 |  | 1 | 6.0 | 1 |
+| rank.spectral.L3.xgb.raw_diff | 0.3908 |  | 1 | 7.2 | 1 |
+| rank.spectral.L3.xgb.raw_diff_z | 0.3746 |  | 1 | 7.5 | 2 |
+| rank.spectral.sqrt.lgbm.raw | 0.4046 |  | 1 | 6.0 | 1 |
+| rank.spectral.sqrt.lgbm.raw_diff | 0.4010 |  | 1 | 6.0 | 2 |
+| rank.spectral.sqrt.lgbm.raw_diff_z | 0.3746 |  | 1 | 6.0 | 2 |
+| rank.spectral.sqrt.linear.raw | 0.4063 |  | 1 | 6.0 | 0 |
+| rank.spectral.sqrt.linear.raw_diff | 0.3898 |  | 1 | 6.0 | 1 |
+| rank.spectral.sqrt.linear.raw_diff_z | 0.3608 |  | 1 | 6.0 | 1 |
+| rank.spectral.sqrt.xgb.raw | 0.3944 |  | 1 | 6.0 | 1 |
+| rank.spectral.sqrt.xgb.raw_diff | 0.3920 |  | 1 | 6.0 | 1 |
+| rank.spectral.sqrt.xgb.raw_diff_z | 0.3685 |  | 1 | 6.0 | 2 |
 | rank.varclus.L2.lgbm.raw | 0.3808 |  | 1 | 7.0 | 1 |
 | rank.varclus.L2.lgbm.raw_diff | 0.3796 |  | 1 | 6.8 | 1 |
 | rank.varclus.L2.lgbm.raw_diff_z | 0.3713 |  | 1 | 6.5 | 1 |
@@ -764,6 +1124,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.hier.sqrt.xgb.raw | 2.0074 |  | 1 | 11.0 | 4 |
 | minmax.hier.sqrt.xgb.raw_diff | 2.0259 |  | 1 | 14.0 | 5 |
 | minmax.hier.sqrt.xgb.raw_diff_z | 2.2491 |  | 1 | 14.0 | 7 |
+| minmax.kmeans.L2.lgbm.raw | 1.9987 |  | 1 | 11.0 | 5 |
+| minmax.kmeans.L2.lgbm.raw_diff | 2.0043 |  | 1 | 15.8 | 6 |
+| minmax.kmeans.L2.lgbm.raw_diff_z | 2.2259 |  | 1 | 16.0 | 7 |
+| minmax.kmeans.L2.linear.raw | 2.6065 |  | 1 | 11.0 | 3 |
+| minmax.kmeans.L2.linear.raw_diff | 2.5662 |  | 1 | 15.8 | 4 |
+| minmax.kmeans.L2.linear.raw_diff_z | 2.6560 |  | 1 | 16.0 | 6 |
+| minmax.kmeans.L2.xgb.raw | 2.0146 |  | 1 | 11.0 | 5 |
+| minmax.kmeans.L2.xgb.raw_diff | 2.0228 |  | 1 | 15.8 | 6 |
+| minmax.kmeans.L2.xgb.raw_diff_z | 2.2610 |  | 1 | 16.0 | 7 |
+| minmax.kmeans.L3.lgbm.raw | 1.9987 |  | 1 | 11.0 | 5 |
+| minmax.kmeans.L3.lgbm.raw_diff | 2.0207 |  | 1 | 17.8 | 7 |
+| minmax.kmeans.L3.lgbm.raw_diff_z | 2.2286 |  | 1 | 18.8 | 8 |
+| minmax.kmeans.L3.linear.raw | 2.6065 |  | 1 | 11.0 | 3 |
+| minmax.kmeans.L3.linear.raw_diff | 2.6092 |  | 1 | 17.8 | 5 |
+| minmax.kmeans.L3.linear.raw_diff_z | 2.6460 |  | 1 | 18.8 | 6 |
+| minmax.kmeans.L3.xgb.raw | 2.0146 |  | 1 | 11.0 | 5 |
+| minmax.kmeans.L3.xgb.raw_diff | 2.0419 |  | 1 | 17.8 | 6 |
+| minmax.kmeans.L3.xgb.raw_diff_z | 2.2588 |  | 1 | 18.8 | 8 |
+| minmax.kmeans.sqrt.lgbm.raw | 1.9987 |  | 1 | 11.0 | 5 |
+| minmax.kmeans.sqrt.lgbm.raw_diff | 2.0188 |  | 1 | 14.0 | 6 |
+| minmax.kmeans.sqrt.lgbm.raw_diff_z | 2.2267 |  | 1 | 14.0 | 7 |
+| minmax.kmeans.sqrt.linear.raw | 2.6065 |  | 1 | 11.0 | 3 |
+| minmax.kmeans.sqrt.linear.raw_diff | 2.5783 |  | 1 | 14.0 | 4 |
+| minmax.kmeans.sqrt.linear.raw_diff_z | 2.6532 |  | 1 | 14.0 | 6 |
+| minmax.kmeans.sqrt.xgb.raw | 2.0146 |  | 1 | 11.0 | 5 |
+| minmax.kmeans.sqrt.xgb.raw_diff | 2.0374 |  | 1 | 14.0 | 7 |
+| minmax.kmeans.sqrt.xgb.raw_diff_z | 2.2637 |  | 1 | 14.0 | 8 |
 | minmax.singletons.L2.lgbm.raw | 1.9522 |  | 1 | 19.0 | 5 |
 | minmax.singletons.L2.lgbm.raw_diff | 1.9153 |  | 1 | 27.8 | 6 |
 | minmax.singletons.L2.lgbm.raw_diff_z | 2.1268 |  | 1 | 31.0 | 8 |
@@ -791,6 +1178,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.singletons.sqrt.xgb.raw | 1.9755 |  | 1 | 19.0 | 5 |
 | minmax.singletons.sqrt.xgb.raw_diff | 1.9220 |  | 1 | 19.0 | 6 |
 | minmax.singletons.sqrt.xgb.raw_diff_z | 2.0894 |  | 1 | 19.0 | 6 |
+| minmax.spectral.L2.lgbm.raw | 2.3845 |  | 1 | 6.0 | 4 |
+| minmax.spectral.L2.lgbm.raw_diff | 2.3163 |  | 1 | 8.8 | 5 |
+| minmax.spectral.L2.lgbm.raw_diff_z | 2.2996 |  | 1 | 9.0 | 8 |
+| minmax.spectral.L2.linear.raw | 2.7283 |  | 1 | 6.0 | 3 |
+| minmax.spectral.L2.linear.raw_diff | 2.6536 |  | 1 | 8.8 | 4 |
+| minmax.spectral.L2.linear.raw_diff_z | 2.7281 |  | 1 | 9.0 | 5 |
+| minmax.spectral.L2.xgb.raw | 2.3898 |  | 1 | 6.0 | 4 |
+| minmax.spectral.L2.xgb.raw_diff | 2.3197 |  | 1 | 8.8 | 5 |
+| minmax.spectral.L2.xgb.raw_diff_z | 2.3406 |  | 1 | 9.0 | 7 |
+| minmax.spectral.L3.lgbm.raw | 2.3845 |  | 1 | 6.0 | 4 |
+| minmax.spectral.L3.lgbm.raw_diff | 2.2873 |  | 1 | 9.8 | 6 |
+| minmax.spectral.L3.lgbm.raw_diff_z | 2.2762 |  | 1 | 10.0 | 7 |
+| minmax.spectral.L3.linear.raw | 2.7283 |  | 1 | 6.0 | 3 |
+| minmax.spectral.L3.linear.raw_diff | 2.6485 |  | 1 | 9.8 | 4 |
+| minmax.spectral.L3.linear.raw_diff_z | 2.6806 |  | 1 | 10.0 | 6 |
+| minmax.spectral.L3.xgb.raw | 2.3898 |  | 1 | 6.0 | 4 |
+| minmax.spectral.L3.xgb.raw_diff | 2.2954 |  | 1 | 9.8 | 6 |
+| minmax.spectral.L3.xgb.raw_diff_z | 2.3197 |  | 1 | 10.0 | 8 |
+| minmax.spectral.sqrt.lgbm.raw | 2.3845 |  | 1 | 6.0 | 5 |
+| minmax.spectral.sqrt.lgbm.raw_diff | 2.2452 |  | 1 | 7.0 | 6 |
+| minmax.spectral.sqrt.lgbm.raw_diff_z | 2.2709 |  | 1 | 7.0 | 7 |
+| minmax.spectral.sqrt.linear.raw | 2.7283 |  | 1 | 6.0 | 3 |
+| minmax.spectral.sqrt.linear.raw_diff | 2.6271 |  | 1 | 7.0 | 4 |
+| minmax.spectral.sqrt.linear.raw_diff_z | 2.7090 |  | 1 | 7.0 | 6 |
+| minmax.spectral.sqrt.xgb.raw | 2.3898 |  | 1 | 6.0 | 4 |
+| minmax.spectral.sqrt.xgb.raw_diff | 2.2506 |  | 1 | 7.0 | 6 |
+| minmax.spectral.sqrt.xgb.raw_diff_z | 2.3133 |  | 1 | 7.0 | 7 |
 | minmax.varclus.L2.lgbm.raw | 2.1369 |  | 1 | 8.2 | 4 |
 | minmax.varclus.L2.lgbm.raw_diff | 2.1045 |  | 1 | 10.8 | 5 |
 | minmax.varclus.L2.lgbm.raw_diff_z | 2.3087 |  | 1 | 10.8 | 6 |
@@ -872,6 +1286,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.hier.sqrt.xgb.raw | 1.9938 |  | 1 | 12.0 | 5 |
 | rank.hier.sqrt.xgb.raw_diff | 2.0711 |  | 1 | 14.0 | 7 |
 | rank.hier.sqrt.xgb.raw_diff_z | 2.2198 |  | 1 | 13.0 | 9 |
+| rank.kmeans.L2.lgbm.raw | 1.9815 |  | 1 | 11.0 | 6 |
+| rank.kmeans.L2.lgbm.raw_diff | 2.0198 |  | 1 | 16.0 | 8 |
+| rank.kmeans.L2.lgbm.raw_diff_z | 2.2118 |  | 1 | 16.0 | 10 |
+| rank.kmeans.L2.linear.raw | 2.6773 |  | 1 | 11.0 | 4 |
+| rank.kmeans.L2.linear.raw_diff | 2.7229 |  | 1 | 16.0 | 6 |
+| rank.kmeans.L2.linear.raw_diff_z | 2.6690 |  | 1 | 16.0 | 8 |
+| rank.kmeans.L2.xgb.raw | 2.0034 |  | 1 | 11.0 | 5 |
+| rank.kmeans.L2.xgb.raw_diff | 2.0371 |  | 1 | 16.0 | 7 |
+| rank.kmeans.L2.xgb.raw_diff_z | 2.2208 |  | 1 | 16.0 | 10 |
+| rank.kmeans.L3.lgbm.raw | 1.9793 |  | 1 | 12.0 | 6 |
+| rank.kmeans.L3.lgbm.raw_diff | 2.0392 |  | 1 | 17.0 | 9 |
+| rank.kmeans.L3.lgbm.raw_diff_z | 2.1871 |  | 1 | 17.5 | 12 |
+| rank.kmeans.L3.linear.raw | 2.6805 |  | 1 | 12.0 | 4 |
+| rank.kmeans.L3.linear.raw_diff | 2.7259 |  | 1 | 17.0 | 7 |
+| rank.kmeans.L3.linear.raw_diff_z | 2.6693 |  | 1 | 17.5 | 9 |
+| rank.kmeans.L3.xgb.raw | 1.9983 |  | 1 | 12.0 | 6 |
+| rank.kmeans.L3.xgb.raw_diff | 2.0647 |  | 1 | 17.0 | 9 |
+| rank.kmeans.L3.xgb.raw_diff_z | 2.2006 |  | 1 | 17.5 | 11 |
+| rank.kmeans.sqrt.lgbm.raw | 1.9793 |  | 1 | 12.0 | 6 |
+| rank.kmeans.sqrt.lgbm.raw_diff | 2.0550 |  | 1 | 14.0 | 8 |
+| rank.kmeans.sqrt.lgbm.raw_diff_z | 2.2217 |  | 1 | 13.0 | 11 |
+| rank.kmeans.sqrt.linear.raw | 2.6805 |  | 1 | 12.0 | 4 |
+| rank.kmeans.sqrt.linear.raw_diff | 2.7209 |  | 1 | 14.0 | 6 |
+| rank.kmeans.sqrt.linear.raw_diff_z | 2.6792 |  | 1 | 13.0 | 9 |
+| rank.kmeans.sqrt.xgb.raw | 1.9983 |  | 1 | 12.0 | 6 |
+| rank.kmeans.sqrt.xgb.raw_diff | 2.0770 |  | 1 | 14.0 | 8 |
+| rank.kmeans.sqrt.xgb.raw_diff_z | 2.2339 |  | 1 | 13.0 | 10 |
 | rank.singletons.L2.lgbm.raw | 1.9494 |  | 1 | 19.0 | 6 |
 | rank.singletons.L2.lgbm.raw_diff | 2.0615 |  | 1 | 36.0 | 8 |
 | rank.singletons.L2.lgbm.raw_diff_z | 2.1050 |  | 1 | 35.5 | 10 |
@@ -899,6 +1340,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.singletons.sqrt.xgb.raw | 1.9723 |  | 1 | 19.0 | 6 |
 | rank.singletons.sqrt.xgb.raw_diff | 1.9213 |  | 1 | 19.0 | 7 |
 | rank.singletons.sqrt.xgb.raw_diff_z | 2.0796 |  | 1 | 19.0 | 8 |
+| rank.spectral.L2.lgbm.raw | 2.3702 |  | 1 | 6.0 | 4 |
+| rank.spectral.L2.lgbm.raw_diff | 2.3224 |  | 1 | 9.0 | 7 |
+| rank.spectral.L2.lgbm.raw_diff_z | 2.2876 |  | 1 | 9.0 | 8 |
+| rank.spectral.L2.linear.raw | 2.7583 |  | 1 | 6.0 | 4 |
+| rank.spectral.L2.linear.raw_diff | 2.8176 |  | 1 | 9.0 | 6 |
+| rank.spectral.L2.linear.raw_diff_z | 2.7136 |  | 1 | 9.0 | 7 |
+| rank.spectral.L2.xgb.raw | 2.3588 |  | 1 | 6.0 | 4 |
+| rank.spectral.L2.xgb.raw_diff | 2.3237 |  | 1 | 9.0 | 7 |
+| rank.spectral.L2.xgb.raw_diff_z | 2.2961 |  | 1 | 9.0 | 9 |
+| rank.spectral.L3.lgbm.raw | 2.3598 |  | 1 | 7.0 | 5 |
+| rank.spectral.L3.lgbm.raw_diff | 2.3498 |  | 1 | 10.0 | 7 |
+| rank.spectral.L3.lgbm.raw_diff_z | 2.2876 |  | 1 | 9.5 | 10 |
+| rank.spectral.L3.linear.raw | 2.7663 |  | 1 | 7.0 | 4 |
+| rank.spectral.L3.linear.raw_diff | 2.8014 |  | 1 | 10.0 | 6 |
+| rank.spectral.L3.linear.raw_diff_z | 2.7143 |  | 1 | 9.5 | 8 |
+| rank.spectral.L3.xgb.raw | 2.3511 |  | 1 | 7.0 | 5 |
+| rank.spectral.L3.xgb.raw_diff | 2.3499 |  | 1 | 10.0 | 7 |
+| rank.spectral.L3.xgb.raw_diff_z | 2.2962 |  | 1 | 9.5 | 10 |
+| rank.spectral.sqrt.lgbm.raw | 2.3598 |  | 1 | 7.0 | 5 |
+| rank.spectral.sqrt.lgbm.raw_diff | 2.2854 |  | 1 | 7.0 | 7 |
+| rank.spectral.sqrt.lgbm.raw_diff_z | 2.2660 |  | 1 | 6.0 | 9 |
+| rank.spectral.sqrt.linear.raw | 2.7663 |  | 1 | 7.0 | 4 |
+| rank.spectral.sqrt.linear.raw_diff | 2.7152 |  | 1 | 7.0 | 5 |
+| rank.spectral.sqrt.linear.raw_diff_z | 2.6969 |  | 1 | 6.0 | 8 |
+| rank.spectral.sqrt.xgb.raw | 2.3511 |  | 1 | 7.0 | 5 |
+| rank.spectral.sqrt.xgb.raw_diff | 2.2900 |  | 1 | 7.0 | 7 |
+| rank.spectral.sqrt.xgb.raw_diff_z | 2.2826 |  | 1 | 6.0 | 9 |
 | rank.varclus.L2.lgbm.raw | 2.0977 |  | 1 | 8.5 | 5 |
 | rank.varclus.L2.lgbm.raw_diff | 2.1055 |  | 1 | 10.8 | 8 |
 | rank.varclus.L2.lgbm.raw_diff_z | 2.2836 |  | 1 | 10.8 | 10 |
@@ -985,6 +1453,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.hier.sqrt.xgb.raw | 0.2084 |  | 1 | 10.0 | 4 |
 | minmax.hier.sqrt.xgb.raw_diff | 0.2119 |  | 1 | 10.0 | 5 |
 | minmax.hier.sqrt.xgb.raw_diff_z | 0.2057 |  | 1 | 10.0 | 6 |
+| minmax.kmeans.L2.lgbm.raw | 0.2307 |  | 1 | 9.8 | 7 |
+| minmax.kmeans.L2.lgbm.raw_diff | 0.2312 |  | 1 | 13.2 | 7 |
+| minmax.kmeans.L2.lgbm.raw_diff_z | 0.2196 |  | 1 | 12.5 | 8 |
+| minmax.kmeans.L2.linear.raw | 0.1962 |  | 1 | 9.8 | 3 |
+| minmax.kmeans.L2.linear.raw_diff | 0.1964 |  | 1 | 13.2 | 5 |
+| minmax.kmeans.L2.linear.raw_diff_z | 0.1950 |  | 1 | 12.5 | 6 |
+| minmax.kmeans.L2.xgb.raw | 0.2095 |  | 1 | 9.8 | 6 |
+| minmax.kmeans.L2.xgb.raw_diff | 0.2103 |  | 1 | 13.2 | 7 |
+| minmax.kmeans.L2.xgb.raw_diff_z | 0.2027 |  | 1 | 12.5 | 8 |
+| minmax.kmeans.L3.lgbm.raw | 0.2307 |  | 1 | 9.8 | 6 |
+| minmax.kmeans.L3.lgbm.raw_diff | 0.2312 |  | 1 | 13.5 | 7 |
+| minmax.kmeans.L3.lgbm.raw_diff_z | 0.2198 |  | 1 | 13.0 | 8 |
+| minmax.kmeans.L3.linear.raw | 0.1962 |  | 1 | 9.8 | 3 |
+| minmax.kmeans.L3.linear.raw_diff | 0.1965 |  | 1 | 13.5 | 4 |
+| minmax.kmeans.L3.linear.raw_diff_z | 0.1953 |  | 1 | 13.0 | 5 |
+| minmax.kmeans.L3.xgb.raw | 0.2095 |  | 1 | 9.8 | 6 |
+| minmax.kmeans.L3.xgb.raw_diff | 0.2101 |  | 1 | 13.5 | 6 |
+| minmax.kmeans.L3.xgb.raw_diff_z | 0.2030 |  | 1 | 13.0 | 7 |
+| minmax.kmeans.sqrt.lgbm.raw | 0.2307 |  | 1 | 9.8 | 6 |
+| minmax.kmeans.sqrt.lgbm.raw_diff | 0.2358 |  | 1 | 9.8 | 6 |
+| minmax.kmeans.sqrt.lgbm.raw_diff_z | 0.2222 |  | 1 | 9.8 | 8 |
+| minmax.kmeans.sqrt.linear.raw | 0.1962 |  | 1 | 9.8 | 3 |
+| minmax.kmeans.sqrt.linear.raw_diff | 0.1962 |  | 1 | 9.8 | 5 |
+| minmax.kmeans.sqrt.linear.raw_diff_z | 0.1949 |  | 1 | 9.8 | 6 |
+| minmax.kmeans.sqrt.xgb.raw | 0.2095 |  | 1 | 9.8 | 5 |
+| minmax.kmeans.sqrt.xgb.raw_diff | 0.2128 |  | 1 | 9.8 | 6 |
+| minmax.kmeans.sqrt.xgb.raw_diff_z | 0.2043 |  | 1 | 9.8 | 6 |
 | minmax.singletons.L2.lgbm.raw | 0.2208 |  | 1 | 19.0 | 6 |
 | minmax.singletons.L2.lgbm.raw_diff | 0.2228 |  | 1 | 22.5 | 7 |
 | minmax.singletons.L2.lgbm.raw_diff_z | 0.2091 |  | 1 | 22.8 | 8 |
@@ -1012,6 +1507,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.singletons.sqrt.xgb.raw | 0.2038 |  | 1 | 19.0 | 5 |
 | minmax.singletons.sqrt.xgb.raw_diff | 0.2028 |  | 1 | 19.0 | 5 |
 | minmax.singletons.sqrt.xgb.raw_diff_z | 0.1996 |  | 1 | 19.0 | 6 |
+| minmax.spectral.L2.lgbm.raw | 0.2493 |  | 1 | 6.0 | 6 |
+| minmax.spectral.L2.lgbm.raw_diff | 0.2474 |  | 1 | 7.0 | 7 |
+| minmax.spectral.L2.lgbm.raw_diff_z | 0.2224 |  | 1 | 6.2 | 8 |
+| minmax.spectral.L2.linear.raw | 0.2002 |  | 1 | 6.0 | 3 |
+| minmax.spectral.L2.linear.raw_diff | 0.2002 |  | 1 | 7.0 | 4 |
+| minmax.spectral.L2.linear.raw_diff_z | 0.2032 |  | 1 | 6.2 | 4 |
+| minmax.spectral.L2.xgb.raw | 0.2255 |  | 1 | 6.0 | 6 |
+| minmax.spectral.L2.xgb.raw_diff | 0.2244 |  | 1 | 7.0 | 6 |
+| minmax.spectral.L2.xgb.raw_diff_z | 0.2098 |  | 1 | 6.2 | 7 |
+| minmax.spectral.L3.lgbm.raw | 0.2493 |  | 1 | 6.0 | 6 |
+| minmax.spectral.L3.lgbm.raw_diff | 0.2474 |  | 1 | 7.0 | 6 |
+| minmax.spectral.L3.lgbm.raw_diff_z | 0.2232 |  | 1 | 6.5 | 8 |
+| minmax.spectral.L3.linear.raw | 0.2002 |  | 1 | 6.0 | 3 |
+| minmax.spectral.L3.linear.raw_diff | 0.2002 |  | 1 | 7.0 | 4 |
+| minmax.spectral.L3.linear.raw_diff_z | 0.2036 |  | 1 | 6.5 | 6 |
+| minmax.spectral.L3.xgb.raw | 0.2255 |  | 1 | 6.0 | 6 |
+| minmax.spectral.L3.xgb.raw_diff | 0.2244 |  | 1 | 7.0 | 6 |
+| minmax.spectral.L3.xgb.raw_diff_z | 0.2107 |  | 1 | 6.5 | 7 |
+| minmax.spectral.sqrt.lgbm.raw | 0.2493 |  | 1 | 6.0 | 5 |
+| minmax.spectral.sqrt.lgbm.raw_diff | 0.2493 |  | 1 | 6.0 | 6 |
+| minmax.spectral.sqrt.lgbm.raw_diff_z | 0.2256 |  | 1 | 6.2 | 7 |
+| minmax.spectral.sqrt.linear.raw | 0.2002 |  | 1 | 6.0 | 3 |
+| minmax.spectral.sqrt.linear.raw_diff | 0.2002 |  | 1 | 6.0 | 4 |
+| minmax.spectral.sqrt.linear.raw_diff_z | 0.2038 |  | 1 | 6.2 | 5 |
+| minmax.spectral.sqrt.xgb.raw | 0.2255 |  | 1 | 6.0 | 4 |
+| minmax.spectral.sqrt.xgb.raw_diff | 0.2255 |  | 1 | 6.0 | 6 |
+| minmax.spectral.sqrt.xgb.raw_diff_z | 0.2127 |  | 1 | 6.2 | 7 |
 | minmax.varclus.L2.lgbm.raw | 0.2455 |  | 1 | 7.5 | 5 |
 | minmax.varclus.L2.lgbm.raw_diff | 0.2444 |  | 1 | 8.2 | 6 |
 | minmax.varclus.L2.lgbm.raw_diff_z | 0.2279 |  | 1 | 8.2 | 10 |
@@ -1093,6 +1615,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.hier.sqrt.xgb.raw | 0.2069 |  | 1 | 10.0 | 5 |
 | rank.hier.sqrt.xgb.raw_diff | 0.2113 |  | 1 | 10.0 | 6 |
 | rank.hier.sqrt.xgb.raw_diff_z | 0.2056 |  | 1 | 10.0 | 8 |
+| rank.kmeans.L2.lgbm.raw | 0.2321 |  | 1 | 9.8 | 7 |
+| rank.kmeans.L2.lgbm.raw_diff | 0.2283 |  | 1 | 13.0 | 9 |
+| rank.kmeans.L2.lgbm.raw_diff_z | 0.2192 |  | 1 | 12.8 | 11 |
+| rank.kmeans.L2.linear.raw | 0.1996 |  | 1 | 9.8 | 4 |
+| rank.kmeans.L2.linear.raw_diff | 0.1993 |  | 1 | 13.0 | 6 |
+| rank.kmeans.L2.linear.raw_diff_z | 0.1978 |  | 1 | 12.8 | 8 |
+| rank.kmeans.L2.xgb.raw | 0.2087 |  | 1 | 9.8 | 5 |
+| rank.kmeans.L2.xgb.raw_diff | 0.2109 |  | 1 | 13.0 | 8 |
+| rank.kmeans.L2.xgb.raw_diff_z | 0.2073 |  | 1 | 12.8 | 10 |
+| rank.kmeans.L3.lgbm.raw | 0.2321 |  | 1 | 9.8 | 6 |
+| rank.kmeans.L3.lgbm.raw_diff | 0.2299 |  | 1 | 13.5 | 9 |
+| rank.kmeans.L3.lgbm.raw_diff_z | 0.2243 |  | 1 | 13.5 | 10 |
+| rank.kmeans.L3.linear.raw | 0.1996 |  | 1 | 9.8 | 4 |
+| rank.kmeans.L3.linear.raw_diff | 0.2004 |  | 1 | 13.5 | 6 |
+| rank.kmeans.L3.linear.raw_diff_z | 0.1985 |  | 1 | 13.5 | 8 |
+| rank.kmeans.L3.xgb.raw | 0.2087 |  | 1 | 9.8 | 6 |
+| rank.kmeans.L3.xgb.raw_diff | 0.2124 |  | 1 | 13.5 | 7 |
+| rank.kmeans.L3.xgb.raw_diff_z | 0.2088 |  | 1 | 13.5 | 9 |
+| rank.kmeans.sqrt.lgbm.raw | 0.2321 |  | 1 | 9.8 | 6 |
+| rank.kmeans.sqrt.lgbm.raw_diff | 0.2347 |  | 1 | 9.8 | 8 |
+| rank.kmeans.sqrt.lgbm.raw_diff_z | 0.2210 |  | 1 | 9.8 | 10 |
+| rank.kmeans.sqrt.linear.raw | 0.1996 |  | 1 | 9.8 | 4 |
+| rank.kmeans.sqrt.linear.raw_diff | 0.2005 |  | 1 | 9.8 | 6 |
+| rank.kmeans.sqrt.linear.raw_diff_z | 0.1986 |  | 1 | 9.8 | 8 |
+| rank.kmeans.sqrt.xgb.raw | 0.2087 |  | 1 | 9.8 | 6 |
+| rank.kmeans.sqrt.xgb.raw_diff | 0.2114 |  | 1 | 9.8 | 8 |
+| rank.kmeans.sqrt.xgb.raw_diff_z | 0.2045 |  | 1 | 9.8 | 9 |
 | rank.singletons.L2.lgbm.raw | 0.2202 |  | 1 | 19.0 | 7 |
 | rank.singletons.L2.lgbm.raw_diff | 0.2209 |  | 1 | 22.8 | 9 |
 | rank.singletons.L2.lgbm.raw_diff_z | 0.2139 |  | 1 | 23.2 | 11 |
@@ -1120,6 +1669,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.singletons.sqrt.xgb.raw | 0.2015 |  | 1 | 19.0 | 6 |
 | rank.singletons.sqrt.xgb.raw_diff | 0.2039 |  | 1 | 19.0 | 7 |
 | rank.singletons.sqrt.xgb.raw_diff_z | 0.1989 |  | 1 | 19.0 | 8 |
+| rank.spectral.L2.lgbm.raw | 0.2503 |  | 1 | 6.0 | 6 |
+| rank.spectral.L2.lgbm.raw_diff | 0.2464 |  | 1 | 7.0 | 8 |
+| rank.spectral.L2.lgbm.raw_diff_z | 0.2338 |  | 1 | 6.8 | 10 |
+| rank.spectral.L2.linear.raw | 0.2074 |  | 1 | 6.0 | 4 |
+| rank.spectral.L2.linear.raw_diff | 0.2071 |  | 1 | 7.0 | 6 |
+| rank.spectral.L2.linear.raw_diff_z | 0.2064 |  | 1 | 6.8 | 7 |
+| rank.spectral.L2.xgb.raw | 0.2279 |  | 1 | 6.0 | 6 |
+| rank.spectral.L2.xgb.raw_diff | 0.2259 |  | 1 | 7.0 | 7 |
+| rank.spectral.L2.xgb.raw_diff_z | 0.2173 |  | 1 | 6.8 | 9 |
+| rank.spectral.L3.lgbm.raw | 0.2503 |  | 1 | 6.0 | 6 |
+| rank.spectral.L3.lgbm.raw_diff | 0.2464 |  | 1 | 7.0 | 9 |
+| rank.spectral.L3.lgbm.raw_diff_z | 0.2338 |  | 1 | 6.8 | 11 |
+| rank.spectral.L3.linear.raw | 0.2074 |  | 1 | 6.0 | 4 |
+| rank.spectral.L3.linear.raw_diff | 0.2071 |  | 1 | 7.0 | 6 |
+| rank.spectral.L3.linear.raw_diff_z | 0.2064 |  | 1 | 6.8 | 8 |
+| rank.spectral.L3.xgb.raw | 0.2279 |  | 1 | 6.0 | 5 |
+| rank.spectral.L3.xgb.raw_diff | 0.2259 |  | 1 | 7.0 | 8 |
+| rank.spectral.L3.xgb.raw_diff_z | 0.2173 |  | 1 | 6.8 | 11 |
+| rank.spectral.sqrt.lgbm.raw | 0.2503 |  | 1 | 6.0 | 8 |
+| rank.spectral.sqrt.lgbm.raw_diff | 0.2503 |  | 1 | 6.0 | 15 |
+| rank.spectral.sqrt.lgbm.raw_diff_z | 0.2257 |  | 1 | 6.0 | 23 |
+| rank.spectral.sqrt.linear.raw | 0.2074 |  | 1 | 6.0 | 4 |
+| rank.spectral.sqrt.linear.raw_diff | 0.2074 |  | 1 | 6.0 | 6 |
+| rank.spectral.sqrt.linear.raw_diff_z | 0.2074 |  | 1 | 6.0 | 8 |
+| rank.spectral.sqrt.xgb.raw | 0.2279 |  | 1 | 6.0 | 12 |
+| rank.spectral.sqrt.xgb.raw_diff | 0.2279 |  | 1 | 6.0 | 11 |
+| rank.spectral.sqrt.xgb.raw_diff_z | 0.2105 |  | 1 | 6.0 | 12 |
 | rank.varclus.L2.lgbm.raw | 0.2450 |  | 1 | 7.2 | 6 |
 | rank.varclus.L2.lgbm.raw_diff | 0.2422 |  | 1 | 8.2 | 8 |
 | rank.varclus.L2.lgbm.raw_diff_z | 0.2337 |  | 1 | 8.5 | 9 |
@@ -1206,6 +1782,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.hier.sqrt.xgb.raw | 0.0580 |  | 1 | 3.0 | 0 |
 | minmax.hier.sqrt.xgb.raw_diff | 0.0566 |  | 1 | 3.0 | 0 |
 | minmax.hier.sqrt.xgb.raw_mean | 0.0558 |  | 1 | 3.0 | 0 |
+| minmax.kmeans.L2.lgbm.raw | 0.0830 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.L2.lgbm.raw_diff | 0.0825 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.L2.lgbm.raw_mean | 0.0830 |  | 1 | 3.5 | 1 |
+| minmax.kmeans.L2.linear.raw | 0.0474 |  | 1 | 3.2 | 0 |
+| minmax.kmeans.L2.linear.raw_diff | 0.0487 |  | 1 | 3.2 | 0 |
+| minmax.kmeans.L2.linear.raw_mean | 0.0482 |  | 1 | 3.5 | 0 |
+| minmax.kmeans.L2.xgb.raw | 0.0550 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.L2.xgb.raw_diff | 0.0536 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.L2.xgb.raw_mean | 0.0559 |  | 1 | 3.5 | 1 |
+| minmax.kmeans.L3.lgbm.raw | 0.0830 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.L3.lgbm.raw_diff | 0.0825 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.L3.lgbm.raw_mean | 0.0830 |  | 1 | 3.5 | 1 |
+| minmax.kmeans.L3.linear.raw | 0.0474 |  | 1 | 3.2 | 0 |
+| minmax.kmeans.L3.linear.raw_diff | 0.0487 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.L3.linear.raw_mean | 0.0482 |  | 1 | 3.5 | 0 |
+| minmax.kmeans.L3.xgb.raw | 0.0550 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.L3.xgb.raw_diff | 0.0536 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.L3.xgb.raw_mean | 0.0559 |  | 1 | 3.5 | 1 |
+| minmax.kmeans.sqrt.lgbm.raw | 0.0830 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.sqrt.lgbm.raw_diff | 0.0825 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.sqrt.lgbm.raw_mean | 0.0831 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.sqrt.linear.raw | 0.0474 |  | 1 | 3.2 | 0 |
+| minmax.kmeans.sqrt.linear.raw_diff | 0.0487 |  | 1 | 3.2 | 0 |
+| minmax.kmeans.sqrt.linear.raw_mean | 0.0471 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.sqrt.xgb.raw | 0.0550 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.sqrt.xgb.raw_diff | 0.0536 |  | 1 | 3.2 | 1 |
+| minmax.kmeans.sqrt.xgb.raw_mean | 0.0551 |  | 1 | 3.2 | 1 |
 | minmax.singletons.L2.lgbm.raw | 0.0449 |  | 1 | 7.8 | 0 |
 | minmax.singletons.L2.lgbm.raw_diff | 0.0387 |  | 1 | 8.2 | 0 |
 | minmax.singletons.L2.lgbm.raw_mean | 0.0463 |  | 1 | 9.2 | 0 |
@@ -1233,6 +1836,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.singletons.sqrt.xgb.raw | 0.0315 |  | 1 | 7.8 | 0 |
 | minmax.singletons.sqrt.xgb.raw_diff | 0.0215 |  | 1 | 7.8 | 0 |
 | minmax.singletons.sqrt.xgb.raw_mean | 0.0386 |  | 1 | 7.8 | 0 |
+| minmax.spectral.L2.lgbm.raw | 0.2107 |  | 1 | 3.5 | 1 |
+| minmax.spectral.L2.lgbm.raw_diff | 0.0667 |  | 1 | 4.2 | 1 |
+| minmax.spectral.L2.lgbm.raw_mean | 0.1827 |  | 1 | 4.0 | 1 |
+| minmax.spectral.L2.linear.raw | 0.0620 |  | 1 | 3.5 | 0 |
+| minmax.spectral.L2.linear.raw_diff | 0.0373 |  | 1 | 4.2 | 0 |
+| minmax.spectral.L2.linear.raw_mean | 0.0699 |  | 1 | 4.0 | 0 |
+| minmax.spectral.L2.xgb.raw | 0.1145 |  | 1 | 3.5 | 0 |
+| minmax.spectral.L2.xgb.raw_diff | 0.0330 |  | 1 | 4.2 | 1 |
+| minmax.spectral.L2.xgb.raw_mean | 0.1387 |  | 1 | 4.0 | 1 |
+| minmax.spectral.L3.lgbm.raw | 0.2107 |  | 1 | 3.5 | 1 |
+| minmax.spectral.L3.lgbm.raw_diff | 0.0667 |  | 1 | 4.2 | 1 |
+| minmax.spectral.L3.lgbm.raw_mean | 0.1827 |  | 1 | 4.0 | 1 |
+| minmax.spectral.L3.linear.raw | 0.0620 |  | 1 | 3.5 | 0 |
+| minmax.spectral.L3.linear.raw_diff | 0.0373 |  | 1 | 4.2 | 0 |
+| minmax.spectral.L3.linear.raw_mean | 0.0699 |  | 1 | 4.0 | 0 |
+| minmax.spectral.L3.xgb.raw | 0.1145 |  | 1 | 3.5 | 1 |
+| minmax.spectral.L3.xgb.raw_diff | 0.0330 |  | 1 | 4.2 | 1 |
+| minmax.spectral.L3.xgb.raw_mean | 0.1387 |  | 1 | 4.0 | 1 |
+| minmax.spectral.sqrt.lgbm.raw | 0.2107 |  | 1 | 3.5 | 0 |
+| minmax.spectral.sqrt.lgbm.raw_diff | 0.0667 |  | 1 | 4.2 | 1 |
+| minmax.spectral.sqrt.lgbm.raw_mean | 0.1827 |  | 1 | 4.0 | 1 |
+| minmax.spectral.sqrt.linear.raw | 0.0620 |  | 1 | 3.5 | 0 |
+| minmax.spectral.sqrt.linear.raw_diff | 0.0373 |  | 1 | 4.2 | 0 |
+| minmax.spectral.sqrt.linear.raw_mean | 0.0699 |  | 1 | 4.0 | 0 |
+| minmax.spectral.sqrt.xgb.raw | 0.1145 |  | 1 | 3.5 | 0 |
+| minmax.spectral.sqrt.xgb.raw_diff | 0.0330 |  | 1 | 4.2 | 0 |
+| minmax.spectral.sqrt.xgb.raw_mean | 0.1387 |  | 1 | 4.0 | 0 |
 | minmax.varclus.L2.lgbm.raw | 0.1000 |  | 1 | 4.0 | 0 |
 | minmax.varclus.L2.lgbm.raw_diff | 0.0777 |  | 1 | 4.2 | 0 |
 | minmax.varclus.L2.lgbm.raw_mean | 0.0930 |  | 1 | 4.2 | 0 |
@@ -1314,6 +1944,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.hier.sqrt.xgb.raw | 0.0649 |  | 1 | 3.0 | 0 |
 | rank.hier.sqrt.xgb.raw_diff | 0.0525 |  | 1 | 3.2 | 0 |
 | rank.hier.sqrt.xgb.raw_mean | 0.0638 |  | 1 | 3.0 | 0 |
+| rank.kmeans.L2.lgbm.raw | 0.0839 |  | 1 | 3.2 | 1 |
+| rank.kmeans.L2.lgbm.raw_diff | 0.0585 |  | 1 | 3.5 | 1 |
+| rank.kmeans.L2.lgbm.raw_mean | 0.0831 |  | 1 | 3.5 | 1 |
+| rank.kmeans.L2.linear.raw | 0.1398 |  | 1 | 3.2 | 0 |
+| rank.kmeans.L2.linear.raw_diff | 0.1662 |  | 1 | 3.5 | 1 |
+| rank.kmeans.L2.linear.raw_mean | 0.0824 |  | 1 | 3.5 | 1 |
+| rank.kmeans.L2.xgb.raw | 0.0551 |  | 1 | 3.2 | 0 |
+| rank.kmeans.L2.xgb.raw_diff | 0.0427 |  | 1 | 3.5 | 1 |
+| rank.kmeans.L2.xgb.raw_mean | 0.0562 |  | 1 | 3.5 | 1 |
+| rank.kmeans.L3.lgbm.raw | 0.0839 |  | 1 | 3.2 | 1 |
+| rank.kmeans.L3.lgbm.raw_diff | 0.0585 |  | 1 | 3.5 | 1 |
+| rank.kmeans.L3.lgbm.raw_mean | 0.0829 |  | 1 | 3.8 | 1 |
+| rank.kmeans.L3.linear.raw | 0.1398 |  | 1 | 3.2 | 0 |
+| rank.kmeans.L3.linear.raw_diff | 0.1662 |  | 1 | 3.5 | 0 |
+| rank.kmeans.L3.linear.raw_mean | 0.0802 |  | 1 | 3.8 | 1 |
+| rank.kmeans.L3.xgb.raw | 0.0551 |  | 1 | 3.2 | 1 |
+| rank.kmeans.L3.xgb.raw_diff | 0.0427 |  | 1 | 3.5 | 1 |
+| rank.kmeans.L3.xgb.raw_mean | 0.0559 |  | 1 | 3.8 | 1 |
+| rank.kmeans.sqrt.lgbm.raw | 0.0839 |  | 1 | 3.2 | 1 |
+| rank.kmeans.sqrt.lgbm.raw_diff | 0.0585 |  | 1 | 3.5 | 1 |
+| rank.kmeans.sqrt.lgbm.raw_mean | 0.0835 |  | 1 | 3.2 | 1 |
+| rank.kmeans.sqrt.linear.raw | 0.1398 |  | 1 | 3.2 | 0 |
+| rank.kmeans.sqrt.linear.raw_diff | 0.1662 |  | 1 | 3.5 | 1 |
+| rank.kmeans.sqrt.linear.raw_mean | 0.0883 |  | 1 | 3.2 | 1 |
+| rank.kmeans.sqrt.xgb.raw | 0.0551 |  | 1 | 3.2 | 1 |
+| rank.kmeans.sqrt.xgb.raw_diff | 0.0427 |  | 1 | 3.5 | 1 |
+| rank.kmeans.sqrt.xgb.raw_mean | 0.0551 |  | 1 | 3.2 | 1 |
 | rank.singletons.L2.lgbm.raw | 0.0384 |  | 1 | 7.8 | 0 |
 | rank.singletons.L2.lgbm.raw_diff | 0.0465 |  | 1 | 7.8 | 1 |
 | rank.singletons.L2.lgbm.raw_mean | 0.0431 |  | 1 | 8.8 | 0 |
@@ -1341,6 +1998,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.singletons.sqrt.xgb.raw | 0.0342 |  | 1 | 7.8 | 0 |
 | rank.singletons.sqrt.xgb.raw_diff | 0.0219 |  | 1 | 7.8 | 0 |
 | rank.singletons.sqrt.xgb.raw_mean | 0.0377 |  | 1 | 7.8 | 0 |
+| rank.spectral.L2.lgbm.raw | 0.2066 |  | 1 | 3.5 | 1 |
+| rank.spectral.L2.lgbm.raw_diff | 0.1458 |  | 1 | 4.2 | 1 |
+| rank.spectral.L2.lgbm.raw_mean | 0.2071 |  | 1 | 3.5 | 1 |
+| rank.spectral.L2.linear.raw | 0.1830 |  | 1 | 3.5 | 1 |
+| rank.spectral.L2.linear.raw_diff | 0.1790 |  | 1 | 4.2 | 1 |
+| rank.spectral.L2.linear.raw_mean | 0.1370 |  | 1 | 3.5 | 0 |
+| rank.spectral.L2.xgb.raw | 0.1144 |  | 1 | 3.5 | 1 |
+| rank.spectral.L2.xgb.raw_diff | 0.1096 |  | 1 | 4.2 | 1 |
+| rank.spectral.L2.xgb.raw_mean | 0.1146 |  | 1 | 3.5 | 1 |
+| rank.spectral.L3.lgbm.raw | 0.2066 |  | 1 | 3.5 | 1 |
+| rank.spectral.L3.lgbm.raw_diff | 0.1458 |  | 1 | 4.2 | 1 |
+| rank.spectral.L3.lgbm.raw_mean | 0.2068 |  | 1 | 3.8 | 1 |
+| rank.spectral.L3.linear.raw | 0.1830 |  | 1 | 3.5 | 0 |
+| rank.spectral.L3.linear.raw_diff | 0.1790 |  | 1 | 4.2 | 0 |
+| rank.spectral.L3.linear.raw_mean | 0.1360 |  | 1 | 3.8 | 0 |
+| rank.spectral.L3.xgb.raw | 0.1144 |  | 1 | 3.5 | 1 |
+| rank.spectral.L3.xgb.raw_diff | 0.1096 |  | 1 | 4.2 | 1 |
+| rank.spectral.L3.xgb.raw_mean | 0.1145 |  | 1 | 3.8 | 1 |
+| rank.spectral.sqrt.lgbm.raw | 0.2066 |  | 1 | 3.5 | 1 |
+| rank.spectral.sqrt.lgbm.raw_diff | 0.1458 |  | 1 | 4.2 | 1 |
+| rank.spectral.sqrt.lgbm.raw_mean | 0.2071 |  | 1 | 3.5 | 1 |
+| rank.spectral.sqrt.linear.raw | 0.1830 |  | 1 | 3.5 | 0 |
+| rank.spectral.sqrt.linear.raw_diff | 0.1790 |  | 1 | 4.2 | 0 |
+| rank.spectral.sqrt.linear.raw_mean | 0.1370 |  | 1 | 3.5 | 0 |
+| rank.spectral.sqrt.xgb.raw | 0.1144 |  | 1 | 3.5 | 1 |
+| rank.spectral.sqrt.xgb.raw_diff | 0.1096 |  | 1 | 4.2 | 1 |
+| rank.spectral.sqrt.xgb.raw_mean | 0.1146 |  | 1 | 3.5 | 1 |
 | rank.varclus.L2.lgbm.raw | 0.0862 |  | 1 | 4.0 | 0 |
 | rank.varclus.L2.lgbm.raw_diff | 0.0732 |  | 1 | 4.2 | 0 |
 | rank.varclus.L2.lgbm.raw_mean | 0.0660 |  | 1 | 4.2 | 0 |
@@ -1427,6 +2111,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.hier.sqrt.xgb.raw | 0.7677 |  | 1 | 3.5 | 0 |
 | minmax.hier.sqrt.xgb.raw_std | 0.7517 |  | 1 | 3.5 | 1 |
 | minmax.hier.sqrt.xgb.raw_std_diff | 0.7517 |  | 1 | 3.5 | 1 |
+| minmax.kmeans.L2.lgbm.raw | 0.6828 |  | 1 | 4.2 | 1 |
+| minmax.kmeans.L2.lgbm.raw_std | 0.7286 |  | 1 | 5.2 | 1 |
+| minmax.kmeans.L2.lgbm.raw_std_diff | 0.7286 |  | 1 | 5.2 | 1 |
+| minmax.kmeans.L2.linear.raw | 0.3754 |  | 1 | 4.2 | 0 |
+| minmax.kmeans.L2.linear.raw_std | 0.4102 |  | 1 | 5.2 | 1 |
+| minmax.kmeans.L2.linear.raw_std_diff | 0.4102 |  | 1 | 5.2 | 1 |
+| minmax.kmeans.L2.xgb.raw | 0.6666 |  | 1 | 4.2 | 1 |
+| minmax.kmeans.L2.xgb.raw_std | 0.7443 |  | 1 | 5.2 | 1 |
+| minmax.kmeans.L2.xgb.raw_std_diff | 0.7443 |  | 1 | 5.2 | 1 |
+| minmax.kmeans.L3.lgbm.raw | 0.6828 |  | 1 | 4.2 | 1 |
+| minmax.kmeans.L3.lgbm.raw_std | 0.7307 |  | 1 | 6.0 | 1 |
+| minmax.kmeans.L3.lgbm.raw_std_diff | 0.7293 |  | 1 | 6.2 | 1 |
+| minmax.kmeans.L3.linear.raw | 0.3754 |  | 1 | 4.2 | 1 |
+| minmax.kmeans.L3.linear.raw_std | 0.4102 |  | 1 | 6.0 | 1 |
+| minmax.kmeans.L3.linear.raw_std_diff | 0.4100 |  | 1 | 6.2 | 1 |
+| minmax.kmeans.L3.xgb.raw | 0.6666 |  | 1 | 4.2 | 1 |
+| minmax.kmeans.L3.xgb.raw_std | 0.7464 |  | 1 | 6.0 | 1 |
+| minmax.kmeans.L3.xgb.raw_std_diff | 0.7437 |  | 1 | 6.2 | 1 |
+| minmax.kmeans.sqrt.lgbm.raw | 0.6828 |  | 1 | 4.2 | 1 |
+| minmax.kmeans.sqrt.lgbm.raw_std | 0.7316 |  | 1 | 4.8 | 1 |
+| minmax.kmeans.sqrt.lgbm.raw_std_diff | 0.7316 |  | 1 | 4.8 | 1 |
+| minmax.kmeans.sqrt.linear.raw | 0.3754 |  | 1 | 4.2 | 0 |
+| minmax.kmeans.sqrt.linear.raw_std | 0.4098 |  | 1 | 4.8 | 1 |
+| minmax.kmeans.sqrt.linear.raw_std_diff | 0.4098 |  | 1 | 4.8 | 1 |
+| minmax.kmeans.sqrt.xgb.raw | 0.6666 |  | 1 | 4.2 | 1 |
+| minmax.kmeans.sqrt.xgb.raw_std | 0.7440 |  | 1 | 4.8 | 1 |
+| minmax.kmeans.sqrt.xgb.raw_std_diff | 0.7440 |  | 1 | 4.8 | 1 |
 | minmax.singletons.L2.lgbm.raw | 0.8018 |  | 1 | 8.0 | 1 |
 | minmax.singletons.L2.lgbm.raw_std | 0.8139 |  | 1 | 10.2 | 1 |
 | minmax.singletons.L2.lgbm.raw_std_diff | 0.8164 |  | 1 | 11.0 | 1 |
@@ -1454,6 +2165,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.singletons.sqrt.xgb.raw | 0.8043 |  | 1 | 8.0 | 1 |
 | minmax.singletons.sqrt.xgb.raw_std | 0.8127 |  | 1 | 8.0 | 1 |
 | minmax.singletons.sqrt.xgb.raw_std_diff | 0.8127 |  | 1 | 8.0 | 1 |
+| minmax.spectral.L2.lgbm.raw | 0.6858 |  | 1 | 4.0 | 1 |
+| minmax.spectral.L2.lgbm.raw_std | 0.7263 |  | 1 | 4.5 | 1 |
+| minmax.spectral.L2.lgbm.raw_std_diff | 0.7263 |  | 1 | 4.5 | 1 |
+| minmax.spectral.L2.linear.raw | 0.3727 |  | 1 | 4.0 | 0 |
+| minmax.spectral.L2.linear.raw_std | 0.3895 |  | 1 | 4.5 | 0 |
+| minmax.spectral.L2.linear.raw_std_diff | 0.3895 |  | 1 | 4.5 | 0 |
+| minmax.spectral.L2.xgb.raw | 0.6629 |  | 1 | 4.0 | 1 |
+| minmax.spectral.L2.xgb.raw_std | 0.7537 |  | 1 | 4.5 | 1 |
+| minmax.spectral.L2.xgb.raw_std_diff | 0.7537 |  | 1 | 4.5 | 1 |
+| minmax.spectral.L3.lgbm.raw | 0.6858 |  | 1 | 4.0 | 1 |
+| minmax.spectral.L3.lgbm.raw_std | 0.7316 |  | 1 | 5.2 | 1 |
+| minmax.spectral.L3.lgbm.raw_std_diff | 0.7300 |  | 1 | 5.5 | 1 |
+| minmax.spectral.L3.linear.raw | 0.3727 |  | 1 | 4.0 | 0 |
+| minmax.spectral.L3.linear.raw_std | 0.3905 |  | 1 | 5.2 | 1 |
+| minmax.spectral.L3.linear.raw_std_diff | 0.3902 |  | 1 | 5.5 | 1 |
+| minmax.spectral.L3.xgb.raw | 0.6629 |  | 1 | 4.0 | 1 |
+| minmax.spectral.L3.xgb.raw_std | 0.7617 |  | 1 | 5.2 | 1 |
+| minmax.spectral.L3.xgb.raw_std_diff | 0.7589 |  | 1 | 5.5 | 1 |
+| minmax.spectral.sqrt.lgbm.raw | 0.6858 |  | 1 | 4.0 | 1 |
+| minmax.spectral.sqrt.lgbm.raw_std | 0.7298 |  | 1 | 4.2 | 1 |
+| minmax.spectral.sqrt.lgbm.raw_std_diff | 0.7298 |  | 1 | 4.2 | 1 |
+| minmax.spectral.sqrt.linear.raw | 0.3727 |  | 1 | 4.0 | 0 |
+| minmax.spectral.sqrt.linear.raw_std | 0.3921 |  | 1 | 4.2 | 0 |
+| minmax.spectral.sqrt.linear.raw_std_diff | 0.3921 |  | 1 | 4.2 | 0 |
+| minmax.spectral.sqrt.xgb.raw | 0.6629 |  | 1 | 4.0 | 1 |
+| minmax.spectral.sqrt.xgb.raw_std | 0.7527 |  | 1 | 4.2 | 1 |
+| minmax.spectral.sqrt.xgb.raw_std_diff | 0.7527 |  | 1 | 4.2 | 1 |
 | minmax.varclus.L2.lgbm.raw | 0.6768 |  | 1 | 2.5 | 1 |
 | minmax.varclus.L2.lgbm.raw_std | 0.7401 |  | 1 | 3.2 | 1 |
 | minmax.varclus.L2.lgbm.raw_std_diff | 0.7401 |  | 1 | 3.2 | 1 |
@@ -1535,6 +2273,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.hier.sqrt.xgb.raw | 0.6722 |  | 1 | 3.8 | 1 |
 | rank.hier.sqrt.xgb.raw_std | 0.6295 |  | 1 | 4.2 | 1 |
 | rank.hier.sqrt.xgb.raw_std_diff | 0.6295 |  | 1 | 4.2 | 1 |
+| rank.kmeans.L2.lgbm.raw | 0.6597 |  | 1 | 4.0 | 1 |
+| rank.kmeans.L2.lgbm.raw_std | 0.6567 |  | 1 | 5.8 | 1 |
+| rank.kmeans.L2.lgbm.raw_std_diff | 0.6567 |  | 1 | 5.8 | 2 |
+| rank.kmeans.L2.linear.raw | 0.5389 |  | 1 | 4.0 | 1 |
+| rank.kmeans.L2.linear.raw_std | 0.5874 |  | 1 | 5.8 | 1 |
+| rank.kmeans.L2.linear.raw_std_diff | 0.5874 |  | 1 | 5.8 | 1 |
+| rank.kmeans.L2.xgb.raw | 0.6550 |  | 1 | 4.0 | 1 |
+| rank.kmeans.L2.xgb.raw_std | 0.6652 |  | 1 | 5.8 | 1 |
+| rank.kmeans.L2.xgb.raw_std_diff | 0.6652 |  | 1 | 5.8 | 1 |
+| rank.kmeans.L3.lgbm.raw | 0.6597 |  | 1 | 4.0 | 1 |
+| rank.kmeans.L3.lgbm.raw_std | 0.6183 |  | 1 | 6.8 | 1 |
+| rank.kmeans.L3.lgbm.raw_std_diff | 0.6138 |  | 1 | 7.5 | 1 |
+| rank.kmeans.L3.linear.raw | 0.5389 |  | 1 | 4.0 | 0 |
+| rank.kmeans.L3.linear.raw_std | 0.5080 |  | 1 | 6.8 | 1 |
+| rank.kmeans.L3.linear.raw_std_diff | 0.5081 |  | 1 | 7.5 | 1 |
+| rank.kmeans.L3.xgb.raw | 0.6550 |  | 1 | 4.0 | 1 |
+| rank.kmeans.L3.xgb.raw_std | 0.6254 |  | 1 | 6.8 | 1 |
+| rank.kmeans.L3.xgb.raw_std_diff | 0.6245 |  | 1 | 7.5 | 2 |
+| rank.kmeans.sqrt.lgbm.raw | 0.6597 |  | 1 | 4.0 | 1 |
+| rank.kmeans.sqrt.lgbm.raw_std | 0.6180 |  | 1 | 5.5 | 1 |
+| rank.kmeans.sqrt.lgbm.raw_std_diff | 0.6180 |  | 1 | 5.5 | 2 |
+| rank.kmeans.sqrt.linear.raw | 0.5389 |  | 1 | 4.0 | 1 |
+| rank.kmeans.sqrt.linear.raw_std | 0.5108 |  | 1 | 5.5 | 1 |
+| rank.kmeans.sqrt.linear.raw_std_diff | 0.5108 |  | 1 | 5.5 | 1 |
+| rank.kmeans.sqrt.xgb.raw | 0.6550 |  | 1 | 4.0 | 1 |
+| rank.kmeans.sqrt.xgb.raw_std | 0.6244 |  | 1 | 5.5 | 1 |
+| rank.kmeans.sqrt.xgb.raw_std_diff | 0.6244 |  | 1 | 5.5 | 1 |
 | rank.singletons.L2.lgbm.raw | 0.8040 |  | 1 | 8.0 | 1 |
 | rank.singletons.L2.lgbm.raw_std | 0.6324 |  | 1 | 13.0 | 1 |
 | rank.singletons.L2.lgbm.raw_std_diff | 0.6364 |  | 1 | 13.0 | 1 |
@@ -1562,6 +2327,33 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.singletons.sqrt.xgb.raw | 0.8036 |  | 1 | 8.0 | 1 |
 | rank.singletons.sqrt.xgb.raw_std | 0.8125 |  | 1 | 8.0 | 1 |
 | rank.singletons.sqrt.xgb.raw_std_diff | 0.8125 |  | 1 | 8.0 | 1 |
+| rank.spectral.L2.lgbm.raw | 0.6533 |  | 1 | 4.0 | 1 |
+| rank.spectral.L2.lgbm.raw_std | 0.6492 |  | 1 | 5.0 | 1 |
+| rank.spectral.L2.lgbm.raw_std_diff | 0.6492 |  | 1 | 5.0 | 1 |
+| rank.spectral.L2.linear.raw | 0.5517 |  | 1 | 4.0 | 1 |
+| rank.spectral.L2.linear.raw_std | 0.5878 |  | 1 | 5.0 | 1 |
+| rank.spectral.L2.linear.raw_std_diff | 0.5878 |  | 1 | 5.0 | 1 |
+| rank.spectral.L2.xgb.raw | 0.6501 |  | 1 | 4.0 | 1 |
+| rank.spectral.L2.xgb.raw_std | 0.6660 |  | 1 | 5.0 | 1 |
+| rank.spectral.L2.xgb.raw_std_diff | 0.6660 |  | 1 | 5.0 | 1 |
+| rank.spectral.L3.lgbm.raw | 0.6533 |  | 1 | 4.0 | 1 |
+| rank.spectral.L3.lgbm.raw_std | 0.6014 |  | 1 | 6.0 | 1 |
+| rank.spectral.L3.lgbm.raw_std_diff | 0.6018 |  | 1 | 6.2 | 2 |
+| rank.spectral.L3.linear.raw | 0.5517 |  | 1 | 4.0 | 0 |
+| rank.spectral.L3.linear.raw_std | 0.5079 |  | 1 | 6.0 | 1 |
+| rank.spectral.L3.linear.raw_std_diff | 0.5079 |  | 1 | 6.2 | 1 |
+| rank.spectral.L3.xgb.raw | 0.6501 |  | 1 | 4.0 | 1 |
+| rank.spectral.L3.xgb.raw_std | 0.6206 |  | 1 | 6.0 | 1 |
+| rank.spectral.L3.xgb.raw_std_diff | 0.6190 |  | 1 | 6.2 | 2 |
+| rank.spectral.sqrt.lgbm.raw | 0.6533 |  | 1 | 4.0 | 1 |
+| rank.spectral.sqrt.lgbm.raw_std | 0.6104 |  | 1 | 5.0 | 1 |
+| rank.spectral.sqrt.lgbm.raw_std_diff | 0.6104 |  | 1 | 5.0 | 1 |
+| rank.spectral.sqrt.linear.raw | 0.5517 |  | 1 | 4.0 | 0 |
+| rank.spectral.sqrt.linear.raw_std | 0.5112 |  | 1 | 5.0 | 1 |
+| rank.spectral.sqrt.linear.raw_std_diff | 0.5112 |  | 1 | 5.0 | 1 |
+| rank.spectral.sqrt.xgb.raw | 0.6501 |  | 1 | 4.0 | 1 |
+| rank.spectral.sqrt.xgb.raw_std | 0.6234 |  | 1 | 5.0 | 1 |
+| rank.spectral.sqrt.xgb.raw_std_diff | 0.6234 |  | 1 | 5.0 | 1 |
 | rank.varclus.L2.lgbm.raw | 0.6412 |  | 1 | 2.8 | 1 |
 | rank.varclus.L2.lgbm.raw_std | 0.6748 |  | 1 | 4.0 | 1 |
 | rank.varclus.L2.lgbm.raw_std_diff | 0.6748 |  | 1 | 4.0 | 1 |
@@ -1630,6 +2422,24 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.hier.sqrt.linear.proto | 3.2344 |  | 1 | 10.5 | 1 |
 | minmax.hier.sqrt.xgb.pca | 4.0672 |  | 1 | 10.5 | 1 |
 | minmax.hier.sqrt.xgb.proto | 3.9522 |  | 1 | 10.5 | 1 |
+| minmax.kmeans.L2.lgbm.pca | 3.5782 |  | 1 | 10.8 | 2 |
+| minmax.kmeans.L2.lgbm.proto | 3.5025 |  | 1 | 10.8 | 2 |
+| minmax.kmeans.L2.linear.pca | 3.2234 |  | 1 | 10.8 | 1 |
+| minmax.kmeans.L2.linear.proto | 3.2307 |  | 1 | 10.8 | 1 |
+| minmax.kmeans.L2.xgb.pca | 3.7880 |  | 1 | 10.8 | 2 |
+| minmax.kmeans.L2.xgb.proto | 3.7663 |  | 1 | 10.8 | 2 |
+| minmax.kmeans.L3.lgbm.pca | 3.5820 |  | 1 | 11.8 | 2 |
+| minmax.kmeans.L3.lgbm.proto | 3.5295 |  | 1 | 11.8 | 2 |
+| minmax.kmeans.L3.linear.pca | 3.2295 |  | 1 | 11.8 | 1 |
+| minmax.kmeans.L3.linear.proto | 3.2355 |  | 1 | 11.8 | 1 |
+| minmax.kmeans.L3.xgb.pca | 3.8377 |  | 1 | 11.8 | 2 |
+| minmax.kmeans.L3.xgb.proto | 3.7943 |  | 1 | 11.8 | 2 |
+| minmax.kmeans.sqrt.lgbm.pca | 3.5828 |  | 1 | 11.0 | 1 |
+| minmax.kmeans.sqrt.lgbm.proto | 3.5233 |  | 1 | 11.0 | 2 |
+| minmax.kmeans.sqrt.linear.pca | 3.2264 |  | 1 | 11.0 | 1 |
+| minmax.kmeans.sqrt.linear.proto | 3.2299 |  | 1 | 11.0 | 1 |
+| minmax.kmeans.sqrt.xgb.pca | 3.8399 |  | 1 | 11.0 | 2 |
+| minmax.kmeans.sqrt.xgb.proto | 3.7706 |  | 1 | 11.0 | 2 |
 | minmax.singletons.L2.lgbm.pca | 3.3962 |  | 1 | 20.0 | 1 |
 | minmax.singletons.L2.lgbm.proto | 3.3125 |  | 1 | 20.0 | 1 |
 | minmax.singletons.L2.linear.pca | 3.2630 |  | 1 | 20.0 | 0 |
@@ -1648,6 +2458,24 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | minmax.singletons.sqrt.linear.proto | 3.2460 |  | 1 | 20.0 | 0 |
 | minmax.singletons.sqrt.xgb.pca | 3.5300 |  | 1 | 20.0 | 1 |
 | minmax.singletons.sqrt.xgb.proto | 3.5770 |  | 1 | 20.0 | 1 |
+| minmax.spectral.L2.lgbm.pca | 3.6782 |  | 1 | 8.8 | 1 |
+| minmax.spectral.L2.lgbm.proto | 3.5136 |  | 1 | 8.8 | 2 |
+| minmax.spectral.L2.linear.pca | 3.2502 |  | 1 | 8.8 | 1 |
+| minmax.spectral.L2.linear.proto | 3.2939 |  | 1 | 8.8 | 1 |
+| minmax.spectral.L2.xgb.pca | 3.6363 |  | 1 | 8.8 | 1 |
+| minmax.spectral.L2.xgb.proto | 3.5633 |  | 1 | 8.8 | 2 |
+| minmax.spectral.L3.lgbm.pca | 3.6818 |  | 1 | 9.8 | 1 |
+| minmax.spectral.L3.lgbm.proto | 3.6175 |  | 1 | 9.8 | 2 |
+| minmax.spectral.L3.linear.pca | 3.2611 |  | 1 | 9.8 | 1 |
+| minmax.spectral.L3.linear.proto | 3.3080 |  | 1 | 9.8 | 1 |
+| minmax.spectral.L3.xgb.pca | 3.6976 |  | 1 | 9.8 | 1 |
+| minmax.spectral.L3.xgb.proto | 3.5916 |  | 1 | 9.8 | 2 |
+| minmax.spectral.sqrt.lgbm.pca | 3.7035 |  | 1 | 9.0 | 1 |
+| minmax.spectral.sqrt.lgbm.proto | 3.5556 |  | 1 | 9.0 | 2 |
+| minmax.spectral.sqrt.linear.pca | 3.2547 |  | 1 | 9.0 | 0 |
+| minmax.spectral.sqrt.linear.proto | 3.2928 |  | 1 | 9.0 | 1 |
+| minmax.spectral.sqrt.xgb.pca | 3.6813 |  | 1 | 9.0 | 1 |
+| minmax.spectral.sqrt.xgb.proto | 3.5709 |  | 1 | 9.0 | 2 |
 | minmax.varclus.L2.lgbm.pca | 3.5130 |  | 1 | 10.5 | 1 |
 | minmax.varclus.L2.lgbm.proto | 3.6219 |  | 1 | 10.5 | 1 |
 | minmax.varclus.L2.linear.pca | 3.0416 |  | 1 | 10.5 | 0 |
@@ -1702,6 +2530,24 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.hier.sqrt.linear.proto | 3.6025 |  | 1 | 11.2 | 1 |
 | rank.hier.sqrt.xgb.pca | 3.8596 |  | 1 | 11.2 | 1 |
 | rank.hier.sqrt.xgb.proto | 3.8533 |  | 1 | 11.2 | 1 |
+| rank.kmeans.L2.lgbm.pca | 3.6239 |  | 1 | 11.0 | 2 |
+| rank.kmeans.L2.lgbm.proto | 3.5960 |  | 1 | 11.0 | 2 |
+| rank.kmeans.L2.linear.pca | 3.6384 |  | 1 | 11.0 | 1 |
+| rank.kmeans.L2.linear.proto | 3.5820 |  | 1 | 11.0 | 2 |
+| rank.kmeans.L2.xgb.pca | 3.8195 |  | 1 | 11.0 | 2 |
+| rank.kmeans.L2.xgb.proto | 3.7858 |  | 1 | 11.0 | 2 |
+| rank.kmeans.L3.lgbm.pca | 3.6799 |  | 1 | 11.8 | 2 |
+| rank.kmeans.L3.lgbm.proto | 3.7217 |  | 1 | 11.8 | 2 |
+| rank.kmeans.L3.linear.pca | 3.6434 |  | 1 | 11.8 | 1 |
+| rank.kmeans.L3.linear.proto | 3.6048 |  | 1 | 11.8 | 2 |
+| rank.kmeans.L3.xgb.pca | 3.8794 |  | 1 | 11.8 | 2 |
+| rank.kmeans.L3.xgb.proto | 3.8814 |  | 1 | 11.8 | 3 |
+| rank.kmeans.sqrt.lgbm.pca | 3.6540 |  | 1 | 11.5 | 2 |
+| rank.kmeans.sqrt.lgbm.proto | 3.7080 |  | 1 | 11.5 | 2 |
+| rank.kmeans.sqrt.linear.pca | 3.6510 |  | 1 | 11.5 | 1 |
+| rank.kmeans.sqrt.linear.proto | 3.5997 |  | 1 | 11.5 | 2 |
+| rank.kmeans.sqrt.xgb.pca | 3.8716 |  | 1 | 11.5 | 2 |
+| rank.kmeans.sqrt.xgb.proto | 3.8722 |  | 1 | 11.5 | 2 |
 | rank.singletons.L2.lgbm.pca | 3.3636 |  | 1 | 20.0 | 1 |
 | rank.singletons.L2.lgbm.proto | 3.3157 |  | 1 | 20.0 | 1 |
 | rank.singletons.L2.linear.pca | 3.1180 |  | 1 | 20.0 | 0 |
@@ -1720,6 +2566,24 @@ Round 2, stage A: which IBA set-up is best for each task when the design choices
 | rank.singletons.sqrt.linear.proto | 3.0050 |  | 1 | 20.0 | 0 |
 | rank.singletons.sqrt.xgb.pca | 3.5583 |  | 1 | 20.0 | 1 |
 | rank.singletons.sqrt.xgb.proto | 3.5747 |  | 1 | 20.0 | 1 |
+| rank.spectral.L2.lgbm.pca | 3.6092 |  | 1 | 9.0 | 1 |
+| rank.spectral.L2.lgbm.proto | 3.5045 |  | 1 | 9.0 | 2 |
+| rank.spectral.L2.linear.pca | 3.5995 |  | 1 | 9.0 | 1 |
+| rank.spectral.L2.linear.proto | 3.6450 |  | 1 | 9.0 | 2 |
+| rank.spectral.L2.xgb.pca | 3.6295 |  | 1 | 9.0 | 1 |
+| rank.spectral.L2.xgb.proto | 3.5208 |  | 1 | 9.0 | 2 |
+| rank.spectral.L3.lgbm.pca | 3.6924 |  | 1 | 10.0 | 1 |
+| rank.spectral.L3.lgbm.proto | 3.5478 |  | 1 | 10.0 | 2 |
+| rank.spectral.L3.linear.pca | 3.5950 |  | 1 | 10.0 | 1 |
+| rank.spectral.L3.linear.proto | 3.6734 |  | 1 | 10.0 | 1 |
+| rank.spectral.L3.xgb.pca | 3.7984 |  | 1 | 10.0 | 2 |
+| rank.spectral.L3.xgb.proto | 3.6141 |  | 1 | 10.0 | 2 |
+| rank.spectral.sqrt.lgbm.pca | 3.6940 |  | 1 | 9.8 | 1 |
+| rank.spectral.sqrt.lgbm.proto | 3.5319 |  | 1 | 9.8 | 2 |
+| rank.spectral.sqrt.linear.pca | 3.6019 |  | 1 | 9.8 | 1 |
+| rank.spectral.sqrt.linear.proto | 3.6705 |  | 1 | 9.8 | 1 |
+| rank.spectral.sqrt.xgb.pca | 3.8052 |  | 1 | 9.8 | 1 |
+| rank.spectral.sqrt.xgb.proto | 3.5983 |  | 1 | 9.8 | 2 |
 | rank.varclus.L2.lgbm.pca | 3.6074 |  | 1 | 11.0 | 1 |
 | rank.varclus.L2.lgbm.proto | 3.4688 |  | 1 | 11.0 | 1 |
 | rank.varclus.L2.linear.pca | 3.1684 |  | 1 | 11.0 | 0 |

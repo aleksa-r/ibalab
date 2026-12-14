@@ -1,9 +1,11 @@
-"""Write the README's "Results at a glance" table from the result files, so the README cannot drift from them.
+"""Write the README's result tables from the result files, so the README cannot drift from them.
 
 Held-out (confirmation) numbers of E12 (tuned set-ups, first datasets), E15 (fixed recipe, second datasets),
 E11 (StockNet, with its baselines) and E18 (multilabel), with the spread over three rolling windows (E13) for the
-readable IBA model. Search set-ups are the mean over their three seeds. Replaces the text between the markers
-<!-- glance:start --> and <!-- glance:end -->.
+readable IBA model. Search set-ups are the mean over their three seeds. On the first nine tasks the comparison
+models are the ones tuned in development (E19, ``raw_<model>_tuned``); EBM keeps its two fixed settings.
+Fills the blocks ``glance``, ``h2h`` and ``interp`` of README.md and README.sr.md, and writes
+docs/results/HEAD_TO_HEAD.md.
 
     python scripts/results_glance.py
 """
@@ -14,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from readme_blocks import fill
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "docs" / "results"
@@ -47,8 +50,9 @@ SOURCES = [
 TAG = {"E12": "", "E15": " ²", "E11": " ³", "E18": " ⁴"}
 
 
-def results() -> pd.DataFrame:
-    """One row per (source, task, set-up family): search set-ups are averaged over their seeds."""
+def results(tuned: bool = True) -> pd.DataFrame:
+    """One row per (source, task, set-up family): search set-ups are averaged over their seeds. With ``tuned``, a
+    comparison model tuned in development (``raw_<model>_tuned``) stands in for its untuned version."""
     parts = []
     for source, files, rename in SOURCES:
         for f in files:
@@ -57,17 +61,34 @@ def results() -> pd.DataFrame:
                 d["family"] = d["variant"].str.replace(r"_s\d+$", "", regex=True).replace(rename)
                 parts.append(d)
     df = pd.concat(parts, ignore_index=True)
-    return df.groupby(["source", "dataset", "family", "primary"], as_index=False, sort=False)["value"].mean()
+    out = df.groupby(["source", "dataset", "family", "primary"], as_index=False, sort=False)["value"].mean()
+    is_tuned = out.family.str.endswith("_tuned")
+    if not tuned:
+        return out[~is_tuned]
+    has = set(zip(out.dataset[is_tuned], out.family[is_tuned].str.replace("_tuned", "", regex=False)))
+    out = out[~[(d, f) in has for d, f in zip(out.dataset, out.family)]].copy()
+    out["family"] = out.family.str.replace("_tuned", "", regex=False)
+    return out
 
 
-def table() -> str:
+HEAD = {
+    "en": "| task | metric | IBA default | IBA readable | IBA overall | readable, 3 windows "
+    "| best other interpretable ¹ | raw linear | raw boosted ¹ |",
+    "sr": "| zadatak | metrika | IBA podrazumevani | IBA čitljivi | IBA najbolji | čitljivi, 3 prozora "
+    "| najbolji drugi interpretabilni ¹ | sirovi linearni | sirovi pojačani ¹ |",
+}
+METRIC_SR = {"log_loss": "log gubitak ↓", "rmse": "RMSE ↓", "pr_auc": "PR-AUC ↑"}
+
+
+def _num(x: float, lang: str) -> str:
+    s = f"{x:.3f}" if abs(x) >= 0.1 else f"{x:.4g}"
+    return s.replace(".", ",") if lang == "sr" else s
+
+
+def table(lang: str = "en") -> str:
     res = results()
     roll = pd.read_csv(RES / "E13_rolling_summary.csv") if (RES / "E13_rolling_summary.csv").exists() else None
-    head = (
-        "| task | metric | IBA default | IBA readable | IBA overall | readable, 3 windows "
-        "| best other interpretable ¹ | raw linear | raw boosted ¹ |"
-    )
-    lines = [head, "|---|---|---|---|---|---|---|---|---|"]
+    lines = [HEAD[lang], "|---|---|---|---|---|---|---|---|---|"]
     for (source, ds), g in res.groupby(["source", "dataset"], sort=False):
         v = dict(zip(g.family, g.value))
         prim = g.primary.iloc[0]
@@ -93,41 +114,42 @@ def table() -> str:
         def fmt(x, best=best):
             if x is None:
                 return ""
-            s = f"{x:.3f}" if abs(x) >= 0.1 else f"{x:.4g}"
-            return f"**{s}**" if x == best else s
+            return f"**{_num(x, lang)}**" if x == best else _num(x, lang)
 
         spread = ""
         if roll is not None:
             r = roll[(roll.dataset == ds) & (roll.variant == readable)]
             if len(r):
-                spread = f"{r['mean'].iloc[0]:.3f} ± {r['sd'].iloc[0]:.3f}"
-        tag = TAG[source]
+                spread = f"{_num(r['mean'].iloc[0], lang)} ± {_num(r['sd'].iloc[0], lang)}"
+        metric = METRIC.get(prim, prim) if lang == "en" else METRIC_SR.get(prim, prim)
         lines.append(
-            f"| {ds}{tag} | {METRIC.get(prim, prim)} | {fmt(cells['default'])} | {fmt(cells['readable'])} | "
+            f"| {ds}{TAG[source]} | {metric} | {fmt(cells['default'])} | {fmt(cells['readable'])} | "
             f"{fmt(cells['best'])} | {spread} | {fmt(cells['interp'])}{f' ({INTERP[bi]})' if bi else ''} | "
             f"{fmt(cells['linear'])} | {fmt(cells['boosted'])} ({'LightGBM' if bb == 'raw_lightgbm' else 'XGBoost'}) |"
         )
     return "\n".join(lines)
 
 
-def head_to_head() -> str:
+OTHERS = {
+    "default_iba": ("IBA default", "IBA podrazumevani"),
+    "raw_linear": ("raw linear", "sirovi linearni"),
+    "raw_lasso": ("lasso", "laso"),
+    "raw_tree": ("decision tree", "stablo odlučivanja"),
+    "raw_rulefit": ("RuleFit", "RuleFit"),
+    "raw_symreg": ("symbolic regression", "simbolička regresija"),
+    "raw_ebm": ("EBM (light settings)", "EBM (lakša podešavanja)"),
+    "raw_ebm_full": ("EBM (interpret defaults)", "EBM (podrazumevano u interpret)"),
+    "raw_lightgbm": ("raw LightGBM", "sirovi LightGBM"),
+    "raw_xgboost": ("raw XGBoost", "sirovi XGBoost"),
+    "raw_about_linear": ("linear on 'about' inputs", "linearni na ulazima 'oko'"),
+}
+
+
+def head_to_head(lang: str = "en", tuned: bool = True) -> str:
     """Readable IBA against each other model on every confirmation task: tasks won, lost, and the median gap."""
-    res = results()
-    others = {
-        "default_iba": "IBA default",
-        "raw_linear": "raw linear",
-        "raw_lasso": "lasso",
-        "raw_tree": "decision tree (depth 4)",
-        "raw_rulefit": "RuleFit",
-        "raw_symreg": "symbolic regression",
-        "raw_ebm": "EBM (light settings)",
-        "raw_ebm_full": "EBM (interpret defaults)",
-        "raw_lightgbm": "raw LightGBM",
-        "raw_xgboost": "raw XGBoost",
-        "raw_about_linear": "linear on 'about' inputs",
-    }
+    res = results(tuned)
     rows = []
-    for key, name in others.items():
+    for key, names in OTHERS.items():
         won, lost, gaps = 0, 0, []
         for _ds, g in res.groupby("dataset", sort=False):
             v = dict(zip(g.family, g.value))
@@ -140,76 +162,78 @@ def head_to_head() -> str:
             won += gap > 0
             lost += gap < 0
         if gaps:
-            rows.append(f"| {name} | {len(gaps)} | {won} | {lost} | {np.median(gaps):+.1f} % |")
-    head = [
-        "| readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |",
-        "|---|---|---|---|---|",
-    ]
-    return "\n".join(head + rows)
+            med = f"{np.median(gaps):+.1f} %"
+            rows.append(
+                f"| {names[0 if lang == 'en' else 1]} | {len(gaps)} | {won} | {lost} | "
+                f"{med if lang == 'en' else med.replace('.', ',')} |"
+            )
+    head = {
+        "en": "| readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |",
+        "sr": "| čitljivi IBA protiv | zadataka | IBA bolji | IBA lošiji | medijana razlike (+ = IBA bolji) |",
+    }[lang]
+    return "\n".join([head, "|---|---|---|---|---|"] + rows)
 
 
-def interp_table() -> str:
+def interp_table(lang: str = "en") -> str:
     """Median size, stability and faithfulness per model, from E17 (development splits)."""
     f = RES / "E17_interpretability.csv"
     if not f.exists():
         return ""
     df = pd.read_csv(f)
     names = {
-        "iba_readable": ("IBA readable", "literals"),
-        "raw_lasso": ("lasso", "inputs"),
-        "raw_tree": ("decision tree (depth 4)", "leaves"),
-        "raw_rulefit": ("RuleFit", "rules and terms"),
-        "raw_symreg": ("symbolic regression", "nodes"),
+        "iba_readable": (("IBA readable", "literals"), ("IBA čitljivi", "literala")),
+        "raw_lasso": (("lasso", "inputs"), ("laso", "ulaza")),
+        "raw_tree": (("decision tree (depth 4)", "leaves"), ("stablo odlučivanja (dubina 4)", "listova")),
+        "raw_rulefit": (("RuleFit (30 rules)", "rules and terms"), ("RuleFit (30 pravila)", "pravila i članova")),
+        "raw_symreg": (("symbolic regression", "nodes"), ("simbolička regresija", "čvorova")),
     }
-    lines = [
-        "| model | tasks | median size | stability of the explanation | stability of the inputs | faithfulness |",
-        "|---|---|---|---|---|---|",
-    ]
-    for m, (name, unit) in names.items():
+    head = {
+        "en": "| model | tasks | median size | stability of the explanation | stability of the inputs | faithfulness |",
+        "sr": "| model | zadataka | medijana veličine | stabilnost objašnjenja | stabilnost ulaza | vernost |",
+    }[lang]
+    lines = [head, "|---|---|---|---|---|---|"]
+    for m, pair in names.items():
+        name, unit = pair[0 if lang == "en" else 1]
         g = df[df.model == m]
         if g.empty:
             continue
         faith = g["faithfulness"].median()
-        lines.append(
-            f"| {name} | {g.task.nunique()} | {g['size'].median():.0f} {unit} | {g.stability_splits.median():.2f} | "
-            f"{g.stability_inputs.median():.2f} | {'' if np.isnan(faith) else f'{faith:.2f}'} |"
-        )
+        cells = [
+            f"{g['size'].median():.0f} {unit}",
+            f"{g.stability_splits.median():.2f}",
+            f"{g.stability_inputs.median():.2f}",
+            "" if np.isnan(faith) else f"{faith:.2f}",
+        ]
+        if lang == "sr":
+            cells = [c.replace(".", ",") for c in cells]
+        lines.append(f"| {name} | {g.task.nunique()} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
 def main() -> None:
-    readme = ROOT / "README.md"
-    text = readme.read_text()
-    a, b = "<!-- glance:start -->", "<!-- glance:end -->"
-    i, j = text.index(a) + len(a), text.index(b)
-    text = text[:i] + "\n" + table() + "\n" + text[j:]
-    it = interp_table()
-    if it and "<!-- interp:start -->" in text:
-        i, j = text.index("<!-- interp:start -->") + len("<!-- interp:start -->"), text.index("<!-- interp:end -->")
-        text = text[:i] + "\n" + it + "\n" + text[j:]
-    readme.write_text(text)
-    if it:  # the same table in SUMMARY.md
-        sm = RES / "SUMMARY.md"
-        st = sm.read_text()
-        if "<!-- interp:start -->" in st:
-            i, j = st.index("<!-- interp:start -->") + len("<!-- interp:start -->"), st.index("<!-- interp:end -->")
-            sm.write_text(st[:i] + "\n" + it + "\n" + st[j:])
-    h2h = head_to_head()
+    fill("glance", {lang: table(lang) for lang in ("en", "sr")})
+    fill("h2h", {lang: head_to_head(lang) for lang in ("en", "sr")})
+    fill("h2h_untuned", {lang: head_to_head(lang, tuned=False) for lang in ("en", "sr")})
+    it = {lang: interp_table(lang) for lang in ("en", "sr")}
+    if it["en"]:
+        fill("interp", it)
     (RES / "HEAD_TO_HEAD.md").write_text(
         "# Readable IBA, head to head (held-out data: E12, E15, E11, E18)\n\n"
         "Each row compares the readable IBA model (tuned in E9-E10 for the first datasets, chosen in E11 development "
         "for StockNet, the fixed recipe for the second datasets and the multilabel tasks) with one other model on "
-        "every confirmation task where both ran. Gap = relative difference in the "
-        "task's primary metric; search set-ups are the mean over three seeds.\n\n" + h2h + "\n"
+        "every confirmation task where both ran. Gap = relative difference in the task's primary metric; search "
+        "set-ups are the mean over three seeds.\n\n"
+        "## Against the comparison models as used in the README\n\n"
+        "On the first nine tasks the comparison models were tuned on the development splits (E19); elsewhere they "
+        "keep their standard settings, as the IBA recipe does.\n\n" + head_to_head() + "\n\n"
+        "## Against the untuned comparison models\n\n"
+        "Standard settings everywhere (depth-4 tree, 30 RuleFit rules, library defaults of the boosted models).\n\n"
+        + head_to_head(tuned=False)
+        + "\n"
     )
-    summary = RES / "SUMMARY.md"
-    st = summary.read_text()
-    a2, b2 = "<!-- h2h:start -->", "<!-- h2h:end -->"
-    i2, j2 = st.index(a2) + len(a2), st.index(b2)
-    summary.write_text(st[:i2] + "\n" + h2h + "\n" + st[j2:])
     print(table())
     print()
-    print(h2h)
+    print(head_to_head())
 
 
 if __name__ == "__main__":
