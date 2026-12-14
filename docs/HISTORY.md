@@ -152,6 +152,13 @@ splits only, and confirmed the chosen set-ups once on the same hold-outs (E12).
 
 Findings from the tuning:
 
+- **Clustered groups** give the best readable set-up on five of the nine tasks: k-means on crop (log loss 0.1075
+  against 0.1204 with the expert groups) and DSADS (0.171 against 0.209), hierarchical clustering on ETT rise, Jena
+  change and Jena frost. The expert groups stay best on ETT change, occupancy, SKAB and SKIPP'D, where they follow
+  the physics of the system (the transformer's load levels, a room's light, CO₂ and humidity, the pump's sensors, the
+  sky camera and the forecast). Spectral and k-means grouping were added to the grid in December 2026; they changed
+  the candidates carried into the search stage (E10) on crop and DSADS (k-means instead of VARCLUS) and on ETT rise
+  and Jena change (a k-means set-up as the second candidate).
 - **XGBoost on top of the formulas** rarely helps: it is the best model on top only on ETT change and occupancy
   in development, and on occupancy it overfits the hold-out (0.104 against 0.059 for the readable set-up).
 - **"About" predicates and the log link** are the largest single gain of round 2 (crop 0.124 → 0.110, DSADS

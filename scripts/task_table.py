@@ -168,7 +168,9 @@ def table() -> dict[str, str]:
         tr, te = plan[0][1], np.concatenate([p[2] for p in plan])
         n_in, n_g = prep.frame.features, prep.frame.groups
         emb = sum(E.shape[1] for E in prep.frame.embeddings.values())
-        exps = EXPERIMENTS[tag] + (", E16" if task in ("crop", "dsads") else "")
+        exps = EXPERIMENTS[tag]
+        if task in ("crop", "dsads"):  # the multiclass tuning grid
+            exps = exps.replace("E14, E17", "E14, E16, E17")
         for lang, names, metric, emb_word in (
             ("en", TASKS, METRIC, "embedding"),
             ("sr", TASKS_SR, METRIC_SR, "ugrađeni vektor"),

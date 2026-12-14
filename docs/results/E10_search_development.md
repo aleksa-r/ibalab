@@ -6,29 +6,27 @@ Round 2, stage B: on the best set-ups of stage A (E9; E16 for crop and dsads), d
 
 | variant | log_loss | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
-| best_abc | 0.1152 | 0.0024 | 3 |  | 43 |
-| best_none | 0.1101 |  | 1 |  | 2 |
-| r1_abc | 0.1145 | 0.0009 | 3 |  | 38 |
-| r1_autotf | 0.1147 |  | 1 |  | 1 |
-| r1_autotf_abc | 0.1135 |  | 1 |  | 39 |
-| r1_none | 0.1147 |  | 1 |  | 1 |
-| r2_abc | 0.1135 | 0.0036 | 3 |  | 39 |
-| r2_none | 0.1147 |  | 1 |  | 2 |
-| r3_abc | 0.1126 | 0.0051 | 3 |  | 39 |
-| r3_none | 0.1152 |  | 1 |  | 2 |
+| r1_abc | 0.1129 | 0.0025 | 3 |  | 282 |
+| r1_autotf | 0.1075 |  | 1 |  | 4 |
+| r1_autotf_abc | 0.1130 |  | 1 |  | 274 |
+| r1_none | 0.1075 |  | 1 |  | 3 |
+| r2_abc | 0.1142 | 0.0039 | 3 |  | 462 |
+| r2_none | 0.1076 |  | 1 |  | 3 |
+| r3_abc | 0.1152 | 0.0035 | 3 |  | 506 |
+| r3_none | 0.1080 |  | 1 |  | 4 |
 
 ## dsads — multiclass, log_loss (lower is better)
 
 | variant | log_loss | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
-| r1_abc | 0.2111 | 0.0256 | 3 |  | 606 |
-| r1_autotf | 0.1972 |  | 1 |  | 39 |
-| r1_autotf_abc | 0.2013 |  | 1 |  | 663 |
-| r1_none | 0.1972 |  | 1 |  | 34 |
-| r2_abc | 0.2210 | 0.0088 | 3 |  | 628 |
-| r2_none | 0.1989 |  | 1 |  | 38 |
-| r3_abc | 0.2166 | 0.0182 | 3 |  | 602 |
-| r3_none | 0.2068 |  | 1 |  | 31 |
+| r1_abc | 0.1953 | 0.0112 | 3 |  | 608 |
+| r1_autotf | 0.1710 |  | 1 |  | 72 |
+| r1_autotf_abc | 0.1900 |  | 1 |  | 392 |
+| r1_none | 0.1710 |  | 1 |  | 67 |
+| r2_abc | 0.1889 | 0.0229 | 3 |  | 371 |
+| r2_none | 0.1720 |  | 1 |  | 26 |
+| r3_abc | 0.1875 | 0.0345 | 3 |  | 367 |
+| r3_none | 0.1763 |  | 1 |  | 25 |
 
 ## ett_change — regression, rmse (lower is better)
 
@@ -58,10 +56,10 @@ Round 2, stage B: on the best set-ups of stage A (E9; E16 for crop and dsads), d
 | r1_autotf | 0.3518 |  | 1 | 8.2 | 3 |
 | r1_autotf_abc | 0.3727 |  | 1 | 7.5 | 15 |
 | r1_none | 0.3412 |  | 1 | 10.0 | 1 |
-| r2_abc | 0.3478 | 0.0032 | 3 | 8.1 | 13 |
-| r2_none | 0.3425 |  | 1 | 10.2 | 0 |
-| r3_abc | 0.3477 | 0.0029 | 3 | 7.6 | 13 |
-| r3_none | 0.3438 |  | 1 | 9.2 | 0 |
+| r2_abc | 0.3460 | 0.0040 | 3 | 8.4 | 26 |
+| r2_none | 0.3422 |  | 1 | 10.5 | 2 |
+| r3_abc | 0.3478 | 0.0032 | 3 | 8.1 | 23 |
+| r3_none | 0.3425 |  | 1 | 10.2 | 1 |
 
 ## jena_change — regression, rmse (lower is better)
 
@@ -73,10 +71,10 @@ Round 2, stage B: on the best set-ups of stage A (E9; E16 for crop and dsads), d
 | r1_autotf | 2.6616 |  | 1 | 13.8 | 12 |
 | r1_autotf_abc | 2.5665 |  | 1 | 10.2 | 35 |
 | r1_none | 2.5631 |  | 1 | 16.0 | 4 |
-| r2_abc | 2.4957 | 0.0135 | 3 | 9.4 | 22 |
-| r2_none | 2.5743 |  | 1 | 10.0 | 4 |
-| r3_abc | 2.5201 | 0.0066 | 3 | 10.6 | 26 |
-| r3_none | 2.5778 |  | 1 | 14.0 | 3 |
+| r2_abc | 2.5259 | 0.0025 | 3 |  | 15 |
+| r2_none | 2.5662 |  | 1 |  | 4 |
+| r3_abc | 2.4957 | 0.0135 | 3 |  | 14 |
+| r3_none | 2.5743 |  | 1 |  | 4 |
 
 ## jena_frost — binary, log_loss (lower is better)
 
@@ -97,19 +95,19 @@ Round 2, stage B: on the best set-ups of stage A (E9; E16 for crop and dsads), d
 
 | variant | log_loss | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
-| best_abc | 0.0605 | 0.0111 | 3 | 5.1 | 9 |
-| best_llm_abc | 0.0549 |  | 1 | 5.2 | 9 |
-| best_none | 0.0215 |  | 1 | 4.8 | 0 |
-| r1_abc | 0.0390 | 0.0033 | 3 | 5.2 | 9 |
-| r1_autotf | 0.0409 |  | 1 | 6.8 | 1 |
-| r1_autotf_abc | 0.0469 |  | 1 | 5.0 | 10 |
-| r1_llm_abc | 0.0423 |  | 1 | 5.8 | 9 |
-| r1_none | 0.0330 |  | 1 | 5.0 | 0 |
-| r2_abc | 0.0383 | 0.0025 | 3 | 4.2 | 9 |
-| r2_llm_abc | 0.0342 |  | 1 | 4.8 | 9 |
+| best_abc | 0.0605 | 0.0111 | 3 | 5.1 | 18 |
+| best_llm_abc | 0.0549 |  | 1 | 5.2 | 16 |
+| best_none | 0.0215 |  | 1 | 4.8 | 1 |
+| r1_abc | 0.0402 | 0.0071 | 3 | 5.8 | 16 |
+| r1_autotf | 0.0409 |  | 1 | 6.8 | 2 |
+| r1_autotf_abc | 0.0381 |  | 1 | 7.0 | 18 |
+| r1_llm_abc | 0.0409 |  | 1 | 5.8 | 18 |
+| r1_none | 0.0330 |  | 1 | 5.0 | 1 |
+| r2_abc | 0.0390 | 0.0033 | 3 | 5.2 | 17 |
+| r2_llm_abc | 0.0423 |  | 1 | 5.8 | 17 |
 | r2_none | 0.0330 |  | 1 | 5.0 | 0 |
-| r3_abc | 0.0402 | 0.0071 | 3 | 5.8 | 9 |
-| r3_llm_abc | 0.0409 |  | 1 | 5.8 | 9 |
+| r3_abc | 0.0383 | 0.0025 | 3 | 4.2 | 17 |
+| r3_llm_abc | 0.0342 |  | 1 | 4.8 | 19 |
 | r3_none | 0.0330 |  | 1 | 5.0 | 0 |
 
 ## skab — anomaly, pr_auc (higher is better)

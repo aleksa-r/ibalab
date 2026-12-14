@@ -17,6 +17,7 @@ from ibalab.experiments import load_spec, summarise
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ["raw_linear", "raw_lightgbm", "raw_xgboost"]
+RAW += [f"{r}_tuned" for r in RAW]  # tuned in development (E19), where they exist
 
 
 def main() -> None:
@@ -40,7 +41,8 @@ def main() -> None:
     lines += [
         "Mean and spread (sd) of the primary metric over the windows; *beats default* and *beats raw* count the "
         "windows in which the set-up is better than the default IBA model and than the best raw-variable model "
-        "(linear, LightGBM, XGBoost) of that window. Windows without a single event (or without a single non-event) "
+        "(linear, LightGBM, XGBoost, standard or tuned in E19) of that window. Windows without a single event "
+        "(or without a single non-event) "
         "are left blank: they say nothing about a classifier.",
         "",
     ]

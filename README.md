@@ -212,6 +212,29 @@ were added as separate tests. The task id is the name used in every results tabl
 data by [`scripts/task_table.py`](scripts/task_table.py).
 
 <!-- tasks:start -->
+| task | domain | dataset | predicts | metric | development / hold-out rows | inputs (groups) | held out by | experiments |
+|---|---|---|---|---|---|---|---|---|
+| ett_change | energy | ETTh1 transformer | oil temperature change over 6 h | RMSE ↓ | 14,795 / 2,613 | 11 (5) | last period | E0–E10, E12–E14, E17, E19 |
+| ett_rise | energy | ETTh1 transformer | large oil-temperature rise (top 20%) | log loss ↓ | 14,795 / 2,613 | 11 (5) | last period | E0–E10, E12–E14, E17, E19 |
+| ett2_change | energy | ETTh2 transformer | oil temperature change over 6 h | RMSE ↓ | 14,795 / 2,613 | 11 (5) | last period | E13, E15, E17 |
+| ett2_rise | energy | ETTh2 transformer | large oil-temperature rise (top 20%) | log loss ↓ | 14,795 / 2,613 | 11 (5) | last period | E13, E15, E17 |
+| jena_change | weather | Jena station | temperature change over 6 h | RMSE ↓ | 59,505 / 10,506 | 19 (5) | last period | E0–E10, E12–E14, E17, E19 |
+| jena_frost | weather | Jena station | frost within 24 h | log loss ↓ | 59,505 / 10,506 | 19 (5) | last period | E0–E10, E12–E14, E17, E19 |
+| beijing_change | weather | Beijing Aotizhongxin | temperature change over 6 h | RMSE ↓ | 29,760 / 5,256 | 17 (6) | last period | E13, E15, E17 |
+| beijing_frost | weather | Beijing Aotizhongxin | frost within 24 h | log loss ↓ | 29,760 / 5,256 | 17 (6) | last period | E13, E15, E17 |
+| skab | industrial anomalies | SKAB pump and valve testbed | anomalous reading | PR-AUC ↑ | 6,751 / 1,178 | 8 (4) | unseen experiments | E0–E10, E12–E14, E17, E19 |
+| smd | industrial anomalies | SMD server machine-1-1 | anomalous reading | PR-AUC ↑ | 24,207 / 4,272 | 32 (1) | last period | E13, E15, E17 |
+| occupancy | buildings | Office occupancy (UCI) | room occupied | log loss ↓ | 8,143 / 12,417 | 8 (4) | two fixed test periods | E0–E10, E12–E14, E17, E19 |
+| appliances_change | buildings | Appliances energy (UCI) | change in appliance energy next hour | RMSE ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
+| appliances_spike | buildings | Appliances energy (UCI) | large rise in appliance energy (top 20%) | log loss ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
+| crop | agriculture | Crop recommendation | which of 22 crops suits the field | log loss ↓ | 1,870 / 330 | 7 (2) | stratified sample | E0–E10, E12–E14, E17, E19, E16 |
+| drybean | agriculture | Dry Bean (UCI) | which of 7 bean varieties | log loss ↓ | 11,569 / 2,042 | 16 (3) | stratified sample | E13, E15, E17 |
+| dsads | human activity, multimodal | DSADS, 5 body-worn IMUs + motion embedding | which of 19 activities | log loss ↓ | 6,840 / 2,280 | 90 + 16 embedding (15 + emb) | unseen people | E0–E10, E12–E14, E17, E19, E16 |
+| skippd | solar energy, multimodal | SKIPP'D sky images + weather | PV power 15 min ahead | RMSE ↓ | 10,616 / 1,773 | 18 + 64 embedding (4 + emb) | unseen days | E0–E10, E12–E14, E17, E19 |
+| stocknet_up | finance, text | StockNet: 88 US stocks + tweets | stock closes up next day | log loss ↓ | 22,883 / 3,720 | 14 + 32 embedding (7 + emb) | the paper's test period | E11, E17 |
+| stocknet_size | finance, text | StockNet: 88 US stocks + tweets | size of next day's move | RMSE ↓ | 37,834 / 5,568 | 14 + 32 embedding (7 + emb) | the paper's test period | E11, E17 |
+| emotions | multilabel | Emotions in music (MULAN) | which of 6 emotions a song carries (several) | log loss ↓ | 504 / 89 | 72 (9) | stratified sample | E17, E18 |
+| yeast | multilabel | Yeast genes (MULAN) | which of 14 gene functions (several) | log loss ↓ | 2,054 / 363 | 103 (1) | stratified sample | E17, E18 |
 <!-- tasks:end -->
 
 | source | dataset | licence |

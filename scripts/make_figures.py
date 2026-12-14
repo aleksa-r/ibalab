@@ -60,7 +60,7 @@ def tuning_regret() -> None:
     e9 = pd.read_csv(RES / "E9_tuning_summary.csv")
     axes = {
         "scaler": ["rank", "minmax"],
-        "groups": ["expert", "hier", "varclus", "singletons"],
+        "groups": ["expert", "hier", "spectral", "kmeans", "varclus", "singletons"],
         "literals": ["L2", "L3", "sqrt"],
         "model": ["linear", "lgbm", "xgb"],
     }
@@ -73,7 +73,7 @@ def tuning_regret() -> None:
             mats.append(m[o].reindex(tasks) if o in m else pd.Series(np.nan, index=tasks))
     M = np.column_stack(mats)
     # each task's row relative to its best option on every axis would hide the scale; clip for readability
-    fig, ax = plt.subplots(figsize=(8.6, 3.6))
+    fig, ax = plt.subplots(figsize=(9.6, 3.6))
     cmap = LinearSegmentedColormap.from_list("seq", SEQ)
     shown = np.clip(M, 0, 100)
     im = ax.imshow(shown, cmap=cmap, aspect="auto", vmin=0, vmax=100)

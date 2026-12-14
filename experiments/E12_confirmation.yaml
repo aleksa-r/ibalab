@@ -10,7 +10,7 @@ chosen_in_development:
     tuned_readable: r1_none (0.3412 in development)
     tuned_overall: best_none (0.3372 in development)
   jena_change:
-    tuned_readable: r2_abc (2.4957 in development)
+    tuned_readable: r3_abc (2.4957 in development)
     tuned_overall: best_none (1.8931 in development)
   jena_frost:
     tuned_readable: r1_autotf_abc (0.1885 in development)
@@ -22,14 +22,14 @@ chosen_in_development:
     tuned_readable: r1_none (0.0330 in development)
     tuned_overall: best_none (0.0215 in development)
   crop:
-    tuned_readable: r3_abc (0.1126 in development)
-    tuned_overall: best_none (0.1101 in development)
+    tuned_readable: r1_autotf (0.1075 in development)
+    tuned_overall: r1_autotf (0.1075 in development)
   skippd:
     tuned_readable: r2_llm_abc (2.8813 in development)
     tuned_overall: r2_llm_abc (2.8813 in development)
   dsads:
-    tuned_readable: r1_autotf (0.1972 in development)
-    tuned_overall: r1_autotf (0.1972 in development)
+    tuned_readable: r1_autotf (0.1710 in development)
+    tuned_overall: r1_autotf (0.1710 in development)
 base:
   iba:
     init: correlation
@@ -93,6 +93,55 @@ datasets:
       transforms.default: *id002
       iba.representation: raw
       estimator.name: symreg
+    raw_lasso_tuned:
+      transforms.default:
+      - raw
+      - diff
+      iba.representation: lasso
+      estimator.name: linear
+    raw_lightgbm_tuned:
+      transforms.default: &id003
+      - raw
+      - diff
+      - zscore
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    raw_linear_tuned:
+      transforms.default: &id004
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+    raw_rulefit_tuned:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    raw_symreg_tuned:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params:
+        parsimony_coefficient: 0.001
+    raw_tree_tuned:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    raw_xgboost_tuned:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
 - id: ett_rise
   data:
     source: ett
@@ -106,7 +155,7 @@ datasets:
       groups.method: hierarchical
       iba.max_literals: 3
       estimator.name: linear
-      transforms.default: &id003
+      transforms.default: &id005
       - raw
       - diff
       - zscore
@@ -116,83 +165,6 @@ datasets:
       groups.mode: none
       iba.max_literals: 3
       estimator.name: linear
-      transforms.default: *id003
-      iba.search: none
-    default_iba:
-      transforms.default: &id004
-      - raw
-      - diff
-      iba.search: none
-    raw_linear:
-      transforms.default: *id004
-      iba.representation: raw
-    raw_lightgbm:
-      transforms.default: *id004
-      iba.representation: raw
-      estimator.name: lightgbm
-    raw_lasso:
-      transforms.default: *id004
-      iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id004
-      iba.representation: raw
-      estimator.name: ebm
-    raw_ebm_full:
-      transforms.default: *id004
-      iba.representation: raw
-      estimator.name: ebm_full
-    raw_tree:
-      transforms.default: *id004
-      iba.representation: raw
-      estimator.name: tree
-    raw_rulefit:
-      transforms.default: *id004
-      iba.representation: raw
-      estimator.name: rulefit
-    raw_symreg:
-      transforms.default: *id004
-      iba.representation: raw
-      estimator.name: symreg
-- id: jena_change
-  data:
-    source: jena
-  task:
-    kind: regression
-  variants:
-    tuned_readable_s0:
-      iba.scaler: minmax
-      groups.mode: auto
-      groups.method: varclus
-      iba.max_literals: sqrt
-      estimator.name: linear
-      transforms.default: &id005
-      - raw
-      - diff
-      iba.search: abc
-      iba.seed: 0
-    tuned_readable_s1:
-      iba.scaler: minmax
-      groups.mode: auto
-      groups.method: varclus
-      iba.max_literals: sqrt
-      estimator.name: linear
-      transforms.default: *id005
-      iba.search: abc
-      iba.seed: 1
-    tuned_readable_s2:
-      iba.scaler: minmax
-      groups.mode: auto
-      groups.method: varclus
-      iba.max_literals: sqrt
-      estimator.name: linear
-      transforms.default: *id005
-      iba.search: abc
-      iba.seed: 2
-    tuned_overall:
-      iba.scaler: rank
-      groups.mode: none
-      iba.max_literals: sqrt
-      estimator.name: lightgbm
       transforms.default: *id005
       iba.search: none
     default_iba:
@@ -230,6 +202,178 @@ datasets:
       transforms.default: *id006
       iba.representation: raw
       estimator.name: symreg
+    raw_lasso_tuned:
+      transforms.default: &id007
+      - raw
+      - diff
+      - zscore
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    raw_lightgbm_tuned:
+      transforms.default: *id007
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    raw_linear_tuned:
+      transforms.default: &id008
+      - raw
+      - diff
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    raw_rulefit_tuned:
+      transforms.default: *id008
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    raw_symreg_tuned:
+      transforms.default: *id007
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params:
+        parsimony_coefficient: 0.0005
+    raw_tree_tuned:
+      transforms.default: *id007
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 100
+    raw_xgboost_tuned:
+      transforms.default: *id007
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: jena_change
+  data:
+    source: jena
+  task:
+    kind: regression
+  variants:
+    tuned_readable_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: &id009
+      - raw
+      - diff
+      iba.search: abc
+      iba.seed: 0
+    tuned_readable_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id009
+      iba.search: abc
+      iba.seed: 1
+    tuned_readable_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id009
+      iba.search: abc
+      iba.seed: 2
+    tuned_overall:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id009
+      iba.search: none
+    default_iba:
+      transforms.default: &id010
+      - raw
+      - diff
+      iba.search: none
+    raw_linear:
+      transforms.default: *id010
+      iba.representation: raw
+    raw_lightgbm:
+      transforms.default: *id010
+      iba.representation: raw
+      estimator.name: lightgbm
+    raw_lasso:
+      transforms.default: *id010
+      iba.representation: lasso
+    raw_ebm:
+      transforms.default: *id010
+      iba.representation: raw
+      estimator.name: ebm
+    raw_ebm_full:
+      transforms.default: *id010
+      iba.representation: raw
+      estimator.name: ebm_full
+    raw_tree:
+      transforms.default: *id010
+      iba.representation: raw
+      estimator.name: tree
+    raw_rulefit:
+      transforms.default: *id010
+      iba.representation: raw
+      estimator.name: rulefit
+    raw_symreg:
+      transforms.default: *id010
+      iba.representation: raw
+      estimator.name: symreg
+    raw_lasso_tuned:
+      transforms.default: &id011
+      - raw
+      - diff
+      - zscore
+      iba.representation: lasso
+      estimator.name: linear
+    raw_lightgbm_tuned:
+      transforms.default: *id011
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    raw_linear_tuned:
+      transforms.default: *id011
+      iba.representation: raw
+      estimator.name: linear
+    raw_rulefit_tuned:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    raw_tree_tuned:
+      transforms.default:
+      - raw
+      - diff
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    raw_xgboost_tuned:
+      transforms.default: *id011
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
 - id: jena_frost
   data:
     source: jena
@@ -242,7 +386,7 @@ datasets:
       groups.method: hierarchical
       iba.max_literals: 2
       estimator.name: linear
-      transforms.default: &id007
+      transforms.default: &id012
       - raw
       - diff
       - zscore
@@ -255,7 +399,7 @@ datasets:
       groups.method: hierarchical
       iba.max_literals: 2
       estimator.name: linear
-      transforms.default: *id007
+      transforms.default: *id012
       transforms.select: auto
       iba.search: abc
       iba.seed: 1
@@ -265,7 +409,7 @@ datasets:
       groups.method: hierarchical
       iba.max_literals: 2
       estimator.name: linear
-      transforms.default: *id007
+      transforms.default: *id012
       transforms.select: auto
       iba.search: abc
       iba.seed: 2
@@ -274,7 +418,7 @@ datasets:
       groups.mode: none
       iba.max_literals: sqrt
       estimator.name: linear
-      transforms.default: *id007
+      transforms.default: *id012
       iba.search: abc
       iba.seed: 0
     tuned_overall_s1:
@@ -282,7 +426,7 @@ datasets:
       groups.mode: none
       iba.max_literals: sqrt
       estimator.name: linear
-      transforms.default: *id007
+      transforms.default: *id012
       iba.search: abc
       iba.seed: 1
     tuned_overall_s2:
@@ -290,43 +434,83 @@ datasets:
       groups.mode: none
       iba.max_literals: sqrt
       estimator.name: linear
-      transforms.default: *id007
+      transforms.default: *id012
       iba.search: abc
       iba.seed: 2
     default_iba:
-      transforms.default: &id008
+      transforms.default: &id013
       - raw
       iba.search: none
     raw_linear:
-      transforms.default: *id008
+      transforms.default: *id013
       iba.representation: raw
     raw_lightgbm:
-      transforms.default: *id008
+      transforms.default: *id013
       iba.representation: raw
       estimator.name: lightgbm
     raw_lasso:
-      transforms.default: *id008
+      transforms.default: *id013
       iba.representation: lasso
     raw_ebm:
-      transforms.default: *id008
+      transforms.default: *id013
       iba.representation: raw
       estimator.name: ebm
     raw_ebm_full:
-      transforms.default: *id008
+      transforms.default: *id013
       iba.representation: raw
       estimator.name: ebm_full
     raw_tree:
-      transforms.default: *id008
+      transforms.default: *id013
       iba.representation: raw
       estimator.name: tree
     raw_rulefit:
-      transforms.default: *id008
+      transforms.default: *id013
       iba.representation: raw
       estimator.name: rulefit
     raw_symreg:
-      transforms.default: *id008
+      transforms.default: *id013
       iba.representation: raw
       estimator.name: symreg
+    raw_lasso_tuned:
+      transforms.default: &id014
+      - raw
+      - diff
+      - zscore
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    raw_lightgbm_tuned:
+      transforms.default: &id015
+      - raw
+      - diff
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    raw_linear_tuned:
+      transforms.default: *id014
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    raw_tree_tuned:
+      transforms.default: *id015
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    raw_xgboost_tuned:
+      transforms.default: *id014
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
 - id: skab
   data:
     source: skab
@@ -352,40 +536,91 @@ datasets:
       - diff
       iba.search: none
     default_iba:
-      transforms.default: &id009
+      transforms.default: &id016
       - raw
       - rolling_std
       iba.search: none
     raw_linear:
-      transforms.default: *id009
+      transforms.default: *id016
       iba.representation: raw
     raw_lightgbm:
-      transforms.default: *id009
+      transforms.default: *id016
       iba.representation: raw
       estimator.name: lightgbm
     raw_lasso:
-      transforms.default: *id009
+      transforms.default: *id016
       iba.representation: lasso
     raw_ebm:
-      transforms.default: *id009
+      transforms.default: *id016
       iba.representation: raw
       estimator.name: ebm
     raw_ebm_full:
-      transforms.default: *id009
+      transforms.default: *id016
       iba.representation: raw
       estimator.name: ebm_full
     raw_tree:
-      transforms.default: *id009
+      transforms.default: *id016
       iba.representation: raw
       estimator.name: tree
     raw_rulefit:
-      transforms.default: *id009
+      transforms.default: *id016
       iba.representation: raw
       estimator.name: rulefit
     raw_symreg:
-      transforms.default: *id009
+      transforms.default: *id016
       iba.representation: raw
       estimator.name: symreg
+    raw_lasso_tuned:
+      transforms.default: &id017
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    raw_lightgbm_tuned:
+      transforms.default: &id018
+      - raw
+      - rolling_std
+      - diff
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    raw_linear_tuned:
+      transforms.default: *id017
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    raw_rulefit_tuned:
+      transforms.default: *id018
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    raw_symreg_tuned:
+      transforms.default: *id017
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params:
+        parsimony_coefficient: 0.003
+    raw_tree_tuned:
+      transforms.default: *id018
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    raw_xgboost_tuned:
+      transforms.default: *id018
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
 - id: occupancy
   data:
     source: occupancy
@@ -395,7 +630,7 @@ datasets:
     tuned_readable:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: 2
+      iba.max_literals: 3
       estimator.name: linear
       transforms.default:
       - raw
@@ -404,45 +639,95 @@ datasets:
     tuned_overall:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: 2
+      iba.max_literals: sqrt
       estimator.name: xgboost
       transforms.default:
       - raw
       iba.search: none
     default_iba:
-      transforms.default: &id010
+      transforms.default: &id019
       - raw
       iba.search: none
     raw_linear:
-      transforms.default: *id010
+      transforms.default: *id019
       iba.representation: raw
     raw_lightgbm:
-      transforms.default: *id010
+      transforms.default: *id019
       iba.representation: raw
       estimator.name: lightgbm
     raw_lasso:
-      transforms.default: *id010
+      transforms.default: *id019
       iba.representation: lasso
     raw_ebm:
-      transforms.default: *id010
+      transforms.default: *id019
       iba.representation: raw
       estimator.name: ebm
     raw_ebm_full:
-      transforms.default: *id010
+      transforms.default: *id019
       iba.representation: raw
       estimator.name: ebm_full
     raw_tree:
-      transforms.default: *id010
+      transforms.default: *id019
       iba.representation: raw
       estimator.name: tree
     raw_rulefit:
-      transforms.default: *id010
+      transforms.default: *id019
       iba.representation: raw
       estimator.name: rulefit
     raw_symreg:
-      transforms.default: *id010
+      transforms.default: *id019
       iba.representation: raw
       estimator.name: symreg
+    raw_lasso_tuned:
+      transforms.default: &id020
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    raw_lightgbm_tuned:
+      transforms.default: *id020
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    raw_linear_tuned:
+      transforms.default: *id020
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    raw_rulefit_tuned:
+      transforms.default: *id020
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    raw_symreg_tuned:
+      transforms.default: *id020
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params:
+        parsimony_coefficient: 0.0005
+    raw_tree_tuned:
+      transforms.default: &id021
+      - raw
+      - diff
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    raw_xgboost_tuned:
+      transforms.default: *id021
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
 - id: crop
   data:
     source: crop
@@ -451,79 +736,85 @@ datasets:
   iba:
     per_class: true
   variants:
-    tuned_readable_s0:
-      iba.scaler: rank
-      groups.mode: auto
-      groups.method: varclus
-      iba.max_literals: sqrt
-      iba.about: true
-      iba.link: log
-      estimator.name: linear
-      transforms.default: &id011
-      - raw
-      - log
-      iba.search: abc
-      iba.seed: 0
-    tuned_readable_s1:
-      iba.scaler: rank
-      groups.mode: auto
-      groups.method: varclus
-      iba.max_literals: sqrt
-      iba.about: true
-      iba.link: log
-      estimator.name: linear
-      transforms.default: *id011
-      iba.search: abc
-      iba.seed: 1
-    tuned_readable_s2:
-      iba.scaler: rank
-      groups.mode: auto
-      groups.method: varclus
-      iba.max_literals: sqrt
-      iba.about: true
-      iba.link: log
-      estimator.name: linear
-      transforms.default: *id011
-      iba.search: abc
-      iba.seed: 2
-    tuned_overall:
+    tuned_readable: &id022
       iba.scaler: minmax
-      groups.mode: none
-      iba.max_literals: 2
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
       iba.about: true
       iba.link: log
       estimator.name: linear
-      transforms.default: *id011
-      iba.search: none
+      transforms.default:
+      - raw
+      transforms.select: auto
+    tuned_overall: *id022
     default_iba:
-      transforms.default: &id012
+      transforms.default: &id023
       - raw
       iba.search: none
     raw_linear:
-      transforms.default: *id012
+      transforms.default: *id023
       iba.representation: raw
     raw_lightgbm:
-      transforms.default: *id012
+      transforms.default: *id023
       iba.representation: raw
       estimator.name: lightgbm
     raw_lasso:
-      transforms.default: *id012
+      transforms.default: *id023
       iba.representation: lasso
     raw_ebm:
-      transforms.default: *id012
+      transforms.default: *id023
       iba.representation: raw
       estimator.name: ebm
     raw_ebm_full:
-      transforms.default: *id012
+      transforms.default: *id023
       iba.representation: raw
       estimator.name: ebm_full
     raw_tree:
-      transforms.default: *id012
+      transforms.default: *id023
       iba.representation: raw
       estimator.name: tree
     raw_about_linear:
-      transforms.default: *id012
+      transforms.default: *id023
       iba.representation: raw_about
+    raw_lasso_tuned:
+      transforms.default: &id024
+      - raw
+      - log
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    raw_lightgbm_tuned:
+      transforms.default: &id025
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    raw_linear_tuned:
+      transforms.default: *id024
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    raw_tree_tuned:
+      transforms.default: *id025
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    raw_xgboost_tuned:
+      transforms.default: *id025
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
 - id: skippd
   data:
     source: skippd
@@ -591,39 +882,83 @@ datasets:
       iba.llm_formula_file: priors/skippd_draw0.yaml
       iba.seed: 2
     default_iba:
-      transforms.default: &id013
+      transforms.default: &id026
       - raw
       iba.search: none
     raw_linear:
-      transforms.default: *id013
+      transforms.default: *id026
       iba.representation: raw
     raw_lightgbm:
-      transforms.default: *id013
+      transforms.default: *id026
       iba.representation: raw
       estimator.name: lightgbm
     raw_lasso:
-      transforms.default: *id013
+      transforms.default: *id026
       iba.representation: lasso
     raw_ebm:
-      transforms.default: *id013
+      transforms.default: *id026
       iba.representation: raw
       estimator.name: ebm
     raw_ebm_full:
-      transforms.default: *id013
+      transforms.default: *id026
       iba.representation: raw
       estimator.name: ebm_full
     raw_tree:
-      transforms.default: *id013
+      transforms.default: *id026
       iba.representation: raw
       estimator.name: tree
     raw_rulefit:
-      transforms.default: *id013
+      transforms.default: *id026
       iba.representation: raw
       estimator.name: rulefit
     raw_symreg:
-      transforms.default: *id013
+      transforms.default: *id026
       iba.representation: raw
       estimator.name: symreg
+    raw_lasso_tuned:
+      transforms.default: &id027
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+    raw_lightgbm_tuned:
+      transforms.default: *id027
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    raw_linear_tuned:
+      transforms.default: *id027
+      iba.representation: raw
+      estimator.name: linear
+    raw_rulefit_tuned:
+      transforms.default: *id027
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    raw_symreg_tuned:
+      transforms.default: *id027
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params:
+        parsimony_coefficient: 0.001
+    raw_tree_tuned:
+      transforms.default: *id027
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    raw_xgboost_tuned:
+      transforms.default: *id027
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
 - id: dsads
   data:
     source: dsads
@@ -632,45 +967,81 @@ datasets:
   iba:
     per_class: true
   variants:
-    tuned_readable: &id014
+    tuned_readable: &id028
       iba.scaler: minmax
       groups.mode: auto
-      groups.method: varclus
+      groups.method: kmeans
       iba.max_literals: sqrt
       iba.about: true
       iba.link: log
       estimator.name: linear
       transforms.select: auto
-    tuned_overall: *id014
+    tuned_overall: *id028
     default_iba:
-      transforms.default: &id015
+      transforms.default: &id029
       - raw
       iba.search: none
     raw_linear:
-      transforms.default: *id015
+      transforms.default: *id029
       iba.representation: raw
     raw_lightgbm:
-      transforms.default: *id015
+      transforms.default: *id029
       iba.representation: raw
       estimator.name: lightgbm
     raw_lasso:
-      transforms.default: *id015
+      transforms.default: *id029
       iba.representation: lasso
     raw_ebm:
-      transforms.default: *id015
+      transforms.default: *id029
       iba.representation: raw
       estimator.name: ebm
     raw_ebm_full:
-      transforms.default: *id015
+      transforms.default: *id029
       iba.representation: raw
       estimator.name: ebm_full
     raw_tree:
-      transforms.default: *id015
+      transforms.default: *id029
       iba.representation: raw
       estimator.name: tree
     raw_about_linear:
-      transforms.default: *id015
+      transforms.default: *id029
       iba.representation: raw_about
+    raw_lasso_tuned:
+      transforms.default: &id030
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    raw_lightgbm_tuned:
+      transforms.default: *id030
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    raw_linear_tuned:
+      transforms.default: *id030
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    raw_tree_tuned:
+      transforms.default: *id030
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    raw_xgboost_tuned:
+      transforms.default: *id030
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
 reference: default_iba
 show_formulas:
 - tuned_readable

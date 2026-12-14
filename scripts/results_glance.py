@@ -180,11 +180,16 @@ def interp_table(lang: str = "en") -> str:
     if not f.exists():
         return ""
     df = pd.read_csv(f)
+    # each comparison model as it was confirmed: tuned (E19) on the first nine tasks, standard settings elsewhere
+    tuned = df[df.model.str.endswith("_tuned")]
+    has = set(zip(tuned.task, tuned.model.str.replace("_tuned", "", regex=False)))
+    df = df[[(t, m) not in has for t, m in zip(df.task, df.model)]].copy()
+    df["model"] = df.model.str.replace("_tuned", "", regex=False)
     names = {
         "iba_readable": (("IBA readable", "literals"), ("IBA čitljivi", "literala")),
         "raw_lasso": (("lasso", "inputs"), ("laso", "ulaza")),
-        "raw_tree": (("decision tree (depth 4)", "leaves"), ("stablo odlučivanja (dubina 4)", "listova")),
-        "raw_rulefit": (("RuleFit (30 rules)", "rules and terms"), ("RuleFit (30 pravila)", "pravila i članova")),
+        "raw_tree": (("decision tree", "leaves"), ("stablo odlučivanja", "listova")),
+        "raw_rulefit": (("RuleFit", "rules and terms"), ("RuleFit", "pravila i članova")),
         "raw_symreg": (("symbolic regression", "nodes"), ("simbolička regresija", "čvorova")),
     }
     head = {

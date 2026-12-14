@@ -152,3 +152,23 @@ fit on the larger sets).
 - **Known data note.** The Jena record has two gaps; 12 of its 70,035 rows (0.02 %) have a 6-hour temperature change
   computed across a gap. This is too small to change any result and is left as it is, so that every Jena result stays
   comparable.
+
+## 7. Code review (December 2026)
+
+Before the final results, the code was reviewed for anything that could give a wrong number without an error. Every
+finding was fixed (tests in `tests/`); the last column says whether any result reported before the fix was affected.
+
+| finding | effect | fix | reported results affected |
+|---|---|---|---|
+| Reports read every result file in an experiment's folder | a study removed from a spec, or changed and not rerun, would still be reported | reports and the E17 measurements take only files whose configuration fingerprint matches the current spec, and warn about the rest | no: every regenerated report matched the committed one |
+| Log loss computed in the model's float type | XGBoost returns float32, where `1 − 1e-12` rounds to 1, so a confident prediction gave `0·log 0` = NaN | probabilities cast to float64 before clipping | no: three E19 tuning studies (Jena frost, XGBoost depth 6, 600 trees), found before they were reported, rerun |
+| Raw variables standardised with `sd + 1e-9` | a variable constant on the training rows but not later would be multiplied by 10⁹ | such a variable is only centred | no such variable in any task |
+| Inner folds of blocked data needed at least as many blocks as folds | with fewer blocks they fell back to ordinary folds, which could split a block | whole blocks whenever there are two or more | no: never triggered |
+| Transformation of a column read from any `__` in its name | a raw column named like `a__b` would be taken as a derived one | only the exact suffixes the transformations write | no column of the datasets has such a name |
+| Unknown values of `evaluation.protocol`, `stage`, `iba.tnorm`, `iba.scaler` were silently ignored | a typo would run the default | the configuration is rejected | no: all 5,492 spec studies validate |
+| L1-logistic penalty fixed at 0.05 | the lasso baseline could not be tuned | `estimator.params.lasso_C` (0.05 unless set) | no: default unchanged |
+
+Checked and found correct: every fitted step (scaling, clustering, transformation choice, formulas, search, model)
+sees the training rows of its split only; the purge gap of time-series splits equals the label's horizon; the hold-out
+is touched only at `stage: confirmation` and `rolling`; paired tests use identical test rows; the GBP code keeps the
+Boolean laws for graded values (tests in `tests/test_algebra.py`).

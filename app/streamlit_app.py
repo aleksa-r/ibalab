@@ -35,6 +35,7 @@ PRIOR_ID = {
     ("jena", "regression"): "jena_change",
     ("jena", "binary"): "jena_frost",
 }
+REPO = "https://github.com/aleksa-r/ibalab"
 PRESETS = {  # starting points found in the experiments (README, "Results")
     ("ett", "regression"): {"transforms": {"default": ["raw", "diff"]}},
     ("ett", "binary"): {"transforms": {"default": ["raw", "diff"]}, "task": {"threshold_quantile": 0.8}},
@@ -814,8 +815,8 @@ with tabs[6]:
                     img = ROOT / m.group(2)
                     if img.exists():
                         st.image(str(img), caption=m.group(1))
-                elif part.strip():
-                    st.markdown(part)
+                elif part.strip():  # repository links point to GitHub, since the app has no file browser
+                    st.markdown(re.sub(r"\]\((?!https?://|#)([^)]+)\)", rf"]({REPO}/blob/main/\1)", part))
     reports = sorted((ROOT / "docs" / "results").glob("E*_*.md"))
     if reports:
         with st.expander(T("full_report")):

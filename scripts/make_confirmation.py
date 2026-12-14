@@ -49,8 +49,14 @@ def main(csv: str) -> None:
     res = pd.read_csv(csv)
     res["family"] = res["variant"]  # the report already splits a trailing _s<seed> into the seed column
     datasets, chosen = [], {}
+    current = yaml.safe_load((ROOT / "experiments" / "E12_confirmation.yaml").read_text())
     for ds in e10["datasets"]:
         g = res[res.dataset == ds["id"]]
+        if g.empty:  # stage B not finished for this task: keep its current entry, and say so
+            print(f"warning: no E10 results for {ds['id']}; its E12 entry is left as it is", file=sys.stderr)
+            datasets.append(next(d for d in current["datasets"] if d["id"] == ds["id"]))
+            chosen[ds["id"]] = current["chosen_in_development"][ds["id"]]
+            continue
         hi = g["primary"].iloc[0] in HIGHER
         fam = g.groupby("family")["value"].mean().sort_values(ascending=not hi)
         readable_fams = [f for f in fam.index if not f.startswith("best")]

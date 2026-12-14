@@ -42,6 +42,7 @@ from ibalab.pipeline import run_study
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "E17_interpretability"
 BASELINES = ["raw_lasso", "raw_tree", "raw_rulefit", "raw_symreg"]
+BASELINES += [f"{b}_tuned" for b in BASELINES]  # settings tuned in development (E19), first nine tasks only
 SOURCES = [  # spec, readable IBA variant(s), where the baselines live
     ("E12_confirmation", ["tuned_readable", "tuned_readable_s0", "tuned_readable_s1", "tuned_readable_s2"], None),
     ("E15_second_datasets_confirmation", ["recipe"], None),
@@ -90,6 +91,7 @@ def literal_set(info: dict) -> set[str]:
 
 def used_inputs(name: str, est, names: list[str]) -> tuple[set[str], dict]:
     m = est.model_
+    name = name.removesuffix("_tuned")
     if name == "raw_lasso":
         return set(names), {"size": len(names)}
     if name == "raw_tree":
@@ -169,10 +171,20 @@ def measure(task: str, model: str, cfg) -> dict:
     return {
         "task": task,
         "model": model,
+        "fingerprint": cfg.fingerprint(),
         "primary": res.primary,
         "seconds": round(time.time() - t0, 1),
         "splits": splits,
     }
+
+
+def as_confirmed(df: pd.DataFrame) -> pd.DataFrame:
+    """One row per task and model as confirmed: a tuned comparison model (``raw_x_tuned``) replaces ``raw_x``."""
+    tuned = df[df.model.str.endswith("_tuned")]
+    has = set(zip(tuned.task, tuned.model.str.removesuffix("_tuned")))
+    keep = df[[(t, m) not in has for t, m in zip(df.task, df.model)]].copy()
+    keep["model"] = keep.model.str.removesuffix("_tuned")
+    return keep
 
 
 def inputs_of(items: list[str], model: str) -> set[str]:
@@ -193,7 +205,7 @@ def jaccard(a: set, b: set) -> float:
 
 def run(args) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    todo = [(t, m, c) for t, m, c in items() if not (OUT / f"{t}__{m}.json").exists()]
+    todo = [(t, m, c) for t, m, c in items() if not _current(OUT / f"{t}__{m}.json", c.fingerprint())]
     if args.only:
         todo = [x for x in todo if args.only in f"{x[0]}/{x[1]}"]
     if args.exclude:
@@ -212,9 +224,19 @@ def run(args) -> None:
             print(f"[{k + 1}/{len(todo)}] error {task}/{model}: {e!r}", flush=True)
 
 
+def _current(path: Path, fingerprint: str) -> bool:
+    """A measurement counts only if it was made with the configuration the specs define now."""
+    return path.exists() and json.loads(path.read_text()).get("fingerprint") == fingerprint
+
+
 def report(_args) -> None:
     rows = []
+    want = {(t, m): c.fingerprint() for t, m, c in items()}
     recs = [json.loads(p.read_text()) for p in sorted(OUT.glob("*.json"))]
+    old = [f"{r['task']}/{r['model']}" for r in recs if want.get((r["task"], r["model"])) != r.get("fingerprint")]
+    if old:
+        print(f"skipped {len(old)} measurements of configurations no longer in the specs: {old}", file=sys.stderr)
+    recs = [r for r in recs if want.get((r["task"], r["model"])) == r.get("fingerprint")]
     by_task = {}
     for r in recs:
         by_task.setdefault(r["task"], {})[r["model"]] = r
@@ -228,6 +250,7 @@ def report(_args) -> None:
             row = {
                 "task": task,
                 "model": "iba_readable" if model.startswith("iba") else model,
+                "fingerprint": r["fingerprint"],
                 "size": np.mean([s["size"] for s in sp]),
                 "terms": np.mean([s["terms"] for s in sp]),
                 "stability_splits": np.mean([jaccard(a, b) for a, b in itertools.combinations(sets, 2)])
@@ -257,13 +280,21 @@ def report(_args) -> None:
             rows.append(row)
     df = pd.DataFrame(rows)
     for extra in _args.extra_csv or []:  # rows measured on another machine (same script, its `report` csv)
-        df = pd.concat([df, pd.read_csv(extra)], ignore_index=True).drop_duplicates(["task", "model"], keep="first")
+        ex = pd.read_csv(extra)
+        seed0 = {(t, m): f for (t, m), f in want.items()}
+        for (t, m), f in want.items():  # the readable row of a search set-up is measured as its seed 0
+            if m.startswith("iba_readable_s0"):
+                seed0[(t, "iba_readable")] = f
+        ok = [seed0.get((t, m)) == f for t, m, f in zip(ex.task, ex.model, ex.get("fingerprint", [None] * len(ex)))]
+        if not all(ok):
+            n_old = len(ok) - sum(ok)
+            print(f"{extra}: skipped {n_old} rows of configurations no longer in the specs", file=sys.stderr)
+        df = pd.concat([df, ex[ok]], ignore_index=True).drop_duplicates(["task", "model"], keep="first")
     out = Path(_args.out) if _args.out else ROOT / "docs" / "results" / "E17_interpretability"
-    df.to_csv(out.with_suffix(".csv"), index=False)
     names = {
         "iba_readable": "IBA readable",
         "raw_lasso": "lasso",
-        "raw_tree": "tree (depth 4)",
+        "raw_tree": "decision tree",
         "raw_rulefit": "RuleFit",
         "raw_symreg": "symbolic regression",
     }
@@ -274,6 +305,11 @@ def report(_args) -> None:
         "raw_rulefit": "terms",
         "raw_symreg": "nodes",
     }
+    names.update({f"{k}_tuned": f"{v}, tuned" for k, v in names.items() if k != "iba_readable"})
+    unit.update({f"{k}_tuned": v for k, v in unit.items() if k != "iba_readable"})
+    out_csv = df.copy()
+    out_csv.to_csv(out.with_suffix(".csv"), index=False)
+    df = as_confirmed(df)
     med = df.groupby("model").agg(
         tasks=("task", "nunique"),
         size=("size", "median"),
@@ -286,7 +322,10 @@ def report(_args) -> None:
         "# E17 interpretability, measured",
         "",
         "Measured on the development splits only; the hold-out is not touched. Medians over tasks. "
-        "Method: `scripts/interpretability.py`.",
+        "Method: `scripts/interpretability.py`. Each comparison model is measured with the settings it was "
+        "confirmed with: tuned in development (E19) on the first nine tasks, standard settings elsewhere (lasso "
+        "penalty 0.05, tree depth 4, RuleFit 30 rules, gplearn parsimony 0.001). The csv also has the standard "
+        "settings on the first nine tasks.",
         "",
         "- **Size**: what a reader has to read (IBA: literals over all formulas, all classes or labels).",
         "- **Stability, explanation**: mean pairwise Jaccard similarity, across the development splits, of the "
@@ -326,7 +365,7 @@ def report(_args) -> None:
         "| stability across seeds | faithfulness |",
         "|---|---|---|---|---|---|---|---|",
     ]
-    for _, r in df.sort_values(["task", "model"]).iterrows():
+    for _, r in out_csv.sort_values(["task", "model"]).iterrows():
         ss = "" if np.isnan(r.get("stability_seeds", np.nan)) else f"{r['stability_seeds']:.2f}"
         ff = "" if np.isnan(r["faithfulness"]) else f"{r['faithfulness']:.2f}"
         lines.append(

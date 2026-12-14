@@ -29,6 +29,7 @@ import argparse
 import copy
 import json
 import os
+import sys
 import time
 import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -232,12 +233,29 @@ def run(
 
 # ----------------------------------------------------------------------------- report
 def load_results(spec: dict, root: str | Path = "results") -> list[dict]:
+    """The results of the studies the spec defines now. A file left from an earlier version of the spec (a study
+    no longer in it, or one whose configuration changed and was not rerun) is skipped, with a warning, so a report
+    never mixes old and new configurations."""
     out = results_dir(spec, root)
-    recs = []
+    want = {sid: cfg.fingerprint() for sid, cfg in expand(spec)}
+    recs, stale, extra = [], [], []
     for p in sorted(out.rglob("*.json")):
         r = json.loads(p.read_text())
+        if r.get("id") not in want:
+            extra.append(r.get("id"))
+            continue
+        if r.get("fingerprint") != want[r["id"]]:
+            stale.append(r["id"])
+            continue
         r["_loss_path"] = str(p.parent / (p.name[: -len(".json")] + ".parquet"))
         recs.append(r)
+    missing = len(want) - len(recs) - len(stale)
+    if stale or missing or extra:
+        print(
+            f"{spec['name']}: {len(recs)} of {len(want)} studies reported; skipped {len(stale)} out of date "
+            f"(e.g. {stale[:3]}) and {len(extra)} no longer in the spec; {missing} not run",
+            file=sys.stderr,
+        )
     return recs
 
 

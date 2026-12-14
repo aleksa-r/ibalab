@@ -211,6 +211,29 @@ skupa sa više oznaka dodati su kao posebni testovi. Oznaka zadatka je ime koje 
 Tabelu iz podataka pravi [`scripts/task_table.py`](scripts/task_table.py).
 
 <!-- tasks:start -->
+| zadatak | domen | skup podataka | predviđa | metrika | redova razvoj / zadržano | ulazi (grupe) | zadržano po | eksperimenti |
+|---|---|---|---|---|---|---|---|---|
+| ett_change | energetika | transformator ETTh1 | promena temperature ulja za 6 h | RMSE ↓ | 14.795 / 2.613 | 11 (5) | poslednji period | E0–E10, E12–E14, E17, E19 |
+| ett_rise | energetika | transformator ETTh1 | veliki rast temperature ulja (gornjih 20%) | log gubitak ↓ | 14.795 / 2.613 | 11 (5) | poslednji period | E0–E10, E12–E14, E17, E19 |
+| ett2_change | energetika | transformator ETTh2 | promena temperature ulja za 6 h | RMSE ↓ | 14.795 / 2.613 | 11 (5) | poslednji period | E13, E15, E17 |
+| ett2_rise | energetika | transformator ETTh2 | veliki rast temperature ulja (gornjih 20%) | log gubitak ↓ | 14.795 / 2.613 | 11 (5) | poslednji period | E13, E15, E17 |
+| jena_change | meteorologija | stanica Jena | promena temperature za 6 h | RMSE ↓ | 59.505 / 10.506 | 19 (5) | poslednji period | E0–E10, E12–E14, E17, E19 |
+| jena_frost | meteorologija | stanica Jena | mraz u narednih 24 h | log gubitak ↓ | 59.505 / 10.506 | 19 (5) | poslednji period | E0–E10, E12–E14, E17, E19 |
+| beijing_change | meteorologija | Peking, Aotizhongxin | promena temperature za 6 h | RMSE ↓ | 29.760 / 5.256 | 17 (6) | poslednji period | E13, E15, E17 |
+| beijing_frost | meteorologija | Peking, Aotizhongxin | mraz u narednih 24 h | log gubitak ↓ | 29.760 / 5.256 | 17 (6) | poslednji period | E13, E15, E17 |
+| skab | industrijske anomalije | SKAB, pumpa i ventili | anomalno očitavanje | PR-AUC ↑ | 6.751 / 1.178 | 8 (4) | neviđeni eksperimenti | E0–E10, E12–E14, E17, E19 |
+| smd | industrijske anomalije | SMD, server machine-1-1 | anomalno očitavanje | PR-AUC ↑ | 24.207 / 4.272 | 32 (1) | poslednji period | E13, E15, E17 |
+| occupancy | zgrade | Zauzetost kancelarije (UCI) | prostorija je zauzeta | log gubitak ↓ | 8.143 / 12.417 | 8 (4) | dva zadata test perioda | E0–E10, E12–E14, E17, E19 |
+| appliances_change | zgrade | Potrošnja uređaja (UCI) | promena potrošnje u narednom satu | RMSE ↓ | 16.759 / 2.959 | 30 (12) | poslednji period | E13, E15, E17 |
+| appliances_spike | zgrade | Potrošnja uređaja (UCI) | veliki rast potrošnje (gornjih 20%) | log gubitak ↓ | 16.759 / 2.959 | 30 (12) | poslednji period | E13, E15, E17 |
+| crop | poljoprivreda | Preporuka useva | koji od 22 useva odgovara parceli | log gubitak ↓ | 1.870 / 330 | 7 (2) | stratifikovani uzorak | E0–E10, E12–E14, E17, E19, E16 |
+| drybean | poljoprivreda | Dry Bean (UCI) | koja od 7 sorti pasulja | log gubitak ↓ | 11.569 / 2.042 | 16 (3) | stratifikovani uzorak | E13, E15, E17 |
+| dsads | aktivnost, multimodalno | DSADS, 5 IMU senzora + vektor pokreta | koja od 19 aktivnosti | log gubitak ↓ | 6.840 / 2.280 | 90 + 16 ugrađeni vektor (15 + emb) | neviđene osobe | E0–E10, E12–E14, E17, E19, E16 |
+| skippd | solarna energija, multimodalno | SKIPP'D slike neba + vreme | snaga panela 15 min unapred | RMSE ↓ | 10.616 / 1.773 | 18 + 64 ugrađeni vektor (4 + emb) | neviđeni dani | E0–E10, E12–E14, E17, E19 |
+| stocknet_up | finansije, tekst | StockNet: 88 akcija + tvitovi | akcija sutra zatvara više | log gubitak ↓ | 22.883 / 3.720 | 14 + 32 ugrađeni vektor (7 + emb) | test period iz rada | E11, E17 |
+| stocknet_size | finansije, tekst | StockNet: 88 akcija + tvitovi | veličina sutrašnje promene | RMSE ↓ | 37.834 / 5.568 | 14 + 32 ugrađeni vektor (7 + emb) | test period iz rada | E11, E17 |
+| emotions | više oznaka | Emocije u muzici (MULAN) | koje od 6 emocija pesma nosi | log gubitak ↓ | 504 / 89 | 72 (9) | stratifikovani uzorak | E17, E18 |
+| yeast | više oznaka | Geni kvasca (MULAN) | koje od 14 funkcija gena | log gubitak ↓ | 2.054 / 363 | 103 (1) | stratifikovani uzorak | E17, E18 |
 <!-- tasks:end -->
 
 | izvor | skup podataka | licenca |
