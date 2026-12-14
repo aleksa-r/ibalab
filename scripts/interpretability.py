@@ -175,6 +175,18 @@ def measure(task: str, model: str, cfg) -> dict:
     }
 
 
+def inputs_of(items: list[str], model: str) -> set[str]:
+    """The inputs an explanation uses: for IBA the variables behind its literals, wherever they appear."""
+    if not model.startswith("iba"):
+        return set(items)
+    out = set()
+    for it in items:
+        parts = it.split("|")
+        lab = parts[0] + "|" if parts[0].startswith("label") else ""  # multilabel: per label, like the baselines
+        out.add(lab + parts[-1].split(" ")[0])
+    return out
+
+
 def jaccard(a: set, b: set) -> float:
     return len(a & b) / len(a | b) if a | b else 1.0
 
@@ -221,6 +233,14 @@ def report(_args) -> None:
                 "stability_splits": np.mean([jaccard(a, b) for a, b in itertools.combinations(sets, 2)])
                 if len(sets) > 1
                 else np.nan,
+                "stability_inputs": np.mean(
+                    [
+                        jaccard(inputs_of(sorted(a), model), inputs_of(sorted(b), model))
+                        for a, b in itertools.combinations(sets, 2)
+                    ]
+                )
+                if len(sets) > 1
+                else np.nan,
                 "faithfulness": np.nanmean([s.get("faithfulness", np.nan) for s in sp])
                 if any("faithfulness" in s for s in sp)
                 else np.nan,
@@ -258,21 +278,27 @@ def report(_args) -> None:
         tasks=("task", "nunique"),
         size=("size", "median"),
         stability=("stability_splits", "median"),
+        stab_in=("stability_inputs", "median"),
         faith=("faithfulness", "median"),
         top1=("top1_agrees", "mean"),
     )
     lines = [
         "# E17 interpretability, measured",
         "",
-        "Development splits only (the hold-out is not touched). Size = what a reader reads; stability = mean "
-        "pairwise Jaccard similarity of the literals or inputs used, across the development splits (1 = the same "
-        "every time); faithfulness = Spearman correlation between a term's weight and the loss increase when it "
-        "is removed (models with a linear model on top). Medians over tasks. IBA's stability compares literals "
-        "(group, variable, direction); the baselines' compares the inputs they use, a looser test that favours "
-        "them. Method: `scripts/interpretability.py`.",
+        "Measured on the development splits only; the hold-out is not touched. Medians over tasks. "
+        "Method: `scripts/interpretability.py`.",
         "",
-        "| model | tasks | median size | median stability across splits | median faithfulness | top term agrees |",
-        "|---|---|---|---|---|---|",
+        "- **Size**: what a reader has to read (IBA: literals over all formulas, all classes or labels).",
+        "- **Stability, explanation**: mean pairwise Jaccard similarity, across the development splits, of the "
+        'explanation itself: IBA\'s literals (group, variable, direction; "x about v" without its centre); for '
+        "the baselines the inputs they use, which is all their explanation names.",
+        "- **Stability, inputs**: the same on the inputs used, for every model (IBA: the variables behind its "
+        "literals). This is the like-for-like comparison.",
+        "- **Faithfulness**: Spearman correlation between a term's weight and the loss increase on the test rows "
+        "when that term is replaced by its training mean; models with a linear model on top only.",
+        "",
+        "| model | tasks | median size | stability, explanation | stability, inputs | faithfulness | top term agrees |",
+        "|---|---|---|---|---|---|---|",
     ]
     for m in ["iba_readable", "raw_lasso", "raw_tree", "raw_rulefit", "raw_symreg"]:
         if m not in med.index:
@@ -280,7 +306,10 @@ def report(_args) -> None:
         r = med.loc[m]
         f = "" if np.isnan(r.faith) else f"{r.faith:.2f}"
         t1 = "" if np.isnan(r.top1) else f"{100 * r.top1:.0f}% of splits"
-        lines.append(f"| {names[m]} | {int(r.tasks)} | {r['size']:.0f} {unit[m]} | {r.stability:.2f} | {f} | {t1} |")
+        lines.append(
+            f"| {names[m]} | {int(r.tasks)} | {r['size']:.0f} {unit[m]} | {r.stability:.2f} | {r.stab_in:.2f} | "
+            f"{f} | {t1} |"
+        )
     iba = df[df.model == "iba_readable"]
     if "stability_seeds" in iba and iba["stability_seeds"].notna().any():
         lines += [
@@ -293,15 +322,16 @@ def report(_args) -> None:
         "",
         "## Per task",
         "",
-        "| task | model | size | inputs on top (IBA: formulas) | stability (splits) | stability (seeds) | faithful |",
-        "|---|---|---|---|---|---|---|",
+        "| task | model | size | inputs on top (IBA: formulas) | stability, explanation | stability, inputs "
+        "| stability across seeds | faithfulness |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for _, r in df.sort_values(["task", "model"]).iterrows():
         ss = "" if np.isnan(r.get("stability_seeds", np.nan)) else f"{r['stability_seeds']:.2f}"
         ff = "" if np.isnan(r["faithfulness"]) else f"{r['faithfulness']:.2f}"
         lines.append(
             f"| {r.task} | {names[r.model]} | {r['size']:.1f} {unit[r.model]} | {r.terms:.1f} | "
-            f"{r.stability_splits:.2f} | {ss} | {ff} |"
+            f"{r.stability_splits:.2f} | {r.stability_inputs:.2f} | {ss} | {ff} |"
         )
     lines += [
         "",
