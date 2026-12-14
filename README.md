@@ -16,7 +16,23 @@ This document describes the method (§1), every configuration option (§2), the 
 each was modelled (§3), the experiments (§4) and their final results (§5). How the method was developed, experiment by
 experiment, is recorded separately in [docs/HISTORY.md](docs/HISTORY.md).
 
-SUMMARY_TODO
+**In short.**
+
+* **The method.** Each group of variables gets one short logical statement, a conjunction of a few literals such as
+  *"x is high"*, *"x is NOT high"* or *"x is about v"*, whose degree of truth in [0, 1] is its generalized Boolean
+  polynomial; a linear model weighs the statements (§1). A prediction is explained by a handful of statements and
+  their weights.
+* **Accuracy on 21 held-out tasks** (§5). The readable model is about as accurate as a linear model on all the
+  variables (better on 12 tasks, worse on 9, median gap +0.2 %), better than the untuned IBA model on 17, and better
+  than a tuned decision tree, RuleFit, symbolic regression and EBM on most tasks. Lasso and boosted trees are more
+  accurate by a median of 2–3 %, and by much more where the signal lies in thresholds and interactions.
+* **Readability, measured** (§5.4). For one target the readable model reads as a median of 8 literals, fewer than
+  the inputs, leaves, rules or nodes of the other interpretable models (13–30), and the statement it weighs most is
+  the one it relies on most in 74 % of the splits. With one formula set per class it grows long (130 literals on
+  crop).
+* **Weak spots** (§5.6, §5.7). With "about" attributes and the log link it is overconfident on people it has not seen
+  (DSADS); a recipe fixed in advance trails a linear model on new datasets; and its formulas change from one split
+  to the next more than the variables they use.
 
 **Contents:** [1 Method](#1-method) · [2 Configuration](#2-configuration) · [3 Data and tasks](#3-data-and-tasks) ·
 [4 Experiments](#4-experiments) · [5 Results](#5-results) · [6 Using ibalab](#6-using-ibalab) ·
@@ -189,6 +205,7 @@ evaluation: {stage: development, n_splits: 4}
 | `iba.seed` | 0 | seed of the start, the search and the clustering |
 | `iba.representation` | `iba`; `raw`, `lasso`, `pca`, `group_pca`, `raw_about` | IBA formulas, or a comparison representation (below) |
 | `estimator.name` | `linear`; `lightgbm`, `xgboost`, `isolation_forest`, `ebm`, `ebm_full`, `tree`, `rulefit`, `symreg` | model on top; `params` passes its settings |
+| `estimator.params` | `{}` | the model's settings, e.g. `C` (logistic regression), `lasso_C` (penalty of `representation: lasso` for classes), `max_depth`, `min_samples_leaf` (tree), `num_leaves`, `max_depth`, `learning_rate`, `n_estimators` (LightGBM, XGBoost), `max_rules` (RuleFit), `parsimony_coefficient` (SR) |
 | `evaluation.stage` | `development`, `confirmation`, `rolling` | splits of the development part, the hold-out, or the hold-out in `windows` windows |
 | `evaluation.n_splits`, `repeats`, `inner_splits` | 4, 1, 3 | development splits, repeats of stratified folds, inner folds |
 | `evaluation.test_fraction`, `seed` | 0.15, 0 | hold-out share (unless the source has its own test set); seed of the splits |
@@ -196,10 +213,11 @@ evaluation: {stage: development, n_splits: 4}
 **Comparison models** run through the same pipeline, on the same splits and the same variables (the selected groups'
 columns with their transformations, and the embeddings as raw dimensions): `iba.representation: raw` with a linear
 model, LightGBM, XGBoost, an Explainable Boosting Machine (`ebm`: 4 bags and 10 interactions; `ebm_full`: interpret's
-defaults), a decision tree (`tree`), RuleFit (`rulefit`) or symbolic regression (`symreg`, gplearn); `lasso`
-(L1 selection, then the linear model); `pca` and `group_pca` (one component per group); and for multiclass `raw_about`
-(a linear model on the same "about" attributes the formulas use, without formulas). Install them with
-`pip install -e ".[baselines]"`.
+defaults), a decision tree (`tree`; depth 4 and 50 rows per leaf unless tuned), RuleFit (`rulefit`; 30 rules unless
+tuned) or symbolic regression (`symreg`: gplearn, 1,000 programs over 20 generations, fitted on at most 5,000 training
+rows); `lasso` (L1 selection, then the linear model); `pca` and `group_pca` (one component per group); and for
+multiclass `raw_about` (a linear model on the same "about" attributes the formulas use, without formulas). Install them
+with `pip install -e ".[baselines]"`.
 
 ## 3. Data and tasks
 
@@ -227,9 +245,9 @@ data by [`scripts/task_table.py`](scripts/task_table.py).
 | occupancy | buildings | Office occupancy (UCI) | room occupied | log loss ↓ | 8,143 / 12,417 | 8 (4) | two fixed test periods | E0–E10, E12–E14, E17, E19 |
 | appliances_change | buildings | Appliances energy (UCI) | change in appliance energy next hour | RMSE ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
 | appliances_spike | buildings | Appliances energy (UCI) | large rise in appliance energy (top 20%) | log loss ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
-| crop | agriculture | Crop recommendation | which of 22 crops suits the field | log loss ↓ | 1,870 / 330 | 7 (2) | stratified sample | E0–E10, E12–E14, E17, E19, E16 |
+| crop | agriculture | Crop recommendation | which of 22 crops suits the field | log loss ↓ | 1,870 / 330 | 7 (2) | stratified sample | E0–E10, E12–E14, E16, E17, E19 |
 | drybean | agriculture | Dry Bean (UCI) | which of 7 bean varieties | log loss ↓ | 11,569 / 2,042 | 16 (3) | stratified sample | E13, E15, E17 |
-| dsads | human activity, multimodal | DSADS, 5 body-worn IMUs + motion embedding | which of 19 activities | log loss ↓ | 6,840 / 2,280 | 90 + 16 embedding (15 + emb) | unseen people | E0–E10, E12–E14, E17, E19, E16 |
+| dsads | human activity, multimodal | DSADS, 5 body-worn IMUs + motion embedding | which of 19 activities | log loss ↓ | 6,840 / 2,280 | 90 + 16 embedding (15 + emb) | unseen people | E0–E10, E12–E14, E16, E17, E19 |
 | skippd | solar energy, multimodal | SKIPP'D sky images + weather | PV power 15 min ahead | RMSE ↓ | 10,616 / 1,773 | 18 + 64 embedding (4 + emb) | unseen days | E0–E10, E12–E14, E17, E19 |
 | stocknet_up | finance, text | StockNet: 88 US stocks + tweets | stock closes up next day | log loss ↓ | 22,883 / 3,720 | 14 + 32 embedding (7 + emb) | the paper's test period | E11, E17 |
 | stocknet_size | finance, text | StockNet: 88 US stocks + tweets | size of next day's move | RMSE ↓ | 37,834 / 5,568 | 14 + 32 embedding (7 + emb) | the paper's test period | E11, E17 |
@@ -281,7 +299,33 @@ The table lists what was confirmed on the hold-out ([`scripts/setup_table.py`](s
 the experiment specs).
 
 <!-- setups:start -->
+| task | readable IBA (confirmed) | best IBA overall (confirmed) | comparison models |
+|---|---|---|---|
+| ett_change | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | one variable per group; rank; ≤3 literals; raw+diff+zscore; no search; xgboost | lasso (raw+diff); LightGBM (raw+diff+zscore; leaves 7, lr 0.03, trees 200); linear (raw); RuleFit (raw+diff+zscore; rules 30); SR (raw; parsimony 0.001); tree (raw+diff+zscore; depth 3, leaf 20); XGBoost (raw+diff+zscore; depth 3, lr 0.03, trees 200) |
+| ett_rise | groups by hierarchical; rank; ≤3 literals; raw+diff+zscore; no search; linear | one variable per group; min-max; ≤3 literals; raw+diff+zscore; no search; linear | lasso (raw+diff+zscore; C 0.01); LightGBM (raw+diff+zscore; leaves 7, lr 0.03, trees 200); linear (raw+diff; C 0.1); RuleFit (raw+diff; rules 60); SR (raw+diff+zscore; parsimony 0.0005); tree (raw+diff+zscore; depth 3, leaf 100); XGBoost (raw+diff+zscore; depth 3, lr 0.03, trees 200) |
+| jena_change | groups by varclus; min-max; ≤√n literals; raw+diff; ABC search (3 seeds); linear | one variable per group; rank; ≤√n literals; raw+diff; no search; lightgbm | lasso (raw+diff+zscore); LightGBM (raw+diff+zscore; leaves 31, lr 0.03, trees 600); linear (raw+diff+zscore); RuleFit (raw+diff+zscore; rules 60); SR (raw; parsimony 0.003); tree (raw+diff; depth 6, leaf 100); XGBoost (raw+diff+zscore; depth 6, lr 0.03, trees 600) |
+| jena_frost | groups by hierarchical; min-max; ≤2 literals; transformations chosen per group; ABC search (3 seeds); linear | one variable per group; min-max; ≤√n literals; raw+diff+zscore; ABC search (3 seeds); linear | lasso (raw+diff+zscore; C 0.2); LightGBM (raw+diff; leaves 7, lr 0.03, trees 200); linear (raw+diff+zscore; C 0.1); RuleFit (raw; rules 60); SR (raw; parsimony 0.0005); tree (raw+diff; depth 4, leaf 20); XGBoost (raw+diff+zscore; depth 3, lr 0.03, trees 200) |
+| skab | expert groups; rank; ≤3 literals; raw; no search; linear | one variable per group; min-max; ≤3 literals; raw+rolling_std+diff; no search; lightgbm | lasso (raw; C 0.01); LightGBM (raw+rolling_std+diff; leaves 7, lr 0.03, trees 200); linear (raw; C 0.1); RuleFit (raw+rolling_std+diff; rules 30); SR (raw; parsimony 0.003); tree (raw+rolling_std+diff; depth 6, leaf 100); XGBoost (raw+rolling_std+diff; depth 3, lr 0.03, trees 200) |
+| occupancy | expert groups; min-max; ≤3 literals; raw+diff; no search; linear | expert groups; min-max; ≤√n literals; raw; no search; xgboost | lasso (raw; C 0.05); LightGBM (raw; leaves 31, lr 0.03, trees 600); linear (raw; C 10); RuleFit (raw; rules 30); SR (raw; parsimony 0.0005); tree (raw+diff; depth 3, leaf 20); XGBoost (raw+diff; depth 3, lr 0.03, trees 600) |
+| crop | groups by kmeans; min-max + 'about'; ≤4 literals; raw; per class; no search; linear, log link | groups by kmeans; min-max + 'about'; ≤4 literals; raw; per class; no search; linear, log link | lasso (raw+log; C 0.05); LightGBM (raw; leaves 7, lr 0.03, trees 600); linear (raw+log; C 10); tree (raw; depth 6, leaf 20); XGBoost (raw; depth 3, lr 0.1, trees 200) |
+| skippd | expert groups; min-max; ≤2 literals; raw; embeddings: prototype; ABC search (3 seeds); language-model start; linear | expert groups; min-max; ≤2 literals; raw; embeddings: prototype; ABC search (3 seeds); language-model start; linear | lasso (raw); LightGBM (raw; leaves 7, lr 0.03, trees 200); linear (raw); RuleFit (raw; rules 30); SR (raw; parsimony 0.001); tree (raw; depth 6, leaf 100); XGBoost (raw; depth 3, lr 0.03, trees 200) |
+| dsads | groups by kmeans; min-max + 'about'; ≤√n literals; raw; embeddings: prototype; per class; no search; linear, log link | groups by kmeans; min-max + 'about'; ≤√n literals; raw; embeddings: prototype; per class; no search; linear, log link | lasso (raw; C 0.2); LightGBM (raw; leaves 7, lr 0.1, trees 600); linear (raw; C 0.1); tree (raw; depth 6, leaf 100); XGBoost (raw; depth 3, lr 0.03, trees 600) |
+| ett2_change | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | expert groups; min-max; ≤√n literals; transformations chosen per group; ABC search (3 seeds); linear | standard settings |
+| ett2_rise | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | expert groups; min-max; ≤√n literals; transformations chosen per group; ABC search (3 seeds); linear | standard settings |
+| beijing_change | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | expert groups; min-max; ≤√n literals; transformations chosen per group; ABC search (3 seeds); linear | standard settings |
+| beijing_frost | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | expert groups; min-max; ≤√n literals; transformations chosen per group; ABC search (3 seeds); linear | standard settings |
+| smd | groups by varclus; min-max; ≤√n literals; transformations chosen per group; no search; linear | groups by varclus; min-max; ≤√n literals; transformations chosen per group; ABC search (3 seeds); linear | standard settings |
+| appliances_change | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | expert groups; min-max; ≤√n literals; transformations chosen per group; ABC search (3 seeds); linear | standard settings |
+| appliances_spike | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | expert groups; min-max; ≤√n literals; transformations chosen per group; ABC search (3 seeds); linear | standard settings |
+| drybean | expert groups; min-max + 'about'; ≤√n literals; raw; per class; no search; linear, log link | expert groups; min-max + 'about'; ≤√n literals; raw; per class; ABC search (3 seeds); linear, log link | standard settings |
+| stocknet_up | expert groups; min-max; ≤2 literals; raw; embeddings: prototype; ABC search (3 seeds); linear | – | standard settings |
+| stocknet_size | expert groups; min-max; ≤2 literals; raw; embeddings: prototype; ABC search (3 seeds); linear | – | standard settings |
+| emotions | expert groups; min-max; ≤√n literals; raw; no search; linear | expert groups; min-max; ≤√n literals; raw; ABC search (3 seeds); linear | standard settings |
+| yeast | groups by varclus; min-max; ≤√n literals; raw; no search; linear | groups by varclus; min-max; ≤√n literals; raw; ABC search (3 seeds); linear | standard settings |
 <!-- setups:end -->
+
+In the last column each comparison model is listed with the transformation recipe and settings it was tuned to;
+EBM runs at its two fixed settings everywhere (§2).
 
 ## 4. Experiments
 
@@ -315,7 +359,231 @@ Experiments E0–E8 decided the first design one choice at a time and are descri
 ## 5. Results
 
 <!-- results:start -->
-RESULTS_TODO
+Every number in this section comes from data held out from all choices (§1.6): each task's hold-out, used once per
+set-up. The tables are written from the result files by [`scripts/results_glance.py`](scripts/results_glance.py), so
+they cannot drift from the reports in [`docs/results/`](docs/results).
+
+**How the comparison was kept fair.** All models see the same rows, the same splits and the same variables (the
+columns of the selected groups with their transformations; embeddings as their raw dimensions). On the first nine
+tasks the IBA set-ups were chosen from a large development grid (E9, E10, E16), so the comparison models were tuned on
+the same development splits too (E19: transformation recipe × main hyperparameters, 702 runs), and the tuned version
+is the one in the tables below. The IBA grid was still larger (about 270 to 1,100 development runs per task,
+against 1 to 24 settings per comparison model; ridge and lasso regression choose their penalty internally), the
+logistic regression on top of the formulas keeps its default penalty while the raw linear
+model's was tuned, and EBM runs at two fixed settings (interpret's defaults and a lighter one), since one fit with the
+defaults takes up to 1.5 hours. On the second datasets and the multilabel tasks nothing was tuned: one IBA recipe
+fixed in advance against the comparison models at standard settings.
+
+### 5.1 Held-out results per task
+
+**IBA default** is the untuned model (§3.2), **IBA readable** one formula per group under a linear model as chosen in
+development, **IBA overall** the best development set-up of any kind, and **readable, 3 windows** the readable model
+over three hold-out windows (E13, mean ± standard deviation; §5.5). **Best other interpretable ¹** is the best of
+lasso, decision tree, RuleFit, symbolic regression and the two EBM settings; **raw linear** a linear model on the same
+variables; **raw boosted ¹** the better of LightGBM and XGBoost. The best value of each row is in bold.
+
+<!-- glance:start -->
+| task | metric | IBA default | IBA readable | IBA overall | readable, 3 windows | best other interpretable ¹ | raw linear | raw boosted ¹ |
+|---|---|---|---|---|---|---|---|---|
+| crop | log loss ↓ | 0.229 | 0.128 | 0.128 | 0.128 ± 0.041 | **0.121** (EBM full) | 0.168 | 0.148 (LightGBM) |
+| dsads | log loss ↓ | 0.493 | 0.512 | 0.512 | 0.512 ± 0.368 | 0.293 (EBM full) | **0.263** | 0.446 (LightGBM) |
+| ett_change | RMSE ↓ | 1.471 | 1.466 | 1.531 | 1.456 ± 0.145 | **1.403** (RuleFit) | 1.671 | 1.562 (XGBoost) |
+| ett_rise | log loss ↓ | 0.359 | 0.376 | 0.365 | 0.374 ± 0.003 | **0.338** (SR) | 0.395 | 0.365 (XGBoost) |
+| jena_change | RMSE ↓ | 2.635 | 2.404 | 1.753 | 2.396 ± 0.118 | 1.832 (EBM full) | 2.199 | **1.610** (XGBoost) |
+| jena_frost | log loss ↓ | 0.204 | 0.203 | 0.201 | 0.204 ± 0.130 | 0.196 (lasso) | 0.195 | **0.185** (XGBoost) |
+| occupancy | log loss ↓ | 0.134 | 0.05942 | 0.104 | 0.07822 ± 0.02267 | **0.05335** (SR) | 0.07697 | 0.102 (LightGBM) |
+| skab | PR-AUC ↑ | 0.361 | 0.364 | 0.398 | 0.337 ± 0.145 | **0.635** (RuleFit) | 0.360 | 0.418 (LightGBM) |
+| skippd | RMSE ↓ | 3.919 | 3.629 | 3.629 | 3.213 ± 1.836 | **3.560** (lasso) | 3.657 | 3.560 (LightGBM) |
+| appliances_change ² | RMSE ↓ | 0.366 | 0.357 | 0.350 | 0.350 ± 0.053 | **0.318** (RuleFit) | 0.334 | 0.376 (LightGBM) |
+| appliances_spike ² | log loss ↓ | 0.392 | 0.383 | 0.386 | 0.390 ± 0.053 | 0.362 (tree) | 0.384 | **0.360** (XGBoost) |
+| beijing_change ² | RMSE ↓ | 2.690 | 2.688 | 2.676 | 2.674 ± 0.120 | 2.261 (EBM full) | 2.443 | **2.026** (LightGBM) |
+| beijing_frost ² | log loss ↓ | 0.128 | 0.125 | 0.122 | 0.186 ± 0.045 | 0.120 (lasso) | **0.120** | 0.130 (XGBoost) |
+| drybean ² | log loss ↓ | 0.197 | 0.189 | 0.186 | 0.189 ± 0.001 | 0.166 (EBM full) | 0.195 | **0.164** (XGBoost) |
+| ett2_change ² | RMSE ↓ | 4.094 | 4.023 | 3.949 | 4.000 ± 0.436 | 3.451 (tree) | 4.011 | **2.973** (XGBoost) |
+| ett2_rise ² | log loss ↓ | 0.243 | 0.230 | 0.235 | 0.229 ± 0.011 | 0.207 (SR) | 0.217 | **0.190** (XGBoost) |
+| smd ² | PR-AUC ↑ | 0.001355 | **0.09162** | 0.0572 | 0.183 ± 0.236 | 0.01108 (tree) | 0.007099 | 0.007901 (LightGBM) |
+| stocknet_size ³ | RMSE ↓ | 0.01108 | 0.01094 | 0.01094 |  | 0.01091 (RuleFit) | 0.01095 | **0.01087** (XGBoost) |
+| stocknet_up ³ | log loss ↓ | 0.691 | 0.694 | 0.694 |  | **0.680** (tree) | 0.690 | 0.765 (LightGBM) |
+| emotions ⁴ | log loss ↓ | 0.412 | 0.425 | 0.418 |  | **0.372** (EBM) | 0.441 | 0.375 (XGBoost) |
+| yeast ⁴ | log loss ↓ | 0.480 | 0.450 | 0.453 |  | **0.423** (EBM) | 0.459 | 0.424 (XGBoost) |
+<!-- glance:end -->
+
+¹ The best of several models, picked on the hold-out itself, so these columns are flattered; every IBA column was
+chosen before the hold-out was used. EBM full = interpret's default settings, EBM = the lighter setting, SR = symbolic
+regression. ² Second datasets: the IBA recipe was fixed before the data were seen (E15).
+³ StockNet: the set-ups chosen in its own development (E11). ⁴ Multilabel: mean log loss over the labels (E18).
+
+![Held-out results: each model against the best raw-variable model](docs/figures/confirmation.png)
+
+### 5.2 Readable IBA against each model
+
+For each other model: on how many held-out tasks the readable IBA model is better or worse, and the median relative
+gap (+ = IBA better). The same table against the untuned comparison models is in
+[HEAD_TO_HEAD.md](docs/results/HEAD_TO_HEAD.md).
+
+<!-- h2h:start -->
+| readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |
+|---|---|---|---|---|
+| IBA default | 21 | 17 | 4 | +2.1 % |
+| raw linear | 21 | 12 | 9 | +0.2 % |
+| lasso | 21 | 6 | 15 | -3.1 % |
+| decision tree | 21 | 11 | 10 | +1.4 % |
+| RuleFit | 18 | 10 | 8 | +7.0 % |
+| symbolic regression | 18 | 11 | 7 | +1.0 % |
+| EBM (light settings) | 21 | 11 | 10 | +7.8 % |
+| EBM (interpret defaults) | 21 | 13 | 8 | +11.3 % |
+| raw LightGBM | 21 | 7 | 14 | -1.9 % |
+| raw XGBoost | 21 | 9 | 12 | -3.1 % |
+| linear on 'about' inputs | 3 | 1 | 2 | 0.0 % |
+<!-- h2h:end -->
+
+### 5.3 What the readable models say
+
+A readable model is a handful of weighted statements, one per group. Two examples, as fitted on all development rows and
+confirmed on the hold-out; each weight applies to the statement's standardised value, so weights are comparable within a
+model. All tasks' formulas are listed in the [E12
+report](docs/results/E12_confirmation_confirmation.md#formulas-of-tuned_readable-final-split).
+
+**Occupancy** (is the office occupied; log loss 0.059 on the hold-out):
+
+| group | statement | weight |
+|---|---|---|
+| light | light is high | +3.25 |
+| air | CO₂ is high | +1.33 |
+| calendar | it is a weekday AND the cosine of the hour is NOT high (not night) | +0.80 |
+| thermal | temperature is high | −0.94 |
+
+The first three read as expected. The negative weight of temperature, once light and CO₂ are known, is the kind of
+finding a reader can check against the building instead of taking it on trust.
+
+**SKIPP'D** (solar power 15 minutes ahead from a sky camera, weather forecasts and recent power; RMSE 3.63 on the
+hold-out, the mean over three search seeds; the statements are seed 0's):
+
+| group | statement | weight |
+|---|---|---|
+| clear sky | clear-sky power at the target time is high | +4.50 |
+| power history | power now is high AND the clear-sky index now is high | +1.97 |
+| sky image | the sky looks like prototype 2 AND NOT like prototype 3 | −1.63 |
+| sun | the sine of the sun's azimuth is high | +0.29 |
+| weather forecast | forecast cloud cover is high | −0.29 |
+
+The sky image enters as a statement about which of four learned sky prototypes it resembles; the app describes each
+prototype by the rows closest to it. On this task the search started from the formula a language model
+proposed from the variable descriptions (E10).
+
+### 5.4 Interpretability, measured
+
+Readability was measured rather than assumed (E17, on the development splits): **size** is what a reader has to read
+(literals over all formulas; inputs, leaves, rules or program nodes for the other models), **stability** is the mean
+Jaccard similarity of the explanation, and of the inputs it uses, between development splits (1 = the same every
+time), and **faithfulness** is the rank correlation between the weight of a term and the loss increase when the term
+is removed (models with a linear model on top). Each comparison model is measured with the settings it was confirmed
+with. Medians over the tasks:
+
+<!-- interp:start -->
+| model | tasks | median size | stability of the explanation | stability of the inputs | faithfulness |
+|---|---|---|---|---|---|
+| IBA readable | 21 | 9 literals | 0.46 | 0.66 | 0.63 |
+| lasso | 21 | 14 inputs | 0.69 | 0.69 | 0.50 |
+| decision tree | 21 | 15 leaves | 0.50 | 0.50 |  |
+| RuleFit | 18 | 30 rules and terms | 0.56 | 0.56 |  |
+| symbolic regression | 18 | 25 nodes | 0.50 | 0.50 |  |
+<!-- interp:end -->
+
+* **Short for one target.** On a single target the readable model reads as 1–20 literals (median 8), against a median
+  of 13 inputs for lasso, 15 leaves for the decision tree, about 30 rules and terms for RuleFit and 25 nodes for
+  symbolic regression. With one formula set per class or label it grows long: Dry Bean 31 literals, Emotions 120, crop
+  130, Yeast 606 and DSADS 725, each set short but many sets to read.
+* **Faithful.** The statement the model weighs most is also the one whose removal hurts most in 74 % of the splits
+  (lasso: 54 %), and the rank correlation between weights and removal losses has a median of 0.63 (lasso 0.50).
+* **Less stable in its literals than in its variables.** It uses the same variables about as consistently as the
+  other models (input stability 0.66, against 0.50–0.69), but recombines them into different literals from one split
+  to the next (0.46) and from one search seed to the next (0.31). Consensus formulas, or a stability term in the
+  search, are the next step. EBM is not in the table: it keeps one shape function per input plus its interactions,
+  a curve to read for every input rather than a statement.
+
+### 5.5 Robustness
+
+* **Three held-out windows (E13).** Every confirmed set-up was run again on three windows of the hold-out (time series:
+  consecutive windows, each trained on everything before it; other data: three parts of the hold-out); the column
+  *readable, 3 windows* in §5.1 gives the mean and standard deviation. The windows differ a lot: the readable model's
+  standard deviation across windows is a median 15 % of its mean, so differences of a few per cent between models lie
+  within the variation from one period to the next. Averaged over the windows, the readable model beats the default IBA
+  model on 14 of the 17 tasks with windows, and the linear model on 6 (9 on the single hold-out) ([E13
+  report](docs/results/E13_rolling_summary.md)).
+* **Seeds and machines (E14).** Ten seeds of the formula search, on the hold-out, on two machines: the standard
+  deviation over seeds is 1–2 % of the metric (10 % on occupancy, whose log loss is very small). Since the search
+  rounds its fitness to nine significant digits, the Apple-silicon VM and the x86 cloud machine give the same result
+  for every seed on five of six set-ups (on crop they differ by at most 0.0004). This was measured on the set-ups of an
+  earlier selection round; crop, Jena change and occupancy have different set-ups now.
+* **How much each choice matters (E9, E16).** The figure shows, per task, how far the set-ups using each option are on
+  average from the task's best set-up (regret). The literal limit hardly matters (each row is almost constant across L2,
+  L3 and √n) and the scaling matters little; the grouping and the model on top matter most, and differently per task. On
+  average the expert groups are best on DSADS, occupancy and SKIPP'D, a clustering method on crop and the two ETT tasks,
+  and one variable per group on Jena and SKAB; a linear model on top is best on average on five of the nine tasks.
+
+![Mean regret per design option and task](docs/figures/tuning_regret.png)
+
+### 5.6 Findings
+
+1. **About as accurate as a linear model on all variables, and readable.** On the 21 held-out tasks the readable
+   model is better than a linear model on the same variables on 12 and worse on 9 (median gap +0.2 %), and better
+   than the untuned IBA model on 17. Each of its inputs is a statement a reader can check, and the statement it weighs
+   most is usually the one it relies on most (§5.4).
+2. **Against other interpretable models** it is better than the tuned decision tree on 11 of 21 tasks, RuleFit on 10 of
+   18, symbolic regression on 11 of 18 and the two EBM settings on 11 and 13 of 21, but behind lasso on 15 of 21
+   (median gap −3.1 %): an L1-selected linear model on the raw variables is a strong, simple baseline.
+3. **Boosted trees stay more accurate**, by a median of 2–3 % (tuned LightGBM is better on 14 of 21 tasks, XGBoost on
+   12), and by much more where the signal lies in thresholds and interactions: the SKAB anomalies (PR-AUC 0.36 against
+   0.64 for RuleFit), temperature change in Jena (RMSE 2.40 against 1.61) and in Beijing and ETTh2. On Jena change the
+   best development set-up overall already put a boosted model on top of the formulas (IBA overall, 1.75), which closes
+   most of that gap.
+4. **Classes that live in bands of a variable (crop).** With "about" attributes and the log link the readable model
+   reaches log loss 0.128 and 96 % accuracy on crop, ahead of the tuned linear model (0.168) and LightGBM (0.149) and
+   close to EBM (0.121). A linear model on the same "about" attributes without formulas does as well (0.128): the
+   accuracy comes from the attributes, the formulas add the reading.
+5. **Overconfidence on new people (DSADS).** The DSADS hold-out consists of people not seen in training. The readable
+   model classifies 88 % of their windows correctly (tuned linear model 92 %), but its log loss is 0.51 against 0.26:
+   4.5 % of the windows carry two thirds of the loss. Under the log link a product of "about" statements behaves like a
+   naive-Bayes score, which becomes very confident when a new person's movement falls outside the training people's
+   ranges. The development splits, which also hold out people, did not show it (0.17), and the set-up chosen before
+   clustered groups entered the grid did better on the hold-out (0.32). Calibrating the log link, or bounding it, is the
+   obvious next step.
+6. **A recipe fixed in advance (second datasets).** On the eight tasks of the five second datasets the fixed recipe
+   improves on the default IBA model on all eight, but beats the linear model only on three (Appliances spike, Dry
+   Bean, SMD): without tuning, the readable model is a little less accurate than a linear model. Its large lead on SMD
+   (PR-AUC 0.092 against at most 0.011) rests on seven anomalous rows.
+7. **Text and several labels.** On StockNet the direction of a stock's next move is close to chance for every model
+   (accuracy 47–55 %). The one exception, a decision tree at 60 %, splits only on the previous day's market return and
+   market volatility, which all 88 stocks share on a day, so its hold-out holds just 64 independent days. The size of
+   the move is predictable from volatility rather than from tweets, and the readable model is level with the others. On
+   the two multilabel tasks it beats the linear model (Yeast 0.450 against 0.459, Emotions 0.425 against 0.441) and
+   trails EBM and XGBoost (0.37–0.42).
+8. **Tuning the comparison models** made them better on the hold-out where their standard setting was poor and sometimes
+   worse elsewhere (§5, fairness; [HISTORY.md](docs/HISTORY.md#round-2-e9-e10-e16-tuning-the-set-up-per-task)). Against
+   their untuned versions the readable model's record changes by at most three tasks per model
+   ([HEAD_TO_HEAD.md](docs/results/HEAD_TO_HEAD.md)).
+
+### 5.7 Limitations
+
+* **One hold-out per task.** Each confirmation number comes from one held-out period or sample. The three rolling
+  windows (E13) and the paired tests in the reports show how much it moves; differences of a few per cent between
+  models are often within that range.
+* **Small hold-outs.** SMD has 7 anomalous rows among the 4,272 of its hold-out and Emotions 89 test rows, so their
+  numbers are noisy.
+* **The best-of columns flatter the comparison models** (footnote ¹); the head-to-head table (§5.2) compares one model
+  with one model.
+* **Tuning budgets differ.** The IBA set-ups had a larger development grid than the comparison models (§5, fairness);
+  EBM was not tuned, and symbolic regression ran with gplearn only (PySR needs Julia, which was not available),
+  fitted on at most 5,000 training rows.
+* **Language-model starts** were drawn once per task and stored; their variance over draws is not measured.
+* **Long per-class formulas.** With one formula set per class, a 19-class task has 19 sets of statements; each is
+  short, but together they are long to read.
+* **Literal stability.** The variables a readable model uses come back across splits more reliably than the exact
+  literals (§5.4); a single formula should be read as one good description, not the only one.
+* **Data.** The Jena record has two gaps; 12 of its 70,035 rows (0.02 %) have a 6-hour change computed across a gap
+  ([DESIGN.md](docs/DESIGN.md)). Seed and cross-machine reproducibility (E14) was measured on the set-ups of an earlier
+  selection round.
 <!-- results:end -->
 
 ## 6. Using ibalab

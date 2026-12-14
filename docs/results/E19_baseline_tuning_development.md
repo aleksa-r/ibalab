@@ -447,6 +447,16 @@ Are the comparison models handicapped by fixed settings? Each is tuned on the de
 | rulefit.r30.raw_diff_z | 0.3479 |  | 1 |  | 466 |
 | rulefit.r60.raw | 0.2465 |  | 1 |  | 336 |
 | rulefit.r60.raw_diff | 0.2592 |  | 1 |  | 880 |
+| rulefit.r60.raw_diff_z | 0.2628 |  | 1 |  | 1068 |
+| symreg.p0.0005.raw | 0.1895 |  | 1 |  | 60 |
+| symreg.p0.0005.raw_diff | 0.1986 |  | 1 |  | 69 |
+| symreg.p0.0005.raw_diff_z | 0.1991 |  | 1 |  | 94 |
+| symreg.p0.001.raw | 0.1925 |  | 1 |  | 108 |
+| symreg.p0.001.raw_diff | 0.1993 |  | 1 |  | 116 |
+| symreg.p0.001.raw_diff_z | 0.2020 |  | 1 |  | 102 |
+| symreg.p0.003.raw | 0.1984 |  | 1 |  | 82 |
+| symreg.p0.003.raw_diff | 0.2070 |  | 1 |  | 96 |
+| symreg.p0.003.raw_diff_z | 0.2057 |  | 1 |  | 68 |
 | tree.d3_leaf100.raw | 0.2154 |  | 1 |  | 3 |
 | tree.d3_leaf100.raw_diff | 0.2154 |  | 1 |  | 4 |
 | tree.d3_leaf100.raw_diff_z | 0.2154 |  | 1 |  | 5 |

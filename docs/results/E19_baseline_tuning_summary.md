@@ -39,6 +39,7 @@ Each comparison model was run over the transformation recipes of the IBA grid (E
 | jena_frost | log_loss | lightgbm | `nl7_lr0.03_n200` | `raw_diff` | 0.1828 | 98.9 % |
 | jena_frost | log_loss | linear | `C0.1` | `raw_diff_z` | 0.1863 | 1.8 % |
 | jena_frost | log_loss | rulefit | `r60` | `raw` | 0.2465 | 107.1 % |
+| jena_frost | log_loss | symreg | `p0.0005` | `raw` | 0.1895 | 9.2 % |
 | jena_frost | log_loss | tree | `d4_leaf20` | `raw_diff` | 0.2082 | 10.2 % |
 | jena_frost | log_loss | xgboost | `d3_lr0.03_n200` | `raw_diff_z` | 0.1822 | 65.7 % |
 | occupancy | log_loss | lasso | `C0.05` | `raw` | 0.0416 | 53.4 % |

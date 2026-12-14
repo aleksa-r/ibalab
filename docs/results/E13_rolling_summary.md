@@ -1,6 +1,6 @@
 # E13 rolling confirmation: three held-out windows
 
-Mean and spread (sd) of the primary metric over the windows; *beats default* and *beats raw* count the windows in which the set-up is better than the default IBA model and than the best raw-variable model (linear, LightGBM, XGBoost) of that window. Windows without a single event (or without a single non-event) are left blank: they say nothing about a classifier.
+Mean and spread (sd) of the primary metric over the windows; *beats default* and *beats raw* count the windows in which the set-up is better than the default IBA model and than the best raw-variable model (linear, LightGBM, XGBoost, standard or tuned in E19) of that window. Windows without a single event (or without a single non-event) are left blank: they say nothing about a classifier.
 
 ## appliances_change — rmse (lower is better)
 
@@ -70,13 +70,18 @@ Mean and spread (sd) of the primary metric over the windows; *beats default* and
 
 | set-up | window 1 | window 2 | window 3 | mean | sd | beats default | beats raw |
 |---|---|---|---|---|---|---|---|
-| tuned_overall | 0.1416 | 0.1563 | 0.0651 | 0.1210 | 0.0490 | 3/3 | 3/3 |
-| tuned_readable | 0.1542 | 0.1611 | 0.0595 | 0.1249 | 0.0568 | 3/3 | 3/3 |
 | raw_about_linear | 0.1493 | 0.1699 | 0.0641 | 0.1277 | 0.0561 | 3/3 | 2/3 |
+| tuned_overall | 0.1424 | 0.1599 | 0.0810 | 0.1278 | 0.0415 | 3/3 | 2/3 |
+| tuned_readable | 0.1424 | 0.1599 | 0.0810 | 0.1278 | 0.0415 | 3/3 | 2/3 |
 | raw_lightgbm | 0.2033 | 0.1679 | 0.0683 | 0.1465 | 0.0700 | 3/3 |  |
+| raw_lightgbm_tuned | 0.2130 | 0.1678 | 0.0645 | 0.1485 | 0.0761 | 3/3 |  |
+| raw_linear_tuned | 0.2051 | 0.1909 | 0.1085 | 0.1681 | 0.0522 | 3/3 |  |
+| raw_xgboost_tuned | 0.2384 | 0.2018 | 0.1076 | 0.1826 | 0.0675 | 3/3 |  |
 | default_iba | 0.2533 | 0.2476 | 0.1865 | 0.2291 | 0.0370 |  | 0/3 |
+| raw_lasso_tuned | 0.2648 | 0.2589 | 0.2096 | 0.2444 | 0.0303 | 0/3 | 0/3 |
 | raw_lasso | 0.3147 | 0.3297 | 0.2936 | 0.3127 | 0.0182 | 0/3 | 0/3 |
 | raw_linear | 0.3147 | 0.3297 | 0.2936 | 0.3127 | 0.0182 | 0/3 |  |
+| raw_tree_tuned | 0.7410 | 0.5533 | 0.5788 | 0.6243 | 0.1018 | 0/3 | 0/3 |
 | raw_tree | 1.4553 | 1.3905 | 1.4157 | 1.4205 | 0.0327 | 0/3 | 0/3 |
 
 ## drybean — log_loss (lower is better)
@@ -98,13 +103,18 @@ Mean and spread (sd) of the primary metric over the windows; *beats default* and
 
 | set-up | window 1 | window 2 | mean | sd | beats default | beats raw |
 |---|---|---|---|---|---|---|
-| tuned_overall | 0.2328 | 0.3988 | 0.3158 | 0.1174 | 2/2 | 1/2 |
-| tuned_readable | 0.2328 | 0.3988 | 0.3158 | 0.1174 | 2/2 | 1/2 |
+| raw_linear_tuned | 0.1900 | 0.3354 | 0.2627 | 0.1028 | 2/2 |  |
 | raw_linear | 0.2251 | 0.4130 | 0.3191 | 0.1329 | 2/2 |  |
+| raw_lasso_tuned | 0.2237 | 0.4371 | 0.3304 | 0.1509 | 2/2 | 0/2 |
 | raw_lasso | 0.2324 | 0.5170 | 0.3747 | 0.2013 | 2/2 | 0/2 |
+| raw_lightgbm_tuned | 0.3155 | 0.5758 | 0.4456 | 0.1841 | 1/2 |  |
 | raw_lightgbm | 0.3339 | 0.6417 | 0.4878 | 0.2177 | 1/2 |  |
 | default_iba | 0.2642 | 0.7219 | 0.4931 | 0.3236 |  | 0/2 |
+| tuned_overall | 0.2518 | 0.7724 | 0.5121 | 0.3682 | 1/2 | 0/2 |
+| tuned_readable | 0.2518 | 0.7724 | 0.5121 | 0.3682 | 1/2 | 0/2 |
+| raw_xgboost_tuned | 0.3554 | 0.7168 | 0.5361 | 0.2555 | 1/2 |  |
 | raw_about_linear | 0.2394 | 0.8657 | 0.5526 | 0.4428 | 1/2 | 0/2 |
+| raw_tree_tuned | 1.1125 | 2.0878 | 1.6002 | 0.6896 | 0/2 | 0/2 |
 | raw_tree | 1.7044 | 2.4278 | 2.0661 | 0.5115 | 0/2 | 0/2 |
 
 ## ett2_change — rmse (lower is better)
@@ -143,13 +153,20 @@ Mean and spread (sd) of the primary metric over the windows; *beats default* and
 
 | set-up | window 1 | window 2 | window 3 | mean | sd | beats default | beats raw |
 |---|---|---|---|---|---|---|---|
-| raw_rulefit | 1.4360 | 1.5265 | 1.2709 | 1.4111 | 0.1296 | 3/3 | 3/3 |
-| tuned_readable | 1.5077 | 1.5676 | 1.2913 | 1.4555 | 0.1454 | 2/3 | 3/3 |
-| default_iba | 1.4760 | 1.5791 | 1.3170 | 1.4574 | 0.1320 |  | 3/3 |
-| tuned_overall | 1.5418 | 1.5368 | 1.3339 | 1.4708 | 0.1186 | 1/3 | 2/3 |
+| raw_rulefit_tuned | 1.4321 | 1.5123 | 1.2084 | 1.3843 | 0.1575 | 3/3 | 2/3 |
+| raw_rulefit | 1.4360 | 1.5265 | 1.2709 | 1.4111 | 0.1296 | 3/3 | 2/3 |
+| raw_lightgbm_tuned | 1.4958 | 1.5182 | 1.3076 | 1.4405 | 0.1157 | 2/3 |  |
+| tuned_readable | 1.5077 | 1.5676 | 1.2913 | 1.4555 | 0.1454 | 2/3 | 1/3 |
+| raw_xgboost_tuned | 1.4795 | 1.4962 | 1.3912 | 1.4556 | 0.0564 | 1/3 |  |
+| default_iba | 1.4760 | 1.5791 | 1.3170 | 1.4574 | 0.1320 |  | 1/3 |
+| tuned_overall | 1.5418 | 1.5368 | 1.3339 | 1.4708 | 0.1186 | 1/3 | 0/3 |
 | raw_symreg | 1.5095 | 1.6128 | 1.2989 | 1.4737 | 0.1600 | 1/3 | 1/3 |
-| raw_lasso | 1.5013 | 1.6143 | 1.4331 | 1.5162 | 0.0915 | 0/3 | 2/3 |
+| raw_symreg_tuned | 1.5297 | 1.6313 | 1.2769 | 1.4793 | 0.1825 | 1/3 | 1/3 |
+| raw_tree_tuned | 1.5160 | 1.6135 | 1.3269 | 1.4855 | 0.1457 | 0/3 | 0/3 |
+| raw_lasso_tuned | 1.5013 | 1.6143 | 1.4331 | 1.5162 | 0.0915 | 0/3 | 0/3 |
+| raw_lasso | 1.5013 | 1.6143 | 1.4331 | 1.5162 | 0.0915 | 0/3 | 0/3 |
 | raw_linear | 1.5091 | 1.6082 | 1.5197 | 1.5457 | 0.0544 | 0/3 |  |
+| raw_linear_tuned | 1.5555 | 1.6542 | 1.5688 | 1.5929 | 0.0536 | 0/3 |  |
 | raw_tree | 1.7338 | 1.9367 | 1.8398 | 1.8368 | 0.1015 | 0/3 | 0/3 |
 | raw_lightgbm | 1.8563 | 1.9528 | 2.5268 | 2.1120 | 0.3625 | 0/3 |  |
 
@@ -157,22 +174,34 @@ Mean and spread (sd) of the primary metric over the windows; *beats default* and
 
 | set-up | window 1 | window 2 | window 3 | mean | sd | beats default | beats raw |
 |---|---|---|---|---|---|---|---|
-| raw_symreg | 0.3210 | 0.3555 | 0.3046 | 0.3271 | 0.0260 | 3/3 | 3/3 |
-| tuned_overall | 0.3669 | 0.3421 | 0.3589 | 0.3559 | 0.0126 | 1/3 | 2/3 |
-| raw_tree | 0.3641 | 0.3531 | 0.3553 | 0.3575 | 0.0058 | 2/3 | 2/3 |
-| default_iba | 0.3547 | 0.3692 | 0.3568 | 0.3602 | 0.0079 |  | 1/3 |
+| raw_symreg | 0.3210 | 0.3555 | 0.3046 | 0.3271 | 0.0260 | 3/3 | 2/3 |
+| raw_symreg_tuned | 0.3583 | 0.3389 | 0.3305 | 0.3425 | 0.0143 | 2/3 | 2/3 |
+| raw_xgboost_tuned | 0.3508 | 0.3395 | 0.3422 | 0.3442 | 0.0059 | 3/3 |  |
+| raw_lightgbm_tuned | 0.3554 | 0.3428 | 0.3502 | 0.3495 | 0.0063 | 2/3 |  |
+| raw_lasso_tuned | 0.3578 | 0.3525 | 0.3437 | 0.3513 | 0.0071 | 2/3 | 0/3 |
+| raw_tree_tuned | 0.3551 | 0.3568 | 0.3552 | 0.3557 | 0.0010 | 2/3 | 0/3 |
+| tuned_overall | 0.3669 | 0.3421 | 0.3589 | 0.3559 | 0.0126 | 1/3 | 0/3 |
+| raw_tree | 0.3641 | 0.3531 | 0.3553 | 0.3575 | 0.0058 | 2/3 | 0/3 |
+| default_iba | 0.3547 | 0.3692 | 0.3568 | 0.3602 | 0.0079 |  | 0/3 |
+| raw_linear_tuned | 0.3519 | 0.3593 | 0.3838 | 0.3650 | 0.0167 | 2/3 |  |
 | raw_linear | 0.3521 | 0.3597 | 0.3849 | 0.3656 | 0.0172 | 2/3 |  |
-| raw_lasso | 0.3537 | 0.3592 | 0.3846 | 0.3658 | 0.0165 | 2/3 | 2/3 |
+| raw_lasso | 0.3537 | 0.3592 | 0.3846 | 0.3658 | 0.0165 | 2/3 | 0/3 |
 | raw_rulefit | 0.4024 | 0.3753 | 0.3263 | 0.3680 | 0.0386 | 1/3 | 1/3 |
-| tuned_readable | 0.3763 | 0.3707 | 0.3764 | 0.3745 | 0.0032 | 0/3 | 1/3 |
+| raw_rulefit_tuned | 0.4111 | 0.3649 | 0.3336 | 0.3699 | 0.0390 | 2/3 | 1/3 |
+| tuned_readable | 0.3763 | 0.3707 | 0.3764 | 0.3745 | 0.0032 | 0/3 | 0/3 |
 | raw_lightgbm | 0.4269 | 0.4096 | 0.4206 | 0.4191 | 0.0087 | 0/3 |  |
 
 ## jena_change — rmse (lower is better)
 
 | set-up | window 1 | window 2 | window 3 | mean | sd | beats default | beats raw |
 |---|---|---|---|---|---|---|---|
+| raw_xgboost_tuned | 1.6345 | 1.6924 | 1.5127 | 1.6132 | 0.0917 | 3/3 |  |
+| raw_lightgbm_tuned | 1.6518 | 1.6976 | 1.5228 | 1.6241 | 0.0907 | 3/3 |  |
 | raw_lightgbm | 1.7302 | 1.7812 | 1.6786 | 1.7300 | 0.0513 | 3/3 |  |
 | tuned_overall | 1.7455 | 1.7962 | 1.7145 | 1.7521 | 0.0412 | 3/3 | 0/3 |
+| raw_tree_tuned | 2.1286 | 2.0800 | 1.9841 | 2.0643 | 0.0736 | 3/3 | 0/3 |
+| raw_linear_tuned | 2.2399 | 2.0861 | 2.2711 | 2.1990 | 0.0990 | 3/3 |  |
+| raw_lasso_tuned | 2.2315 | 2.0927 | 2.2847 | 2.2030 | 0.0991 | 3/3 | 0/3 |
 | raw_tree | 2.2436 | 2.2709 | 2.2131 | 2.2425 | 0.0289 | 3/3 | 0/3 |
 | raw_lasso | 2.3305 | 2.2119 | 2.4681 | 2.3368 | 0.1282 | 3/3 | 0/3 |
 | raw_linear | 2.3393 | 2.2052 | 2.4792 | 2.3412 | 0.1370 | 3/3 |  |
@@ -185,57 +214,85 @@ Mean and spread (sd) of the primary metric over the windows; *beats default* and
 
 | set-up | window 1 | window 2 | window 3 | mean | sd | beats default | beats raw |
 |---|---|---|---|---|---|---|---|
+| raw_xgboost_tuned | 0.3191 | 0.0910 | 0.1425 | 0.1842 | 0.1196 | 3/3 |  |
+| raw_lightgbm_tuned | 0.3262 | 0.0896 | 0.1419 | 0.1859 | 0.1243 | 3/3 |  |
+| raw_linear_tuned | 0.3424 | 0.1023 | 0.1407 | 0.1951 | 0.1290 | 3/3 |  |
+| raw_lasso_tuned | 0.3424 | 0.1030 | 0.1407 | 0.1954 | 0.1287 | 3/3 | 0/3 |
 | raw_linear | 0.3478 | 0.0992 | 0.1449 | 0.1973 | 0.1323 | 3/3 |  |
-| raw_lasso | 0.3484 | 0.0995 | 0.1444 | 0.1974 | 0.1326 | 3/3 | 1/3 |
+| raw_lasso | 0.3484 | 0.0995 | 0.1444 | 0.1974 | 0.1326 | 3/3 | 0/3 |
 | raw_lightgbm | 0.3458 | 0.0936 | 0.1623 | 0.2006 | 0.1304 | 2/3 |  |
+| raw_symreg_tuned | 0.3477 | 0.1102 | 0.1450 | 0.2010 | 0.1282 | 3/3 | 0/3 |
 | tuned_overall | 0.3489 | 0.1148 | 0.1462 | 0.2033 | 0.1271 | 3/3 | 0/3 |
 | tuned_readable | 0.3533 | 0.1118 | 0.1470 | 0.2040 | 0.1304 | 3/3 | 0/3 |
 | raw_symreg | 0.3491 | 0.1138 | 0.1510 | 0.2046 | 0.1265 | 3/3 | 0/3 |
+| raw_tree_tuned | 0.3538 | 0.1112 | 0.1587 | 0.2079 | 0.1285 | 2/3 | 0/3 |
 | raw_tree | 0.3553 | 0.1115 | 0.1592 | 0.2087 | 0.1292 | 2/3 | 0/3 |
 | default_iba | 0.3606 | 0.1242 | 0.1512 | 0.2120 | 0.1294 |  | 0/3 |
+| raw_rulefit_tuned | 0.4641 | 0.1063 | 0.1722 | 0.2475 | 0.1905 | 1/3 | 0/3 |
 | raw_rulefit | 0.6265 | 0.0975 | 0.2815 | 0.3351 | 0.2685 | 1/3 | 0/3 |
 
 ## occupancy — log_loss (lower is better)
 
 | set-up | window 1 | window 2 | window 3 | window 4 | window 6 | mean | sd | beats default | beats raw |
 |---|---|---|---|---|---|---|---|---|---|
+| raw_symreg_tuned | 0.0763 | 0.0916 | 0.0563 | 0.1066 | 0.0359 | 0.0733 | 0.0280 | 4/5 | 4/5 |
 | raw_lasso | 0.0804 | 0.0963 | 0.0622 | 0.0832 | 0.0564 | 0.0757 | 0.0163 | 4/5 | 3/5 |
+| raw_lasso_tuned | 0.0804 | 0.0963 | 0.0622 | 0.0832 | 0.0564 | 0.0757 | 0.0163 | 4/5 | 3/5 |
 | tuned_readable | 0.0709 | 0.1003 | 0.0610 | 0.1041 | 0.0548 | 0.0782 | 0.0227 | 4/5 | 2/5 |
+| raw_tree_tuned | 0.0975 | 0.1306 | 0.0999 | 0.0650 | 0.0312 | 0.0848 | 0.0379 | 2/5 | 2/5 |
 | raw_linear | 0.0893 | 0.0937 | 0.0646 | 0.1029 | 0.0935 | 0.0888 | 0.0144 | 2/5 |  |
 | raw_symreg | 0.0758 | 0.1282 | 0.0571 | 0.1560 | 0.0346 | 0.0903 | 0.0504 | 2/5 | 3/5 |
 | default_iba | 0.0652 | 0.1155 | 0.0640 | 0.1282 | 0.0935 | 0.0933 | 0.0290 |  | 2/5 |
+| raw_linear_tuned | 0.1044 | 0.0932 | 0.0682 | 0.1098 | 0.1092 | 0.0970 | 0.0174 | 2/5 |  |
+| raw_rulefit_tuned | 0.0979 | 0.1344 | 0.1648 | 0.1532 | 0.0363 | 0.1173 | 0.0519 | 1/5 | 1/5 |
 | raw_rulefit | 0.0979 | 0.1344 | 0.1648 | 0.1532 | 0.0363 | 0.1173 | 0.0519 | 1/5 | 1/5 |
 | raw_tree | 0.1440 | 0.1432 | 0.1652 | 0.1332 | 0.0342 | 0.1240 | 0.0515 | 1/5 | 1/5 |
+| raw_xgboost_tuned | 0.0889 | 0.1812 | 0.1165 | 0.2563 | 0.0391 | 0.1364 | 0.0844 | 1/5 |  |
 | raw_lightgbm | 0.1944 | 0.2297 | 0.1344 | 0.1235 | 0.0406 | 0.1445 | 0.0726 | 2/5 |  |
 | tuned_overall | 0.1197 | 0.1684 | 0.1783 | 0.2221 | 0.0455 | 0.1468 | 0.0673 | 1/5 | 0/5 |
+| raw_lightgbm_tuned | 0.2007 | 0.2385 | 0.1519 | 0.1285 | 0.0421 | 0.1523 | 0.0749 | 1/5 |  |
 
 ## skab — pr_auc (higher is better)
 
 | set-up | window 1 | window 2 | window 3 | mean | sd | beats default | beats raw |
 |---|---|---|---|---|---|---|---|
+| raw_rulefit_tuned | 0.6588 | 0.5501 | 0.9194 | 0.7095 | 0.1898 | 3/3 | 3/3 |
 | raw_rulefit | 0.6464 | 0.5464 | 0.8945 | 0.6958 | 0.1792 | 3/3 | 3/3 |
 | raw_symreg | 0.6677 | 0.5237 | 0.5723 | 0.5879 | 0.0732 | 3/3 | 3/3 |
+| raw_lightgbm_tuned | 0.4939 | 0.4975 | 0.4922 | 0.4945 | 0.0027 | 2/3 |  |
 | raw_lightgbm | 0.5046 | 0.4842 | 0.3066 | 0.4318 | 0.1089 | 2/3 |  |
+| raw_xgboost_tuned | 0.5006 | 0.5034 | 0.2604 | 0.4215 | 0.1395 | 2/3 |  |
 | raw_lasso | 0.5884 | 0.4591 | 0.2038 | 0.4171 | 0.1957 | 2/3 | 1/3 |
-| tuned_overall | 0.4718 | 0.5013 | 0.2091 | 0.3940 | 0.1609 | 2/3 | 1/3 |
+| raw_lasso_tuned | 0.5322 | 0.5061 | 0.1941 | 0.4108 | 0.1881 | 1/3 | 1/3 |
+| raw_symreg_tuned | 0.5105 | 0.4942 | 0.1992 | 0.4013 | 0.1752 | 2/3 | 1/3 |
+| tuned_overall | 0.4718 | 0.5013 | 0.2091 | 0.3940 | 0.1609 | 2/3 | 0/3 |
+| raw_tree_tuned | 0.5384 | 0.3517 | 0.2548 | 0.3816 | 0.1441 | 2/3 | 1/3 |
 | raw_tree | 0.5362 | 0.3396 | 0.2631 | 0.3796 | 0.1409 | 2/3 | 1/3 |
 | raw_linear | 0.4735 | 0.4545 | 0.1991 | 0.3757 | 0.1533 | 2/3 |  |
 | default_iba | 0.3391 | 0.5166 | 0.1964 | 0.3507 | 0.1604 |  | 1/3 |
-| tuned_readable | 0.3166 | 0.4905 | 0.2026 | 0.3366 | 0.1449 | 1/3 | 1/3 |
+| raw_linear_tuned | 0.3228 | 0.5126 | 0.1937 | 0.3431 | 0.1604 | 0/3 |  |
+| tuned_readable | 0.3166 | 0.4905 | 0.2026 | 0.3366 | 0.1449 | 1/3 | 0/3 |
 
 ## skippd — rmse (lower is better)
 
 | set-up | window 1 | window 2 | window 3 | mean | sd | beats default | beats raw |
 |---|---|---|---|---|---|---|---|
-| raw_rulefit | 4.6359 | 0.9534 | 3.8886 | 3.1593 | 1.9466 | 3/3 | 1/3 |
+| raw_lightgbm_tuned | 4.6325 | 0.7074 | 3.8650 | 3.0683 | 2.0803 | 3/3 |  |
+| raw_xgboost_tuned | 4.7791 | 0.6521 | 3.9266 | 3.1193 | 2.1787 | 3/3 |  |
+| raw_rulefit | 4.6359 | 0.9534 | 3.8886 | 3.1593 | 1.9466 | 3/3 | 0/3 |
+| raw_rulefit_tuned | 4.6359 | 0.9534 | 3.8886 | 3.1593 | 1.9466 | 3/3 | 0/3 |
 | raw_lightgbm | 4.7763 | 0.7749 | 3.9400 | 3.1637 | 2.1106 | 3/3 |  |
-| raw_lasso | 4.5483 | 1.0905 | 3.9114 | 3.1834 | 1.8402 | 3/3 | 2/3 |
-| tuned_overall | 4.5907 | 1.1283 | 3.9208 | 3.2132 | 1.8364 | 3/3 | 2/3 |
-| tuned_readable | 4.5907 | 1.1283 | 3.9208 | 3.2132 | 1.8364 | 3/3 | 2/3 |
+| raw_lasso | 4.5483 | 1.0905 | 3.9114 | 3.1834 | 1.8402 | 3/3 | 1/3 |
+| raw_lasso_tuned | 4.5483 | 1.0905 | 3.9114 | 3.1834 | 1.8402 | 3/3 | 1/3 |
+| tuned_overall | 4.5907 | 1.1283 | 3.9208 | 3.2132 | 1.8364 | 3/3 | 1/3 |
+| tuned_readable | 4.5907 | 1.1283 | 3.9208 | 3.2132 | 1.8364 | 3/3 | 1/3 |
 | raw_linear | 4.6007 | 0.8921 | 4.2497 | 3.2475 | 2.0474 | 2/3 |  |
+| raw_linear_tuned | 4.6007 | 0.8921 | 4.2497 | 3.2475 | 2.0474 | 2/3 |  |
+| raw_tree_tuned | 5.0427 | 1.1127 | 4.3054 | 3.4870 | 2.0889 | 1/3 | 0/3 |
 | default_iba | 4.9740 | 1.8558 | 4.0168 | 3.6155 | 1.5974 |  | 0/3 |
 | raw_tree | 5.2879 | 1.4504 | 4.5322 | 3.7568 | 2.0329 | 1/3 | 0/3 |
 | raw_symreg | 5.2254 | 3.6752 | 4.6524 | 4.5177 | 0.7838 | 0/3 | 0/3 |
+| raw_symreg_tuned | 5.2254 | 3.6752 | 4.6524 | 4.5177 | 0.7838 | 0/3 | 0/3 |
 
 ## smd — pr_auc (higher is better)
 

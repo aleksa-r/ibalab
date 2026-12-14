@@ -146,7 +146,13 @@ splits only, and confirmed the chosen set-ups once on the same hold-outs (E12).
 - **E10** took the three best readable set-ups and the best set-up overall per task and ran each with the bee-colony
   search (three seeds), with transformations chosen per group automatically, and with the language-model start.
 - **E19** gave the comparison models a tuning grid of their own on the same splits (December 2026), so that the
-  hold-out comparison (E12) does not set tuned IBA against untuned baselines.
+  hold-out comparison (E12) does not set tuned IBA against untuned baselines. How much a model's setting matters
+  varies widely: the worst setting of a logistic regression on crop has 5.6 times the log loss of the best, while
+  ridge regression is nearly insensitive ([summary](results/E19_baseline_tuning_summary.md)). On the hold-out the
+  tuning helped most where the standard setting was poor (LightGBM on ETT change, RMSE 2.46 → 1.57; the decision tree
+  on crop, log loss 1.42 → 0.62), but a setting chosen in development was sometimes worse on the hold-out (RuleFit on
+  ETT rise 0.365 → 0.423; symbolic regression on SKAB, PR-AUC 0.50 → 0.40). The README reports the tuned versions;
+  [HEAD_TO_HEAD.md](results/HEAD_TO_HEAD.md) has both.
 
 ![Mean regret per design choice](figures/tuning_regret.png)
 
@@ -161,8 +167,10 @@ Findings from the tuning:
   and Jena change (a k-means set-up as the second candidate).
 - **XGBoost on top of the formulas** rarely helps: it is the best model on top only on ETT change and occupancy
   in development, and on occupancy it overfits the hold-out (0.104 against 0.059 for the readable set-up).
-- **"About" predicates and the log link** are the largest single gain of round 2 (crop 0.124 → 0.110, DSADS
-  0.218 → 0.197 in development).
+- **"About" predicates and the log link** together are the largest single gain in development (best readable set-up
+  without them → with them: crop 0.129 → 0.108, DSADS 0.218 → 0.171); either one alone gains little. On DSADS the
+  gain did not carry to the hold-out (unseen people), where the log link made a few predictions very confident and
+  very wrong (README §5.6).
 - **Literal limits.** A limit that grows with group size (`iba.max_literals: sqrt`) won on the tasks with large
   groups (DSADS, SKIPP'D). Overall the limit mattered little, because under the product t-norm a long conjunction
   averages about 2⁻ᵏ and carries less signal.

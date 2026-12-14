@@ -47,6 +47,11 @@ def tuned_baselines() -> dict[str, dict[str, dict]]:
     return out
 
 
+def _machinery(family: str) -> int:
+    """How much a set-up adds to the plain formulas: none < automatic transformations < search < both."""
+    return {"none": 0, "autotf": 1, "abc": 2, "autotf_abc": 3, "llm_abc": 2}.get(family.split("_", 1)[1], 4)
+
+
 def main(csv: str) -> None:
     e10 = yaml.safe_load((ROOT / "experiments" / "E10_search.yaml").read_text())
     tuned = tuned_baselines()
@@ -62,7 +67,9 @@ def main(csv: str) -> None:
             chosen[ds["id"]] = current["chosen_in_development"][ds["id"]]
             continue
         hi = g["primary"].iloc[0] in HIGHER
-        fam = g.groupby("family")["value"].mean().sort_values(ascending=not hi)
+        fam = g.groupby("family")["value"].mean()
+        # ties (identical development values) go to the simpler set-up, then to the one ranked higher in stage A
+        fam = fam.loc[sorted(fam.index, key=lambda f: ((-1 if hi else 1) * round(fam[f], 9), _machinery(f), f))]
         readable_fams = [f for f in fam.index if not f.startswith("best")]
         picks = {"tuned_readable": readable_fams[0], "tuned_overall": fam.index[0]}
         variants = {}

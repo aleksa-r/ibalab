@@ -173,7 +173,8 @@ def head_to_head(lang: str = "en", tuned: bool = True) -> str:
             won += gap > 0
             lost += gap < 0
         if gaps:
-            med = f"{np.median(gaps):+.1f} %"
+            m = float(np.median(gaps))
+            med = "0.0 %" if abs(m) < 0.05 else f"{m:+.1f} %"
             rows.append(
                 f"| {names[0 if lang == 'en' else 1]} | {len(gaps)} | {won} | {lost} | "
                 f"{med if lang == 'en' else med.replace('.', ',')} |"
@@ -229,7 +230,6 @@ def interp_table(lang: str = "en") -> str:
 def main() -> None:
     fill("glance", {lang: table(lang) for lang in ("en", "sr")})
     fill("h2h", {lang: head_to_head(lang) for lang in ("en", "sr")})
-    fill("h2h_untuned", {lang: head_to_head(lang, tuned=False) for lang in ("en", "sr")})
     it = {lang: interp_table(lang) for lang in ("en", "sr")}
     if it["en"]:
         fill("interp", it)
