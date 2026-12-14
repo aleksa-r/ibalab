@@ -390,9 +390,11 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
     cols = [cols[i] for i in keep]
     mu, sd = X_full[train].mean(0), X_full[train].std(0) + 1e-9
     Xs = (X_full - mu) / sd
+    # input names, kept in memory only (keys starting with "_" are not written): interpretability measures
+    names = cols + [f"emb:{name}[{k}]" for name, E in emb for k in range(E.shape[1])]
     if rep == "raw":
         parts = [Xs] + [(E - E[train].mean(0)) / (E[train].std(0) + 1e-9) for _, E in emb]
-        return np.hstack(parts), {"n_features": int(sum(p.shape[1] for p in parts))}
+        return np.hstack(parts), {"n_features": int(sum(p.shape[1] for p in parts)), "_input_names": names}
     if rep == "raw_about":
         # control for the "about" predicates: every raw variable plus, for every class and raw variable, the
         # log of the same Gaussian membership the formulas use (-0.5 z^2 around the class's training median).
@@ -446,7 +448,7 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
         keep = np.flatnonzero(np.abs(coef) > 1e-8)
         if len(keep) == 0:
             keep = np.array([int(np.argmax(np.abs(coef)))])
-        return A[:, keep], {"selected": int(len(keep))}
+        return A[:, keep], {"selected": int(len(keep)), "_input_names": [names[i] for i in keep]}
     raise ValueError(rep)
 
 

@@ -1,0 +1,6 @@
+task,model,size,terms,stability_splits,faithfulness,top1_agrees,conditions
+occupancy,iba_readable,5.0,4.0,0.8333333333333334,0.8999999999999999,1.0,
+occupancy,raw_lasso,4.5,4.5,0.6,0.5249999999999999,0.5,
+occupancy,raw_rulefit,28.25,8.0,0.6547619047619048,,,53.75
+occupancy,raw_symreg,21.5,8.0,0.6,,,
+occupancy,raw_tree,8.0,8.0,0.6,,,
