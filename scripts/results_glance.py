@@ -66,7 +66,7 @@ def results(tuned: bool = True) -> pd.DataFrame:
     if not tuned:
         return out[~is_tuned]
     has = set(zip(out.dataset[is_tuned], out.family[is_tuned].str.replace("_tuned", "", regex=False)))
-    out = out[~[(d, f) in has for d, f in zip(out.dataset, out.family)]].copy()
+    out = out[~np.array([(d, f) in has for d, f in zip(out.dataset, out.family)], dtype=bool)].copy()
     out["family"] = out.family.str.replace("_tuned", "", regex=False)
     return out
 
@@ -83,6 +83,14 @@ METRIC_SR = {"log_loss": "log gubitak ↓", "rmse": "RMSE ↓", "pr_auc": "PR-AU
 def _num(x: float, lang: str) -> str:
     s = f"{x:.3f}" if abs(x) >= 0.1 else f"{x:.4g}"
     return s.replace(".", ",") if lang == "sr" else s
+
+
+INTERP_SR = {"lasso": "laso", "EBM full": "EBM pun", "tree": "stablo"}
+
+
+def _label(key: str, lang: str) -> str:
+    name = INTERP[key]
+    return INTERP_SR.get(name, name) if lang == "sr" else name
 
 
 def table(lang: str = "en") -> str:
@@ -120,11 +128,14 @@ def table(lang: str = "en") -> str:
         if roll is not None:
             r = roll[(roll.dataset == ds) & (roll.variant == readable)]
             if len(r):
-                spread = f"{_num(r['mean'].iloc[0], lang)} ± {_num(r['sd'].iloc[0], lang)}"
+                mean, sd = r["mean"].iloc[0], r["sd"].iloc[0]
+                d = 3 if abs(mean) >= 0.1 else max(3, 3 - int(np.floor(np.log10(abs(mean)))))  # sd as precise as mean
+                spread = f"{mean:.{d}f} ± {sd:.{d}f}"
+                spread = spread.replace(".", ",") if lang == "sr" else spread
         metric = METRIC.get(prim, prim) if lang == "en" else METRIC_SR.get(prim, prim)
         lines.append(
             f"| {ds}{TAG[source]} | {metric} | {fmt(cells['default'])} | {fmt(cells['readable'])} | "
-            f"{fmt(cells['best'])} | {spread} | {fmt(cells['interp'])}{f' ({INTERP[bi]})' if bi else ''} | "
+            f"{fmt(cells['best'])} | {spread} | {fmt(cells['interp'])}{f' ({_label(bi, lang)})' if bi else ''} | "
             f"{fmt(cells['linear'])} | {fmt(cells['boosted'])} ({'LightGBM' if bb == 'raw_lightgbm' else 'XGBoost'}) |"
         )
     return "\n".join(lines)

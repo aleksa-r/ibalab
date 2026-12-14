@@ -31,12 +31,14 @@ Each comparison model was run over the transformation recipes of the IBA grid (E
 | jena_change | rmse | lasso | `default` | `raw_diff_z` | 2.3589 | 8.0 % |
 | jena_change | rmse | lightgbm | `nl31_lr0.03_n600` | `raw_diff_z` | 1.7664 | 17.1 % |
 | jena_change | rmse | linear | `default` | `raw_diff_z` | 2.3501 | 8.2 % |
-| jena_change | rmse | rulefit | `r15` | `raw` | 2.8854 | 0.0 % |
+| jena_change | rmse | rulefit | `r60` | `raw_diff_z` | 2.1352 | 46.4 % |
+| jena_change | rmse | symreg | `p0.003` | `raw` | 2.6636 | 2.4 % |
 | jena_change | rmse | tree | `d6_leaf100` | `raw_diff` | 2.1844 | 18.7 % |
 | jena_change | rmse | xgboost | `d6_lr0.03_n600` | `raw_diff_z` | 1.7663 | 17.6 % |
 | jena_frost | log_loss | lasso | `C0.2` | `raw_diff_z` | 0.1867 | 2.6 % |
 | jena_frost | log_loss | lightgbm | `nl7_lr0.03_n200` | `raw_diff` | 0.1828 | 98.9 % |
 | jena_frost | log_loss | linear | `C0.1` | `raw_diff_z` | 0.1863 | 1.8 % |
+| jena_frost | log_loss | rulefit | `r60` | `raw` | 0.2465 | 107.1 % |
 | jena_frost | log_loss | tree | `d4_leaf20` | `raw_diff` | 0.2082 | 10.2 % |
 | jena_frost | log_loss | xgboost | `d3_lr0.03_n200` | `raw_diff_z` | 0.1822 | 65.7 % |
 | occupancy | log_loss | lasso | `C0.05` | `raw` | 0.0416 | 53.4 % |

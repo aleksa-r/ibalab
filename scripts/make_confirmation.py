@@ -38,6 +38,10 @@ def tuned_baselines() -> dict[str, dict[str, dict]]:
             continue
         hi = g["primary"].iloc[0] in HIGHER
         for model, gm in g.groupby("model"):
+            grid = [v for v in ds["variants"] if v.split(".")[0] == model]
+            if gm["value"].notna().sum() < len(grid):  # pick only from a finished grid
+                print(f"warning: E19 {ds['id']}/{model}: {len(gm)} of {len(grid)} done; not added", file=sys.stderr)
+                continue
             best = gm.sort_values("value", ascending=not hi)["variant"].iloc[0]
             out.setdefault(ds["id"], {})[f"raw_{model}_tuned"] = ds["variants"][best]
     return out

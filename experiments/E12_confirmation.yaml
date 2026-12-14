@@ -351,12 +351,18 @@ datasets:
       iba.representation: raw
       estimator.name: linear
     raw_rulefit_tuned:
-      transforms.default:
-      - raw
+      transforms.default: *id011
       iba.representation: raw
       estimator.name: rulefit
       estimator.params:
-        max_rules: 15
+        max_rules: 60
+    raw_symreg_tuned:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params:
+        parsimony_coefficient: 0.003
     raw_tree_tuned:
       transforms.default:
       - raw
