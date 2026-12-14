@@ -12,7 +12,8 @@ copies its algebra and search ideas and replaces everything finance-specific.
 - One study = one YAML file: data source, target, task, horizon, feature groups, transformations,
   IBA options, initial formula, search, estimator, evaluation protocol. The app writes the same file.
 - Tasks: regression, binary classification, multiclass classification, anomaly detection
-  (binary, imbalanced, judged by ranking measures).
+  (binary, imbalanced, judged by ranking measures), multilabel classification (binary relevance:
+  one formula set and one sigmoid per label, all labels on the same splits).
 - Data: time series (fixed frequency, forecast horizon h) and ordinary tables (rows exchangeable).
 - Feature groups: declared by hand, or found automatically by clustering with a fixed or
   estimated number of groups.
@@ -79,7 +80,10 @@ an append-only `registry.jsonl` of every evaluated configuration (as in iba-inte
 **Formula semantics.** As in the paper: predicate = "attribute is high" in [0, 1]; literal = the
 predicate or its negation 1 − x; one conjunction (generalized Boolean polynomial under the
 product, or minimum) of at most L literals per group; an empty group is off. The estimator sees
-one number per active group (plus one per class for per-class formulas).
+one number per active group (plus one per class for per-class formulas). For multiclass tasks a
+class's literals can also be "x about v": a Gaussian membership around the class's training median v
+with width from its spread, so a class that lives in the middle of a range can be described; with the
+log link the model on top sees log(formula), a sum of log-literals.
 
 **Automatic groups.** Columns are clustered by their training-row correlation:
 
@@ -159,4 +163,11 @@ graded (weighted) literals from iba-interpretable; GPU embeddings for new image/
 - **Language-model priors.** Elicited once (`scripts/elicit_priors.sh`) and stored in `priors/`.
   The experiments read the stored files and never call the API.
 - **Order.** Development E0–E7 first. The confirmation variants (E8) were then frozen from those
-  results and run once.
+  results and run once. Round 2 tuned the set-up per task in development (E9, E10, E16) and confirmed
+  it once on the same hold-outs (E12), then over rolling windows (E13), with seeds on two machines
+  (E14) and on second datasets with a recipe fixed in advance (E15). E17 measures interpretability on
+  the development splits; E18 adds multilabel tasks.
+- **Long runs.** EBM with interpret's defaults and the slow interpretability refits ran in a
+  long-running Python environment on the same Mac and in a 2-core cloud container; results from
+  there were copied in as records (metrics per split) without per-row losses, so those rows have no
+  paired test in the reports.

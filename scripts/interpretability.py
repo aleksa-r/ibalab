@@ -143,8 +143,12 @@ def measure(task: str, model: str, cfg) -> dict:
             parts = [(None, s)]
         rec = {"split": s.info["split"], "terms": 0, "items": [], "size": 0}
         faiths = []
+        if all(p.model[0].constant_ for _, p in parts):
+            continue  # a training part without a single event (SMD): nothing was fitted, nothing to measure
         for lab, p in parts:
             est, Z = p.model
+            if est.constant_:
+                continue
             rec["terms"] += int(Z.shape[1])
             if model.startswith("iba"):
                 lits = literal_set(p.info)
@@ -232,7 +236,9 @@ def report(_args) -> None:
                 )
             rows.append(row)
     df = pd.DataFrame(rows)
-    out = ROOT / "docs" / "results" / "E17_interpretability"
+    for extra in _args.extra_csv or []:  # rows measured on another machine (same script, its `report` csv)
+        df = pd.concat([df, pd.read_csv(extra)], ignore_index=True).drop_duplicates(["task", "model"], keep="first")
+    out = Path(_args.out) if _args.out else ROOT / "docs" / "results" / "E17_interpretability"
     df.to_csv(out.with_suffix(".csv"), index=False)
     names = {
         "iba_readable": "IBA readable",
@@ -314,7 +320,9 @@ def main(argv=None) -> None:
     r.add_argument("--max-seconds", type=float, default=0)
     r.add_argument("--only", default="")
     r.add_argument("--exclude", default="")
-    sub.add_parser("report")
+    rp = sub.add_parser("report")
+    rp.add_argument("--extra-csv", nargs="*", default=[])
+    rp.add_argument("--out", default="")
     a = ap.parse_args(argv)
     {"run": run, "report": report}[a.cmd](a)
 

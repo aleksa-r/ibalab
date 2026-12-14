@@ -212,8 +212,8 @@ Held-out data only, never used while choosing the set-ups: the first nine tasks 
 | ett2_change ² | RMSE ↓ | 4.094 | 4.023 | 3.949 | 4.000 ± 0.436 | 3.451 (tree) | 4.011 | **2.973** (XGBoost) |
 | ett2_rise ² | log loss ↓ | 0.243 | 0.230 | 0.235 | 0.229 ± 0.011 | 0.207 (SR) | 0.217 | **0.190** (XGBoost) |
 | smd ² | PR-AUC ↑ | 0.001355 | **0.09162** | 0.0572 | 0.183 ± 0.236 | 0.01108 (tree) | 0.007099 | 0.007901 (LightGBM) |
-| stocknet_size ³ | RMSE ↓ | 0.01108 | 0.01094 | 0.01094 |  |  | 0.01095 | **0.01093** (LightGBM) |
-| stocknet_up ³ | log loss ↓ | 0.691 | 0.694 | 0.694 |  |  | **0.690** | 0.765 (LightGBM) |
+| stocknet_size ³ | RMSE ↓ | 0.01108 | 0.01094 | 0.01094 |  | 0.01091 (RuleFit) | 0.01095 | **0.01087** (XGBoost) |
+| stocknet_up ³ | log loss ↓ | 0.691 | 0.694 | 0.694 |  | **0.680** (tree) | 0.690 | 0.765 (LightGBM) |
 <!-- glance:end -->
 
 ¹ The best of several models picked on the hold-out itself (lasso, tree, RuleFit, symbolic regression, EBM;
