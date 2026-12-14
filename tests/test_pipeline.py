@@ -201,3 +201,20 @@ def test_multilabel_binary_relevance(toy_frame):
     assert res.metrics["macro_roc_auc"] > 0.8  # both labels are simple thresholds of one input
     assert set(res.splits[0].info["formula_per_label"]) == {"l_a", "l_c"}
     assert res.splits[0].pred.shape[1] == 2
+
+
+@pytest.mark.parametrize("search", ["pso", "de"])
+def test_swarm_and_evolution_searches_find_planted_formula(toy_frame, search):
+    res = run_study(cfg("regression", search=search, budget=60), frame=toy_frame)
+    assert res.metrics["r2"] > 0.5
+    formula = res.splits[-1].info["formula"]["first"]
+    assert "b NOT high" in formula
+
+
+def test_second_statement_and_binary_about(toy_frame):
+    res = run_study(cfg("binary", search="abc", budget=40, statements=2, about=True), frame=toy_frame)
+    space = res.splits[-1].info["_space"]
+    assert "first (2)" in space.groups and any(" about " in n for n in space.names)
+    assert res.metrics["roc_auc"] > 0.7
+    with pytest.raises(ValueError):
+        cfg("regression", about=True).validate()

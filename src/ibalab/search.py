@@ -1,8 +1,14 @@
-"""Searching the space of formulas: artificial bee colony (ABC) and random search.
+"""Searching the space of formulas: artificial bee colony (ABC), particle swarm optimisation (PSO),
+differential evolution (DE) and random search.
 
 The fitness of a formula is its mean inner-validation loss with a linear model on the
 training rows of the current split, times ``1 + penalty * number of literals`` (parsimony).
 Evaluations are cached by formula, and the budget counts distinct formulas evaluated.
+
+ABC moves between formulas directly (add, drop, flip or swap a literal). PSO and DE work on a
+continuous code of a formula: one number in [-1, 1] per predicate; a predicate whose number is at
+least 0.5 in size enters its group's conjunction, asserted if the number is positive and negated if
+it is negative, the largest ones first up to the group's literal limit (see ``decode``).
 """
 
 from __future__ import annotations
@@ -160,3 +166,108 @@ def abc(
                     best, bf = sources[i], value[i]
         stall = stall + 1 if fit.n_evals == before else 0
     return best
+
+
+THRESHOLD = 0.5  # a predicate enters its group's conjunction when its code is at least this large
+
+
+def decode(space: PredicateSpace, x: np.ndarray, max_literals) -> Solution:
+    """Formula of a continuous code ``x`` (one number per predicate, in the order of ``space.members``)."""
+    out, start = [], 0
+    for g, m in enumerate(space.members):
+        v = x[start : start + len(m)]
+        start += len(m)
+        on = [j for j in np.argsort(-np.abs(v), kind="stable") if abs(v[j]) >= THRESHOLD]
+        on = on[: limit(max_literals, g)]
+        out.append(frozenset((int(j), bool(v[j] > 0)) for j in on) if on else None)
+    return tuple(out)
+
+
+def encode(space: PredicateSpace, sol: Solution, rng: np.random.Generator) -> np.ndarray:
+    """A continuous code that decodes to ``sol``: literals at +-[0.6, 1], every other predicate below 0.5."""
+    parts = []
+    for g, m in enumerate(space.members):
+        v = rng.uniform(-0.3, 0.3, len(m))
+        for j, pos in sol[g] or ():
+            v[j] = (1 if pos else -1) * rng.uniform(0.6, 1.0)
+        parts.append(v)
+    return np.concatenate(parts) if parts else np.zeros(0)
+
+
+def _initial_codes(fit: Fitness, start: Solution, n: int, rng, start_mode: str, max_literals) -> list[np.ndarray]:
+    """``n`` codes: the start formula and noisy copies of it (anchored), or uniform codes (spread)."""
+    x0 = encode(fit.space, start, rng)
+    if start_mode != "anchored":
+        return [x0] + [rng.uniform(-1, 1, len(x0)) for _ in range(n - 1)]
+    return [x0] + [np.clip(x0 + rng.normal(0, 0.35, len(x0)), -1, 1) for _ in range(n - 1)]
+
+
+def pso(
+    fit: Fitness,
+    start: Solution,
+    budget: int,
+    rng: np.random.Generator,
+    max_literals,
+    swarm: int = 16,
+    start_mode: str = "anchored",
+    inertia: float = 0.729,
+    pull: float = 1.494,
+) -> Solution:
+    """Particle swarm optimisation (Kennedy and Eberhart, 1995; constriction values of Clerc and Kennedy, 2002)
+    on formula codes. Each particle is pulled towards its own best code and the swarm's best code."""
+    X = np.array(_initial_codes(fit, start, max(2, swarm), rng, start_mode, max_literals))
+    if X.shape[1] == 0:
+        return start
+    V = rng.uniform(-0.2, 0.2, X.shape)
+    f = np.array([fit(decode(fit.space, x, max_literals)) for x in X])
+    P, pf = X.copy(), f.copy()
+    gi = int(np.argmin(pf))
+    stall, rounds = 0, 0
+    while fit.n_evals < budget and stall < 50 and rounds < 20 * budget:
+        before, rounds = fit.n_evals, rounds + 1
+        r1, r2 = rng.random(X.shape), rng.random(X.shape)
+        V = inertia * V + pull * r1 * (P - X) + pull * r2 * (P[gi] - X)
+        V = np.clip(V, -0.5, 0.5)
+        X = np.clip(X + V, -1, 1)
+        for i, x in enumerate(X):
+            fi = fit(decode(fit.space, x, max_literals))
+            if fi < pf[i]:
+                P[i], pf[i] = x, fi
+        gi = int(np.argmin(pf))
+        stall = stall + 1 if fit.n_evals == before else 0
+    return decode(fit.space, P[gi], max_literals) if pf[gi] <= fit(start) else start
+
+
+def differential_evolution(
+    fit: Fitness,
+    start: Solution,
+    budget: int,
+    rng: np.random.Generator,
+    max_literals,
+    population: int = 16,
+    start_mode: str = "anchored",
+    scale: float = 0.6,
+    crossover: float = 0.9,
+) -> Solution:
+    """Differential evolution, DE/rand/1/bin (Storn and Price, 1997), on formula codes: a trial code mixes a
+    member with the scaled difference of two others, and replaces the member if its formula is no worse."""
+    X = np.array(_initial_codes(fit, start, max(4, population), rng, start_mode, max_literals))
+    if X.shape[1] == 0:
+        return start
+    n, d = X.shape
+    f = np.array([fit(decode(fit.space, x, max_literals)) for x in X])
+    stall, rounds = 0, 0
+    while fit.n_evals < budget and stall < 50 and rounds < 20 * budget:
+        before, rounds = fit.n_evals, rounds + 1
+        for i in range(n):
+            a, b, c = rng.choice([k for k in range(n) if k != i], size=3, replace=False)
+            mutant = X[a] + scale * (X[b] - X[c])
+            cross = rng.random(d) < crossover
+            cross[int(rng.integers(d))] = True
+            trial = np.clip(np.where(cross, mutant, X[i]), -1, 1)
+            ft = fit(decode(fit.space, trial, max_literals))
+            if ft <= f[i]:
+                X[i], f[i] = trial, ft
+        stall = stall + 1 if fit.n_evals == before else 0
+    i = int(np.argmin(f))
+    return decode(fit.space, X[i], max_literals) if f[i] <= fit(start) else start

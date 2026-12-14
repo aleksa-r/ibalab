@@ -24,7 +24,7 @@ GROUP_MODES = ("source", "manual", "auto", "single", "none")
 CLUSTER_METHODS = ("hierarchical", "spectral", "kmeans", "varclus")
 EMBEDDING_MODES = ("prototype", "probe", "pca", "raw", "exclude")
 INITS = ("correlation", "random", "empty", "manual", "llm")
-SEARCHES = ("none", "abc", "random")
+SEARCHES = ("none", "abc", "pso", "de", "random")
 ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest", "ebm", "ebm_full", "tree", "rulefit", "symreg")
 LITERAL_RULES = ("sqrt", "log2")
 REPRESENTATIONS = ("iba", "raw", "raw_about", "pca", "group_pca", "lasso")
@@ -100,8 +100,12 @@ class IBAConfig:
     budget: int = 400
     colony: int = 16
     literal_penalty: float = 0.002  # relative fitness penalty per literal (parsimony)
+    # statements per group: 1 = one conjunction per group; 2 lets the search add a second conjunction of the same
+    # group's attributes, with its own weight (a wider search space; each statement stays a conjunction)
+    statements: int = 1
     per_class: bool = False  # multiclass: one formula per class (one against the rest)
-    # per-class formulas may also use "x about v": closeness to the class's typical value v (training rows only)
+    # "x about v": closeness to the class's typical value v (training rows only); per-class formulas use the class,
+    # a binary task its event class
     about: bool = False
     # how formula values enter the model: as degrees of truth, or as their logarithm ("log": a product of literals
     # becomes a sum of log-degrees, which a linear model can weigh like a naive-Bayes score)
@@ -170,6 +174,10 @@ class StudyConfig:
             raise ValueError("iba.tnorm must be 'product' or 'minimum'")
         if self.iba.scaler not in ("rank", "minmax"):
             raise ValueError("iba.scaler must be 'rank' or 'minmax'")
+        if self.iba.about and self.task.kind == "regression":
+            raise ValueError("iba.about needs classes: a binary, anomaly or multiclass task")
+        if self.iba.statements not in (1, 2, 3):
+            raise ValueError("iba.statements must be 1, 2 or 3")
         if self.iba.link not in ("identity", "log"):
             raise ValueError("iba.link must be 'identity' or 'log'")
         ml = self.iba.max_literals
@@ -195,6 +203,8 @@ class StudyConfig:
             d["iba"].pop("about")
         if d["iba"]["link"] == "identity":
             d["iba"].pop("link")
+        if d["iba"]["statements"] == 1:
+            d["iba"].pop("statements")
         return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
     @classmethod

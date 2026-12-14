@@ -25,7 +25,7 @@ from .evaluation import PRIMARY, holdout_mask, inner_folds, metrics, multilabel_
 from .features import TIME_TRANSFORMS, build_design, transform_of
 from .formula import PredicateSpace, correlation_init, empty_solution, literal_limits, n_literals, random_solution
 from .grouping import auto_groups
-from .search import Fitness, abc, random_search
+from .search import Fitness, abc, differential_evolution, pso, random_search
 
 
 @dataclass
@@ -292,16 +292,13 @@ def choose_formula(
         seed=cfg.seed,
     )
     fit = Fitness(tr_space, y_train, folds, quick_loss(task), cfg.tnorm, cfg.literal_penalty)
+    mode = "spread" if cfg.init == "random" else "anchored"
     if cfg.search == "abc":
-        best = abc(
-            fit,
-            start,
-            cfg.budget,
-            rng,
-            max_lit,
-            cfg.colony,
-            start_mode="spread" if cfg.init == "random" else "anchored",
-        )
+        best = abc(fit, start, cfg.budget, rng, max_lit, cfg.colony, start_mode=mode)
+    elif cfg.search == "pso":
+        best = pso(fit, start, cfg.budget, rng, max_lit, cfg.colony, start_mode=mode)
+    elif cfg.search == "de":
+        best = differential_evolution(fit, start, cfg.budget, rng, max_lit, cfg.colony, start_mode=mode)
     else:
         best = random_search(fit, start, cfg.budget, rng, max_lit)
     info.update(
@@ -323,11 +320,14 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
         if prep.cfg.transforms.select == "auto":
             allowed, tchoice = select_transforms(prep, groups, X_full, train, y_train, task, blocks_train)
         space = build_space(prep, groups, X_full, train, y_train, task, allowed)
+        k = prep.cfg.iba.statements
         if task == "multiclass" and prep.cfg.iba.per_class:
             Zs, formulas, sols, spaces = [], {}, {}, {}
             classes = list(np.unique(y_train))
             cspace = {
-                c: with_about(prep, space, X_full, train, y_train == c) if prep.cfg.iba.about else space
+                c: (
+                    with_about(prep, space, X_full, train, y_train == c) if prep.cfg.iba.about else space
+                ).with_statements(k)
                 for c in classes
             }
             jobs = int(os.environ.get("IBALAB_CLASS_JOBS", "1"))
@@ -360,6 +360,9 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
                 "_spaces": spaces,
                 "_solutions": sols,
             }
+        if prep.cfg.iba.about and task in ("binary", "anomaly"):  # "x about v": v typical of the event class
+            space = with_about(prep, space, X_full, train, y_train == 1)
+        space = space.with_statements(k)
         sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
         Z = space.features(sol, prep.cfg.iba.tnorm)
         active = [space.groups[g] for g, s in enumerate(sol) if s is not None]

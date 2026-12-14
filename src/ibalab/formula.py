@@ -33,6 +33,22 @@ class PredicateSpace:
     names: list[str]  # predicate column names
     groups: list[str]  # group names
     members: list[list[int]]  # predicate column indices of each group
+    extra: list[bool] | None = None  # True for a group's second (third) statement slot, which starts empty
+
+    def is_extra(self, g: int) -> bool:
+        return bool(self.extra and self.extra[g])
+
+    def with_statements(self, k: int) -> PredicateSpace:
+        """The same predicates with ``k`` statement slots per group: slot 2 of group "air" is "air (2)"."""
+        if k <= 1:
+            return self
+        groups, members, extra = [], [], []
+        for g, name in enumerate(self.groups):
+            for s in range(k):
+                groups.append(name if s == 0 else f"{name} ({s + 1})")
+                members.append(list(self.members[g]))
+                extra.append(s > 0)
+        return PredicateSpace(self.P, self.names, groups, members, extra)
 
     def features(self, sol: Solution, tnorm: str = "product", rows: np.ndarray | None = None) -> np.ndarray:
         P = self.P if rows is None else self.P[rows]
@@ -152,6 +168,9 @@ def correlation_init(
     literals while the conjunction's association grows by at least ``min_gain`` (relative)."""
     sol: list[GroupSol] = []
     for g in range(len(space.groups)):
+        if space.is_extra(g):  # a second statement is for the search to add
+            sol.append(None)
+            continue
         idx = space.members[g]
         best_lits, best = None, 0.0
         for j in range(len(idx)):
