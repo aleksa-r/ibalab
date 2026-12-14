@@ -128,7 +128,7 @@ recipe fixed before seeing them (E15), the two StockNet tasks (E11) and the two 
 | RuleFit | 18 | 9 | 9 | +1.3 % |
 | symbolic regression | 18 | 12 | 6 | +1.0 % |
 | EBM (light settings) | 21 | 11 | 10 | +7.8 % |
-| EBM (interpret defaults) | 19 | 12 | 7 | +11.3 % |
+| EBM (interpret defaults) | 20 | 12 | 8 | +9.3 % |
 | raw LightGBM | 21 | 11 | 10 | +0.9 % |
 | raw XGBoost | 12 | 4 | 8 | -6.4 % |
 | linear on 'about' inputs | 3 | 1 | 2 | -3.5 % |

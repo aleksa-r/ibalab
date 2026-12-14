@@ -7,10 +7,12 @@ Does IBA carry over to multilabel tasks (several labels per row) with binary rel
 | variant | log_loss | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
 | default_iba | 0.4683 |  | 1 | 94.5 | 4 |
+| raw_ebm | 0.4396 |  | 1 | 0.0 | 334 |
 | raw_lasso | 0.4673 |  | 1 | 0.0 | 2 |
 | raw_lightgbm | 0.4880 |  | 1 | 0.0 | 10 |
 | raw_linear | 0.5244 |  | 1 | 0.0 | 1 |
 | raw_rulefit | 0.6534 |  | 1 | 0.0 | 80 |
+| raw_symreg | 0.4946 |  | 1 | 0.0 | 300 |
 | raw_tree | 0.5427 |  | 1 | 0.0 | 1 |
 | raw_xgboost | 0.4524 |  | 1 | 0.0 | 9 |
 | recipe | 0.4651 |  | 1 | 120.0 | 5 |
@@ -40,10 +42,12 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 
 | dataset | variant | n | mean loss diff | rel. % | 95% CI | DM p | fold t p |
 |---|---|---|---|---|---|---|---|
+| emotions | raw_ebm | 504 | -0.02874 | -6.14 | [-0.04068, -0.01237] | 0.000 | 0.211 |
 | emotions | raw_lasso | 504 | -0.00103 | -0.22 | [-0.00971, +0.01023] | 0.846 | 0.946 |
 | emotions | raw_lightgbm | 504 | +0.01964 | +4.19 | [-0.00489, +0.04421] | 0.104 | 0.104 |
 | emotions | raw_linear | 504 | +0.05610 | +11.98 | [+0.02377, +0.09088] | 0.001 | 0.042 |
 | emotions | raw_rulefit | 504 | +0.18504 | +39.51 | [+0.15025, +0.22268] | 0.000 | 0.021 |
+| emotions | raw_symreg | 504 | +0.02623 | +5.60 | [+0.01421, +0.04449] | 0.001 | 0.177 |
 | emotions | raw_tree | 504 | +0.07434 | +15.87 | [+0.05822, +0.09241] | 0.000 | 0.030 |
 | emotions | raw_xgboost | 504 | -0.01592 | -3.40 | [-0.03461, +0.00444] | 0.095 | 0.182 |
 | emotions | recipe | 504 | -0.00324 | -0.69 | [-0.01305, +0.00594] | 0.553 | 0.776 |

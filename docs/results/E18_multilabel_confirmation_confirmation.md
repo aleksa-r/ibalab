@@ -26,6 +26,7 @@ Does IBA carry over to multilabel tasks (several labels per row) with binary rel
 |---|---|---|---|---|---|
 | default_iba | 0.4800 |  | 1 | 28.0 | 2 |
 | raw_ebm | 0.4230 |  | 1 | 0.0 | 267 |
+| raw_ebm_full | 0.4382 |  | 1 | 0.0 | 6105 |
 | raw_lasso | 0.4426 |  | 1 | 0.0 | 1 |
 | raw_lightgbm | 0.4491 |  | 1 | 0.0 | 18 |
 | raw_linear | 0.4585 |  | 1 | 0.0 | 0 |
@@ -56,6 +57,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | emotions | recipe_abc | 89 | +0.00606 | +1.47 | [-0.02652, +0.02855] | 0.671 | – |
 | emotions | recipe_lgbm | 89 | +0.01842 | +4.47 | [-0.00361, +0.05847] | 0.266 | – |
 | yeast | raw_ebm | 363 | -0.05698 | -11.87 | [-0.06579, -0.04225] | 0.000 | – |
+| yeast | raw_ebm_full | 363 | -0.04187 | -8.72 | [-0.05467, -0.01871] | 0.000 | – |
 | yeast | raw_lasso | 363 | -0.03744 | -7.80 | [-0.04840, -0.02203] | 0.000 | – |
 | yeast | raw_lightgbm | 363 | -0.03088 | -6.43 | [-0.04523, -0.01333] | 0.000 | – |
 | yeast | raw_linear | 363 | -0.02149 | -4.48 | [-0.03294, -0.00536] | 0.003 | – |
