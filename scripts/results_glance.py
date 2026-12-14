@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,13 +79,70 @@ def table() -> str:
     return "\n".join(lines)
 
 
+def head_to_head() -> str:
+    """Readable IBA against each other model on every confirmation task: tasks won, lost, and the median gap."""
+    parts = []
+    for f in ("E12_confirmation_confirmation.csv", "E15_second_datasets_confirmation_confirmation.csv"):
+        if (RES / f).exists():
+            parts.append(pd.read_csv(RES / f))
+    df = pd.concat(parts, ignore_index=True)
+    df["family"] = df["variant"].str.replace(r"_s\d+$", "", regex=True)
+    res = df.groupby(["dataset", "family", "primary"], as_index=False, sort=False)["value"].mean()
+    others = {
+        "default_iba": "IBA default",
+        "raw_linear": "raw linear",
+        "raw_lasso": "lasso",
+        "raw_tree": "decision tree (depth 4)",
+        "raw_rulefit": "RuleFit",
+        "raw_symreg": "symbolic regression",
+        "raw_ebm": "EBM",
+        "raw_lightgbm": "raw LightGBM",
+        "raw_xgboost": "raw XGBoost",
+        "raw_about_linear": "linear on 'about' inputs",
+    }
+    rows = []
+    for key, name in others.items():
+        won, lost, gaps = 0, 0, []
+        for _ds, g in res.groupby("dataset", sort=False):
+            v = dict(zip(g.family, g.value))
+            r = v.get("tuned_readable", v.get("recipe"))
+            if key not in v or r is None:
+                continue
+            hi = g.primary.iloc[0] in HIGHER
+            gap = 100 * ((r - v[key]) if hi else (v[key] - r)) / abs(v[key])  # + = IBA better
+            gaps.append(gap)
+            won += gap > 0
+            lost += gap < 0
+        if gaps:
+            rows.append(f"| {name} | {len(gaps)} | {won} | {lost} | {np.median(gaps):+.1f} % |")
+    head = [
+        "| readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |",
+        "|---|---|---|---|---|",
+    ]
+    return "\n".join(head + rows)
+
+
 def main() -> None:
     readme = ROOT / "README.md"
     text = readme.read_text()
     a, b = "<!-- glance:start -->", "<!-- glance:end -->"
     i, j = text.index(a) + len(a), text.index(b)
     readme.write_text(text[:i] + "\n" + table() + "\n" + text[j:])
+    h2h = head_to_head()
+    (RES / "HEAD_TO_HEAD.md").write_text(
+        "# Readable IBA, head to head (held-out data, E12 and E15)\n\n"
+        "Each row compares the readable IBA model (tuned in E9-E10 for the first datasets, the fixed recipe for the "
+        "second) with one other model on every confirmation task where both ran. Gap = relative difference in the "
+        "task's primary metric; search set-ups are the mean over three seeds.\n\n" + h2h + "\n"
+    )
+    summary = RES / "SUMMARY.md"
+    st = summary.read_text()
+    a2, b2 = "<!-- h2h:start -->", "<!-- h2h:end -->"
+    i2, j2 = st.index(a2) + len(a2), st.index(b2)
+    summary.write_text(st[:i2] + "\n" + h2h + "\n" + st[j2:])
     print(table())
+    print()
+    print(h2h)
 
 
 if __name__ == "__main__":

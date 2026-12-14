@@ -105,43 +105,94 @@ The confirmation reports list the formulas of the final models, with their coeff
 - Language-model draws were made once, with `claude-opus-5-5`, and stored in `priors/` with their prompt
   hashes. Rerunning the elicitation may give different formulas.
 
-## Round 2: tuning the set-up per task (E9, E10, E12)
+## Where things stand (final, December 2026)
+
+Read this section first; the sections after it record how the project got here. Every number below is on
+held-out data that played no part in choosing the set-ups, and all tables are generated from the result files
+(`scripts/results_glance.py`, `scripts/rolling_report.py`).
+
+**The comparison.** Readable IBA (one formula per group, linear model on top) against established interpretable
+models on the same raw variables: lasso, a depth-4 decision tree, RuleFit (30 rules), symbolic regression
+(gplearn) and an Explainable Boosting Machine (EBM), plus raw linear, LightGBM and XGBoost. Seventeen tasks: the
+nine first tasks with set-ups tuned in development (E9, E10, E16 → E12) and eight second-dataset tasks with one
+recipe fixed before seeing them (E15).
+
+<!-- h2h:start -->
+| readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |
+|---|---|---|---|---|
+| IBA default | 17 | 16 | 1 | +2.6 % |
+| raw linear | 17 | 9 | 8 | +0.2 % |
+| lasso | 17 | 7 | 10 | -1.9 % |
+| decision tree (depth 4) | 17 | 9 | 8 | +3.1 % |
+| RuleFit | 14 | 6 | 8 | -1.0 % |
+| symbolic regression | 14 | 9 | 5 | +1.0 % |
+| EBM | 17 | 9 | 8 | +18.5 % |
+| raw LightGBM | 17 | 10 | 7 | +1.8 % |
+| raw XGBoost | 8 | 3 | 5 | -10.9 % |
+| linear on 'about' inputs | 3 | 1 | 2 | -3.5 % |
+<!-- h2h:end -->
+
+![Confirmation on held-out data](../figures/confirmation.png)
+
+**What this says.**
+
+- **Readable IBA is on a par with the established interpretable models, not ahead of them.** Against each of
+  lasso, the tree, RuleFit and symbolic regression it wins on roughly half the tasks, and the median gap is
+  within a few per cent either way. Against EBM it wins on about half too, but the median gap is large because
+  EBM (with the lighter settings used here) is badly calibrated on some shifted hold-outs (ETT rise, Appliances). Its advantage is the form of the model, not its accuracy: a handful of
+  statements about named groups of variables (typically 5–18 literals for a single target; 88 for 22 crop
+  classes), each a truth value in [0, 1].
+- **It beats untuned gradient boosting on raw variables more often than not** (LightGBM), and loses to it where
+  the target depends on fine non-linear detail of single variables (Jena and Beijing temperature change, ETTh2).
+- **Tuning the set-up pays off over the default** (better on 16 of 17 tasks; median 2.6%). Large-effect choices
+  carry over to the hold-out (min-max predicates, per-class formulas with "about" predicates and the log link,
+  the model on top); small differences between set-ups do not.
+- **Crop.** The new options take crop from 0.229 (default) to 0.132 (readable, three seeds) and 0.121 (tuned
+  overall) log loss, ahead of EBM (0.127) and raw LightGBM (0.146). A linear model fed the same "about" inputs
+  without formulas reaches 0.128, so most of the gain comes from the "about" representation; the formulas give it
+  in four literals per class instead of 161 dense inputs.
+- **Anomalies (SMD servers).** The recipe with clustered groups reaches PR-AUC 0.09 where every raw-variable
+  model stays near 0.01, but the hold-out window holds only about seven anomalous rows: treat it as a hint.
+- **Over three rolling windows (E13)** the readable set-ups keep their place; see `E13_rolling_summary.md` for the
+  per-window numbers and how often each set-up beats the default and the best raw model.
+
+**Caveats specific to this comparison.**
+
+- The "best other interpretable" and "raw boosted" columns of the README table take the best of several models
+  on the hold-out itself, so they flatter those columns; the head-to-head table above does not.
+- EBM runs with four bags and ten pairwise interactions (interpret's defaults took 15–20 minutes per fit on the
+  larger sets); symbolic regression fits on at most 5,000 training rows, 20 generations of 1,000 programs.
+  PySR could not be installed here (it needs Julia) and is left for later.
+- The boosted models use fixed, sensible hyperparameters rather than per-task tuning; IBA's set-ups were tuned.
+
+## Round 2: tuning the set-up per task (E9, E10, E16, E12)
 
 All design choices tuned jointly on the development splits:
 
-- **E9:** 1,128 combinations of scaling × grouping × literal limit × model × transformations or embedding mode
-  (see `E9_tuning_summary.md`).
+- **E9:** 1,692 combinations of scaling × grouping × literal limit × model on top (linear, LightGBM, XGBoost) ×
+  transformations or embedding mode (`E9_tuning_summary.md`).
+- **E16:** for the multiclass tasks, the same grid plus "about" predicates and the log link.
 - **E10:** the best few per task with formula search (three seeds), automatic per-group transformations and
   language-model starts.
-- **E12:** the chosen set-ups run once on the hold-out.
+- **E12:** the chosen set-ups run once on the hold-out, next to the baselines (README table).
 
-| task | metric | default IBA | tuned readable | tuned overall | raw, linear | raw, LightGBM |
-|---|---|---|---|---|---|---|
-| crop | log loss ↓ | 0.229 | 0.155 | 0.152 | 0.313 | **0.146** |
-| dsads | log loss ↓ | 0.493 | 0.471 | 0.471 | **0.319** | 0.488 |
-| ett_change | RMSE ↓ | 1.471 | **1.466** | 1.526 | 1.622 | 2.456 |
-| ett_rise | log loss ↓ | **0.359** | 0.376 | 0.365 | 0.396 | 0.545 |
-| jena_change | RMSE ↓ | 2.635 | 2.392 | 1.753 | 2.340 | **1.739** |
-| jena_frost | log loss ↓ | 0.204 | 0.201 | 0.201 | **0.197** | 0.207 |
-| occupancy | log loss ↓ | 0.134 | **0.054** | 0.054 | 0.070 | 0.096 |
-| skab | PR-AUC ↑ | 0.361 | 0.364 | 0.398 | 0.367 | **0.420** |
-| skippd | RMSE ↓ | 3.919 | **3.629** | 3.629 | 3.657 | 3.663 |
+![Mean regret per design choice](../figures/tuning_regret.png)
 
-"Readable" means a linear model on grouped formulas; "overall" may use LightGBM or one variable per group. The
-tuned readable set-up beat the default by more than 1% on 6 of 9 tasks and lost on ETT rise.
+Findings from the tuning:
 
-- **Where tuning helped most.** Occupancy (−60% log loss) and crop (−32%).
-- **Best model of all.** The tuned readable set-up now beats every model on occupancy, SKIPP'D and ETT change.
-- **What carried over from development.** Choices with large effects carried over to the hold-out: min-max
-  predicates, per-class formulas and the model on top. Small differences between set-ups did not.
+- **XGBoost on top of the formulas** rarely helps: it is the best model on top only on ETT change and occupancy
+  in development, and on occupancy it overfits the hold-out (0.104 against 0.059 for the readable set-up).
+- **"About" predicates and the log link** are the largest single gain of round 2 (crop 0.124 → 0.110, DSADS
+  0.218 → 0.197 in development).
 - **Literal limits.** A limit that grows with group size (`iba.max_literals: sqrt`) won on the tasks with large
   groups (DSADS, SKIPP'D). Overall the limit mattered little, because under the product t-norm a long conjunction
   averages about 2⁻ᵏ and carries less signal.
-- **Automatic per-group transformations.** `transforms.select: auto` matched the best fixed recipe on ETT change
-  and DSADS, and lost on Jena change and occupancy.
-- **Search on tuned set-ups.** The search added little once the set-up was tuned. Its spread across seeds on one
-  machine was small (standard deviation ≤ 0.021); the variation comes from floating-point differences between
-  machines.
+- **Automatic per-group transformations** (`transforms.select: auto`) were chosen in development for ETT change and DSADS.
+- **Search on tuned set-ups** added little once the set-up was tuned. Rounding the search's fitness to nine
+  significant digits made it reproducible across machines (E14: ten seeds identical on both machines on four of
+  five tasks; on crop the two differ by at most 0.0004).
+
+![Ten seeds on two machines](../figures/seeds.png)
 
 ## Finance with text: StockNet (E11)
 

@@ -22,6 +22,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 |---|---|---|---|---|---|
 | default_iba | 0.4931 |  | 1 |  | 4 |
 | raw_about_linear | 0.5526 |  | 1 |  | 2 |
+| raw_ebm | 0.3039 |  | 1 |  | 1202 |
 | raw_lasso | 0.3747 |  | 1 |  | 16 |
 | raw_lightgbm | 0.4878 |  | 1 |  | 9 |
 | raw_linear | 0.3191 |  | 1 |  | 0 |
@@ -79,6 +80,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 | variant | log_loss | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
 | default_iba | 0.2036 |  | 1 | 6.0 | 2 |
+| raw_ebm | 0.3342 |  | 1 |  | 1103 |
 | raw_lasso | 0.1973 |  | 1 |  | 5 |
 | raw_lightgbm | 0.2067 |  | 1 |  | 2 |
 | raw_linear | 0.1972 |  | 1 |  | 2 |
@@ -148,6 +150,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | crop | tuned_overall | 330 | -0.10811 | -47.18 | [-0.13873, -0.07644] | 0.000 | – |
 | crop | tuned_readable | 330 | -0.09691 | -42.29 | [-0.12934, -0.07251] | 0.000 | – |
 | dsads | raw_about_linear | 2280 | +0.05951 | +12.07 | [-0.18079, +0.34665] | 0.660 | – |
+| dsads | raw_ebm | 2280 | -0.18917 | -38.37 | [-0.43085, +0.04431] | 0.121 | – |
 | dsads | raw_lasso | 2280 | -0.11835 | -24.00 | [-0.43370, +0.15706] | 0.430 | – |
 | dsads | raw_lightgbm | 2280 | -0.00523 | -1.06 | [-0.27406, +0.24631] | 0.968 | – |
 | dsads | raw_linear | 2280 | -0.17399 | -35.29 | [-0.46899, +0.05432] | 0.187 | – |
@@ -181,6 +184,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | jena_change | raw_tree | 10506 | -1.89300 | -27.26 | [-2.23765, -1.56815] | 0.000 | – |
 | jena_change | tuned_overall | 10506 | -3.87082 | -55.75 | [-4.31821, -3.45870] | 0.000 | – |
 | jena_change | tuned_readable | 10506 | -1.16147 | -16.73 | [-1.34214, -0.97063] | 0.000 | – |
+| jena_frost | raw_ebm | 10506 | +0.13055 | +64.11 | [+0.07333, +0.19140] | 0.000 | – |
 | jena_frost | raw_lasso | 10506 | -0.00629 | -3.09 | [-0.01460, +0.00164] | 0.123 | – |
 | jena_frost | raw_lightgbm | 10506 | +0.00302 | +1.48 | [-0.02137, +0.02765] | 0.811 | – |
 | jena_frost | raw_linear | 10506 | -0.00645 | -3.17 | [-0.01474, +0.00155] | 0.116 | – |

@@ -29,14 +29,19 @@ def main() -> None:
     rows = []
     for _, r in df.iterrows():
         for i, sm in enumerate(r["_split_metrics"]):
-            rows.append({"dataset": r.dataset, "variant": r.variant, "window": i, "value": sm[r.primary]})
+            # a window without a single event (e.g. no frost in summer) says nothing about a classifier: left out
+            empty = sm.get("base_rate") is not None and sm["base_rate"] in (0, 1)
+            rows.append(
+                {"dataset": r.dataset, "variant": r.variant, "window": i, "value": np.nan if empty else sm[r.primary]}
+            )
     w = pd.DataFrame(rows)
     prim = df.groupby("dataset")["primary"].first()
     out, lines = [], ["# E13 rolling confirmation: three held-out windows", ""]
     lines += [
         "Mean and spread (sd) of the primary metric over the windows; *beats default* and *beats raw* count the "
         "windows in which the set-up is better than the default IBA model and than the best raw-variable model "
-        "(linear, LightGBM, XGBoost) of that window.",
+        "(linear, LightGBM, XGBoost) of that window. Windows without a single event (or without a single non-event) "
+        "are left blank: they say nothing about a classifier.",
         "",
     ]
     for ds, g in w.groupby("dataset", sort=False):
@@ -59,7 +64,7 @@ def main() -> None:
             vals = piv.loc[v]
             n_def = int(better(vals, default).sum()) if default is not None and v != "default_iba" else None
             n_raw = int(better(vals, best_raw).sum()) if v not in RAW else None
-            k = len(vals.dropna())
+            k = int(vals.notna().sum())
             lines.append(
                 f"| {v} | "
                 + " | ".join("" if np.isnan(x) else f"{x:.4f}" for x in vals)

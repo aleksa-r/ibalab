@@ -7,6 +7,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 | variant | rmse | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
 | default_iba | 0.3663 |  | 1 | 16.0 | 0 |
+| raw_ebm | 0.8230 |  | 1 |  | 775 |
 | raw_lasso | 0.3336 |  | 1 |  | 0 |
 | raw_lightgbm | 0.3758 |  | 1 |  | 1 |
 | raw_linear | 0.3343 |  | 1 |  | 0 |
@@ -23,6 +24,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 | variant | log_loss | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
 | default_iba | 0.3918 |  | 1 | 15.0 | 0 |
+| raw_ebm | 1.7820 |  | 1 |  | 623 |
 | raw_lasso | 0.3840 |  | 1 |  | 0 |
 | raw_lightgbm | 0.3646 |  | 1 |  | 1 |
 | raw_linear | 0.3840 |  | 1 |  | 0 |
@@ -56,6 +58,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 | variant | log_loss | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
 | default_iba | 0.1278 |  | 1 | 8.0 | 0 |
+| raw_ebm | 0.3154 |  | 1 |  | 281 |
 | raw_lasso | 0.1198 |  | 1 |  | 1 |
 | raw_lightgbm | 0.1428 |  | 1 |  | 1 |
 | raw_linear | 0.1195 |  | 1 |  | 0 |
@@ -73,6 +76,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 |---|---|---|---|---|---|
 | default_iba | 0.1972 |  | 1 |  | 2 |
 | raw_about_linear | 0.1688 |  | 1 |  | 2 |
+| raw_ebm | 0.1695 |  | 1 |  | 22 |
 | raw_lasso | 0.1959 |  | 1 |  | 3 |
 | raw_lightgbm | 0.1697 |  | 1 |  | 3 |
 | raw_linear | 0.1950 |  | 1 |  | 1 |
@@ -121,8 +125,11 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 | variant | pr_auc | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
 | default_iba | 0.0014 |  | 1 | 1.0 | 1 |
+| raw_ebm | 0.0110 |  | 1 |  | 279 |
+| raw_lasso | 0.0069 |  | 1 |  | 27 |
 | raw_lightgbm | 0.0079 |  | 1 |  | 1 |
 | raw_linear | 0.0071 |  | 1 |  | 1 |
+| raw_rulefit | 0.0068 |  | 1 |  | 520 |
 | raw_symreg | 0.0047 |  | 1 |  | 12 |
 | raw_tree | 0.0111 |  | 1 |  | 0 |
 | raw_xgboost | 0.0054 |  | 1 |  | 1 |
@@ -208,8 +215,11 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | ett2_rise | recipe | 2613 | -0.01284 | -5.28 | [-0.02026, -0.00535] | 0.000 | – |
 | ett2_rise | recipe_abc | 2613 | -0.00852 | -3.51 | [-0.01494, -0.00180] | 0.011 | – |
 | ett2_rise | recipe_lgbm | 2613 | -0.02004 | -8.24 | [-0.03227, -0.00830] | 0.002 | – |
+| smd | raw_ebm | 4272 | +2.32858 | +1623.16 | [+1.56658, +3.17991] | 0.000 | – |
+| smd | raw_lasso | 4272 | +1.67449 | +1167.23 | [+1.12616, +2.26205] | 0.000 | – |
 | smd | raw_lightgbm | 4272 | +0.47535 | +331.35 | [+0.29521, +0.67644] | 0.000 | – |
 | smd | raw_linear | 4272 | +1.31419 | +916.07 | [+0.87912, +1.77581] | 0.000 | – |
+| smd | raw_rulefit | 4272 | +0.13596 | +94.77 | [+0.03642, +0.24275] | 0.011 | – |
 | smd | raw_symreg | 4272 | +0.01095 | +7.63 | [-0.01376, +0.03706] | 0.397 | – |
 | smd | raw_tree | 4272 | +0.27962 | +194.91 | [+0.15810, +0.41170] | 0.000 | – |
 | smd | raw_xgboost | 4272 | +0.44852 | +312.65 | [+0.26760, +0.64099] | 0.000 | – |

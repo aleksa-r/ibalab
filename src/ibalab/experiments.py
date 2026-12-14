@@ -283,8 +283,8 @@ def paired(df: pd.DataFrame, reference: str, block: int = 24) -> pd.DataFrame:
             continue
         lref = _mean_loss(ref)
         for v, gv in g.groupby("variant"):
-            if v == reference:
-                continue
+            if v == reference or not all(Path(x).exists() for x in gv["_loss"]):
+                continue  # no per-row losses kept for this result (e.g. a copied record): no paired test
             lv = _mean_loss(gv)
             j = lv.join(lref.rename(columns={"loss": "loss_ref"}), how="inner")
             d = (j["loss"] - j["loss_ref"]).to_numpy()

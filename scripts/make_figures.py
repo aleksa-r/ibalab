@@ -4,8 +4,7 @@
 
 1. tuning_regret.png   — how much each design choice matters (E9 + E16 grids, mean regret per option and task)
 2. confirmation.png    — every confirmation task: readable IBA, the best other interpretable model, raw linear and
-                         the best boosted model, relative to the best raw-variable model; bars = spread over the
-                         three rolling windows (E13) where available
+                         the best boosted model, relative to the best raw-variable model (clipped at ±60%)
 3. seeds.png           — spread of the search over ten seeds on both machines (E14)
 """
 
@@ -119,7 +118,7 @@ def _confirmation_table() -> pd.DataFrame:
         return pd.DataFrame()
     df = pd.concat(frames, ignore_index=True)
     df["family"] = df["variant"].str.replace(r"_s\d+$", "", regex=True)
-    return df.groupby(["dataset", "family", "primary"], as_index=False)["value"].mean()
+    return df.groupby(["dataset", "family", "primary"], as_index=False, sort=False)["value"].mean()
 
 
 def confirmation() -> None:
@@ -132,6 +131,8 @@ def confirmation() -> None:
     boosted = ["raw_lightgbm", "raw_xgboost"]
     rows = []
     for ds, g in df.groupby("dataset", sort=False):
+        if ds == "smd":  # about seven anomalous rows in its hold-out: relative PR-AUC differences are meaningless
+            continue
         v = dict(zip(g.family, g.value))
         prim = g.primary.iloc[0]
         hi = prim in HIGHER
@@ -178,20 +179,21 @@ def confirmation() -> None:
     for k, (name, col, mk) in enumerate(series):
         y = np.arange(n) + (k - 1.5) * 0.16
         x = np.array([r[name][0] for r in rows])
-        e = np.array([r[name][1] for r in rows])
-        ax.errorbar(
-            x,
-            y,
-            xerr=np.where(np.isfinite(e), e, 0),
-            fmt=mk,
-            color=col,
-            ms=5,
-            lw=1,
-            capsize=0,
-            mec="white",
-            mew=0.8,
-            label=name,
-        )
+        # the window-to-window spread (E13) mixes level shifts between windows, so it is not drawn as an error bar
+        xc = np.clip(x, -60, 60)
+        ax.plot(xc, y, mk, color=col, ms=5.5, mec="white", mew=0.8, label=name, ls="none")
+        for xi, xci, yi in zip(x, xc, y):
+            if np.isfinite(xi) and xi != xci:
+                ax.annotate(
+                    f"{xi:+.0f}%",
+                    (xci, yi),
+                    xytext=(-4 if xci > 0 else 4, 5),
+                    textcoords="offset points",
+                    fontsize=6,
+                    color=INK2,
+                    va="center",
+                    ha="right" if xci > 0 else "left",
+                )
     for i, r in enumerate(rows):
         if r["_bi"]:
             ax.annotate(
@@ -205,11 +207,10 @@ def confirmation() -> None:
             )
     ax.set_yticks(range(n), [r["task"] for r in rows])
     ax.invert_yaxis()
-    lo = np.nanmin([r[s][0] for r in rows for s, _, _ in series])
-    ax.set_xlim(max(lo - 5, -100), None)
+    ax.set_xlim(-66, 66)
     ax.set_xlabel("% better (+) or worse (−) than the best raw-variable model, held-out data")
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=4, fontsize=7.5, handletextpad=0.3)
-    ax.set_title("Confirmation on held-out data", loc="left", pad=24)
+    ax.set_title("Confirmation on held-out data (SMD left out: ~7 anomalous rows in its hold-out)", loc="left", pad=24)
     ax.tick_params(axis="y", length=0)
     save(fig, "confirmation")
 
