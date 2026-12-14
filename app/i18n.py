@@ -103,11 +103,11 @@ UI: dict[str, dict[str, str]] = {
     "n_groups": {"en": "Number of groups", "sr": "Broj grupa"},
     "largest_group": {"en": "Largest group", "sr": "Najveća grupa"},
     "use_groups": {"en": "Use these groups", "sr": "Koristi ove grupe"},
-    "emb_mode": {"en": "Embeddings enter as", "sr": "Ugrađeni vektori (embeddings) ulaze kao"},
+    "emb_mode": {"en": "Embeddings enter as", "sr": "Vektorske reprezentacije (embeddings) ulaze kao"},
     "emb_prototype": {"en": "similarity to prototypes (recommended)", "sr": "sličnost sa prototipovima (preporuka)"},
-    "emb_probe": {"en": "a supervised probe score", "sr": "ocena nadgledane sonde"},
+    "emb_probe": {"en": "a supervised probe score", "sr": "predviđanje pomoćnog modela (probe)"},
     "emb_pca": {"en": "principal components", "sr": "glavne komponente"},
-    "emb_raw": {"en": "raw dimensions (1 − x as negation)", "sr": "sirove dimenzije (1 − x kao negacija)"},
+    "emb_raw": {"en": "raw dimensions (1 − x as negation)", "sr": "sirove dimenzije"},
     "emb_exclude": {"en": "left out", "sr": "izostavljeni"},
     "n_comp": {"en": "Prototypes / components", "sr": "Prototipovi / komponente"},
     # ------------------------------------------------------------------ step 3
@@ -130,7 +130,7 @@ UI: dict[str, dict[str, str]] = {
         "en": "Each group tries raw, +difference, +z-score, +lag, +rolling std and +difference+z-score on the training "
         "rows and keeps the recipe whose formula scores best on inner folds.",
         "sr": "Svaka grupa isprobava raw, +razliku, +z-skor, +kašnjenje, +pokretnu std. dev. i +razliku+z-skor na "
-        "redovima za učenje i zadržava recept čija formula ima najbolju ocenu na unutrašnjim preklopima.",
+        "redovima za učenje i zadržava recept čija formula ima najbolju ocenu na unutrašnjim podelama.",
     },
     "window": {"en": "Window (z-score, rolling)", "sr": "Prozor (z-skor, pokretne vrednosti)"},
     "lag": {"en": "Lag (lag, difference)", "sr": "Kašnjenje (lag, razlika)"},
@@ -166,37 +166,50 @@ UI: dict[str, dict[str, str]] = {
     "per_class": {"en": "One formula set per class", "sr": "Poseban skup formula za svaku klasu"},
     "about": {"en": "Also 'x about v' attributes", "sr": "Takođe atributi 'x je oko v'"},
     "about_help": {
-        "en": "Per class, each variable also gets 'x is about its typical value for this class': a bell-shaped degree "
-        "of truth around the class's training median.",
-        "sr": "Za svaku klasu, svaka promenljiva dobija i 'x je oko tipične vrednosti klase': zvonast stepen "
-        "istinitosti oko medijane klase na redovima za učenje.",
+        "en": "Each variable also gets 'x is about v', where v is its typical value (median) in a class: per class "
+        "for several classes, the event class for a binary task. A bell-shaped degree of truth, 1 at v.",
+        "sr": "Svaka promenljiva dobija i 'x je oko v', gde je v njena tipična vrednost (medijana) u klasi: za svaku "
+        "klasu kod više klasa, klasa događaja kod binarnog zadatka. Zvonast stepen istinitosti, 1 u tački v.",
     },
     "init": {"en": "Starting formula", "sr": "Početna formula"},
     "init_correlation": {"en": "from training correlations", "sr": "iz korelacija na učenju"},
     "init_random": {"en": "random", "sr": "slučajna"},
     "init_empty": {"en": "empty (the search builds it)", "sr": "prazna (pretraga je gradi)"},
-    "init_llm": {"en": "language-model prior (stored)", "sr": "apriorna formula jezičkog modela (sačuvana)"},
+    "init_llm": {"en": "language-model prior (stored)", "sr": "formula koju je predložio jezički model (sačuvana)"},
     "no_prior": {
         "en": "No stored prior for this dataset; using correlations.",
-        "sr": "Nema sačuvane apriorne formule za ovaj skup; koriste se korelacije.",
+        "sr": "Za ovaj skup nema sačuvanog predloga jezičkog modela; koriste se korelacije.",
     },
-    "prior": {"en": "Prior", "sr": "Apriorna formula"},
+    "prior": {"en": "Prior", "sr": "Predlog jezičkog modela"},
     "search": {"en": "Formula search", "sr": "Pretraga formula"},
     "search_none": {"en": "no search", "sr": "bez pretrage"},
     "search_abc": {"en": "artificial bee colony (ABC)", "sr": "veštačka kolonija pčela (ABC)"},
+    "search_pso": {"en": "particle swarm (PSO)", "sr": "roj čestica (PSO)"},
+    "search_de": {"en": "differential evolution (DE)", "sr": "diferencijalna evolucija (DE)"},
+    "search_help": {
+        "en": "ABC moves between formulas by small changes; PSO and DE move a code of the formulas (one number per "
+        "attribute; large numbers enter the formula). All three score formulas on inner folds of the training rows.",
+        "sr": "ABC menja formule malim koracima; PSO i DE pomeraju kod formula (jedan broj po atributu; atributi sa "
+        "velikim brojem ulaze u formulu). Sva tri ocenjuju formule na unutrašnjim podelama redova za učenje.",
+    },
+    "statements": {"en": "Statements per group", "sr": "Iskaza po grupi"},
+    "statements_help": {
+        "en": "2 lets the search add a second statement to a group, with its own weight: a wider search space.",
+        "sr": "2 dozvoljava pretrazi da grupi doda drugi iskaz, sa sopstvenom težinom: šire područje pretrage.",
+    },
     "search_random": {"en": "random search", "sr": "slučajna pretraga"},
     "budget": {"en": "Search budget (formulas evaluated)", "sr": "Budžet pretrage (broj ocenjenih formula)"},
-    "colony": {"en": "Colony size", "sr": "Veličina kolonije"},
+    "colony": {"en": "Colony, swarm or population size", "sr": "Veličina kolonije, roja ili populacije"},
     "penalty": {"en": "Penalty per literal", "sr": "Kazna po literalu"},
     "penalty_help": {
         "en": "The search minimises inner-fold loss × (1 + penalty × number of literals): shorter formulas win ties.",
-        "sr": "Pretraga minimizuje gubitak na unutrašnjim preklopima × (1 + kazna × broj literala): kraće formule "
+        "sr": "Pretraga minimizuje gubitak na unutrašnjim podelama × (1 + kazna × broj literala): kraće formule "
         "pobeđuju pri izjednačenju.",
     },
     "link": {"en": "Formula values enter the model as", "sr": "Vrednosti formula ulaze u model kao"},
     "link_identity": {"en": "degrees of truth", "sr": "stepeni istinitosti"},
-    "link_log": {"en": "log degrees (naive-Bayes-like)", "sr": "logaritmi stepena (kao naivni Bajes)"},
-    "seed": {"en": "Seed", "sr": "Seme slučajnosti"},
+    "link_log": {"en": "log degrees (naive-Bayes-like)", "sr": "logaritmi stepena (kao naivni Bajesov klasifikator)"},
+    "seed": {"en": "Seed", "sr": "Seme (seed)"},
     # ------------------------------------------------------------------ step 5
     "s5": {"en": "5 · Model and evaluation", "sr": "5 · Model i evaluacija"},
     "s5_cap": {
@@ -210,17 +223,17 @@ UI: dict[str, dict[str, str]] = {
     },
     "stage": {"en": "Evaluate on", "sr": "Ocenjuje se na"},
     "stage_development": {"en": "development splits", "sr": "razvojnim podelama"},
-    "stage_confirmation": {"en": "held-out confirmation", "sr": "zadržanom potvrdnom skupu"},
+    "stage_confirmation": {"en": "held-out confirmation", "sr": "test skupu (potvrda)"},
     "stage_help": {
         "en": "Development: several walk-forward or cross-validated splits of the first part of the data, used for "
         "choosing a set-up. Confirmation: the final held-out part, used once.",
-        "sr": "Razvoj: više podela prvog dela podataka (unapred kroz vreme ili unakrsna validacija), za izbor "
-        "postavke. Potvrda: završni zadržani deo, koristi se jednom.",
+        "sr": "Razvoj: više podela prvog dela podataka (kroz vreme ili unakrsnom validacijom), za izbor "
+        "konfiguracije. Potvrda: test skup na kraju podataka, koristi se jednom.",
     },
     "n_splits": {"en": "Splits (development)", "sr": "Broj podela (razvoj)"},
-    "test_fraction": {"en": "Held-out share", "sr": "Udeo zadržanog dela"},
-    "inner_splits": {"en": "Inner folds (search)", "sr": "Unutrašnji preklopi (pretraga)"},
-    "download": {"en": "⬇ Download this set-up (YAML)", "sr": "⬇ Preuzmi ovu postavku (YAML)"},
+    "test_fraction": {"en": "Held-out share", "sr": "Udeo test skupa"},
+    "inner_splits": {"en": "Inner folds (search)", "sr": "Unutrašnje podele (pretraga)"},
+    "download": {"en": "⬇ Download this set-up (YAML)", "sr": "⬇ Preuzmi ovu konfiguraciju (YAML)"},
     "download_help": {
         "en": "Run it again without the app: ibalab run <file>.yaml",
         "sr": "Pokrenite je ponovo bez aplikacije: ibalab run <fajl>.yaml",
@@ -235,7 +248,7 @@ UI: dict[str, dict[str, str]] = {
         "en": "Loading the dataset (first time: download)…",
         "sr": "Učitavanje podataka (prvi put: preuzimanje)…",
     },
-    "fit_error": {"en": "Could not fit this configuration", "sr": "Ova postavka ne može da se nauči"},
+    "fit_error": {"en": "Could not fit this configuration", "sr": "Ova konfiguracija ne može da se nauči"},
     "header_caption": {
         "en": "Task: **{kind}** — {text} · {rows:,} rows · {nvars} variables in {ngroups} groups",
         "sr": "Zadatak: **{kind}** — {text} · {rows:,} redova · {nvars} promenljivih u {ngroups} grupa",
@@ -255,7 +268,7 @@ UI: dict[str, dict[str, str]] = {
     "tab_data": {"en": "🗂 Data", "sr": "🗂 Podaci"},
     "tab_results": {"en": "📚 Results", "sr": "📚 Rezultati"},
     # formulas tab
-    "no_formulas": {"en": "This configuration does not use formulas.", "sr": "Ova postavka ne koristi formule."},
+    "no_formulas": {"en": "This configuration does not use formulas.", "sr": "Ova konfiguracija ne koristi formule."},
     "label": {"en": "Label", "sr": "Oznaka"},
     "class": {"en": "Class", "sr": "Klasa"},
     "formulas_title": {
@@ -269,14 +282,16 @@ UI: dict[str, dict[str, str]] = {
     "col_formula": {"en": "statement", "sr": "iskaz"},
     "col_logic": {"en": "logical function φ", "sr": "logička funkcija φ"},
     "col_gbp": {"en": "GBP φ⊗", "sr": "GBP φ⊗"},
+    "col_legend": {"en": "where", "sr": "gde je"},
     "col_coef": {"en": "weight", "sr": "težina"},
     "formulas_caption": {
-        "en": "Each statement is a logical function of the group's primary attributes. Its generalized Boolean "
-        "polynomial φ⊗ gives every row a degree of truth in [0, 1]. The weight (standardised, from the linear "
-        "model) says how the prediction moves when the statement holds more strongly.",
-        "sr": "Svaki iskaz je logička funkcija primarnih atributa grupe. Njen generalizovani Bulov polinom φ⊗ daje "
-        "svakom redu stepen istinitosti u [0, 1]. Težina (standardizovana, iz linearnog modela) kaže kako se "
-        "predviđanje menja kada iskaz važi jače.",
+        "en": "Each statement is a logical function of the group's primary attributes, written with the letters "
+        "a, b, c… explained in the last column. Its generalized Boolean polynomial φ⊗ gives every row a degree of "
+        "truth in [0, 1]. The weight (standardised, from the linear model) says how the prediction moves when the "
+        "statement holds more strongly.",
+        "sr": "Svaki iskaz je logička funkcija primarnih atributa grupe, zapisana slovima a, b, c… objašnjenim u "
+        "poslednjoj koloni. Njen generalizovani Bulov polinom φ⊗ daje svakom redu stepen istinitosti u [0, 1]. "
+        "Težina (standardizovana, iz linearnog modela) kaže kako se predviđanje menja kada iskaz važi jače.",
     },
     "stability": {"en": "Stability: the formulas of every split", "sr": "Stabilnost: formule svake podele"},
     "editor": {"en": "✏️ Edit the formulas yourself", "sr": "✏️ Sami izmenite formule"},
@@ -294,7 +309,7 @@ UI: dict[str, dict[str, str]] = {
     "metrics_split": {"en": "Metrics per split", "sr": "Metrike po podeli"},
     "actual": {"en": "actual", "sr": "stvarno"},
     "iba_model": {"en": "IBA model", "sr": "IBA model"},
-    "naive": {"en": "naive", "sr": "naivno"},
+    "naive": {"en": "naive", "sr": "naivna prognoza"},
     "row_time": {"en": "row (time order)", "sr": "red (vremenski redosled)"},
     "calibration": {
         "en": "**Calibration**: predicted probability against how often it happened",
@@ -316,7 +331,7 @@ UI: dict[str, dict[str, str]] = {
     },
     "bench_pick": {"en": "Models", "sr": "Modeli"},
     "bench_run": {"en": "Run the comparison", "sr": "Pokreni poređenje"},
-    "this_config": {"en": "IBA (this set-up)", "sr": "IBA (ova postavka)"},
+    "this_config": {"en": "IBA (this set-up)", "sr": "IBA (ova konfiguracija)"},
     # explain tab
     "explain_na": {
         "en": "Explanations need IBA formulas with the linear model on top.",
@@ -344,11 +359,11 @@ UI: dict[str, dict[str, str]] = {
     # search tab
     "no_search": {
         "en": "No search in this set-up. Choose the bee colony in step 4 to search formulas.",
-        "sr": "U ovoj postavci nema pretrage. Izaberite koloniju pčela u koraku 4 za pretragu formula.",
+        "sr": "U ovoj konfiguraciji nema pretrage. Izaberite algoritam pretrage u koraku 4.",
     },
     "search_axis": {
         "en": "inner-fold loss (lower is better)",
-        "sr": "gubitak na unutrašnjim preklopima (manje je bolje)",
+        "sr": "gubitak na unutrašnjim podelama (manje je bolje)",
     },
     "evaluated": {"en": "formulas evaluated", "sr": "ocenjenih formula"},
     "start_formula": {"en": "starting formula", "sr": "početna formula"},
@@ -361,7 +376,7 @@ UI: dict[str, dict[str, str]] = {
     "first_rows": {"en": "First rows", "sr": "Prvi redovi"},
     "prototypes": {
         "en": "What the embedding prototypes look like",
-        "sr": "Kako izgledaju prototipovi ugrađenih vektora",
+        "sr": "Kako izgledaju prototipovi vektorskih reprezentacija",
     },
     "prototypes_text": {
         "en": "Training rows of the final split most similar to each prototype, summarised by their tabular variables "
@@ -524,7 +539,7 @@ Model je čitljiv: jedan iskaz po grupi, jedna težina po iskazu.
 **Kako se koristi.** Prođite kroz pet koraka u bočnom meniju, odozgo nadole. Svaki korak ima dugme ℹ️ koje objašnjava
 njegove opcije; ova kartica objašnjava ceo metod. Kartice prikazuju iskaze (*Formule*), koliko dobro predviđaju
 (*Uspešnost*), zašto je jedan red dobio svoje predviđanje (*Objašnjenje*), pretragu formula (*Pretraga*), podatke
-(*Podaci*) i rezultate eksperimenata iza podrazumevanih vrednosti (*Rezultati*). Postavka se može preuzeti kao YAML
+(*Podaci*) i rezultate eksperimenata iza podrazumevanih vrednosti (*Rezultati*). Konfiguracija se može preuzeti kao YAML
 fajl i ponovo pokrenuti iz komandne linije.
 """,
     },
@@ -613,15 +628,15 @@ has not seen; **forecast rows ahead** shifts the target into the future and adds
 own (the honest baseline); a numeric target can be turned into 0/1 by a quantile threshold set on training rows only.
 """,
         "sr": r"""
-**Podaci i zadatak.** Izaberite ugrađeni skup podataka ili otpremite CSV, i zadatak:
+**Podaci i zadatak.** Izaberite jedan od priloženih skupova podataka ili otpremite CSV, i zadatak:
 
 | zadatak | model predviđa | glavna metrika |
 |---|---|---|
 | regresija | broj | RMSE (manje je bolje) |
-| binarni | verovatnoću 0/1 događaja | log gubitak (manje je bolje) |
-| višeklasni | verovatnoću svake od više klasa | log gubitak |
+| binarni | verovatnoću 0/1 događaja | log-gubitak (manje je bolje) |
+| višeklasni | verovatnoću svake od više klasa | log-gubitak |
 | anomalija | verovatnoću retkog događaja | PR-AUC (veće je bolje) |
-| više oznaka | verovatnoću svake od više oznaka koje mogu važiti zajedno | prosečan log gubitak po oznakama |
+| više oznaka | verovatnoću svake od više oznaka koje mogu važiti zajedno | prosečan log-gubitak po oznakama |
 
 Za vaš CSV: **vremenska kolona** čini evaluaciju vremenski usmerenom (svaki test period dolazi posle perioda učenja);
 **kolona grupe** (stanica, mašina ili osoba) drži svoje redove zajedno, pa se model testira na grupama koje nije
@@ -641,9 +656,12 @@ electrical state…). Each group gets **one logical function**, so the groups ar
   after its most central variable (`around_T`).
 * **One group** or **every variable its own group** are the two extremes, useful as checks.
 
-**Embeddings** (a learned vector per row, e.g. of a sky image or tweets) are summarised into a few attributes with a
-meaning before they enter a formula: similarity to *k* prototypes (k-means centres of the training embeddings), a
-probe's score, or principal components.
+**Embeddings** (a learned vector per row, e.g. of a sky image or the day's tweets) mean nothing dimension by
+dimension, so they are summarised into a few attributes with a meaning before they enter a formula. **Prototypes**:
+k-means finds *k* typical cases among the training embeddings (a clear sky, an overcast sky; in finance a typical
+earnings-beat story or a typical downgrade), and *"looks like prototype j"* is the cosine similarity to the j-th one;
+the *Data* tab shows the rows closest to each prototype. A **probe** is the out-of-fold prediction of a small model
+trained on the embedding; **principal components** are the other option.
 """,
         "sr": r"""
 **Grupe promenljivih.** Grupa je skup promenljivih koje opisuju jednu stvar (temperaturu, vlažnost, električno stanje
@@ -651,14 +669,17 @@ motora…). Svaka grupa dobija **jednu logičku funkciju**, pa su grupe ono što
 
 * **Ekspertske grupe** dolaze uz svaki skup podataka (ili iz prefiksa imena kolona vašeg CSV-a).
 * **Klasterovanje** gradi grupe iz Spirmanovih korelacija redova za učenje svake podele (nikad test redova):
-  hijerarhijsko klasterovanje, spektralno klasterovanje, k-sredine na profilima korelacija ili VARCLUS. Grupe veće od
+  hijerarhijsko klasterovanje, spektralno klasterovanje, k-means na profilima korelacija ili VARCLUS. Grupe veće od
   *najveće grupe* ponovo se dele, jer formula koristi samo nekoliko literala. Klasterovana grupa dobija ime po svojoj
   najcentralnijoj promenljivoj (`around_T`).
 * **Jedna grupa** ili **svaka promenljiva svoja grupa** su dve krajnosti, korisne kao provera.
 
-**Ugrađeni vektori** (naučeni vektor po redu, npr. slike neba ili tvitova) sažimaju se u nekoliko atributa sa
-značenjem pre ulaska u formulu: sličnost sa *k* prototipova (k-sredine vektora za učenje), ocena sonde ili glavne
-komponente.
+**Vektorske reprezentacije** (embeddings: naučeni vektor po redu, npr. slike neba ili dnevnih tvitova) ne znače ništa
+dimenzija po dimenziju, pa se pre ulaska u formulu sažimaju u nekoliko atributa sa značenjem. **Prototipovi**:
+k-means pronalazi *k* tipičnih slučajeva među reprezentacijama za učenje (vedro nebo, oblačno nebo; u finansijama
+tipična vest o boljoj zaradi od očekivane ili tipično smanjenje preporuke), a *"liči na prototip j"* je kosinusna
+sličnost sa j-tim; kartica *Podaci* prikazuje redove najbliže svakom prototipu. **Pomoćni model** (probe) daje
+predviđanje malog modela naučenog na reprezentaciji (van podele na kojoj uči); treća opcija su **glavne komponente**.
 """,
     },
     "s3": {
@@ -674,15 +695,15 @@ of its variable, so *"temperature has risen"* and *"temperature is high"* are at
 """,
         "sr": r"""
 **Transformacije.** Svaka promenljiva može ući kao ona sama (*raw*) i kao izvedene promenljive: promena u odnosu na
-pre `lag` redova, z-skor prema poslednjih `window` redova, vrednost pre `lag` redova, pokretni prosek ili
+pre `lag` redova, z-skor u odnosu na poslednjih `window` redova, vrednost pre `lag` redova, klizni prosek ili klizna
 standardna devijacija, ili $\log(1+x)$. Sve se računaju **kauzalno** (red $t$ koristi samo redove do $t$) i nikad
 preko granice bloka (eksperimenta, dana, akcije), pa ne mogu da propuste budućnost i ne zahtevaju učenje. Izvedena
 promenljiva ostaje u grupi svoje promenljive, pa su *"temperatura je porasla"* i *"temperatura je visoka"* atributi
 iste grupe.
 
-*Automatski izbor po grupi* pušta svaku grupu da izabere recept (raw, +razlika, +z-skor, +kašnjenje, +pokretna std.
-dev., +razlika+z-skor) na unutrašnjim preklopima redova za učenje; bogatiji recept mora da smanji gubitak za više
-od 0,5 %.
+*Automatski izbor po grupi* pušta svaku grupu da izabere skup transformacija (raw, +razlika, +z-skor, +kašnjenje,
++klizna standardna devijacija, +razlika+z-skor) na unutrašnjim podelama redova za učenje; bogatiji skup mora da smanji
+gubitak za više od 0,5 %.
 """,
     },
     "s4": {
@@ -690,21 +711,24 @@ od 0,5 %.
 **Attributes and formulas.**
 
 1. **Primary attributes.** Every (derived) variable $x$ becomes the attribute $a$ = *"x is high"*, a value in
-   $[0.01, 0.99]$: linear between the training minimum and maximum (*min-max*), or the share of training values below
-   $x$ (*rank*, robust to outliers). For classes, *"x is about v"* adds a bell-shaped attribute around the class's
-   typical value $v$ (training median of that class), so a class that sits in a band of a variable ("pH about 6.5") can
-   be described.
+   $[0.01, 0.99]$. *Min-max*: linear between the training minimum and maximum. *Rank*: the share of training values
+   below $x$, so 0.9 means "higher than 90 % of the training rows"; it is also in $[0.01, 0.99]$, spread evenly, and an
+   outlier simply gets the top rank. *"x is about v"* adds a bell-shaped attribute around $v$, the median of $x$ in a
+   class (per class for several classes, the event class for a binary task), with the class's robust spread as width;
+   it describes a class that sits in a band of a variable ("pH about 6.5").
 2. **Literals and formulas.** A literal is $a$ or $\neg a$ (value $1-a$). A group's formula is a conjunction of at most
    *L* literals on different attributes; its value is the GBP with the chosen generalized product (product or
    minimum). *L* can be fixed or grow with the group's size ($\lceil\sqrt n\rceil$ or $1+\lfloor\log_2 n\rfloor$).
 3. **Starting formula.** *From training correlations*: per group, the literal most associated with the target
    (Spearman), then more literals while the association grows by at least 2 %. *Random*, *empty* (the search builds
    it) or a stored *language-model prior* are the alternatives.
-4. **Search.** The **artificial bee colony** (Karaboga, 2005) improves the formulas: employed bees try one move (add,
-   drop, negate or swap a literal, or switch a group on or off), onlookers concentrate on the better formulas, scouts
-   restart those that stopped improving. A formula set is scored by the loss of the linear model on **inner folds of
-   the training rows**, times $(1+\text{penalty}\times\text{literals})$; the budget counts distinct formula sets.
-   *Random search* is the control.
+4. **Search.** A formula set is scored by the loss of the linear model on **inner folds of the training rows**, times
+   $(1+\text{penalty}\times\text{literals})$; the budget counts distinct formula sets. The **artificial bee colony**
+   (ABC; Karaboga, 2005) changes formulas by single moves (add, drop, negate or swap a literal, switch a group on or
+   off); **particle swarm optimisation** (PSO) and **differential evolution** (DE) move a code of the formulas, one
+   number in $[-1, 1]$ per attribute, where an attribute with a number of at least 0.5 in size enters its group's
+   formula (negated if the number is negative). *Random search* is the control. *Statements per group* = 2 lets the
+   search add a second formula to a group, with its own weight.
 5. **One formula set per class / label.** For several classes, each class gets its own formulas (that class against
    the rest); for multilabel tasks, each label is a separate binary model on the same splits.
 6. **Log link.** The formula values can enter the model as $\log\varphi^{\otimes}$: a product of literals becomes a sum
@@ -714,26 +738,28 @@ od 0,5 %.
 **Atributi i formule.**
 
 1. **Primarni atributi.** Svaka (izvedena) promenljiva $x$ postaje atribut $a$ = *"x je visoko"*, vrednost u
-   $[0{,}01, 0{,}99]$: linearno između minimuma i maksimuma za učenje (*min-max*) ili udeo vrednosti za učenje manjih
-   od $x$ (*rang*, otporno na ekstremne vrednosti). Za klase, *"x je oko v"* dodaje zvonast atribut oko tipične
-   vrednosti klase $v$ (medijana te klase na učenju), pa se može opisati klasa koja leži u pojasu promenljive ("pH oko
-   6,5").
+   $[0{,}01, 0{,}99]$. *Min-max*: linearno između minimuma i maksimuma za učenje. *Rang*: udeo vrednosti za učenje
+   manjih od $x$, pa 0,9 znači "veće od 90 % redova za učenje"; i on je u $[0{,}01, 0{,}99]$, ravnomerno raspoređen, a
+   ekstremna vrednost jednostavno dobija najviši rang. *"x je oko v"* dodaje zvonast atribut oko $v$, medijane od $x$
+   u klasi (za svaku klasu kod više klasa, klasa događaja kod binarnog zadatka), sa robusnim rasipanjem klase kao
+   širinom; opisuje klasu koja leži u pojasu promenljive ("pH oko 6,5").
 2. **Literali i formule.** Literal je $a$ ili $\neg a$ (vrednost $1-a$). Formula grupe je konjunkcija najviše *L*
    literala nad različitim atributima; njena vrednost je GBP sa izabranim generalizovanim proizvodom (proizvod ili
    minimum). *L* može biti fiksno ili rasti sa veličinom grupe ($\lceil\sqrt n\rceil$ ili $1+\lfloor\log_2 n\rfloor$).
-3. **Početna formula.** *Iz korelacija na učenju*: za svaku grupu literal najjače povezan sa ciljem (Spirman), zatim
-   dodatni literali dok veza raste bar za 2 %. Alternative su *slučajna*, *prazna* (pretraga je gradi) ili sačuvana
-   *apriorna formula jezičkog modela*.
-4. **Pretraga.** **Veštačka kolonija pčela** (Karaboga, 2005) poboljšava formule: zaposlene pčele probaju jedan potez
-   (dodavanje, uklanjanje, negacija ili zamena literala, ili uključivanje/isključivanje grupe), posmatrači se
-   usmeravaju na bolje formule, izviđači ponovo pokreću one koje su prestale da se poboljšavaju. Skup formula se
-   ocenjuje gubitkom linearnog modela na **unutrašnjim preklopima redova za učenje**, pomnoženim sa
-   $(1+\text{kazna}\times\text{broj literala})$; budžet broji različite skupove formula. *Slučajna pretraga* je
-   kontrola.
+3. **Početna formula.** *Iz korelacija na učenju*: za svaku grupu literal najjače povezan sa ciljem (Spirmanova
+   korelacija), zatim dodatni literali dok veza raste bar za 2 %. Alternative su *slučajna*, *prazna* (pretraga je
+   gradi) ili sačuvana formula koju je *predložio jezički model*.
+4. **Pretraga.** Skup formula se ocenjuje gubitkom linearnog modela na **unutrašnjim podelama redova za učenje**,
+   pomnoženim sa $(1+\text{kazna}\times\text{broj literala})$; budžet broji različite skupove formula. **Veštačka
+   kolonija pčela** (ABC; Karaboga, 2005) menja formule pojedinačnim potezima (dodavanje, uklanjanje, negacija ili
+   zamena literala, uključivanje ili isključivanje grupe); **optimizacija rojem čestica** (PSO) i **diferencijalna
+   evolucija** (DE) pomeraju kod formula, jedan broj u $[-1, 1]$ po atributu, pri čemu atribut čiji je broj po
+   apsolutnoj vrednosti bar 0,5 ulazi u formulu svoje grupe (negiran ako je broj negativan). *Slučajna pretraga* je
+   kontrola. *Iskaza po grupi* = 2 dozvoljava pretrazi da grupi doda drugu formulu, sa sopstvenom težinom.
 5. **Skup formula po klasi / oznaci.** Kod više klasa svaka klasa dobija svoje formule (ta klasa protiv ostalih); kod
    zadataka sa više oznaka svaka oznaka je poseban binarni model na istim podelama.
 6. **Logaritamska veza.** Vrednosti formula mogu ući u model kao $\log\varphi^{\otimes}$: proizvod literala postaje
-   zbir logaritama stepena, koji linearni model ponderiše kao ocenu naivnog Bajesa.
+   zbir logaritama stepena, koji linearni model ponderiše kao naivni Bajesov klasifikator.
 """,
     },
     "s5": {
@@ -762,12 +788,12 @@ od 0,5 %.
   nešto bolje, ali se ne mogu čitati kao jedna težina po iskazu; izolaciona šuma je nenadgledana ocena anomalije.
 * **Bez curenja informacija, po konstrukciji.** Sve što se uči (skaliranje atributa, grupe, izbor transformacija,
   formule, pretraga, model) uči se samo na redovima za učenje svake podele.
-* **Razvoj i potvrda.** Završni deo podataka (*udeo zadržanog dela*: kraj vremenske serije, poslednji blokovi ili
-  stratifikovani uzorak tabele; ili test skup samog skupa podataka) čuva se po strani. Postavke se porede na
-  **razvojnim podelama** ostatka: unapred kroz vreme za vremenske serije (rastući prozor učenja, sa razmakom od
-  onoliko redova koliko oznaka gleda unapred), celi blokovi za blokovske podatke, stratifikovani preklopi za tabele.
-  Faza **potvrde** uči na svim razvojnim redovima i jednom ocenjuje zadržani deo.
-* **Unutrašnji preklopi** slede ista pravila unutar redova za učenje i koriste ih samo pretraga i automatski izbor
+* **Razvoj i potvrda.** Završni deo podataka, **test skup** (*udeo test skupa*: kraj vremenske serije, poslednji
+  blokovi ili stratifikovani uzorak tabele; ili test skup koji dolazi uz podatke), čuva se po strani. Konfiguracije
+  se porede na **razvojnim podelama** ostatka: kroz vreme za vremenske serije (rastući prozor učenja, sa razmakom od
+  onoliko redova koliko oznaka gleda unapred), celi blokovi za blokovske podatke, stratifikovane podele za tabele.
+  Faza **potvrde** uči na svim razvojnim redovima i jednom ocenjuje test skup.
+* **Unutrašnje podele** slede ista pravila unutar redova za učenje i koriste ih samo pretraga i automatski izbor
   transformacija.
 """,
     },
@@ -784,7 +810,7 @@ compares the set-up with models that see every variable instead of formulas.
 kao njen GBP ($a-a\otimes b$), sa težinom linearnog modela; *Stabilnost* pokazuje da li se isti iskazi vraćaju u
 svakoj podeli. *Objašnjenje predviđanja* uzima jedan test red i prikazuje stepen istinitosti svakog atributa,
 vrednost svakog iskaza $\varphi^{\otimes}$ i njegov doprinos (težina × standardizovana vrednost). *Uspešnost* poredi
-postavku sa modelima koji umesto formula vide svaku promenljivu.
+konfiguraciju sa modelima koji umesto formula vide svaku promenljivu.
 """,
     },
 }

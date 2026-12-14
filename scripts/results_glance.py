@@ -75,9 +75,9 @@ HEAD = {
     "en": "| task | metric | IBA default | IBA readable | IBA overall | readable, 3 windows "
     "| best other interpretable ¹ | raw linear | raw boosted ¹ |",
     "sr": "| zadatak | metrika | IBA podrazumevani | IBA čitljivi | IBA najbolji | čitljivi, 3 prozora "
-    "| najbolji drugi interpretabilni ¹ | sirovi linearni | sirovi pojačani ¹ |",
+    "| najbolji drugi interpretabilni ¹ | linearni | boosting ¹ |",
 }
-METRIC_SR = {"log_loss": "log gubitak ↓", "rmse": "RMSE ↓", "pr_auc": "PR-AUC ↑"}
+METRIC_SR = {"log_loss": "log-gubitak ↓", "rmse": "RMSE ↓", "pr_auc": "PR-AUC ↑"}
 
 
 def _num(x: float, lang: str) -> str:
@@ -85,7 +85,7 @@ def _num(x: float, lang: str) -> str:
     return s.replace(".", ",") if lang == "sr" else s
 
 
-INTERP_SR = {"lasso": "laso", "EBM full": "EBM pun", "tree": "stablo"}
+INTERP_SR = {"lasso": "laso", "EBM full": "EBM podrazumevani", "tree": "stablo"}
 
 
 def _label(key: str, lang: str) -> str:
@@ -143,32 +143,48 @@ def table(lang: str = "en") -> str:
 
 OTHERS = {
     "default_iba": ("IBA default", "IBA podrazumevani"),
-    "raw_linear": ("raw linear", "sirovi linearni"),
+    "raw_linear": ("raw linear", "linearni model"),
     "raw_lasso": ("lasso", "laso"),
     "raw_tree": ("decision tree", "stablo odlučivanja"),
     "raw_rulefit": ("RuleFit", "RuleFit"),
     "raw_symreg": ("symbolic regression", "simbolička regresija"),
     "raw_ebm": ("EBM (light settings)", "EBM (lakša podešavanja)"),
-    "raw_ebm_full": ("EBM (interpret defaults)", "EBM (podrazumevano u interpret)"),
-    "raw_lightgbm": ("raw LightGBM", "sirovi LightGBM"),
-    "raw_xgboost": ("raw XGBoost", "sirovi XGBoost"),
-    "raw_about_linear": ("linear on 'about' inputs", "linearni na ulazima 'oko'"),
+    "raw_ebm_full": ("EBM (interpret defaults)", "EBM (podrazumevana podešavanja)"),
+    "raw_lightgbm": ("raw LightGBM", "LightGBM"),
+    "raw_xgboost": ("raw XGBoost", "XGBoost"),
+    "raw_about_linear": ("linear on 'about' inputs", "linearni model na atributima „oko“"),
 }
 
 
-def head_to_head(lang: str = "en", tuned: bool = True) -> str:
-    """Readable IBA against each other model on every confirmation task: tasks won, lost, and the median gap."""
+def _left(v: dict, side: str):
+    """The IBA set-up on the left of a comparison: the readable one, or the best development set-up overall."""
+    if side == "overall":
+        return next((v[k] for k in ("tuned_overall", "recipe_abc", "tuned_readable") if k in v), None)
+    return v.get("tuned_readable", v.get("recipe"))
+
+
+def gap_of(r: float, other: float, primary: str) -> float:
+    """Relative difference in the primary metric, + = the IBA set-up is better."""
+    hi = primary in HIGHER
+    return 100 * ((r - other) if hi else (other - r)) / abs(other)
+
+
+def head_to_head(lang: str = "en", tuned: bool = True, side: str = "readable", tasks=None) -> str:
+    """An IBA set-up against each other model on every confirmation task: tasks won, lost, and the median gap."""
     res = results(tuned)
+    if tasks is not None:
+        res = res[res.dataset.isin(tasks)]
     rows = []
     for key, names in OTHERS.items():
+        if side == "overall" and key == "default_iba":
+            continue
         won, lost, gaps = 0, 0, []
         for _ds, g in res.groupby("dataset", sort=False):
             v = dict(zip(g.family, g.value))
-            r = v.get("tuned_readable", v.get("recipe"))
+            r = _left(v, side)
             if key not in v or r is None:
                 continue
-            hi = g.primary.iloc[0] in HIGHER
-            gap = 100 * ((r - v[key]) if hi else (v[key] - r)) / abs(v[key])  # + = IBA better
+            gap = gap_of(r, v[key], g.primary.iloc[0])
             gaps.append(gap)
             won += gap > 0
             lost += gap < 0
@@ -179,11 +195,116 @@ def head_to_head(lang: str = "en", tuned: bool = True) -> str:
                 f"| {names[0 if lang == 'en' else 1]} | {len(gaps)} | {won} | {lost} | "
                 f"{med if lang == 'en' else med.replace('.', ',')} |"
             )
+    who = {"readable": ("readable IBA", "čitljivi IBA"), "overall": ("IBA overall", "IBA najbolji")}[side]
     head = {
-        "en": "| readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |",
-        "sr": "| čitljivi IBA protiv | zadataka | IBA bolji | IBA lošiji | medijana razlike (+ = IBA bolji) |",
+        "en": f"| {who[0]} against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |",
+        "sr": f"| {who[1]} protiv | zadataka | IBA bolji | IBA lošiji | medijana razlike (+ = IBA bolji) |",
     }[lang]
     return "\n".join([head, "|---|---|---|---|---|"] + rows)
+
+
+KIND = {
+    "regression": [
+        "ett_change",
+        "jena_change",
+        "skippd",
+        "appliances_change",
+        "beijing_change",
+        "ett2_change",
+        "stocknet_size",
+    ],
+    "binary or anomaly": [
+        "ett_rise",
+        "jena_frost",
+        "occupancy",
+        "skab",
+        "appliances_spike",
+        "beijing_frost",
+        "ett2_rise",
+        "smd",
+        "stocknet_up",
+    ],
+    "multiclass": ["crop", "dsads", "drybean"],
+    "multilabel": ["emotions", "yeast"],
+}
+
+
+def by_kind() -> str:
+    """Readable IBA against the linear model, lasso, the better boosted model and the best other interpretable model,
+    per kind of task."""
+    res = results()
+    lines = [
+        "| kind of task | tasks | vs linear | vs lasso | vs best boosted | vs best other interpretable |",
+        "|---|---|---|---|---|---|",
+    ]
+    for kind, tasks in KIND.items():
+        cells = {"linear": [], "lasso": [], "boosted": [], "interp": []}
+        for _ds, g in res[res.dataset.isin(tasks)].groupby("dataset", sort=False):
+            v, prim = dict(zip(g.family, g.value)), g.primary.iloc[0]
+            r = _left(v, "readable")
+            pick = max if prim in HIGHER else min
+            others = {
+                "linear": v.get("raw_linear"),
+                "lasso": v.get("raw_lasso"),
+                "boosted": pick([v[k] for k in ("raw_lightgbm", "raw_xgboost") if k in v], default=None),
+                "interp": pick([v[k] for k in INTERP if k in v], default=None),
+            }
+            for k, o in others.items():
+                if o is not None and r is not None:
+                    cells[k].append(gap_of(r, o, prim))
+
+        def cell(g):
+            return f"{sum(x > 0 for x in g)} of {len(g)}, {np.median(g):+.1f} %" if g else ""
+
+        n = len(res[res.dataset.isin(tasks)].dataset.unique())
+        lines.append(f"| {kind} | {n} | " + " | ".join(cell(cells[k]) for k in cells) + " |")
+    return "\n".join(lines)
+
+
+SHORT_NAMES = {
+    "default_iba": "default",
+    "raw_linear": "linear",
+    "raw_lasso": "lasso",
+    "raw_tree": "tree",
+    "raw_rulefit": "RuleFit",
+    "raw_symreg": "SR",
+    "raw_ebm": "EBM",
+    "raw_ebm_full": "EBM full",
+    "raw_lightgbm": "LightGBM",
+    "raw_xgboost": "XGBoost",
+}
+
+
+def per_task() -> str:
+    """Gap of readable IBA to every other model, task by task (+ = IBA better, in %)."""
+    res = results()
+    lines = ["| task | " + " | ".join(SHORT_NAMES.values()) + " |", "|---" * (len(SHORT_NAMES) + 1) + "|"]
+    for (source, ds), g in res.groupby(["source", "dataset"], sort=False):
+        v, prim = dict(zip(g.family, g.value)), g.primary.iloc[0]
+        r = _left(v, "readable")
+        cells = [f"{gap_of(r, v[k], prim):+.1f}" if k in v and r is not None else "" for k in SHORT_NAMES]
+        lines.append(f"| {ds}{TAG[source]} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def paired_table() -> str:
+    """Counts of paired moving-block bootstrap tests (95 %) of readable IBA against each model, from
+    ``scripts/pairwise_tests.py``; only tasks scored by a per-row loss (squared error or log loss)."""
+    f = RES / "pairwise_tests.csv"
+    if not f.exists():
+        return ""
+    d = pd.read_csv(f)
+    lines = [
+        "| readable IBA against | tasks tested | IBA clearly better | no clear difference | IBA clearly worse |",
+        "|---|---|---|---|---|",
+    ]
+    for key, names in OTHERS.items():
+        g = d[d.model == key]
+        if g.empty:
+            continue
+        better, worse = int((g.ci_high < 0).sum()), int((g.ci_low > 0).sum())
+        lines.append(f"| {names[0]} | {len(g)} | {better} | {len(g) - better - worse} | {worse} |")
+    return "\n".join(lines)
 
 
 def interp_table(lang: str = "en") -> str:
@@ -233,16 +354,37 @@ def main() -> None:
     it = {lang: interp_table(lang) for lang in ("en", "sr")}
     if it["en"]:
         fill("interp", it)
+    tuned_tasks = sorted(results().query("source == 'E12'").dataset.unique())
     (RES / "HEAD_TO_HEAD.md").write_text(
-        "# Readable IBA, head to head (held-out data: E12, E15, E11, E18)\n\n"
-        "Each row compares the readable IBA model (tuned in E9-E10 for the first datasets, chosen in E11 development "
-        "for StockNet, the fixed recipe for the second datasets and the multilabel tasks) with one other model on "
-        "every confirmation task where both ran. Gap = relative difference in the task's primary metric; search "
-        "set-ups are the mean over three seeds.\n\n"
-        "## Against the comparison models as used in the README\n\n"
-        "On the first nine tasks the comparison models were tuned on the development splits (E19); elsewhere they "
-        "keep their standard settings, as the IBA recipe does.\n\n" + head_to_head() + "\n\n"
-        "## Against the untuned comparison models\n\n"
+        "# IBA, head to head (held-out data: E12, E15, E11, E18)\n\n"
+        "Each table compares an IBA set-up with the other models on every confirmation task where both ran. The "
+        "readable IBA model is the set-up tuned in development for the first nine tasks (E9, E10, E16, E20), the one "
+        "chosen in E11 development for StockNet, and the fixed recipe for the second datasets and the multilabel "
+        "tasks. Gap = relative difference in the task's primary metric, + = IBA better; search set-ups are the mean "
+        "over three seeds. On the first nine tasks the comparison models are the versions tuned on the same "
+        "development splits (E19); elsewhere they keep their standard settings, as the IBA recipe does.\n\n"
+        "## 1. Readable IBA against each model\n\n" + head_to_head() + "\n\n"
+        "## 2. The best IBA set-up of any kind against each model\n\n"
+        "IBA overall is the best development set-up without the readability constraint (it may use one variable per "
+        "group or a boosted model on top).\n\n" + head_to_head(side="overall") + "\n\n"
+        "## 3. Readable IBA by kind of task\n\n"
+        "Tasks won and median gap against the linear model, lasso, the better of LightGBM and XGBoost, and the best of "
+        "the other interpretable models (the last two are picked on the hold-out, so they are flattered).\n\n"
+        + by_kind()
+        + "\n\n"
+        "## 4. Only the tuned tasks, and only the fixed recipe\n\n"
+        "The first nine tasks, where IBA and the comparison models were both tuned on the same splits:\n\n"
+        + head_to_head(tasks=tuned_tasks)
+        + "\n\n"
+        "The other twelve tasks, where IBA used one recipe fixed in advance and the comparison models their standard "
+        "settings:\n\n" + head_to_head(tasks=sorted(set(results().dataset) - set(tuned_tasks))) + "\n\n"
+        "## 5. Is the difference clear? Paired tests\n\n"
+        "Moving-block bootstrap 95 % interval of the mean per-row loss difference (squared error or log loss) on "
+        "identical test rows. Tasks scored by PR-AUC (SKAB, SMD) and rows copied without per-row losses are left "
+        "out. Clearly better = the whole interval below zero.\n\n" + paired_table() + "\n\n"
+        "## 6. Task by task\n\n"
+        "Gap of readable IBA to each model, in % (+ = IBA better).\n\n" + per_task() + "\n\n"
+        "## 7. Against the untuned comparison models\n\n"
         "Standard settings everywhere (depth-4 tree, 30 RuleFit rules, library defaults of the boosted models).\n\n"
         + head_to_head(tuned=False)
         + "\n"

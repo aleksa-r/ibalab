@@ -1,6 +1,5 @@
 # ibalab
 
-[![CI](https://github.com/aleksa-r/ibalab/actions/workflows/ci.yml/badge.svg)](https://github.com/aleksa-r/ibalab/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 **English** · [Srpski](README.sr.md)
@@ -12,25 +11,31 @@ weighs the statements: one statement per group, one weight per statement. The to
 multiclass and multilabel classification and anomaly detection, on time series and ordinary tables, including
 multimodal data (images, motion, text) through embeddings.
 
-This document describes the method (§1), every configuration option (§2), the 21 tasks on 15 public datasets and how
-each was modelled (§3), the experiments (§4) and their final results (§5). How the method was developed, experiment by
+**Everything is configurable, in a YAML file or in the app.** Every step below (transformations, groups, attributes,
+literal limit, search algorithm, model on top) is an option ([§2](#2-configuration)), and the Streamlit app sets each
+one with a short explanation, in English or Serbian, on your own CSV file:
+[a step-by-step demo](docs/DEMO.md) ([srpski](docs/DEMO.sr.md)).
+
+This document describes the method ([§1](#1-method)), every configuration option ([§2](#2-configuration)), the 21
+tasks on 15 public datasets and how each was modelled ([§3](#3-data-and-tasks)), the experiments
+([§4](#4-experiments)) and their final results ([§5](#5-results)). How the method was developed, experiment by
 experiment, is recorded separately in [docs/HISTORY.md](docs/HISTORY.md).
 
 **In short.**
 
 * **The method.** Each group of variables gets one short logical statement, a conjunction of a few literals such as
   *"x is high"*, *"x is NOT high"* or *"x is about v"*, whose degree of truth in [0, 1] is its generalized Boolean
-  polynomial; a linear model weighs the statements (§1). A prediction is explained by a handful of statements and
-  their weights.
-* **Accuracy on 21 held-out tasks** (§5). The readable model is about as accurate as a linear model on all the
+  polynomial; a linear model weighs the statements ([§1](#1-method)). A prediction is explained by a handful of
+  statements and their weights.
+* **Accuracy on 21 held-out tasks** ([§5](#5-results)). The readable model is about as accurate as a linear model on all the
   variables (better on 12 tasks, worse on 9, median gap +0.2 %), better than the untuned IBA model on 17, and better
   than a tuned decision tree, RuleFit, symbolic regression and EBM on most tasks. Lasso and boosted trees are more
   accurate by a median of 2–3 %, and by much more where the signal lies in thresholds and interactions.
-* **Readability, measured** (§5.4). For one target the readable model reads as a median of 8 literals, fewer than
+* **Readability, measured** ([§5.4](#54-interpretability-measured)). For one target the readable model reads as a median of 8 literals, fewer than
   the inputs, leaves, rules or nodes of the other interpretable models (13–30), and the statement it weighs most is
   the one it relies on most in 74 % of the splits. With one formula set per class it grows long (130 literals on
   crop).
-* **Weak spots** (§5.6, §5.7). With "about" attributes and the log link it is overconfident on people it has not seen
+* **Weak spots** ([§5.6](#56-findings), [§5.7](#57-limitations)). With "about" attributes and the log link it is overconfident on people it has not seen
   (DSADS); a recipe fixed in advance trails a linear model on new datasets; and its formulas change from one split
   to the next more than the variables they use.
 
@@ -40,85 +45,103 @@ experiment, is recorded separately in [docs/HISTORY.md](docs/HISTORY.md).
 
 ## 1. Method
 
-```
- data ─► transformations ─► groups G₁…Gₘ ─► primary attributes aᵢ ∈ [0,1] ─► one logical function φₖ per group ─► model
-        (causal: diff,     (expert, or      ("xᵢ is high", min-max or rank;   (a conjunction of literals; its GBP   (logical aggregation:
-         z-score, lag…)     clustering)      "xᵢ is about v" per class;        φₖ⊗ ∈ [0,1] is one input; found     ŷ = w₀ + Σ wₖ φₖ⊗,
-                                             embeddings → prototypes)          from correlations and by search)     or a boosted model)
- everything learned (scaling, groups, formulas, search, model) is learned on the training rows of each split only
-```
+![The pipeline: data, transformations, groups, attributes, one statement per group, search, truth values, model](docs/figures/pipeline.png)
 
 ### 1.1 Interpolative Boolean Algebra
 
 IBA is a real-valued realisation of a finite Boolean algebra that keeps all Boolean laws (Radojević, 2000, 2008). In
 Radojević's notation:
 
-* $\Omega=\{a_1,\dots,a_n\}$ is a finite set of **primary attributes** and $BA(\Omega)$ the Boolean algebra they
-  generate. Every attribute has a value $a_i(x)\in[0,1]$ for an object $x$ (here: a row of data).
-* Every element $\varphi\in BA(\Omega)$ (a **logical function** of the attributes) is a disjunction of **atoms**
-  $\alpha(S)=\bigwedge_{a_i\in S}a_i\wedge\bigwedge_{a_j\in\Omega\setminus S}\neg a_j$, $S\subseteq\Omega$. Which
-  atoms it contains is its **structure** $\sigma_\varphi(S)\in\{0,1\}$. The structure does not depend on values,
-  which is why every Boolean law (excluded middle, contradiction, De Morgan…) holds for any values in $[0,1]$.
-* The value of $\varphi$ is its **generalized Boolean polynomial** (GBP), below, with a **generalized product**
-  $\otimes$: a t-norm under which every atom stays non-negative. The ordinary product $a\otimes b=ab$ suits attributes
-  treated as independent; $a\otimes b=\min(a,b)$ suits attributes that measure the same quantity.
+* **Primary attributes** Ω = {a₁, …, aₙ} generate the Boolean algebra BA(Ω). Each attribute has a value
+  aᵢ(x) ∈ [0, 1] for an object x (here: a row of data).
+* Every element φ ∈ BA(Ω), a **logical function** of the attributes, is a disjunction of **atoms**. The atom α(S),
+  one for each subset S ⊆ Ω, says that exactly the attributes in S hold: it is the conjunction of every aᵢ in S and
+  every ¬aⱼ outside S. Which atoms φ contains is its **structure** σᵩ(S) ∈ {0, 1}. The structure does not depend on
+  the values, which is why every Boolean law (excluded middle, contradiction, De Morgan…) holds for any values in
+  [0, 1].
+* The value of φ is its **generalized Boolean polynomial** (GBP), φ⊗, computed with a **generalized product** ⊗: a
+  t-norm under which every atom stays non-negative. The ordinary product a ⊗ b = ab suits attributes treated as
+  independent; a ⊗ b = min(a, b) suits attributes that measure the same quantity.
 
-```math
-\varphi^{\otimes}(x)=\sum_{S\subseteq\Omega}\sigma_\varphi(S)\,\alpha^{\otimes}(S)(x),\qquad \alpha^{\otimes}(S)(x)=\sum_{K\subseteq\Omega\setminus S}(-1)^{|K|}\bigotimes_{a_i\in S\cup K}a_i(x)
-```
+![GBP of a logical function: the sum of its atoms' values](docs/figures/eq/gbp.png)
 
-* In practice $(\varphi\wedge\psi)^{\otimes}=\varphi^{\otimes}\otimes\psi^{\otimes}$,
-  $(\neg\varphi)^{\otimes}=1-\varphi^{\otimes}$ and
-  $(\varphi\vee\psi)^{\otimes}=\varphi^{\otimes}+\psi^{\otimes}-(\varphi\wedge\psi)^{\otimes}$; for example
-  $(a\wedge\neg b)^{\otimes}=a-a\otimes b$, which under the product is $a(1-b)$.
-* **Logical aggregation** combines several logical functions into one value,
-  $\mathrm{LA}=\sum_i w_i\,\varphi_i^{\otimes}$ with $w_i\ge0$, $\sum_i w_i=1$.
+* In practice the rules below follow; for example (a ∧ ¬b)⊗ = a − a ⊗ b, which under the product is a(1 − b).
+
+![Rules for conjunction, negation and disjunction](docs/figures/eq/rules.png)
+
+* **Logical aggregation** combines several logical functions into one value:
+
+![Logical aggregation: a convex combination of GBPs](docs/figures/eq/la.png)
 
 ### 1.2 From data to primary attributes
 
-Each variable $x$ (raw or transformed, §1.6) becomes the primary attribute $a$ = *"x is high"*, scaled to
-$[0.01, 0.99]$ on the training rows only:
+Each variable x (raw or transformed, [§1.6](#16-transformations-and-evaluation-without-leakage)) becomes the primary
+attribute a = *"x is high"*, a number in [0.01, 0.99] fitted on the training rows only. Two scalings are available:
 
-* **min-max**: linear between the training minimum and maximum (the scaling of the original IBA method);
-* **rank**: the share of training values below $x$ (robust to outliers).
+![Min-max and rank scaling](docs/figures/eq/scaling.png)
 
-For classes, a variable can also give *"x is about v"*: a bell-shaped attribute around the class's training median
-$v$, with the class's robust spread as width. It describes classes that live in a band of a variable ("pH is about
-6.5"), which "x is high" cannot. An **embedding** (a learned vector per row: a sky image, body motion, tweets) is
-summarised into a few attributes with a meaning before it enters a formula: cosine similarity to $k$ prototypes
-(k-means centres of the training embeddings, "the sky looks like prototype 2"), a supervised probe's score, or
-principal components. Its raw dimensions with $1-x$ as negation are available as an ablation; they are valid algebra
-but say nothing a reader can use.
+* **min-max** is linear between the training minimum and maximum, as in the original IBA method; one extreme value
+  squeezes all others together.
+* **rank** is the share of training values below x (ties count half): the empirical distribution function. It is
+  also between 0.01 and 0.99, but evenly spread, so *"x is high"* reads as *"x is in the upper part of its usual
+  range"* (0.9 = higher than 90 % of the training rows), and an outlier is simply the highest rank. A new value above
+  every training value gets 0.99.
+
+**"x is about v"** describes a class that lives in a band of a variable (*"pH is about 6.5"*), which *"x is high"*
+cannot. For class c the attribute is a bell around the class's typical value: v is the median of x over the training
+rows of class c (the median, because it is robust to the class's outliers), and the width s is the class's robust
+spread. It is 1 at v and falls to about 0.6 at one width away:
+
+![The 'about' attribute](docs/figures/eq/about.png)
+
+For several classes each class gets its own "about" attributes; for a binary or anomaly task they are taken around
+the event class (E20 tests whether that helps). Like every attribute, it stays in [0.01, 0.99], so the algebra on top
+is unchanged.
+
+An **embedding** is a learned vector per row (a sky image, a window of body motion, the day's tweets) whose single
+dimensions mean nothing to a reader. Before it enters a formula it is summarised into a few attributes with a meaning:
+
+* **prototypes** (the default): k-means on the training embeddings finds k typical cases, the *prototypes*, and the
+  attribute *"looks like prototype j"* is the cosine similarity to the j-th one. "Prototype" is not a dataset term: it
+  is a typical example the reader can look at, by the rows closest to it. On SKIPP'D a prototype is a typical sky
+  (clear, broken cloud, overcast); on StockNet a typical day of tweets about a stock; in finance generally it could
+  be a typical news story (an earnings beat, a downgrade) or a typical order-book shape.
+* a **probe**: the out-of-fold prediction of a small model trained on the embedding (*"the text predicts a rise"*);
+* **principal components** of the embedding.
 
 ### 1.3 One logical function per group
 
-The variables are arranged in **groups** $G_1,\dots,G_m$ (temperature, humidity, the motor's electrical state…), each
-with its own attributes $\Omega_k$. Groups come with each dataset (expert groups) or are found by clustering the
-Spearman correlations of the training rows (hierarchical, spectral, k-means or VARCLUS; groups larger than a limit are
-split again). For every group the method chooses one logical function $\varphi_k\in BA(\Omega_k)$ of a readable form:
-a **conjunction of at most $L$ literals** on different attributes, where a literal is an attribute $a$ or its
-negation $\neg a$. With asserted attributes $A_k$ and negated attributes $N_k$ its GBP is
+The variables are arranged in **groups** G₁, …, Gₘ (temperature, humidity, the motor's electrical state…), each with
+its own attributes Ωₖ. Groups come with each dataset (expert groups) or are found by clustering the Spearman
+correlations of the training rows (hierarchical, spectral, k-means or VARCLUS; groups larger than a limit are split
+again). For every group the method chooses one logical function φₖ ∈ BA(Ωₖ) of a readable form: a **conjunction of at
+most L literals** on different attributes, where a literal is an attribute a or its negation ¬a. With asserted
+attributes Aₖ and negated attributes Nₖ its GBP is
 
-```math
-\varphi_k^{\otimes}=\sum_{K\subseteq N_k}(-1)^{|K|}\bigotimes_{a\in A_k\cup K}a \;\overset{\otimes=\cdot}{=}\;\prod_{a\in A_k}a\prod_{b\in N_k}(1-b)
-```
+![GBP of a conjunction of literals](docs/figures/eq/conj.png)
 
-For example *"vapour pressure deficit is high AND wind speed is NOT high"* has the value $a(1-b)$. A group can also be
-switched off ($\varphi_k$ absent). The limit $L$ is a fixed number or grows with the group's number of variables $n$
-($\lceil\sqrt n\rceil$ or $1+\lfloor\log_2 n\rfloor$). Conjunctions keep the statements short; under the product a long
-conjunction has values near $2^{-L}$ and carries little signal, so $L$ stays small.
+For example *"vapour pressure deficit is high AND wind speed is NOT high"* has the value a(1 − b). A group can also be
+switched off. The limit L is a fixed number or grows with the group's number of variables n (⌈√n⌉ or 1 + ⌊log₂ n⌋).
+Conjunctions keep the statements short; under the product a long conjunction has values near 2⁻ᴸ and carries little
+signal, so L stays small. Optionally a group may hold **two statements**, each a conjunction with its own weight
+(`iba.statements: 2`), a wider space that E20 tests.
 
 ### 1.4 Finding the formulas
 
 * **Starting formula from training correlations**: per group, the literal most associated with the target (Spearman
   correlation; the correlation ratio for classes), then further literals while the association of the conjunction
   grows by at least 2 %.
-* **Search**: a discrete **artificial bee colony** (ABC; Karaboga, 2005) improves the formulas of all groups at once.
-  Employed bees try one move per formula set (add, drop, negate or swap a literal, or switch a group on or off),
-  onlookers concentrate on the better sets, scouts restart sets that stopped improving near the start. A formula set is
-  scored by the loss of the linear model on **inner folds of the training rows**, times
-  $(1+\lambda\cdot\text{number of literals})$, $\lambda=0.002$; the budget counts distinct formula sets (400 by
-  default). Random search with the same budget is the control.
+* **Search** improves the statements of all groups at once. A set of statements is scored by the loss of the linear
+  model on **inner folds of the training rows**, times (1 + λ · number of literals), λ = 0.002; the budget counts
+  distinct sets of statements (400 by default). Three algorithms are available:
+    * **artificial bee colony** (ABC; Karaboga, 2005) moves between statements directly: employed bees try one move
+      per set (add, drop, negate or swap a literal, switch a group on or off), onlookers concentrate on the better
+      sets, scouts restart sets that stopped improving;
+    * **particle swarm optimisation** (PSO; Kennedy and Eberhart, 1995) and **differential evolution** (DE/rand/1/bin;
+      Storn and Price, 1997) work on a code of a set of statements: one number in [−1, 1] per attribute; an attribute
+      whose number is at least 0.5 in size enters its group's conjunction, asserted if positive and negated if
+      negative, the largest first up to the literal limit.
+  Random search with the same budget is the control.
 * Other starts: random, empty (the search builds the formulas), manual, or formulas proposed by a language model from
   the variable descriptions only (never the data), stored once in [`priors/`](priors).
 * **Several classes**: each class gets its own formula set (that class against the rest). **Several labels**
@@ -126,26 +149,24 @@ conjunction has values near $2^{-L}$ and carries little signal, so $L$ stays sma
 
 ### 1.5 The model on top: logical aggregation
 
-The readable model is a linear model on the GBP values,
+The readable model is a linear model on the GBP values (ridge regression for numbers, logistic regression for classes,
+one score per class for several classes):
 
-```math
-\hat y=w_0+\sum_{k=1}^{m}w_k\,\varphi_k^{\otimes}(x)
-```
+![The model on top: a weighted sum of the statements' truth values](docs/figures/eq/model.png)
 
-(ridge regression for numbers, logistic regression for classes, one score per class for several classes). It is a
-generalised logical aggregation: the weights are free and signed rather than convex, so a statement can raise or lower
-the prediction, and a weight whose sign contradicts the meaning of its statement is visible. The **contribution** of a
-statement to one prediction is $w_k$ times its standardised value. With the **log link** the model sees
-$\log\varphi_k^{\otimes}$: a product of literals becomes a sum of log-degrees, which the linear model weighs like a
-naive-Bayes score. LightGBM or XGBoost can replace the linear model; they predict a little better on some tasks but
-cannot be read as one weight per statement.
+It is a generalised logical aggregation: the weights are free and signed rather than convex, so a statement can raise
+or lower the prediction, and a weight whose sign contradicts the meaning of its statement is visible. The
+**contribution** of a statement to one prediction is wₖ times its standardised value. With the **log link** the model
+sees log φₖ⊗: a product of literals becomes a sum of log-degrees, which the linear model weighs like a naive-Bayes
+score. LightGBM or XGBoost can replace the linear model; they predict a little better on some tasks but cannot be read
+as one weight per statement.
 
 ### 1.6 Transformations and evaluation without leakage
 
-* **Transformations** are computed causally (row $t$ uses rows up to $t$ only) and never across a block (an
-  experiment, a day, a stock): change over `lag` rows, z-score against the last `window` rows, lagged value, rolling
-  mean or standard deviation, $\log(1+x)$. A derived variable stays in its variable's group. The recipe can be fixed
-  or chosen per group on inner folds.
+* **Transformations** are computed causally (row t uses rows up to t only) and never across a block (an experiment, a
+  day, a stock): change over `lag` rows, z-score against the last `window` rows, lagged value, rolling mean or
+  standard deviation, log(1 + x). A derived variable stays in its variable's group. The recipe can be fixed or chosen
+  per group on inner folds.
 * **Hold-out.** The final part of every dataset is kept aside: the last 15 % of a time series, the last blocks of a
   blocked dataset, a stratified 15 % of a table, or the dataset's own test set. It is used once per set-up
   (**confirmation**).
@@ -195,12 +216,13 @@ evaluation: {stage: development, n_splits: 4}
 | `embeddings.n_components` | 4 | prototypes / components |
 | `iba.scaler` | `rank`, `minmax` | how "x is high" is measured |
 | `iba.tnorm` | `product`, `minimum` | the generalized product ⊗ |
-| `iba.max_literals` | 2; a number, `sqrt`, `log2` | literal limit $L$ per formula |
+| `iba.max_literals` | 2; a number, `sqrt`, `log2` | literal limit L per statement |
 | `iba.init` | `correlation`, `random`, `empty`, `manual`, `llm` | starting formula (`manual_formula`, `llm_formula_file`) |
-| `iba.search` | `none`, `abc`, `random` | formula search |
-| `iba.budget`, `colony`, `literal_penalty` | 400, 16, 0.002 | distinct formula sets evaluated, colony size, $\lambda$ |
+| `iba.search` | `none`, `abc`, `pso`, `de`, `random` | formula search: bee colony, particle swarm, differential evolution, random |
+| `iba.budget`, `colony`, `literal_penalty` | 400, 16, 0.002 | distinct sets of statements evaluated, colony (swarm, population) size, λ |
+| `iba.statements` | 1; 2, 3 | statements per group (a wider search space) |
 | `iba.per_class` | false | one formula set per class (multiclass) |
-| `iba.about` | false | add "x is about v" attributes per class |
+| `iba.about` | false | add "x is about v" attributes (per class; for binary and anomaly tasks around the event class) |
 | `iba.link` | `identity`, `log` | formula values or their logarithms enter the model |
 | `iba.seed` | 0 | seed of the start, the search and the clustering |
 | `iba.representation` | `iba`; `raw`, `lasso`, `pca`, `group_pca`, `raw_about` | IBA formulas, or a comparison representation (below) |
@@ -287,7 +309,7 @@ Every task is modelled the same way, with three IBA set-ups and the comparison m
 * **IBA readable**: one formula per group under the linear model. On the first nine tasks it was **tuned** in
   development (E9, E10, E16: every combination of attribute scaling, grouping, literal limit, transformations, model on
   top and search); on the second datasets and the multilabel tasks it is **one recipe fixed in advance** (min-max
-  attributes, literal limit $\lceil\sqrt n\rceil$, transformations chosen per group, per-class formulas with "about"
+  attributes, literal limit ⌈√n⌉, transformations chosen per group, per-class formulas with "about"
   attributes and the log link for classes, clustered groups where a dataset has no named groups); on StockNet it is the
   set-up chosen in its own development (E11).
 * **IBA overall**: the best development set-up of any kind; it may use one variable per group or a boosted model on
@@ -325,7 +347,7 @@ the experiment specs).
 <!-- setups:end -->
 
 In the last column each comparison model is listed with the transformation recipe and settings it was tuned to;
-EBM runs at its two fixed settings everywhere (§2).
+EBM runs at its two fixed settings everywhere ([§2](#2-configuration)).
 
 ## 4. Experiments
 
@@ -344,6 +366,7 @@ The final results rest on these experiments:
 |---|---|---|---|
 | E9, E16 | development | Tune the IBA set-up per task on the first nine tasks: every combination of attribute scaling (2) × grouping (expert, one per variable, four clustering methods) × literal limit (3) × model on top (3) × transformations or embedding mode; for multiclass also "about" attributes and the log link | [E9](docs/results/E9_tuning_summary.md), [E16](docs/results/E16_multiclass_tuning_development.md) |
 | E10 | development | Take the three best readable set-ups and the best overall per task; add the bee-colony search (3 seeds), transformations chosen per group and the language-model start | [E10](docs/results/E10_search_development.md) |
+| E20 | development | A wider search space for the chosen readable set-up: ABC, PSO and DE (3 seeds each), two statements per group with twice the budget, and "about" attributes for binary tasks | [E20](docs/results/E20_search_space_development.md) |
 | E19 | development | Tune the comparison models on the same splits: transformation recipe × main hyperparameters | [E19](docs/results/E19_baseline_tuning_summary.md) |
 | E12 | confirmation | The chosen IBA set-ups and the comparison models (tuned and standard) on the hold-out of the first nine tasks | [E12](docs/results/E12_confirmation_confirmation.md) |
 | E15 | development, confirmation | Second datasets (ETTh2, Beijing, SMD, appliances, Dry Bean): one recipe fixed before they were seen | [E15](docs/results/E15_second_datasets_confirmation_confirmation.md) |
@@ -359,7 +382,7 @@ Experiments E0–E8 decided the first design one choice at a time and are descri
 ## 5. Results
 
 <!-- results:start -->
-Every number in this section comes from data held out from all choices (§1.6): each task's hold-out, used once per
+Every number in this section comes from data held out from all choices ([§1.6](#16-transformations-and-evaluation-without-leakage)): each task's hold-out, used once per
 set-up. The tables are written from the result files by [`scripts/results_glance.py`](scripts/results_glance.py), so
 they cannot drift from the reports in [`docs/results/`](docs/results).
 
@@ -376,9 +399,9 @@ fixed in advance against the comparison models at standard settings.
 
 ### 5.1 Held-out results per task
 
-**IBA default** is the untuned model (§3.2), **IBA readable** one formula per group under a linear model as chosen in
+**IBA default** is the untuned model ([§3.2](#32-how-each-task-was-modelled)), **IBA readable** one formula per group under a linear model as chosen in
 development, **IBA overall** the best development set-up of any kind, and **readable, 3 windows** the readable model
-over three hold-out windows (E13, mean ± standard deviation; §5.5). **Best other interpretable ¹** is the best of
+over three hold-out windows (E13, mean ± standard deviation; [§5.5](#55-robustness)). **Best other interpretable ¹** is the best of
 lasso, decision tree, RuleFit, symbolic regression and the two EBM settings; **raw linear** a linear model on the same
 variables; **raw boosted ¹** the better of LightGBM and XGBoost. The best value of each row is in bold.
 
@@ -418,8 +441,9 @@ regression. ² Second datasets: the IBA recipe was fixed before the data were se
 ### 5.2 Readable IBA against each model
 
 For each other model: on how many held-out tasks the readable IBA model is better or worse, and the median relative
-gap (+ = IBA better). The same table against the untuned comparison models is in
-[HEAD_TO_HEAD.md](docs/results/HEAD_TO_HEAD.md).
+gap (+ = IBA better). [HEAD_TO_HEAD.md](docs/results/HEAD_TO_HEAD.md) adds the other comparisons: the best IBA set-up
+against each model, by kind of task, the tuned tasks and the fixed-recipe tasks separately, paired tests on identical
+test rows, the gaps task by task, and the untuned comparison models.
 
 <!-- h2h:start -->
 | readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |
@@ -506,7 +530,7 @@ with. Medians over the tasks:
 
 * **Three held-out windows (E13).** Every confirmed set-up was run again on three windows of the hold-out (time series:
   consecutive windows, each trained on everything before it; other data: three parts of the hold-out); the column
-  *readable, 3 windows* in §5.1 gives the mean and standard deviation. The windows differ a lot: the readable model's
+  *readable, 3 windows* in [§5.1](#51-held-out-results-per-task) gives the mean and standard deviation. The windows differ a lot: the readable model's
   standard deviation across windows is a median 15 % of its mean, so differences of a few per cent between models lie
   within the variation from one period to the next. Averaged over the windows, the readable model beats the default IBA
   model on 14 of the 17 tasks with windows, and the linear model on 6 (9 on the single hold-out) ([E13
@@ -529,7 +553,7 @@ with. Medians over the tasks:
 1. **About as accurate as a linear model on all variables, and readable.** On the 21 held-out tasks the readable
    model is better than a linear model on the same variables on 12 and worse on 9 (median gap +0.2 %), and better
    than the untuned IBA model on 17. Each of its inputs is a statement a reader can check, and the statement it weighs
-   most is usually the one it relies on most (§5.4).
+   most is usually the one it relies on most ([§5.4](#54-interpretability-measured)).
 2. **Against other interpretable models** it is better than the tuned decision tree on 11 of 21 tasks, RuleFit on 10 of
    18, symbolic regression on 11 of 18 and the two EBM settings on 11 and 13 of 21, but behind lasso on 15 of 21
    (median gap −3.1 %): an L1-selected linear model on the raw variables is a strong, simple baseline.
@@ -560,7 +584,7 @@ with. Medians over the tasks:
    the two multilabel tasks it beats the linear model (Yeast 0.450 against 0.459, Emotions 0.425 against 0.441) and
    trails EBM and XGBoost (0.37–0.42).
 8. **Tuning the comparison models** made them better on the hold-out where their standard setting was poor and sometimes
-   worse elsewhere (§5, fairness; [HISTORY.md](docs/HISTORY.md#round-2-e9-e10-e16-tuning-the-set-up-per-task)). Against
+   worse elsewhere ([§5](#5-results), fairness; [HISTORY.md](docs/HISTORY.md#round-2-e9-e10-e16-tuning-the-set-up-per-task)). Against
    their untuned versions the readable model's record changes by at most three tasks per model
    ([HEAD_TO_HEAD.md](docs/results/HEAD_TO_HEAD.md)).
 
@@ -571,16 +595,16 @@ with. Medians over the tasks:
   models are often within that range.
 * **Small hold-outs.** SMD has 7 anomalous rows among the 4,272 of its hold-out and Emotions 89 test rows, so their
   numbers are noisy.
-* **The best-of columns flatter the comparison models** (footnote ¹); the head-to-head table (§5.2) compares one model
+* **The best-of columns flatter the comparison models** (footnote ¹); the head-to-head table ([§5.2](#52-readable-iba-against-each-model)) compares one model
   with one model.
-* **Tuning budgets differ.** The IBA set-ups had a larger development grid than the comparison models (§5, fairness);
+* **Tuning budgets differ.** The IBA set-ups had a larger development grid than the comparison models ([§5](#5-results), fairness);
   EBM was not tuned, and symbolic regression ran with gplearn only (PySR needs Julia, which was not available),
   fitted on at most 5,000 training rows.
 * **Language-model starts** were drawn once per task and stored; their variance over draws is not measured.
 * **Long per-class formulas.** With one formula set per class, a 19-class task has 19 sets of statements; each is
   short, but together they are long to read.
 * **Literal stability.** The variables a readable model uses come back across splits more reliably than the exact
-  literals (§5.4); a single formula should be read as one good description, not the only one.
+  literals ([§5.4](#54-interpretability-measured)); a single formula should be read as one good description, not the only one.
 * **Data.** The Jena record has two gaps; 12 of its 70,035 rows (0.02 %) have a 6-hour change computed across a gap
   ([DESIGN.md](docs/DESIGN.md)). Seed and cross-machine reproducibility (E14) was measured on the set-ups of an earlier
   selection round.
@@ -631,7 +655,7 @@ English and Serbian (switch at the top of the sidebar). It shows each group's st
 function and as its GBP, explains single predictions, compares the set-up with other models and exports it as YAML.
 [docs/DEMO.md](docs/DEMO.md) walks through it on a CSV of your own ([Serbian](docs/DEMO.sr.md)).
 
-### Language-model priors (optional)
+### Language-model formulas (optional)
 
 ```bash
 pip install -e ".[llm]"
@@ -654,11 +678,11 @@ ruff check . && pytest -q
 
 | path | contents |
 |---|---|
-| [`src/ibalab/`](src/ibalab) | the library: `algebra.py` (attributes, GBPs), `formula.py`, `search.py` (ABC), `grouping.py`, `features.py` (transformations), `embeddings.py`, `estimators.py`, `evaluation.py` (splits, metrics, tests), `pipeline.py`, `experiments.py`, `data/sources.py` |
+| [`src/ibalab/`](src/ibalab) | the library: `algebra.py` (attributes, GBPs), `formula.py`, `search.py` (ABC, PSO, DE), `grouping.py`, `features.py` (transformations), `embeddings.py`, `estimators.py`, `evaluation.py` (splits, metrics, tests), `pipeline.py`, `experiments.py`, `data/sources.py` |
 | [`app/`](app) | the Streamlit app and its English / Serbian texts |
 | [`experiments/`](experiments) | the experiment specs |
 | [`docs/results/`](docs/results) | one report per experiment, [head to head](docs/results/HEAD_TO_HEAD.md) |
-| [`docs/HISTORY.md`](docs/HISTORY.md) | how the method was developed (E0–E19) |
+| [`docs/HISTORY.md`](docs/HISTORY.md) | how the method was developed (E0–E20) |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | software design |
 | [`docs/DEMO.md`](docs/DEMO.md) | the app on your own CSV, step by step |
 | [`scripts/`](scripts) | spec generators, table and figure scripts, data builders |
@@ -675,9 +699,12 @@ ruff check . && pytest -q
   125–141, 2008.
 - D. Karaboga, *An idea based on honey bee swarm for numerical optimization*, Technical report TR06, Erciyes
   University, 2005.
+- J. Kennedy, R. Eberhart, *Particle swarm optimization*, Proceedings of ICNN'95, 1942–1948, 1995.
+- R. Storn, K. Price, *Differential evolution – a simple and efficient heuristic for global optimization over
+  continuous spaces*, Journal of Global Optimization 11, 341–359, 1997.
 - This package generalises the method of [iba-interpretable](https://github.com/aleksa-r/iba-interpretable), which
   applied IBA formulas to financial forecasting.
 
 ## Licence
 
-Apache-2.0. The datasets keep their own licences (§3.1).
+Apache-2.0. The datasets keep their own licences ([§3.1](#31-tasks)).

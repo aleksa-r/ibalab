@@ -117,15 +117,17 @@ def fmt_metric(v: float) -> str:
 
 
 # ----------------------------------------------------------------------------- logical functions and GBPs
-def _atom(name: str) -> str:
-    return f"[{name}]" if " " in name else name
+SYMBOLS = "abcdefghijklmnopqrstuvwxyz"
 
 
-def logic_and_gbp(names: list[str], lits, tnorm: str) -> tuple[str, str]:
-    """A conjunction of literals as a logical function (a ∧ ¬b) and as its GBP (a − a⊗b); with the ordinary product
-    the GBP is also shown factorised, a·(1 − b)."""
-    asserted = [_atom(names[j]) for j, p in sorted(lits) if p]
-    negated = [_atom(names[j]) for j, p in sorted(lits) if not p]
+def logic_and_gbp(names: list[str], lits, tnorm: str) -> tuple[str, str, str]:
+    """A conjunction of literals as a logical function (a ∧ ¬b), its GBP (a − a⊗b; with the ordinary product also
+    factorised, a·(1 − b)) and the legend of the symbols (a = first attribute, …), so that long variable names do
+    not make the expressions unreadable."""
+    order = sorted(lits, key=lambda x: (not x[1], x[0]))
+    sym = {j: SYMBOLS[i] for i, (j, _) in enumerate(order)}
+    asserted = [sym[j] for j, p in order if p]
+    negated = [sym[j] for j, p in order if not p]
     logic = " ∧ ".join(asserted + [f"¬{n}" for n in negated])
     terms = []
     for r in range(len(negated) + 1):
@@ -135,11 +137,12 @@ def logic_and_gbp(names: list[str], lits, tnorm: str) -> tuple[str, str]:
             terms.append(("− " if r % 2 else "+ ") + body)
     gbp = " ".join(terms).lstrip("+ ").strip()
     if len(terms) > 8:
-        gbp = f"Σ_K⊆N (−1)^|K| ⊗(A∪K), {len(terms)} terms"
+        gbp = f"Σ (−1)^|K| ⊗ … ({len(terms)} terms)"
     if tnorm == "product" and negated:
         prod = "·".join(asserted + [f"(1−{n})" for n in negated])
-        gbp = f"{gbp}  =  {prod}" if len(terms) <= 4 else prod
-    return logic, gbp
+        gbp = f"{gbp} = {prod}" if len(terms) <= 4 else prod
+    legend = ", ".join(f"{sym[j]} = {names[j]}" for j, _ in order)
+    return logic, gbp, legend
 
 
 # ----------------------------------------------------------------------------- sidebar
@@ -308,7 +311,9 @@ with step("s4", "s4_cap", "s4", expanded=True):
         key="w_maxlit",
     )
     per_class = kind == "multiclass" and st.checkbox(T("per_class"), value=True, key="w_perclass")
-    about = per_class and st.checkbox(T("about"), value=True, help=T("about_help"), key="w_about")
+    about = (per_class or kind in ("binary", "anomaly")) and st.checkbox(
+        T("about"), value=per_class, help=T("about_help"), key="w_about"
+    )
     init = st.selectbox(
         T("init"), ["correlation", "random", "empty", "llm"], format_func=lambda i: T(f"init_{i}"), key="w_init"
     )
@@ -321,13 +326,18 @@ with step("s4", "s4_cap", "s4", expanded=True):
         else:
             prior_file = str(st.selectbox(T("prior"), priors, format_func=lambda p: p.stem, key="w_prior"))
     search = st.selectbox(
-        T("search"), ["none", "abc", "random"], format_func=lambda s: T(f"search_{s}"), key="w_search"
+        T("search"),
+        ["none", "abc", "pso", "de", "random"],
+        format_func=lambda s: T(f"search_{s}"),
+        help=T("search_help"),
+        key="w_search",
     )
-    budget, colony, penalty = 200, 16, 0.002
+    budget, colony, penalty, statements = 200, 16, 0.002, 1
     if search != "none":
         budget = st.slider(T("budget"), 50, 1000, 200, 50, key="w_budget")
-        if search == "abc":
+        if search in ("abc", "pso", "de"):
             colony = st.slider(T("colony"), 4, 40, 16, 2, key="w_colony")
+        statements = st.radio(T("statements"), [1, 2], horizontal=True, help=T("statements_help"), key="w_statements")
         penalty = st.number_input(
             T("penalty"), 0.0, 0.1, 0.002, 0.001, format="%.3f", help=T("penalty_help"), key="w_penalty"
         )
@@ -369,6 +379,7 @@ cfg_dict = {
         "search": search,
         "budget": budget,
         "colony": colony,
+        "statements": int(statements),
         "literal_penalty": float(penalty),
         "max_literals": max_lit,
         "scaler": scaler,
@@ -498,10 +509,10 @@ with tabs[1]:
             if lits is None:
                 continue
             names = [sp.names[i] for i in sp.members[g]]
-            logic, gbp = logic_and_gbp(names, lits, cfg.iba.tnorm)
+            logic, gbp, legend = logic_and_gbp(names, lits, cfg.iba.tnorm)
             statement = say(last.info["formula_per_class"][cls][sp.groups[g]])
             rows.append({T("col_group"): sp.groups[g], T("col_formula"): statement, T("col_logic"): logic,
-                         T("col_gbp"): gbp})  # fmt: skip
+                         T("col_gbp"): gbp, T("col_legend"): legend})  # fmt: skip
         st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
         st.caption(T("formulas_caption"))
     else:
@@ -516,7 +527,7 @@ with tabs[1]:
             if lits is None:
                 continue
             names = [space.names[i] for i in space.members[g]]
-            logic, gbp = logic_and_gbp(names, lits, cfg.iba.tnorm)
+            logic, gbp, legend = logic_and_gbp(names, lits, cfg.iba.tnorm)
             gname = space.groups[g]
             rows.append(
                 {
@@ -525,6 +536,7 @@ with tabs[1]:
                     T("col_formula"): say(v.info["formula"][gname]),
                     T("col_logic"): logic,
                     T("col_gbp"): gbp,
+                    T("col_legend"): legend,
                 }
             )
         st.dataframe(
@@ -695,11 +707,12 @@ with tabs[3]:
             gname = space.groups[gi]
             k = feats.index(prefix + gname)
             names = [space.names[i] for i in space.members[gi]]
-            logic, _ = logic_and_gbp(names, lits, cfg.iba.tnorm)
+            logic, _, legend = logic_and_gbp(names, lits, cfg.iba.tnorm)
+            order = sorted(lits, key=lambda x: (not x[1], x[0]))  # the symbols' order in logic_and_gbp
             parts = [
-                f"{'' if p else '¬'}{_atom(space.names[space.members[gi][j]])} = "
+                f"{'' if p else '¬'}{SYMBOLS[i]} = "
                 f"{(space.P[r, space.members[gi][j]] if p else 1 - space.P[r, space.members[gi][j]]):.2f}"
-                for j, p in sorted(lits)
+                for i, (j, p) in enumerate(order)
             ]
             value = Z[r, k]
             if cfg.iba.link == "log":
@@ -708,7 +721,7 @@ with tabs[3]:
             if contrib is not None:
                 c = float(contrib[0, k]) if contrib.ndim == 2 else float(contrib[0, k, ci])
             rows.append({T("col_group"): gname, T("col_logic"): logic, T("col_literals"): " · ".join(parts),
-                         T("col_value"): value, T("col_contrib"): c})  # fmt: skip
+                         T("col_value"): value, T("col_contrib"): c, T("col_legend"): legend})  # fmt: skip
         df = pd.DataFrame(rows)
         st.dataframe(
             df,

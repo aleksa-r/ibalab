@@ -93,13 +93,13 @@ TASKS_SR = {
         "veliki rast temperature ulja (gornjih 20%)",
         "poslednji period",
     ),
-    "jena_change": ("meteorologija", "stanica Jena", "promena temperature za 6 h", "poslednji period"),
-    "jena_frost": ("meteorologija", "stanica Jena", "mraz u narednih 24 h", "poslednji period"),
+    "jena_change": ("meteorologija", "meteorološka stanica Jena", "promena temperature za 6 h", "poslednji period"),
+    "jena_frost": ("meteorologija", "meteorološka stanica Jena", "mraz u narednih 24 h", "poslednji period"),
     "beijing_change": ("meteorologija", "Peking, Aotizhongxin", "promena temperature za 6 h", "poslednji period"),
     "beijing_frost": ("meteorologija", "Peking, Aotizhongxin", "mraz u narednih 24 h", "poslednji period"),
-    "skab": ("industrijske anomalije", "SKAB, pumpa i ventili", "anomalno očitavanje", "neviđeni eksperimenti"),
+    "skab": ("industrijske anomalije", "SKAB, pumpa i ventili", "anomalno očitavanje", "eksperimenti van učenja"),
     "smd": ("industrijske anomalije", "SMD, server machine-1-1", "anomalno očitavanje", "poslednji period"),
-    "occupancy": ("zgrade", "Zauzetost kancelarije (UCI)", "prostorija je zauzeta", "dva zadata test perioda"),
+    "occupancy": ("zgrade", "Zauzetost kancelarije (UCI)", "prostorija je zauzeta", "dva zadata perioda"),
     "appliances_change": ("zgrade", "Potrošnja uređaja (UCI)", "promena potrošnje u narednom satu", "poslednji period"),
     "appliances_spike": (
         "zgrade",
@@ -111,15 +111,15 @@ TASKS_SR = {
     "drybean": ("poljoprivreda", "Dry Bean (UCI)", "koja od 7 sorti pasulja", "stratifikovani uzorak"),
     "dsads": (
         "aktivnost, multimodalno",
-        "DSADS, 5 IMU senzora + vektor pokreta",
+        "DSADS, 5 inercijalnih senzora na telu + reprezentacija pokreta",
         "koja od 19 aktivnosti",
-        "neviđene osobe",
+        "osobe van učenja",
     ),
     "skippd": (
         "solarna energija, multimodalno",
-        "SKIPP'D slike neba + vreme",
+        "SKIPP'D, slike neba + vremenska prognoza",
         "snaga panela 15 min unapred",
-        "neviđeni dani",
+        "dani van učenja",
     ),
     "stocknet_up": (
         "finansije, tekst",
@@ -133,11 +133,16 @@ TASKS_SR = {
         "veličina sutrašnje promene",
         "test period iz rada",
     ),
-    "emotions": ("više oznaka", "Emocije u muzici (MULAN)", "koje od 6 emocija pesma nosi", "stratifikovani uzorak"),
-    "yeast": ("više oznaka", "Geni kvasca (MULAN)", "koje od 14 funkcija gena", "stratifikovani uzorak"),
+    "emotions": (
+        "više oznaka",
+        "Emocije u muzici (MULAN)",
+        "koje od 6 emocija pesma izaziva (više njih)",
+        "stratifikovani uzorak",
+    ),
+    "yeast": ("više oznaka", "Geni kvasca (MULAN)", "koje od 14 funkcija gen ima (više njih)", "stratifikovani uzorak"),
 }
-METRIC_SR = {"rmse": "RMSE ↓", "log_loss": "log gubitak ↓", "pr_auc": "PR-AUC ↑"}
-EXPERIMENTS = {"E12": "E0–E10, E12–E14, E17, E19", "E15": "E13, E15, E17", "E11": "E11, E17", "E18": "E17, E18"}
+METRIC_SR = {"rmse": "RMSE ↓", "log_loss": "log-gubitak ↓", "pr_auc": "PR-AUC ↑"}
+EXPERIMENTS = {"E12": "E0–E10, E12–E14, E17, E19, E20", "E15": "E13, E15, E17", "E11": "E11, E17", "E18": "E17, E18"}
 
 
 def table() -> dict[str, str]:
@@ -149,8 +154,8 @@ def table() -> dict[str, str]:
     head = {
         "en": "| task | domain | dataset | predicts | metric | development / hold-out rows | inputs (groups) | "
         "held out by | experiments |",
-        "sr": "| zadatak | domen | skup podataka | predviđa | metrika | redova razvoj / zadržano | ulazi (grupe) | "
-        "zadržano po | eksperimenti |",
+        "sr": "| zadatak | domen | skup podataka | predviđa | metrika | redova razvoj / test | ulazi (grupe) | "
+        "test skup čine | eksperimenti |",
     }
     lines = {k: [v, "|---|---|---|---|---|---|---|---|---|"] for k, v in head.items()}
     for task in TASKS:
@@ -173,7 +178,7 @@ def table() -> dict[str, str]:
             exps = exps.replace("E14, E17", "E14, E16, E17")
         for lang, names, metric, emb_word in (
             ("en", TASKS, METRIC, "embedding"),
-            ("sr", TASKS_SR, METRIC_SR, "ugrađeni vektor"),
+            ("sr", TASKS_SR, METRIC_SR, "embedding"),
         ):
             domain, dataset, what, held = names[task]
             inputs = f"{len(n_in)}{f' + {emb} {emb_word}' if emb else ''} ({len(n_g)}{' + emb' if emb else ''})"

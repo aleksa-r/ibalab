@@ -261,7 +261,7 @@ def choose_formula(
     prep: Prepared, space: PredicateSpace, train: np.ndarray, y_train: np.ndarray, task: str, blocks_train
 ) -> tuple[tuple, dict]:
     cfg = prep.cfg.iba
-    tr_space = PredicateSpace(space.P[train], space.names, space.groups, space.members)
+    tr_space = PredicateSpace(space.P[train], space.names, space.groups, space.members, space.extra)
     rng = np.random.default_rng(cfg.seed)
     max_lit = group_limits(prep, space)
     if cfg.init == "correlation":
@@ -350,7 +350,9 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
                 formulas[str(c)] = cspace[c].describe(sol)
                 sols[str(c)] = sol
                 spaces[str(c)] = cspace[c]
-            names = [f"{c}: {space.groups[g]}" for c, sol in sols.items() for g, x in enumerate(sol) if x is not None]
+            names = [
+                f"{c}: {spaces[c].groups[g]}" for c, sol in sols.items() for g, x in enumerate(sol) if x is not None
+            ]
             # names starting with "_" hold objects for the app; they are not written to result files
             return np.hstack(Zs), {
                 "formula_per_class": formulas,

@@ -216,5 +216,15 @@ def test_second_statement_and_binary_about(toy_frame):
     space = res.splits[-1].info["_space"]
     assert "first (2)" in space.groups and any(" about " in n for n in space.names)
     assert res.metrics["roc_auc"] > 0.7
+    # the second statement starts empty, so the start is the one-statement start
+    one = run_study(cfg("binary", statements=1, about=True), frame=toy_frame).splits[-1].info["formula"]
+    two = run_study(cfg("binary", statements=2, about=True), frame=toy_frame).splits[-1].info["formula"]
+    assert one == two
     with pytest.raises(ValueError):
         cfg("regression", about=True).validate()
+
+
+def test_second_statement_per_class(toy_frame):
+    res = run_study(cfg("multiclass", per_class=True, search="pso", budget=30, statements=2), frame=toy_frame)
+    names = res.splits[-1].info["feature_names"]
+    assert names and all(": " in n for n in names)

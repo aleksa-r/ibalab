@@ -1,13 +1,15 @@
-"""Write the round-2 confirmation spec (E12) from the stage-B results (E10), chosen on development splits only.
+"""Write the round-2 confirmation spec (E12) from the stage-B results (E10, and E20 where it has run), chosen on
+development splits only.
 
-Per task: the best readable set-up and the best set-up overall from E10 (a search set-up is judged by its mean over
-seeds and confirmed with the same three seeds), next to the default IBA model, the raw-variable benchmarks and
+Per task: the best readable set-up and the best set-up overall from E10 and E20 (a search set-up is judged by its mean
+over seeds and confirmed with the same three seeds), next to the default IBA model, the raw-variable benchmarks and
 established interpretable models (lasso, Explainable Boosting Machine, a depth-4 decision tree, RuleFit, symbolic
 regression; for multiclass tasks also a linear model on the same "about" inputs the formulas use, without formulas).
 The comparison models also run with the settings tuned for them on the same development splits (E19), as
 ``raw_<model>_tuned``, so that tuned IBA is not set against untuned baselines.
 
-    python scripts/make_confirmation.py docs/results/E10_search_development.csv
+    python scripts/make_confirmation.py docs/results/E10_search_development.csv \
+        docs/results/E20_search_space_development.csv
 """
 
 from __future__ import annotations
@@ -48,14 +50,22 @@ def tuned_baselines() -> dict[str, dict[str, dict]]:
 
 
 def _machinery(family: str) -> int:
-    """How much a set-up adds to the plain formulas: none < automatic transformations < search < both."""
-    return {"none": 0, "autotf": 1, "abc": 2, "autotf_abc": 3, "llm_abc": 2}.get(family.split("_", 1)[1], 4)
+    """How much a set-up adds to the plain formulas: none < "about" attributes or automatic transformations < one
+    search < both < two statements per group."""
+    rank = {"none": 0, "autotf": 1, "about": 1, "about_log": 1, "abc": 2, "pso": 2, "de": 2, "llm_abc": 2}
+    rank.update({"autotf_abc": 3, "abc_wide": 5, "pso_wide": 5, "de_wide": 5})
+    return rank.get(family.split("_", 1)[1], 4)
 
 
-def main(csv: str) -> None:
+def main(csv: str, csv20: str | None = None) -> None:
     e10 = yaml.safe_load((ROOT / "experiments" / "E10_search.yaml").read_text())
     tuned = tuned_baselines()
-    res = pd.read_csv(csv)
+    res = pd.read_csv(csv).assign(stage=0)
+    e20 = {}
+    if csv20 and Path(csv20).exists():  # the wider search space (E20) joins the candidates, E10 first in a tie
+        spec20 = yaml.safe_load((ROOT / "experiments" / "E20_search_space.yaml").read_text())
+        e20 = {d["id"]: d["variants"] for d in spec20["datasets"]}
+        res = pd.concat([res, pd.read_csv(csv20).assign(stage=1)], ignore_index=True)
     res["family"] = res["variant"]  # the report already splits a trailing _s<seed> into the seed column
     datasets, chosen = [], {}
     current = yaml.safe_load((ROOT / "experiments" / "E12_confirmation.yaml").read_text())
@@ -68,14 +78,23 @@ def main(csv: str) -> None:
             continue
         hi = g["primary"].iloc[0] in HIGHER
         fam = g.groupby("family")["value"].mean()
-        # ties (identical development values) go to the simpler set-up, then to the one ranked higher in stage A
-        fam = fam.loc[sorted(fam.index, key=lambda f: ((-1 if hi else 1) * round(fam[f], 9), _machinery(f), f))]
+        stage = g.groupby("family")["stage"].min()
+        if ds["id"] in e20:  # an E20 family counts only once all its seeds have finished
+            done = g[g.stage == 1].groupby("family")["value"].count()
+            want = pd.Series([re.sub(r"_s\d+$", "", v) for v in e20[ds["id"]]]).value_counts()
+            fam = fam[[f for f in fam.index if stage[f] == 0 or done.get(f, 0) == want.get(f, 0)]]
+        # ties (identical development values) go to the simpler set-up, then to E10 over E20, then to the one ranked
+        # higher in stage A
+        fam = fam.loc[
+            sorted(fam.index, key=lambda f: ((-1 if hi else 1) * round(fam[f], 9), _machinery(f), stage[f], f))
+        ]
         readable_fams = [f for f in fam.index if not f.startswith("best")]
         picks = {"tuned_readable": readable_fams[0], "tuned_overall": fam.index[0]}
         variants = {}
         for label, family in picks.items():
-            members = sorted(v for v in ds["variants"] if re.sub(r"_s\d+$", "", v) == family)
-            ov = ds["variants"][members[0]]
+            pool = ds["variants"] if stage[family] == 0 else e20[ds["id"]]
+            members = sorted(v for v in pool if re.sub(r"_s\d+$", "", v) == family)
+            ov = pool[members[0]]
             if ov.get("iba.search", "none") != "none":  # a search set-up is confirmed with three seeds
                 for seed in (0, 1, 2):
                     variants[f"{label}_s{seed}"] = {**ov, "iba.seed": seed}
@@ -108,12 +127,14 @@ def main(csv: str) -> None:
         entry = {k: v for k, v in ds.items() if k != "variants"}
         entry["variants"] = variants
         datasets.append(entry)
-        chosen[ds["id"]] = {k: f"{v} ({fam[v]:.4f} in development)" for k, v in picks.items()}
+        chosen[ds["id"]] = {
+            k: f"{v} ({fam[v]:.4f} in development{', E20' if stage[v] else ''})" for k, v in picks.items()
+        }
     spec = {
         "name": "E12_confirmation",
         "stage": "confirmation",
-        "question": "Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once on the hold-out "
-        "next to the default IBA model, the raw-variable benchmarks and established interpretable models.",
+        "question": "Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, run once on the "
+        "hold-out next to the default IBA model, the raw-variable benchmarks and established interpretable models.",
         "chosen_in_development": chosen,
         "base": e10["base"],
         "datasets": datasets,
@@ -127,4 +148,4 @@ def main(csv: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:3])

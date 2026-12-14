@@ -103,15 +103,19 @@ Every variable becomes a **primary attribute** *"x is high"* with a degree of tr
 conjunction of a few literals (an attribute or its negation), such as `air_CO high AND weather_WSPM NOT high`; its
 value for a row is the generalized Boolean polynomial (GBP) of that logical function, here `a·(1 − b)`.
 
-* **"x is high" measured by**: *min-max* of the training values (the original IBA scaling, better in the experiments)
-  or *rank* among them (robust to outliers).
+* **"x is high" measured by**: *min-max* of the training values (the original IBA scaling, more often better in the
+  experiments) or *rank* among them: the share of training values below x, so 0.9 means "higher than 90 % of the
+  training rows". Both stay in [0.01, 0.99].
 * **Generalized product ⊗**: the ordinary product (default) or the minimum.
 * **Literals per formula** → *√ of group size*: a fixed number, or a cap that grows with the group (√n or 1 + log₂n).
-* **Starting formula**: from training correlations (default), random, empty, or a stored language-model prior.
-* **Formula search** → *artificial bee colony (ABC)*; the **budget** is the number of distinct formula sets scored on
-  inner folds. *no search* keeps the starting formula and is fast.
-* For **multiclass** targets you also get *One formula set per class*, *"x about v" attributes* (e.g.
-  `humidity about 82`, for a class that lives in the middle of a range) and the **log link**.
+* **Starting formula**: from training correlations (default), random, empty, or one a language model proposed
+  (stored).
+* **Formula search** → *artificial bee colony (ABC)*, *particle swarm (PSO)* or *differential evolution (DE)*; the
+  **budget** is the number of distinct formula sets scored on inner folds, and **statements per group** = 2 allows a
+  second statement in a group. *no search* keeps the starting formula and is fast.
+* **"x about v" attributes** (e.g. `humidity about 82`, for a class that lives in the middle of a range): for
+  multiclass targets together with *One formula set per class*, for binary ones around the event class's typical
+  value. The **log link** comes with them.
 
 The **ℹ️ Explain** button of each step opens the full explanation:
 
@@ -142,7 +146,7 @@ and every step, so the app can be used without the README.
 
 The header shows the scores on the development splits: log loss 0.258 and ROC-AUC 0.919. The table holds one statement per group in three
 forms: as a sentence, as a logical function (`a ∧ ¬b`) and as its GBP (`a − a⊗b`, which under the product is
-`a·(1−b)`), with the weight of the linear model. Read it as: the six-hours-ahead risk of high PM2.5 rises when PM2.5 is high now (+1.98) and when the dew point is unusually high for the hour while it is neither raining nor windy (+0.60); it falls slightly when ozone is high (−0.21). *Stability* shows whether the same statements come
+`a·(1−b)`), with the weight of the linear model; the last column says which attribute a, b, c is. Read it as: the six-hours-ahead risk of high PM2.5 rises when PM2.5 is high now (+1.98) and when the dew point is unusually high for the hour while it is neither raining nor windy (+0.60); it falls slightly when ozone is high (−0.21). *Stability* shows whether the same statements come
 back in every split.
 
 **Edit the formulas yourself**: choose the attributes that must be high (a) or must not be (¬a) in each group and
@@ -168,7 +172,7 @@ statement's value φ⊗ and its contribution to the prediction (weight × standa
 
 ![Search tab](demo/9_search_tab.png)
 
-How the bee-colony search lowered the inner-fold loss, from the starting formula to the best one.
+How the search lowered the inner-fold loss, from the starting formula to the best one.
 
 The **Data** tab lists groups, variables and meanings. **Results** shows the results of the experiments behind the
 defaults (the README's §5, in the chosen language).

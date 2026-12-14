@@ -54,8 +54,45 @@ def save(fig, name: str) -> None:
     print(OUT / f"{name}.png")
 
 
-def tuning_regret() -> None:
+TXT = {
+    "en": {
+        "axis": {"scaler": "scaler", "groups": "groups", "literals": "literals", "model": "model"},
+        "opt": {},
+        "cbar": "mean regret, % (clipped at 100)",
+        "regret_title": "How much each choice matters: mean distance from the task's best set-up (lower is better)",
+        "series": ["IBA, readable", "best other interpretable", "raw linear", "best boosted (raw)"],
+        "xlabel": "% better (+) or worse (−) than the best raw-variable model, held-out data",
+        "conf_title": "Confirmation on held-out data (SMD left out: ~7 anomalous rows in its hold-out)",
+        "models": {"ebm_full": "EBM full", "ebm": "EBM", "rulefit": "RuleFit", "symreg": "SR"},
+        "metric": {"log_loss": "log loss", "rmse": "RMSE", "pr_auc": "PR-AUC"},
+    },
+    "sr": {
+        "axis": {"scaler": "skaliranje", "groups": "grupe", "literals": "literali", "model": "model"},
+        "opt": {
+            "rank": "rang",
+            "expert": "ekspertske",
+            "hier": "hijer.",
+            "spectral": "spektr.",
+            "singletons": "pojedin.",
+            "linear": "linearni",
+        },
+        "cbar": "srednji zaostatak, % (odsečeno na 100)",
+        "regret_title": "Koliko je koji izbor važan: srednja udaljenost od najbolje konfiguracije zadatka "
+        "(manje je bolje)",
+        "series": ["IBA, čitljivi", "najbolji drugi interpretabilni", "linearni", "najbolji boosting"],
+        "xlabel": "% bolje (+) ili lošije (−) od najboljeg modela nad sirovim promenljivama, test skup",
+        "conf_title": "Potvrda na test skupu (SMD izostavljen: ~7 anomalnih redova u njegovom test skupu)",
+        "models": {"lasso": "laso", "tree": "stablo", "rulefit": "RuleFit", "symreg": "SR", "ebm_full": "EBM podraz."},
+        "metric": {"log_loss": "log-gubitak", "rmse": "RMSE", "pr_auc": "PR-AUC"},
+    },
+}
+SUFFIX = {"en": "", "sr": "_sr"}
+
+
+def tuning_regret(lang: str = "en") -> None:
     from matplotlib.colors import LinearSegmentedColormap
+
+    T = TXT[lang]
 
     e9 = pd.read_csv(RES / "E9_tuning_summary.csv")
     axes = {
@@ -89,24 +126,22 @@ def tuning_regret() -> None:
                     fontsize=7,
                     color="white" if shown[i, j] > 55 else INK,
                 )
-    ax.set_xticks(range(len(cols)), [o for _, o in cols], rotation=0, fontsize=7.5)
+    ax.set_xticks(range(len(cols)), [T["opt"].get(o, o) for _, o in cols], rotation=0, fontsize=7.5)
     ax.set_yticks(range(len(tasks)), tasks)
     ax.tick_params(length=0)
     for s in ax.spines.values():
         s.set_visible(False)
     start = 0
     for axis, opts in axes.items():
-        ax.text(start + (len(opts) - 1) / 2, -0.9, axis, ha="center", va="bottom", fontsize=8.5, color=INK)
+        ax.text(start + (len(opts) - 1) / 2, -0.9, T["axis"][axis], ha="center", va="bottom", fontsize=8.5, color=INK)
         if start:
             ax.axvline(start - 0.5, color="white", lw=3)
         start += len(opts)
     cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.02)
-    cb.set_label("mean regret, % (clipped at 100)", color=INK2)
+    cb.set_label(T["cbar"], color=INK2)
     cb.outline.set_visible(False)
-    ax.set_title(
-        "How much each choice matters: mean distance from the task's best set-up (lower is better)", loc="left", pad=22
-    )
-    save(fig, "tuning_regret")
+    ax.set_title(T["regret_title"], loc="left", pad=22)
+    save(fig, "tuning_regret" + SUFFIX[lang])
 
 
 def _confirmation_table() -> pd.DataFrame:
@@ -122,7 +157,8 @@ def _confirmation_table() -> pd.DataFrame:
         return pd.DataFrame()
 
 
-def confirmation() -> None:
+def confirmation(lang: str = "en") -> None:
+    T = TXT[lang]
     df = _confirmation_table()
     if df.empty:
         return
@@ -158,28 +194,23 @@ def confirmation() -> None:
         bb = (max if hi else min)(bb, key=v.get) if bb else None
         rows.append(
             {
-                "task": f"{ds} ({prim})",
-                "IBA, readable": (rel(v[ra]), sd(ra)) if ra else (np.nan, np.nan),
-                "best other interpretable": (rel(v[bi]), sd(bi)) if bi else (np.nan, np.nan),
-                "raw linear": (rel(v["raw_linear"]), sd("raw_linear")) if "raw_linear" in v else (np.nan, np.nan),
-                "best boosted (raw)": (rel(v[bb]), sd(bb)) if bb else (np.nan, np.nan),
+                "task": f"{ds} ({T['metric'].get(prim, prim)})",
+                "readable": (rel(v[ra]), sd(ra)) if ra else (np.nan, np.nan),
+                "interp": (rel(v[bi]), sd(bi)) if bi else (np.nan, np.nan),
+                "linear": (rel(v["raw_linear"]), sd("raw_linear")) if "raw_linear" in v else (np.nan, np.nan),
+                "boosted": (rel(v[bb]), sd(bb)) if bb else (np.nan, np.nan),
                 "_bi": bi,
             }
         )
-    series = [
-        ("IBA, readable", BLUE, "o"),
-        ("best other interpretable", ORANGE, "D"),
-        ("raw linear", AQUA, "s"),
-        ("best boosted (raw)", YELLOW, "^"),
-    ]
+    series = list(zip(["readable", "interp", "linear", "boosted"], T["series"], [BLUE, ORANGE, AQUA, YELLOW], "oDs^"))
     n = len(rows)
     fig, ax = plt.subplots(figsize=(7.4, 0.42 * n + 1.4))
     ax.axvline(0, color=AXIS, lw=1)
     ax.grid(axis="x", color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-    for k, (name, col, mk) in enumerate(series):
+    for k, (key, name, col, mk) in enumerate(series):
         y = np.arange(n) + (k - 1.5) * 0.16
-        x = np.array([r[name][0] for r in rows])
+        x = np.array([r[key][0] for r in rows])
         # the window-to-window spread (E13) mixes level shifts between windows, so it is not drawn as an error bar
         xc = np.clip(x, -60, 60)
         ax.plot(xc, y, mk, color=col, ms=5.5, mec="white", mew=0.8, label=name, ls="none")
@@ -198,8 +229,8 @@ def confirmation() -> None:
     for i, r in enumerate(rows):
         if r["_bi"]:
             ax.annotate(
-                r["_bi"].replace("raw_", ""),
-                (r["best other interpretable"][0], i - 0.08),
+                T["models"].get(r["_bi"].replace("raw_", ""), r["_bi"].replace("raw_", "")),
+                (r["interp"][0], i - 0.08),
                 xytext=(6, -1),
                 textcoords="offset points",
                 fontsize=6.5,
@@ -209,11 +240,11 @@ def confirmation() -> None:
     ax.set_yticks(range(n), [r["task"] for r in rows])
     ax.invert_yaxis()
     ax.set_xlim(-66, 66)
-    ax.set_xlabel("% better (+) or worse (−) than the best raw-variable model, held-out data")
+    ax.set_xlabel(T["xlabel"])
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=4, fontsize=7.5, handletextpad=0.3)
-    ax.set_title("Confirmation on held-out data (SMD left out: ~7 anomalous rows in its hold-out)", loc="left", pad=24)
+    ax.set_title(T["conf_title"], loc="left", pad=24)
     ax.tick_params(axis="y", length=0)
-    save(fig, "confirmation")
+    save(fig, "confirmation" + SUFFIX[lang])
 
 
 def seeds() -> None:
@@ -252,6 +283,7 @@ def seeds() -> None:
 
 
 if __name__ == "__main__":
-    tuning_regret()
-    confirmation()
+    for lang in ("en", "sr"):
+        tuning_regret(lang)
+        confirmation(lang)
     seeds()

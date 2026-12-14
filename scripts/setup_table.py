@@ -37,7 +37,8 @@ WORDS = {
         "lit_sqrt": "≤√n literals",
         "lit_log2": "≤1+log₂n literals",
         "auto_tf": "transformations chosen per group",
-        "search": "ABC search (3 seeds)",
+        "search": "{alg} search (3 seeds)",
+        "statements": "two statements per group",
         "llm": "language-model start",
         "nosearch": "no search",
         "log": "log link",
@@ -49,7 +50,7 @@ WORDS = {
         "expert": "ekspertske grupe",
         "none": "jedna promenljiva po grupi",
         "single": "jedna grupa",
-        "clustered": "grupe: {m}",
+        "clustered": "grupe iz klasterovanja ({m})",
         "minmax": "min-max",
         "rank": "rang",
         "about": "+ 'oko'",
@@ -57,14 +58,37 @@ WORDS = {
         "lit_sqrt": "≤√n literala",
         "lit_log2": "≤1+log₂n literala",
         "auto_tf": "transformacije se biraju po grupi",
-        "search": "ABC pretraga (3 semena)",
+        "search": "{alg} pretraga (3 semena)",
+        "statements": "dva iskaza po grupi",
         "llm": "početak iz jezičkog modela",
         "nosearch": "bez pretrage",
-        "log": "log veza",
+        "log": "log-veza",
         "per_class": "po klasi",
-        "emb": "ugrađeni vektori: {m}",
+        "emb": "reprezentacije: {m}",
         "untuned": "standardna podešavanja",
     },
+}
+TERMS_SR = {  # method, embedding mode, model and setting names in the Serbian table
+    "hierarchical": "hijerarhijsko",
+    "spectral": "spektralno",
+    "kmeans": "k-means",
+    "varclus": "VARCLUS",
+    "prototype": "prototipovi",
+    "probe": "pomoćni model",
+    "pca": "glavne komponente",
+    "raw": "sirove dimenzije",
+    "linear": "linearni",
+    "lasso": "laso",
+    "tree": "stablo",
+    "lightgbm": "LightGBM",
+    "xgboost": "XGBoost",
+    "random": "slučajna",
+    "depth": "dubina",
+    "leaf": "list",
+    "leaves": "listova",
+    "trees": "stabala",
+    "rules": "pravila",
+    "parsimony": "parsimonija",
 }
 SHORT = {
     "max_depth": "depth",
@@ -79,6 +103,10 @@ SHORT = {
 }
 
 
+def _t(word: str, lang: str) -> str:
+    return TERMS_SR.get(word, word) if lang == "sr" else word
+
+
 def describe(cfg: StudyConfig, lang: str, has_emb: bool) -> str:
     w = WORDS[lang]
     g = cfg.groups
@@ -87,7 +115,7 @@ def describe(cfg: StudyConfig, lang: str, has_emb: bool) -> str:
         if g.mode in ("none", "single")
         else w["expert"]
         if g.mode == "source"
-        else w["clustered"].format(m=g.method)
+        else w["clustered"].format(m=_t(g.method, lang))
     ]
     attr = w[cfg.iba.scaler] + (f" {w['about']}" if cfg.iba.about else "")
     parts.append(attr)
@@ -96,15 +124,23 @@ def describe(cfg: StudyConfig, lang: str, has_emb: bool) -> str:
     tf = "+".join(cfg.transforms.default)
     parts.append(w["auto_tf"] if cfg.transforms.select == "auto" else tf)
     if has_emb:
-        parts.append(w["emb"].format(m=cfg.embeddings.mode))
+        parts.append(w["emb"].format(m=_t(cfg.embeddings.mode, lang)))
     if cfg.task.kind == "multiclass" and cfg.iba.per_class:
         parts.append(w["per_class"])
-    parts.append(w["search"] if cfg.iba.search == "abc" else w["nosearch"])
+    alg = {"abc": "ABC", "pso": "PSO", "de": "DE", "random": _t("random", lang)}.get(cfg.iba.search)
+    parts.append(w["search"].format(alg=alg) if alg else w["nosearch"])
+    if cfg.iba.statements > 1:
+        parts.append(w["statements"])
     if cfg.iba.init == "llm":
         parts.append(w["llm"])
-    model = cfg.estimator.name + (f", {w['log']}" if cfg.iba.link == "log" else "")
+    est = {"lightgbm": "LightGBM", "xgboost": "XGBoost"}.get(cfg.estimator.name) or _t(cfg.estimator.name, lang)
+    model = est + (f", {w['log']}" if cfg.iba.link == "log" else "")
     parts.append(model)
     return "; ".join(parts)
+
+
+def _num(v: float, lang: str) -> str:
+    return f"{v:g}".replace(".", ",") if lang == "sr" else f"{v:g}"
 
 
 def tuned_text(cfgs: dict[str, StudyConfig], lang: str) -> str:
@@ -113,10 +149,9 @@ def tuned_text(cfgs: dict[str, StudyConfig], lang: str) -> str:
         m = re.match(r"raw_(\w+)_tuned$", fam)
         if not m:
             continue
-        name = {"linear": "linear", "lasso": "lasso", "tree": "tree", "rulefit": "RuleFit", "symreg": "SR"}.get(
-            m.group(1), {"lightgbm": "LightGBM", "xgboost": "XGBoost"}.get(m.group(1), m.group(1))
-        )
-        p = ", ".join(f"{SHORT.get(k, k)} {v:g}" for k, v in cfg.estimator.params.items())
+        name = {"rulefit": "RuleFit", "symreg": "SR", "lightgbm": "LightGBM", "xgboost": "XGBoost"}.get(m.group(1))
+        name = name or _t(m.group(1), lang)
+        p = ", ".join(f"{_t(SHORT.get(k, k), lang)} {_num(v, lang)}" for k, v in cfg.estimator.params.items())
         out.append(f"{name} ({'+'.join(cfg.transforms.default)}{'; ' + p if p else ''})")
     return "; ".join(out) if out else WORDS[lang]["untuned"]
 

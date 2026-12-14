@@ -3,7 +3,7 @@
 [English](DEMO.md) · **Srpski**
 
 Ovaj vodič gradi interpretabilan model nad vašim CSV fajlom u Streamlit aplikaciji, čita njegove logičke funkcije,
-poredi ih sa drugim modelima i čuva postavku tako da je komandna linija može ponovo pokrenuti.
+poredi ih sa drugim modelima i čuva konfiguraciju tako da je komandna linija može ponovo pokrenuti.
 
 Primer je fajl [`examples/beijing_dingling_2015_2016.csv`](../examples/beijing_dingling_2015_2016.csv): kvalitet
 vazduha i vreme po satu na stanici Dingling u Pekingu, 2015–2016 (17.544 reda, iz UCI skupa *Beijing Multi-Site Air
@@ -80,7 +80,7 @@ U bočnom meniju, **2 · Grupe promenljivih** određuje odakle dolaze grupe:
 
 * *ekspertske grupe skupa podataka*: gornja tabela. **Koristi ove grupe** izbacuje cele grupe.
 * *klasterovanje promenljivih*: za široke podatke bez očiglednih tema. Promenljive se klasteruju samo na korelacijama
-  redova za učenje (hijerarhijsko, spektralno, k-sredine ili VARCLUS); broj grupa se može proceniti ili zadati, a
+  redova za učenje (hijerarhijsko, spektralno, k-means ili VARCLUS); broj grupa se može proceniti ili zadati, a
   najveća grupa ograničiti.
 * *jedna grupa sa svim promenljivama* / *svaka promenljiva je svoja grupa*: dve krajnosti, korisne kao provera.
 
@@ -90,11 +90,11 @@ Ova demonstracija zadržava ekspertske grupe.
 
 ![Transformacije](demo/sr/3_transformations.png)
 
-* Transformacije birate ručno (razlika, z-skor, kašnjenje, pokretna std. dev.…). Sve su kauzalne: vrednost u trenutku
+* Transformacije birate ručno (razlika, z-skor, kašnjenje, klizna standardna devijacija…). Sve su kauzalne: vrednost u trenutku
   *t* koristi samo podatke do *t*. **Prozor** i **Kašnjenje** zadaju njihovu dužinu u redovima.
-* Ili označite **Automatski izbor po grupi**. Svaka grupa tada isprobava raw, +razliku, +z-skor, +kašnjenje, +pokretnu
-  std. dev. i +razliku+z-skor na redovima za učenje i zadržava recept čija formula ima najbolju ocenu na unutrašnjim
-  preklopima; bogatiji recept mora biti bolji za više od 0,5 %.
+* Ili označite **Automatski izbor po grupi**. Svaka grupa tada isprobava raw, +razliku, +z-skor, +kašnjenje, +kliznu
+  standardnu devijaciju i +razliku+z-skor na redovima za učenje i zadržava skup transformacija čija formula ima
+  najbolju ocenu na unutrašnjim podelama; bogatiji skup mora biti bolji za više od 0,5 %.
 
 ## 4 · Atributi i formule
 
@@ -104,15 +104,19 @@ Svaka promenljiva postaje **primarni atribut** *"x je visoko"* sa stepenom istin
 konjunkcija nekoliko literala (atributa ili njegove negacije), kao `air_CO high AND weather_WSPM NOT high`; njena
 vrednost za red je generalizovani Bulov polinom (GBP) te logičke funkcije, ovde `a·(1 − b)`.
 
-* **Primarni atribut 'x je visoko' meri se**: *min-max* vrednostima za učenje (izvorno IBA skaliranje, bolje u
-  eksperimentima) ili *rangom* među njima (otporno na ekstremne vrednosti).
+* **Primarni atribut 'x je visoko' meri se**: *min-max* vrednostima za učenje (izvorno IBA skaliranje, češće bolje u
+  eksperimentima) ili *rangom* među njima: udeo vrednosti za učenje manjih od x, pa 0,9 znači "veće od 90 % redova
+  za učenje". Oba su u [0,01, 0,99].
 * **Generalizovani proizvod ⊗**: običan proizvod (podrazumevano) ili minimum.
 * **Literala po formuli** → *√ veličine grupe*: fiksan broj ili granica koja raste sa grupom (√n ili 1 + log₂n).
-* **Početna formula**: iz korelacija na učenju (podrazumevano), slučajna, prazna ili sačuvana formula jezičkog modela.
-* **Pretraga formula** → *veštačka kolonija pčela (ABC)*; **budžet** je broj različitih skupova formula ocenjenih na
-  unutrašnjim preklopima. *bez pretrage* zadržava početnu formulu i brzo je.
-* Za **višeklasne** ciljeve dobijate i *Poseban skup formula za svaku klasu*, *atribute 'x je oko v'* (npr.
-  `humidity about 82`, za klasu koja živi u sredini opsega) i **logaritamsku vezu**.
+* **Početna formula**: iz korelacija na učenju (podrazumevano), slučajna, prazna ili sačuvana formula koju je
+  predložio jezički model.
+* **Pretraga formula** → *veštačka kolonija pčela (ABC)*, *roj čestica (PSO)* ili *diferencijalna evolucija (DE)*;
+  **budžet** je broj različitih skupova formula ocenjenih na unutrašnjim podelama, a **iskaza po grupi** = 2 dozvoljava
+  drugi iskaz u grupi. *bez pretrage* zadržava početnu formulu i brzo je.
+* **Atributi 'x je oko v'** (npr. `humidity about 82`, za klasu koja živi u sredini opsega): za višeklasne ciljeve
+  uz *Poseban skup formula za svaku klasu*, za binarne oko tipične vrednosti klase događaja. Uz njih ide i
+  **logaritamska veza**.
 
 Dugme **ℹ️ Objašnjenje** svakog koraka otvara puno objašnjenje:
 
@@ -124,9 +128,9 @@ Dugme **ℹ️ Objašnjenje** svakog koraka otvara puno objašnjenje:
 
 * **Model iznad formula**: *linearni* je logička agregacija iskaza, jedna čitljiva težina po iskazu. *LightGBM* i
   *XGBoost* mogu kombinovati iskaze nelinearno, ali se ne mogu čitati kao jedna težina po iskazu.
-* **Ocenjuje se na**: *razvojnim podelama* (unapred kroz vreme ili unakrsna validacija) za izbor postavke; na
-  *zadržani potvrdni skup* pređite tek kada se odlučite, jer on ocenjuje završni deo jednom.
-* Mogu se menjati i **udeo zadržanog dela** i **unutrašnji preklopi** (koristi ih pretraga).
+* **Ocenjuje se na**: *razvojnim podelama* (kroz vreme ili unakrsnom validacijom) za izbor konfiguracije; na *test
+  skup (potvrda)* pređite tek kada se odlučite, jer se on koristi jednom.
+* Mogu se menjati i **udeo test skupa** i **unutrašnje podele** (koristi ih pretraga).
 
 ## 6 · Čitanje rezultata
 
@@ -141,9 +145,9 @@ agregacija) i svaki korak, pa se aplikacija može koristiti i bez README-a.
 
 ![Kartica Formule](demo/sr/6b_formulas_tab.png)
 
-Zaglavlje prikazuje ocene na razvojnim podelama: log gubitak 0,258 i ROC-AUC 0,919. Tabela sadrži po jedan iskaz za svaku grupu u tri oblika:
+Zaglavlje prikazuje ocene na razvojnim podelama: log-gubitak 0,258 i ROC-AUC 0,919. Tabela sadrži po jedan iskaz za svaku grupu u tri oblika:
 kao rečenicu, kao logičku funkciju (`a ∧ ¬b`) i kao njen GBP (`a − a⊗b`, što je pod proizvodom `a·(1−b)`), sa težinom
-linearnog modela. Čita se ovako: rizik visokog PM2.5 za šest sati raste kada je PM2.5 visok sada (+1,98) i kada je tačka rose neuobičajeno visoka za to doba dana dok ne pada kiša i nema vetra (+0,60); malo opada kada je ozon visok (−0,21). *Stabilnost* pokazuje da li se isti iskazi vraćaju u svakoj podeli.
+linearnog modela; poslednja kolona kaže koji atribut je a, b, c. Čita se ovako: rizik visokog PM2.5 za šest sati raste kada je PM2.5 visok sada (+1,98) i kada je tačka rošenja neuobičajeno visoka za to doba dana dok ne pada kiša i nema vetra (+0,60); malo opada kada je ozon visok (−0,21). *Stabilnost* pokazuje da li se isti iskazi vraćaju u svakoj podeli.
 
 **Sami izmenite formule**: izaberite atribute koji treba da budu visoki (a) ili ne smeju biti (¬a) u svakoj grupi i
 pritisnite **Oceni moje formule**; vaše formule se tada ocenjuju na istim podelama. *Nazad na automatske formule*
@@ -155,7 +159,7 @@ poništava izmenu.
 
 **Pokreni poređenje** uči modele koji umesto formula vide svaku promenljivu izabranih grupa, na istim podelama:
 podrazumevano linearni model, LightGBM i laso (mogu se dodati stablo odlučivanja, EBM i jedna glavna komponenta po
-grupi). Na ovom fajlu tri iskaza (log gubitak 0,258) dostižu linearni model nad svih jedanaest promenljivih (0,258) i približavaju se lasu (0,251); LightGBM nad svim promenljivama (0,224) pokazuje koliko nelinearne tačnosti preostaje, što je ovde cena čitljivosti. LightGBM iznad iskaza (korak 5) je srednje rešenje koje vredi probati.
+grupi). Na ovom fajlu tri iskaza (log-gubitak 0,258) dostižu linearni model nad svih jedanaest promenljivih (0,258) i približavaju se lasu (0,251); LightGBM nad svim promenljivama (0,224) pokazuje koliko nelinearne tačnosti preostaje, što je ovde cena čitljivosti. LightGBM iznad iskaza (korak 5) je srednje rešenje koje vredi probati.
 
 ### Objašnjenje predviđanja
 
@@ -168,20 +172,20 @@ vrednost iskaza φ⊗ i njegov doprinos predviđanju (težina × standardizovana
 
 ![Kartica Pretraga](demo/sr/9_search_tab.png)
 
-Kako je pretraga kolonijom pčela smanjivala gubitak na unutrašnjim preklopima, od početne do najbolje formule.
+Kako je pretraga smanjivala gubitak na unutrašnjim podelama, od početne do najbolje formule.
 
 Kartica **Podaci** navodi grupe, promenljive i značenja. **Rezultati** prikazuju rezultate eksperimenata iza
 podrazumevanih vrednosti (§5 README-a, na izabranom jeziku).
 
-## 7 · Čuvanje postavke i pokretanje bez aplikacije
+## 7 · Čuvanje konfiguracije i pokretanje bez aplikacije
 
 ![Bočni meni sa dugmetom za preuzimanje](demo/sr/10_sidebar.png)
 
-**Preuzmi ovu postavku (YAML)** na dnu bočnog menija čuva svaki izbor. U `path:` upišite gde je vaš CSV i pokrenite:
+**Preuzmi ovu konfiguraciju (YAML)** na dnu bočnog menija čuva svaki izbor. U `path:` upišite gde je vaš CSV i pokrenite:
 
 ```bash
 ibalab run beijing_dingling_2015_2016.yaml                       # razvojne podele
-ibalab run beijing_dingling_2015_2016.yaml --stage confirmation  # zadržani deo, jednom
+ibalab run beijing_dingling_2015_2016.yaml --stage confirmation  # test skup, jednom
 ```
 
 [`examples/beijing_dingling_pm25_6h.yaml`](../examples/beijing_dingling_pm25_6h.yaml) je fajl ove demonstracije bez
@@ -200,5 +204,5 @@ res = run_study(cfg)
   pretragu.
 * Ako formula grupe ostaje prazna ili se menja od podele do podele, grupa je verovatno preširoka: podelite je u
   tabeli.
-* Postavke ocenjujte na *razvoju*, pa jednom pokrenite *potvrdu*. Ponovljeno gledanje zadržanog dela pretvara ga u
+* Konfiguracije ocenjujte na *razvoju*, pa jednom pokrenite *potvrdu*. Ponovljeno gledanje test skupa pretvara ga u
   razvojni skup.
