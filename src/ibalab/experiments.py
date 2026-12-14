@@ -298,8 +298,8 @@ def paired(df: pd.DataFrame, reference: str, block: int = 24) -> pd.DataFrame:
     out = []
     for ds, g in df.groupby("dataset"):
         ref = g[g.variant == reference]
-        if ref.empty:
-            continue
+        if ref.empty or not all(Path(x).exists() for x in ref["_loss"]):
+            continue  # the reference has no per-row losses here (a copied record): no paired tests
         lref = _mean_loss(ref)
         for v, gv in g.groupby("variant"):
             if v == reference or not all(Path(x).exists() for x in gv["_loss"]):
@@ -346,10 +346,12 @@ def _formula_section(df: pd.DataFrame, variants: list[str]) -> list[str]:
     out = []
     for v in variants:
         g = df[(df.variant == v) & (df.seed.isna() | (df.seed.astype(str) == "0"))]
-        if g.empty or not any(sp[-1].get("formula") or sp[-1].get("formula_per_class") for sp in g["_splits"]):
+        if g.empty or not any(sp and (sp[-1].get("formula") or sp[-1].get("formula_per_class")) for sp in g["_splits"]):
             continue
         out += [f"## Formulas of `{v}` (final split)", ""]
         for _, r in g.iterrows():
+            if not r["_splits"]:  # a copied record keeps metrics only
+                continue
             last = r["_splits"][-1]
             if last.get("formula"):
                 coef = last.get("coefficients", {})

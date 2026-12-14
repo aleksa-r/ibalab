@@ -1,8 +1,8 @@
-# Primer korak po korak: od sirovih ulaza do predviđanja
+# Jedno predviđanje, korak po korak: od sirovih ulaza do prijavljenog rezultata
 
-[English](WORKED_EXAMPLE.md)
+[English](PREDICTION_WALKTHROUGH.md)
 
-Svaki broj ispod daje naučeni čitljivi model zadatka **occupancy** (da li je kancelarija zauzeta?), u konfiguraciji potvrđenoj u E12: ekspertske grupe, min-max atributi, najviše tri literala po iskazu, izvorne vrednosti i njihove promene, početak iz korelacija na učenju bez pretrage, logistička regresija iznad formula. Model je naučen na 8.143 razvojnih redova i primenjen na jedan red test skupa (ponedeljak 2015-02-16 12:04; test skup ima ukupno 12.417 redova). Ovu stranu piše skripta [`scripts/worked_example.py`](../scripts/worked_example.py).
+Svaki broj ispod daje naučeni čitljivi model zadatka **occupancy** (da li je kancelarija zauzeta?), u konfiguraciji potvrđenoj u E12: ekspertske grupe, min-max atributi, najviše tri literala po iskazu, izvorne vrednosti i njihove promene, početak iz korelacija na učenju bez pretrage, logistička regresija iznad formula. Model je naučen na 8.143 razvojnih redova i primenjen na jedan red test skupa (ponedeljak 2015-02-16 12:04; test skup ima ukupno 12.417 redova). Ovu stranu piše skripta [`scripts/prediction_walkthrough.py`](../scripts/prediction_walkthrough.py).
 
 ## 1. Sirovi ulazi
 

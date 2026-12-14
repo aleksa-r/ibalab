@@ -14,7 +14,8 @@ uključujući multimodalne podatke (slike, pokret, tekst) preko vektorskih repre
 **Sve se podešava, u YAML fajlu ili u aplikaciji.** Svaki korak opisan ispod (transformacije, grupe, atributi, granica
 broja literala, algoritam pretrage, model iznad formula) je opcija (§2), a Streamlit aplikacija svaku od njih
 postavlja uz kratko objašnjenje, na srpskom ili engleskom, nad vašim CSV fajlom:
-[demonstracija korak po korak](docs/DEMO.sr.md) ([English](docs/DEMO.md)).
+[demonstracija korak po korak](docs/DEMO.sr.md) ([English](docs/DEMO.md)). Kako se računa jedno predviđanje, broj po
+broj, prikazano je u [docs/PREDICTION_WALKTHROUGH.sr.md](docs/PREDICTION_WALKTHROUGH.sr.md).
 
 Ovaj dokument opisuje metod (§1), svaku opciju konfiguracije (§2), 22 zadatka na 16 javnih skupova podataka i kako je
 svaki modelovan (§3), eksperimente (§4) i njihove konačne rezultate (§5). Kako je metod razvijan, eksperiment po
@@ -161,8 +162,9 @@ literala postaje zbir logaritama stepena, koji linearni model ponderiše kao nai
 XGBoost mogu zameniti linearni model; na nekim zadacima predviđaju nešto bolje, ali se ne mogu čitati kao jedna težina
 po iskazu.
 
-**Primer korak po korak** sa stvarnim brojevima, od sirovih ulaza jednog reda do predviđene verovatnoće i od nje do
-prijavljenog log-gubitka, nalazi se u [docs/WORKED_EXAMPLE.sr.md](docs/WORKED_EXAMPLE.sr.md).
+**Jedno predviđanje, korak po korak.** [docs/PREDICTION_WALKTHROUGH.sr.md](docs/PREDICTION_WALKTHROUGH.sr.md) prati
+jedan red zadatka occupancy sa stvarnim brojevima: sirovi ulazi → primarni atributi → iskazi → standardizovane
+vrednosti → ponderisani zbir → verovatnoća, i od verovatnoća svih redova test skupa do log-gubitka prijavljenog u §5.
 
 ### 1.6 Transformacije i evaluacija bez curenja informacija
 
@@ -635,6 +637,7 @@ ruff check . && pytest -q
 | [`docs/HISTORY.md`](docs/HISTORY.md) | kako je metod razvijan (E0–E20) |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | softverski dizajn |
 | [`docs/DEMO.sr.md`](docs/DEMO.sr.md) | aplikacija na vašem CSV fajlu, korak po korak |
+| [`docs/PREDICTION_WALKTHROUGH.sr.md`](docs/PREDICTION_WALKTHROUGH.sr.md) | jedno predviđanje izračunato ručno, od sirovih ulaza do prijavljenog rezultata |
 | [`scripts/`](scripts) | generatori specifikacija, skripte za tabele i slike, priprema podataka |
 | [`configs/studies/`](configs/studies) | primeri studija |
 | [`priors/`](priors) | sačuvane formule jezičkog modela |

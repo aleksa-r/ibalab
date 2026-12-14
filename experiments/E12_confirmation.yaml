@@ -1,7 +1,7 @@
 name: E12_confirmation
 stage: confirmation
-question: 'Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once on the hold-out next to the default
-  IBA model, the raw-variable benchmarks and established interpretable models.'
+question: 'Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, run once on the hold-out next to
+  the default IBA model, the raw-variable benchmarks and established interpretable models.'
 chosen_in_development:
   ett_change:
     tuned_readable: r1_autotf (1.8565 in development)
@@ -10,11 +10,11 @@ chosen_in_development:
     tuned_readable: r1_none (0.3412 in development)
     tuned_overall: best_none (0.3372 in development)
   jena_change:
-    tuned_readable: r3_abc (2.4957 in development)
+    tuned_readable: c_pso_wide (2.4385 in development, E20)
     tuned_overall: best_none (1.8931 in development)
   jena_frost:
-    tuned_readable: r1_autotf_abc (0.1885 in development)
-    tuned_overall: best_abc (0.1859 in development)
+    tuned_readable: c_de_wide (0.1846 in development, E20)
+    tuned_overall: c_de_wide (0.1846 in development, E20)
   skab:
     tuned_readable: r1_none (0.6853 in development)
     tuned_overall: best_none (0.8182 in development)
@@ -25,8 +25,8 @@ chosen_in_development:
     tuned_readable: r1_none (0.1075 in development)
     tuned_overall: r1_none (0.1075 in development)
   skippd:
-    tuned_readable: r2_llm_abc (2.8813 in development)
-    tuned_overall: r2_llm_abc (2.8813 in development)
+    tuned_readable: c_abc_wide (2.8576 in development, E20)
+    tuned_overall: c_abc_wide (2.8576 in development, E20)
   dsads:
     tuned_readable: r1_none (0.1710 in development)
     tuned_overall: r1_none (0.1710 in development)
@@ -269,7 +269,9 @@ datasets:
       transforms.default: &id009
       - raw
       - diff
-      iba.search: abc
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 0
     tuned_readable_s1:
       iba.scaler: minmax
@@ -278,7 +280,9 @@ datasets:
       iba.max_literals: sqrt
       estimator.name: linear
       transforms.default: *id009
-      iba.search: abc
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 1
     tuned_readable_s2:
       iba.scaler: minmax
@@ -287,14 +291,18 @@ datasets:
       iba.max_literals: sqrt
       estimator.name: linear
       transforms.default: *id009
-      iba.search: abc
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 2
     tuned_overall:
       iba.scaler: rank
       groups.mode: none
       iba.max_literals: sqrt
       estimator.name: lightgbm
-      transforms.default: *id009
+      transforms.default:
+      - raw
+      - diff
       iba.search: none
     default_iba:
       transforms.default: &id010
@@ -397,7 +405,9 @@ datasets:
       - diff
       - zscore
       transforms.select: auto
-      iba.search: abc
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 0
     tuned_readable_s1:
       iba.scaler: minmax
@@ -407,7 +417,9 @@ datasets:
       estimator.name: linear
       transforms.default: *id012
       transforms.select: auto
-      iba.search: abc
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 1
     tuned_readable_s2:
       iba.scaler: minmax
@@ -417,31 +429,45 @@ datasets:
       estimator.name: linear
       transforms.default: *id012
       transforms.select: auto
-      iba.search: abc
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 2
     tuned_overall_s0:
       iba.scaler: minmax
-      groups.mode: none
-      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
       estimator.name: linear
       transforms.default: *id012
-      iba.search: abc
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 0
     tuned_overall_s1:
       iba.scaler: minmax
-      groups.mode: none
-      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
       estimator.name: linear
       transforms.default: *id012
-      iba.search: abc
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 1
     tuned_overall_s2:
       iba.scaler: minmax
-      groups.mode: none
-      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
       estimator.name: linear
       transforms.default: *id012
-      iba.search: abc
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 2
     default_iba:
       transforms.default: &id013
@@ -847,8 +873,10 @@ datasets:
       estimator.name: linear
       embeddings.mode: prototype
       iba.init: llm
-      iba.search: abc
       iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 0
     tuned_readable_s1:
       iba.scaler: minmax
@@ -857,8 +885,10 @@ datasets:
       estimator.name: linear
       embeddings.mode: prototype
       iba.init: llm
-      iba.search: abc
       iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 1
     tuned_readable_s2:
       iba.scaler: minmax
@@ -867,8 +897,10 @@ datasets:
       estimator.name: linear
       embeddings.mode: prototype
       iba.init: llm
-      iba.search: abc
       iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 2
     tuned_overall_s0:
       iba.scaler: minmax
@@ -877,8 +909,10 @@ datasets:
       estimator.name: linear
       embeddings.mode: prototype
       iba.init: llm
-      iba.search: abc
       iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 0
     tuned_overall_s1:
       iba.scaler: minmax
@@ -887,8 +921,10 @@ datasets:
       estimator.name: linear
       embeddings.mode: prototype
       iba.init: llm
-      iba.search: abc
       iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 1
     tuned_overall_s2:
       iba.scaler: minmax
@@ -897,8 +933,10 @@ datasets:
       estimator.name: linear
       embeddings.mode: prototype
       iba.init: llm
-      iba.search: abc
       iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
       iba.seed: 2
     default_iba:
       transforms.default: &id027

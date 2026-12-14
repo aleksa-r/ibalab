@@ -1,8 +1,8 @@
-"""A worked example: one hold-out row of the occupancy task, from raw inputs to the predicted probability, with every
-number computed by the fitted readable model (the E12 configuration). Writes docs/WORKED_EXAMPLE.md (English) and
-docs/WORKED_EXAMPLE.sr.md (Serbian).
+"""One prediction, step by step: a hold-out row of the occupancy task, from raw inputs to the predicted probability
+and on to the reported log loss, with every number computed by the fitted readable model (the E12 configuration).
+Writes docs/PREDICTION_WALKTHROUGH.md (English) and docs/PREDICTION_WALKTHROUGH.sr.md (Serbian).
 
-    python scripts/worked_example.py
+    python scripts/prediction_walkthrough.py
 """
 
 from __future__ import annotations
@@ -20,13 +20,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 TXT = {
     "en": {
-        "title": "Worked example: from raw inputs to a prediction",
-        "other": "[Srpski](WORKED_EXAMPLE.sr.md)",
+        "title": "One prediction, step by step: from raw inputs to the reported result",
+        "other": "[Srpski](PREDICTION_WALKTHROUGH.sr.md)",
         "intro": (
             "Every number below comes from the fitted readable model of the **occupancy** task (is the office "
             "occupied?), the configuration confirmed in E12: {setup}. It was fitted on the {ntrain} development "
             "rows and is applied to one row of the hold-out ({when}; {ntest} hold-out rows in all). The script that "
-            "writes this page is [`scripts/worked_example.py`](../scripts/worked_example.py)."
+            "writes this page is [`scripts/prediction_walkthrough.py`](../scripts/prediction_walkthrough.py)."
         ),
         "s1": "1. Raw inputs",
         "s1t": "The variables that the final statements use, for this row (time features as sine and cosine of the "
@@ -71,13 +71,13 @@ TXT = {
         ),
     },
     "sr": {
-        "title": "Primer korak po korak: od sirovih ulaza do predviđanja",
-        "other": "[English](WORKED_EXAMPLE.md)",
+        "title": "Jedno predviđanje, korak po korak: od sirovih ulaza do prijavljenog rezultata",
+        "other": "[English](PREDICTION_WALKTHROUGH.md)",
         "intro": (
             "Svaki broj ispod daje naučeni čitljivi model zadatka **occupancy** (da li je kancelarija zauzeta?), u "
             "konfiguraciji potvrđenoj u E12: {setup}. Model je naučen na {ntrain} razvojnih redova i primenjen na "
             "jedan red test skupa ({when}; test skup ima ukupno {ntest} redova). Ovu stranu piše skripta "
-            "[`scripts/worked_example.py`](../scripts/worked_example.py)."
+            "[`scripts/prediction_walkthrough.py`](../scripts/prediction_walkthrough.py)."
         ),
         "s1": "1. Sirovi ulazi",
         "s1t": "Promenljive koje koriste konačni iskazi, za ovaj red (sat je zapisan kao sinus i kosinus, pa je "
@@ -239,7 +239,7 @@ def main() -> None:
             truth2=T["occ"][int(y_all[k2])],
         )
         lines += ["", f"## {T['s6']}", "", s6, "", f"## {T['s7']}", "", T["s7t"], ""]
-        name = "WORKED_EXAMPLE.md" if lang == "en" else "WORKED_EXAMPLE.sr.md"
+        name = "PREDICTION_WALKTHROUGH.md" if lang == "en" else "PREDICTION_WALKTHROUGH.sr.md"
         (ROOT / "docs" / name).write_text("\n".join(lines), encoding="utf-8")
         print(ROOT / "docs" / name)
     print(pd.Series(vals))

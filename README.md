@@ -14,7 +14,8 @@ multimodal data (images, motion, text) through embeddings.
 **Everything is configurable, in a YAML file or in the app.** Every step below (transformations, groups, attributes,
 literal limit, search algorithm, model on top) is an option ([§2](#2-configuration)), and the Streamlit app sets each
 one with a short explanation, in English or Serbian, on your own CSV file:
-[a step-by-step demo](docs/DEMO.md) ([srpski](docs/DEMO.sr.md)).
+[a step-by-step demo](docs/DEMO.md) ([srpski](docs/DEMO.sr.md)). How one prediction is computed, number by number,
+is shown in [docs/PREDICTION_WALKTHROUGH.md](docs/PREDICTION_WALKTHROUGH.md).
 
 This document describes the method ([§1](#1-method)), every configuration option ([§2](#2-configuration)), the 22
 tasks on 16 public datasets and how each was modelled ([§3](#3-data-and-tasks)), the experiments
@@ -164,8 +165,9 @@ sees log φₖ⊗: a product of literals becomes a sum of log-degrees, which the
 score. LightGBM or XGBoost can replace the linear model; they predict a little better on some tasks but cannot be read
 as one weight per statement.
 
-**A worked example** with real numbers, from the raw inputs of one row to its predicted probability and from there to
-the reported log loss, is in [docs/WORKED_EXAMPLE.md](docs/WORKED_EXAMPLE.md).
+**One prediction, step by step.** [docs/PREDICTION_WALKTHROUGH.md](docs/PREDICTION_WALKTHROUGH.md) follows one row
+of the occupancy task with real numbers: raw inputs → primary attributes → statements → standardised values →
+weighted sum → probability, and from the probabilities of all hold-out rows to the log loss reported in §5.
 
 ### 1.6 Transformations and evaluation without leakage
 
@@ -696,6 +698,7 @@ ruff check . && pytest -q
 | [`docs/HISTORY.md`](docs/HISTORY.md) | how the method was developed (E0–E20) |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | software design |
 | [`docs/DEMO.md`](docs/DEMO.md) | the app on your own CSV, step by step |
+| [`docs/PREDICTION_WALKTHROUGH.md`](docs/PREDICTION_WALKTHROUGH.md) | one prediction computed by hand, from raw inputs to the reported result |
 | [`scripts/`](scripts) | spec generators, table and figure scripts, data builders |
 | [`configs/studies/`](configs/studies) | example study files |
 | [`priors/`](priors) | stored language-model formulas |

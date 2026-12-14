@@ -1,8 +1,8 @@
-# Worked example: from raw inputs to a prediction
+# One prediction, step by step: from raw inputs to the reported result
 
-[Srpski](WORKED_EXAMPLE.sr.md)
+[Srpski](PREDICTION_WALKTHROUGH.sr.md)
 
-Every number below comes from the fitted readable model of the **occupancy** task (is the office occupied?), the configuration confirmed in E12: expert groups, min-max attributes, at most three literals per statement, raw values and their changes, the start from training correlations without search, logistic regression on top. It was fitted on the 8,143 development rows and is applied to one row of the hold-out (Monday 2015-02-16 12:04; 12,417 hold-out rows in all). The script that writes this page is [`scripts/worked_example.py`](../scripts/worked_example.py).
+Every number below comes from the fitted readable model of the **occupancy** task (is the office occupied?), the configuration confirmed in E12: expert groups, min-max attributes, at most three literals per statement, raw values and their changes, the start from training correlations without search, logistic regression on top. It was fitted on the 8,143 development rows and is applied to one row of the hold-out (Monday 2015-02-16 12:04; 12,417 hold-out rows in all). The script that writes this page is [`scripts/prediction_walkthrough.py`](../scripts/prediction_walkthrough.py).
 
 ## 1. Raw inputs
 
