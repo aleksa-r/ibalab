@@ -19,6 +19,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_baseline_tuning import ESTIMATOR, REPRESENTATION, grids, tag  # noqa: E402
 
+# the grid has no search: on the tuned tasks a search rarely beat the set-up without one (E10, E20)
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = {"id": "psm", "data": {"source": "psm"}, "task": {"kind": "anomaly"}}
 TF = {"raw": ["raw"], "rstd": ["raw", "rolling_std"]}
@@ -74,7 +76,6 @@ def confirmation(csv: str) -> dict:
     overall = iba.iloc[0].variant
     variants = {
         "tuned_readable": dev[readable],
-        **{f"tuned_readable_abc_s{s}": {**dev[readable], "iba.search": "abc", "iba.seed": s} for s in (0, 1, 2)},
         "tuned_overall": dev[overall],
     }
     for model in ("linear", "lasso", "tree", "lightgbm", "xgboost", "rulefit", "symreg"):
@@ -88,7 +89,7 @@ def confirmation(csv: str) -> dict:
         "base": {"iba": {"init": "correlation", "budget": 400}},
         "datasets": [{**DATA, "variants": variants}],
         "reference": "tuned_readable",
-        "show_formulas": ["tuned_readable", "tuned_readable_abc_s0"],
+        "show_formulas": ["tuned_readable"],
     }
 
 

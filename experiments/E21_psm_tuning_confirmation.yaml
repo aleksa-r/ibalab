@@ -1,0 +1,84 @@
+name: E21_psm_tuning_confirmation
+stage: confirmation
+question: 'PSM tuned: the set-ups chosen on PSM''s development splits, run once on the hold-out.'
+chosen_in_development:
+  tuned_readable: iba.minmax.hier.L3.linear.rstd
+  tuned_overall: iba.rank.hier.L3.lgbm.rstd
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: psm
+  data:
+    source: psm
+  task:
+    kind: anomaly
+  variants:
+    tuned_readable:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id001
+      - raw
+      - rolling_std
+    tuned_overall:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id001
+    raw_linear_tuned:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    raw_lasso_tuned:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    raw_tree_tuned:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    raw_lightgbm_tuned:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    raw_xgboost_tuned:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    raw_rulefit_tuned:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    raw_symreg_tuned:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params:
+        parsimony_coefficient: 0.003
+reference: tuned_readable
+show_formulas:
+- tuned_readable

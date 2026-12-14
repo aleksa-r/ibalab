@@ -31,8 +31,8 @@ eksperiment, zapisano je posebno u [docs/HISTORY.md](docs/HISTORY.md) (na engles
   sa podešenim stablom odlučivanja (11 od 22), a ispred RuleFit-a, simboličke regresije i EBM-a na polovini zadataka
   ili više; laso i boosting modeli (LightGBM, XGBoost) tačniji su za medijanu od 3–5 %, a za mnogo više tamo gde je
   signal u pragovima i interakcijama.
-* **Čitljivost, izmerena** (§5.4). Za jedan cilj čitljivi model ima medijanu od 8 literala, manje nego što drugi
-  interpretabilni modeli imaju ulaza, listova, pravila ili čvorova (13–30), a iskaz sa najvećom težinom je u 74 %
+* **Čitljivost, izmerena** (§5.4). Za jedan cilj čitljivi model ima medijanu od 9 literala, manje nego što drugi
+  interpretabilni modeli imaju ulaza, listova, pravila ili čvorova (15–30), a iskaz sa najvećom težinom je u 74 %
   podela i onaj na koji se model najviše oslanja. Sa posebnim skupom formula za svaku klasu postaje dug (130 literala
   na crop).
 * **Slabe tačke** (§5.6, §5.7). Sa atributima "oko" i logaritamskom vezom previše je siguran na ljudima koje nije
@@ -275,7 +275,7 @@ tabelama rezultata. Tabelu iz podataka pravi [`scripts/task_table.py`](scripts/t
 | beijing_frost | meteorologija | Peking, Aotizhongxin | mraz u narednih 24 h | log-gubitak ↓ | 29.760 / 5.256 | 17 (6) | poslednji period | E13, E15, E17 |
 | skab | industrijske anomalije | SKAB, pumpa i ventili | anomalno očitavanje | PR-AUC ↑ | 6.751 / 1.178 | 8 (4) | eksperimenti van učenja | E0–E10, E12–E14, E17, E19, E20 |
 | smd | industrijske anomalije | SMD, server machine-1-1 | anomalno očitavanje | PR-AUC ↑ | 24.207 / 4.272 | 32 (1) | poslednji period | E13, E15, E17 |
-| psm | industrijske anomalije | PSM, metrike servera (eBay) | anomalno očitavanje | PR-AUC ↑ | 74.664 / 13.177 | 25 (1) | poslednji period | E13, E15, E17 |
+| psm | industrijske anomalije | PSM, metrike servera (eBay) | anomalno očitavanje | PR-AUC ↑ | 74.664 / 13.177 | 25 (1) | poslednji period | E13, E15, E17, E21 |
 | occupancy | zgrade | Zauzetost kancelarije (UCI) | prostorija je zauzeta | log-gubitak ↓ | 8.143 / 12.417 | 8 (4) | dva zadata perioda | E0–E10, E12–E14, E17, E19, E20 |
 | appliances_change | zgrade | Potrošnja uređaja (UCI) | promena potrošnje u narednom satu | RMSE ↓ | 16.759 / 2.959 | 30 (12) | poslednji period | E13, E15, E17 |
 | appliances_spike | zgrade | Potrošnja uređaja (UCI) | veliki rast potrošnje (gornjih 20%) | log-gubitak ↓ | 16.759 / 2.959 | 30 (12) | poslednji period | E13, E15, E17 |
@@ -387,6 +387,7 @@ Konačni rezultati počivaju na ovim eksperimentima:
 | E12 | potvrda | Izabrane IBA konfiguracije i modeli za poređenje (podešeni i standardni) na test skupu prvih devet zadataka | [E12](docs/results/E12_confirmation_confirmation.md) |
 | E15 | razvoj, potvrda | Drugi skupovi podataka (ETTh2, Peking, SMD, PSM, potrošnja uređaja, Dry Bean): jedan recept zadat pre nego što su viđeni | [E15](docs/results/E15_second_datasets_confirmation_confirmation.md) |
 | E11 | razvoj, potvrda | StockNet: cene i tvitovi (broj tvitova, FinBERT sentiment, FinBERT i BGE reprezentacije kao prototipovi) | [E11](docs/results/E11_stocknet_confirmation.md), [modeli za poređenje](docs/results/E11_stocknet_baselines_confirmation.md) |
+| E21 | razvoj, potvrda | PSM podešen (dodato posle neuspeha recepta zadatog unapred): IBA mreža i modeli za poređenje podešeni na razvojnim podelama PSM-a, pa jednom test skup | [E21](docs/results/E21_psm_tuning_confirmation_confirmation.md) |
 | E22 | potvrda | Potvrđeni iskazi sa ETTh1 primenjeni bez izmena na ETTh2 (iste promenljive); ponovo se uče samo skaliranje i težine | [E22](docs/results/E22_rule_transfer_confirmation.md) |
 | E18 | razvoj, potvrda | Zadaci sa više oznaka (Emotions, Yeast), binarnom relevantnošću (poseban model za svaku oznaku) | [E18](docs/results/E18_multilabel_confirmation_confirmation.md) |
 | E13 | uzastopni prozori | Potvrđene konfiguracije na tri uzastopna prozora test skupa umesto jednog | [E13](docs/results/E13_rolling_summary.md) |
@@ -431,11 +432,11 @@ vrednost u svakom redu je podebljana.
 | dsads | log-gubitak ↓ | 0,493 | 0,512 | 0,512 | 0,512 ± 0,368 | 0,293 (EBM podrazumevani) | **0,263** | 0,446 (LightGBM) |
 | ett_change | RMSE ↓ | 1,471 | 1,466 | 1,531 | 1,456 ± 0,145 | **1,403** (RuleFit) | 1,671 | 1,562 (XGBoost) |
 | ett_rise | log-gubitak ↓ | 0,359 | 0,376 | 0,365 | 0,374 ± 0,003 | **0,338** (SR) | 0,395 | 0,365 (XGBoost) |
-| jena_change | RMSE ↓ | 2,635 | 2,328 | 1,753 | 2,396 ± 0,118 | 1,832 (EBM podrazumevani) | 2,199 | **1,610** (XGBoost) |
-| jena_frost | log-gubitak ↓ | 0,204 | 0,201 | 0,201 | 0,204 ± 0,130 | 0,196 (laso) | 0,195 | **0,185** (XGBoost) |
+| jena_change | RMSE ↓ | 2,635 | 2,328 | 1,753 | 2,322 ± 0,121 | 1,832 (EBM podrazumevani) | 2,199 | **1,610** (XGBoost) |
+| jena_frost | log-gubitak ↓ | 0,204 | 0,201 | 0,201 | 0,198 ± 0,126 | 0,196 (laso) | 0,195 | **0,185** (XGBoost) |
 | occupancy | log-gubitak ↓ | 0,134 | 0,05942 | 0,104 | 0,07822 ± 0,02267 | **0,05335** (SR) | 0,07697 | 0,102 (LightGBM) |
 | skab | PR-AUC ↑ | 0,361 | 0,364 | 0,398 | 0,337 ± 0,145 | **0,635** (RuleFit) | 0,360 | 0,418 (LightGBM) |
-| skippd | RMSE ↓ | 3,919 | 3,637 | 3,637 | 3,213 ± 1,836 | **3,560** (laso) | 3,657 | 3,560 (LightGBM) |
+| skippd | RMSE ↓ | 3,919 | 3,637 | 3,637 | 3,298 ± 1,838 | **3,560** (laso) | 3,657 | 3,560 (LightGBM) |
 | appliances_change ² | RMSE ↓ | 0,366 | 0,357 | 0,350 | 0,350 ± 0,053 | **0,318** (RuleFit) | 0,334 | 0,376 (LightGBM) |
 | appliances_spike ² | log-gubitak ↓ | 0,392 | 0,383 | 0,386 | 0,390 ± 0,053 | 0,362 (stablo) | 0,384 | **0,360** (XGBoost) |
 | beijing_change ² | RMSE ↓ | 2,690 | 2,688 | 2,676 | 2,674 ± 0,120 | 2,261 (EBM podrazumevani) | 2,443 | **2,026** (LightGBM) |
@@ -443,7 +444,7 @@ vrednost u svakom redu je podebljana.
 | drybean ² | log-gubitak ↓ | 0,197 | 0,189 | 0,186 | 0,189 ± 0,001 | 0,166 (EBM podrazumevani) | 0,195 | **0,164** (XGBoost) |
 | ett2_change ² | RMSE ↓ | 4,094 | 4,023 | 3,949 | 4,000 ± 0,436 | 3,451 (stablo) | 4,011 | **2,973** (XGBoost) |
 | ett2_rise ² | log-gubitak ↓ | 0,243 | 0,230 | 0,235 | 0,229 ± 0,011 | 0,207 (SR) | 0,217 | **0,190** (XGBoost) |
-| psm ² | PR-AUC ↑ | 0,543 | 0,279 | 0,304 |  | **0,562** (laso) | 0,562 | 0,519 (XGBoost) |
+| psm ² | PR-AUC ↑ | 0,543 | 0,279 | 0,304 | 0,385 ± 0,308 | **0,562** (laso) | 0,562 | 0,519 (XGBoost) |
 | smd ² | PR-AUC ↑ | 0,001355 | **0,09162** | 0,0572 | 0,183 ± 0,236 | 0,01108 (stablo) | 0,007099 | 0,007901 (LightGBM) |
 | stocknet_size ³ | RMSE ↓ | 0,01108 | 0,01094 | 0,01094 |  | 0,01091 (RuleFit) | 0,01095 | **0,01087** (XGBoost) |
 | stocknet_up ³ | log-gubitak ↓ | 0,691 | 0,694 | 0,694 |  | **0,680** (stablo) | 0,690 | 0,765 (LightGBM) |
@@ -530,22 +531,23 @@ modelom iznad). Svaki model za poređenje meren je sa podešavanjima sa kojima j
 <!-- interp:start -->
 | model | zadataka | medijana veličine | stabilnost objašnjenja | stabilnost ulaza | vernost |
 |---|---|---|---|---|---|
-| IBA čitljivi | 21 | 9 literala | 0,46 | 0,66 | 0,63 |
-| laso | 21 | 14 ulaza | 0,69 | 0,69 | 0,50 |
-| stablo odlučivanja | 21 | 15 listova | 0,50 | 0,50 |  |
-| RuleFit | 18 | 30 pravila i članova | 0,56 | 0,56 |  |
-| simbolička regresija | 18 | 25 čvorova | 0,50 | 0,50 |  |
+| IBA čitljivi | 22 | 11 literala | 0,41 | 0,65 | 0,62 |
+| laso | 22 | 17 ulaza | 0,69 | 0,69 | 0,46 |
+| stablo odlučivanja | 22 | 15 listova | 0,48 | 0,48 |  |
+| RuleFit | 19 | 30 pravila i članova | 0,56 | 0,56 |  |
+| simbolička regresija | 19 | 24 čvorova | 0,50 | 0,50 |  |
 <!-- interp:end -->
 
-* **Kratak za jedan cilj.** Za jedan cilj čitljivi model ima 1–20 literala (medijana 8), prema medijani od 13 ulaza za
-  laso, 15 listova za stablo odlučivanja, oko 30 pravila i članova za RuleFit i 25 čvorova za simboličku regresiju. Sa
+* **Kratak za jedan cilj.** Za jedan cilj čitljivi model ima 1–20 literala (medijana 9), prema medijani od 17 ulaza za
+  laso, 15 listova za stablo odlučivanja, oko 30 pravila i članova za RuleFit i 24 čvora za simboličku regresiju. Sa
   posebnim skupom formula za svaku klasu ili oznaku postaje dug: Dry Bean 31 literal, Emotions 120, crop 130, Yeast 606
   i DSADS 725; svaki skup je kratak, ali skupova za čitanje je mnogo.
 * **Veran.** Iskaz sa najvećom težinom je i onaj čije uklanjanje najviše šteti u 74 % podela (laso: 54 %), a
-  rang-korelacija između težina i gubitaka pri uklanjanju ima medijanu 0,63 (laso 0,50).
+  rang-korelacija između težina i gubitaka pri uklanjanju ima medijanu 0,62 (laso 0,46).
 * **Manje stabilan u literalima nego u promenljivama.** Iste promenljive koristi otprilike jednako dosledno kao drugi
-  modeli (stabilnost ulaza 0,66, prema 0,50–0,69), ali ih od podele do podele (0,46) i od semena do semena pretrage
-  (0,31) slaže u drugačije literale. Sledeći korak su konsenzus formule ili član za stabilnost u pretrazi. EBM nije u
+  modeli (stabilnost ulaza 0,65, prema 0,48–0,69), ali ih od podele do podele (0,41) i od semena do semena pretrage
+  (0,20) slaže u drugačije literale. Dva iskaza po grupi i promenljive anomalije PSM-a to dodatno pogoršavaju (Jena
+  change 0,10, PSM 0,12). Sledeći korak su konsenzus formule ili član za stabilnost u pretrazi. EBM nije u
   tabeli: on ima po jednu funkciju oblika za svaki ulaz i njihove interakcije, dakle krivu koju treba pročitati za
   svaki ulaz, a ne iskaz.
 
@@ -607,8 +609,10 @@ modelom iznad). Svaki model za poređenje meren je sa podešavanjima sa kojima j
    (5.194 anomalna reda u osam događaja u test skupu, 64 događaja u razvojnom delu). U razvoju je čitljivi model tu u
    ravni sa linearnim (PR-AUC 0,39 prema 0,39; LightGBM 0,71), ali na test skupu svi modeli padaju (LightGBM na 0,51,
    linearni na 0,56), a čitljivi pada na 0,28, ispod udela anomalnih redova (0,39), u svakom od tri prozora test
-   skupa: iskazi naučeni na ranijim anomalijama na kasnijima pokazuju u pogrešnom smeru. Rezultat sa SMD-a se dakle ne
-   prenosi, i anomalije su zadaci na kojima je IBA najslabiji.
+   skupa: iskazi naučeni na ranijim anomalijama na kasnijima pokazuju u pogrešnom smeru. Podešavanje na razvojnim
+   podelama samog PSM-a (E21, dodato posle ovog rezultata, i za IBA i za modele za poređenje) podiže čitljivi model
+   samo na 0,39, koliki je udeo anomalnih redova, dok podešeni modeli za poređenje dostižu 0,41–0,54. Rezultat sa
+   SMD-a se dakle ne prenosi, i anomalije su zadaci na kojima je IBA najslabiji.
 8. **Da li se iskazi prenose? (ETTh1 → ETTh2, E22.)** ETTh1 i ETTh2 su dva transformatora sa istih jedanaest
    promenljivih, pa se iskazi sa ETTh1 mogu primeniti na ETTh2 bez izmena, uz ponovno učenje samo skaliranja i težina.
    Za promenu za 6 sati dostižu RMSE 4,08 na test skupu ETTh2, između podrazumevanog modela (4,09) i sopstvenog

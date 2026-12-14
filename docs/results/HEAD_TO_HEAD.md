@@ -64,7 +64,7 @@ The first nine tasks, where IBA and the comparison models were both tuned on the
 | raw XGBoost | 9 | 5 | 4 | +0.4 % |
 | linear on 'about' inputs | 2 | 1 | 1 | +3.7 % |
 
-The other twelve tasks, where IBA used one recipe fixed in advance and the comparison models their standard settings:
+The other 13 tasks, where IBA used one recipe fixed in advance (StockNet: its own development choice) and the comparison models their standard settings:
 
 | readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ The other twelve tasks, where IBA used one recipe fixed in advance and the compa
 
 ## 5. Is the difference clear? Paired tests
 
-Moving-block bootstrap 95 % interval of the mean per-row loss difference (squared error or log loss) on identical test rows. Tasks scored by PR-AUC (SKAB, SMD) and rows copied without per-row losses are left out. Clearly better = the whole interval below zero.
+Moving-block bootstrap 95 % interval of the mean per-row loss difference (squared error or log loss) on identical test rows. Tasks scored by PR-AUC (SKAB, SMD, PSM) and rows copied without per-row losses are left out. Clearly better = the whole interval below zero.
 
 | readable IBA against | tasks tested | IBA clearly better | no clear difference | IBA clearly worse |
 |---|---|---|---|---|

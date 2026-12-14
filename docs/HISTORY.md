@@ -2,8 +2,9 @@
 
 The [README](../README.md) reports the final method and its final results. This document records how the project
 got there: the first round of development experiments (E0–E7) and their confirmation (E8), the second round that
-tuned the set-up per task (E9, E10, E16), the development of the StockNet task (E11) and the wider search space
-(E20). Numbers here describe
+tuned the set-up per task (E9, E10, E16), the development of the StockNet task (E11), the larger anomaly test on
+PSM and its tuning (E15, E21), the wider search space (E20) and the test of whether the statements themselves transfer
+(E22). Numbers here describe
 earlier set-ups and are kept for the record; the README's tables supersede them. Every experiment has a spec in
 [`experiments/`](../experiments) and a report in [`docs/results/`](results).
 
@@ -32,6 +33,7 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E17 | development | Interpretability measured: size, stability, faithfulness | [E17](results/E17_interpretability.md) |
 | E18 | development, confirmation | Multilabel tasks by binary relevance | [E18](results/E18_multilabel_confirmation_confirmation.md) |
 | E20 | development | A wider search space: PSO and DE next to ABC, two statements per group, "about" attributes for binary tasks | [E20](results/E20_search_space_development.md) |
+| E21 | development, confirmation | PSM tuned, after the fixed recipe failed there | [E21](results/E21_psm_tuning_confirmation_confirmation.md) |
 | E22 | confirmation | Do the statements travel? ETTh1's statements on ETTh2 | [E22](results/E22_rule_transfer_confirmation.md) |
 
 ## Round 1 (E0–E8): the first design
@@ -197,6 +199,26 @@ the paper's test period (October–December 2015):
 - **Size of the move.** It is predictable from volatility, not text: skill 2–4% over the recent-volatility
   forecast. IBA with search reaches a skill of 3.5%, level with the raw-variable models.
 
+## PSM: a larger anomaly test, and tuning it (E15, E21)
+
+SMD's hold-out has seven anomalous rows from three events, too few to judge the readable model's strong result there
+(it ranks all seven among its 73 highest-risk rows of 4,272). PSM (eBay's Pooled Server Metrics, 25 anonymous
+metrics per minute) was added with the same fixed recipe: 64 anomaly events in development, 8 in the hold-out
+(5,194 anomalous rows of 13,177).
+
+- **Development showed no warning.** On PSM's four development splits the readable recipe reaches PR-AUC 0.39, level
+  with the linear model (0.39), with LightGBM at 0.71 ([E15 development](results/E15_second_datasets_development.md)).
+- **The hold-out fell for every model, most for the readable one**: 0.28 against a base rate of 0.39, below chance
+  in each of the three hold-out windows; the linear model 0.56, LightGBM 0.51, an unsupervised isolation forest
+  0.54. The statements learned on the earlier events point the wrong way on the later ones.
+- **Tuning (E21)** was added after this result, so it is reported apart: a grid of 96 IBA set-ups and 68
+  comparison-model settings on PSM's development splits ([development](results/E21_psm_tuning_development.md)), each
+  model's best run once on the hold-out ([confirmation](results/E21_psm_tuning_confirmation_confirmation.md)). The
+  tuned readable model (min-max, hierarchical groups, three literals, raw values and rolling spread) reaches 0.39
+  (development 0.50), the best IBA set-up overall (LightGBM on top) 0.45, and the tuned comparison models 0.41–0.54
+  (development up to 0.72). Tuning narrows the gap but does not close it. Measured by log loss instead, the tuned
+  readable model is the best of them, because the others are confidently wrong on the later events.
+
 ## A wider search space (E20)
 
 E20 asked whether the readable set-up chosen in E10 could be improved by another search algorithm, a wider search
@@ -238,6 +260,24 @@ Relative to one-statement ABC (median over the nine tasks; + = worse):
 - **A bug found on the way.** The first E20 runs started the second statement of a group as a copy of the first, and
   per-class models with two statements failed; both were fixed and all two-statement runs repeated before these
   results.
+
+## Do the statements travel? (E22)
+
+ETTh1 and ETTh2 are two transformers with the same eleven variables and tasks, the one pair in the project where the
+learned statements themselves can be tried on a second dataset. ETTh1's confirmed statements were used on ETTh2
+unchanged, with only the attribute scaling and the weights refitted on ETTh2's development rows
+([E22](results/E22_rule_transfer_confirmation.md)).
+
+| task (ETTh2 hold-out) | ETTh1's statements | ETTh2's own recipe | default IBA | linear |
+|---|---|---|---|---|
+| oil temperature change over 6 h, RMSE | 4.076 | 4.023 | 4.094 | 4.011 |
+| large oil-temperature rise, log loss | 0.249 | 0.230 | 0.243 | 0.217 |
+
+For the change task the transferred statements land between the default model and ETTh2's own, and the two strongest
+statements of each are the same (*"oil temperature is NOT high compared with the last 24 hours"* and *"the sine of
+the hour, an hour ago, is high"*); the statements about the loads differ. For the rise task they do worse than the
+default model. The other second datasets share no variables with their first dataset, so they test the recipe only;
+a study on matched pairs (other SMD machines, other Beijing stations, other SKAB experiments) is the next step.
 
 ## Should cointegration join correlation? (checked, not added)
 

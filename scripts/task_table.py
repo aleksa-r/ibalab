@@ -180,6 +180,8 @@ def table() -> dict[str, str]:
             exps = exps.replace("E14, E17", "E14, E16, E17")
         if task in ("ett2_change", "ett2_rise"):  # ETTh1's statements on ETTh2
             exps += ", E22"
+        if task == "psm":  # tuned after the fixed recipe failed there
+            exps = exps.replace("E15, E17", "E15, E17, E21")
         for lang, names, metric, emb_word in (
             ("en", TASKS, METRIC, "embedding"),
             ("sr", TASKS_SR, METRIC_SR, "embedding"),

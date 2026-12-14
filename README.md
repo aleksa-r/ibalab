@@ -33,9 +33,9 @@ experiment, is recorded separately in [docs/HISTORY.md](docs/HISTORY.md).
   It is level with a tuned decision tree (11 of 22) and ahead of RuleFit, symbolic regression and EBM on half of the
   tasks or more; lasso and boosted trees are more accurate by a median of 3–5 %, and by much more where the signal
   lies in thresholds and interactions.
-* **Readability, measured** ([§5.4](#54-interpretability-measured)). For one target the readable model reads as a median of 8 literals, fewer than
-  the inputs, leaves, rules or nodes of the other interpretable models (13–30), and the statement it weighs most is
-  the one it relies on most in 74 % of the splits. With one formula set per class it grows long (130 literals on
+* **Readability, measured** ([§5.4](#54-interpretability-measured)). For one target the readable model reads as a
+  median of 9 literals, fewer than the inputs, leaves, rules or nodes of the other interpretable models (15–30), and
+  the statement it weighs most is the one it relies on most in 74 % of the splits. With one formula set per class it grows long (130 literals on
   crop).
 * **Weak spots** ([§5.6](#56-findings), [§5.7](#57-limitations)). With "about" attributes and the log link it is
   overconfident on people it has not seen (DSADS); a recipe fixed in advance trails a linear model on new datasets;
@@ -278,7 +278,7 @@ data by [`scripts/task_table.py`](scripts/task_table.py).
 | beijing_frost | weather | Beijing Aotizhongxin | frost within 24 h | log loss ↓ | 29,760 / 5,256 | 17 (6) | last period | E13, E15, E17 |
 | skab | industrial anomalies | SKAB pump and valve testbed | anomalous reading | PR-AUC ↑ | 6,751 / 1,178 | 8 (4) | unseen experiments | E0–E10, E12–E14, E17, E19, E20 |
 | smd | industrial anomalies | SMD server machine-1-1 | anomalous reading | PR-AUC ↑ | 24,207 / 4,272 | 32 (1) | last period | E13, E15, E17 |
-| psm | industrial anomalies | PSM pooled server metrics (eBay) | anomalous reading | PR-AUC ↑ | 74,664 / 13,177 | 25 (1) | last period | E13, E15, E17 |
+| psm | industrial anomalies | PSM pooled server metrics (eBay) | anomalous reading | PR-AUC ↑ | 74,664 / 13,177 | 25 (1) | last period | E13, E15, E17, E21 |
 | occupancy | buildings | Office occupancy (UCI) | room occupied | log loss ↓ | 8,143 / 12,417 | 8 (4) | two fixed test periods | E0–E10, E12–E14, E17, E19, E20 |
 | appliances_change | buildings | Appliances energy (UCI) | change in appliance energy next hour | RMSE ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
 | appliances_spike | buildings | Appliances energy (UCI) | large rise in appliance energy (top 20%) | log loss ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
@@ -388,6 +388,7 @@ The final results rest on these experiments:
 | E12 | confirmation | The chosen IBA set-ups and the comparison models (tuned and standard) on the hold-out of the first nine tasks | [E12](docs/results/E12_confirmation_confirmation.md) |
 | E15 | development, confirmation | Second datasets (ETTh2, Beijing, SMD, PSM, appliances, Dry Bean): one recipe fixed before they were seen | [E15](docs/results/E15_second_datasets_confirmation_confirmation.md) |
 | E11 | development, confirmation | StockNet: prices and tweets (counts, FinBERT sentiment, FinBERT and BGE embeddings as prototypes) | [E11](docs/results/E11_stocknet_confirmation.md), [baselines](docs/results/E11_stocknet_baselines_confirmation.md) |
+| E21 | development, confirmation | PSM tuned (added after the fixed recipe failed there): IBA grid and comparison models tuned on PSM's development splits, then the hold-out once | [E21](docs/results/E21_psm_tuning_confirmation_confirmation.md) |
 | E22 | confirmation | ETTh1's confirmed statements used unchanged on ETTh2 (same variables), only the scaling and the weights refitted | [E22](docs/results/E22_rule_transfer_confirmation.md) |
 | E18 | development, confirmation | Multilabel tasks (Emotions, Yeast) by binary relevance | [E18](docs/results/E18_multilabel_confirmation_confirmation.md) |
 | E13 | rolling | The confirmed set-ups over three consecutive hold-out windows instead of one | [E13](docs/results/E13_rolling_summary.md) |
@@ -430,11 +431,11 @@ variables; **raw boosted ¹** the better of LightGBM and XGBoost. The best value
 | dsads | log loss ↓ | 0.493 | 0.512 | 0.512 | 0.512 ± 0.368 | 0.293 (EBM full) | **0.263** | 0.446 (LightGBM) |
 | ett_change | RMSE ↓ | 1.471 | 1.466 | 1.531 | 1.456 ± 0.145 | **1.403** (RuleFit) | 1.671 | 1.562 (XGBoost) |
 | ett_rise | log loss ↓ | 0.359 | 0.376 | 0.365 | 0.374 ± 0.003 | **0.338** (SR) | 0.395 | 0.365 (XGBoost) |
-| jena_change | RMSE ↓ | 2.635 | 2.328 | 1.753 | 2.396 ± 0.118 | 1.832 (EBM full) | 2.199 | **1.610** (XGBoost) |
-| jena_frost | log loss ↓ | 0.204 | 0.201 | 0.201 | 0.204 ± 0.130 | 0.196 (lasso) | 0.195 | **0.185** (XGBoost) |
+| jena_change | RMSE ↓ | 2.635 | 2.328 | 1.753 | 2.322 ± 0.121 | 1.832 (EBM full) | 2.199 | **1.610** (XGBoost) |
+| jena_frost | log loss ↓ | 0.204 | 0.201 | 0.201 | 0.198 ± 0.126 | 0.196 (lasso) | 0.195 | **0.185** (XGBoost) |
 | occupancy | log loss ↓ | 0.134 | 0.05942 | 0.104 | 0.07822 ± 0.02267 | **0.05335** (SR) | 0.07697 | 0.102 (LightGBM) |
 | skab | PR-AUC ↑ | 0.361 | 0.364 | 0.398 | 0.337 ± 0.145 | **0.635** (RuleFit) | 0.360 | 0.418 (LightGBM) |
-| skippd | RMSE ↓ | 3.919 | 3.637 | 3.637 | 3.213 ± 1.836 | **3.560** (lasso) | 3.657 | 3.560 (LightGBM) |
+| skippd | RMSE ↓ | 3.919 | 3.637 | 3.637 | 3.298 ± 1.838 | **3.560** (lasso) | 3.657 | 3.560 (LightGBM) |
 | appliances_change ² | RMSE ↓ | 0.366 | 0.357 | 0.350 | 0.350 ± 0.053 | **0.318** (RuleFit) | 0.334 | 0.376 (LightGBM) |
 | appliances_spike ² | log loss ↓ | 0.392 | 0.383 | 0.386 | 0.390 ± 0.053 | 0.362 (tree) | 0.384 | **0.360** (XGBoost) |
 | beijing_change ² | RMSE ↓ | 2.690 | 2.688 | 2.676 | 2.674 ± 0.120 | 2.261 (EBM full) | 2.443 | **2.026** (LightGBM) |
@@ -442,7 +443,7 @@ variables; **raw boosted ¹** the better of LightGBM and XGBoost. The best value
 | drybean ² | log loss ↓ | 0.197 | 0.189 | 0.186 | 0.189 ± 0.001 | 0.166 (EBM full) | 0.195 | **0.164** (XGBoost) |
 | ett2_change ² | RMSE ↓ | 4.094 | 4.023 | 3.949 | 4.000 ± 0.436 | 3.451 (tree) | 4.011 | **2.973** (XGBoost) |
 | ett2_rise ² | log loss ↓ | 0.243 | 0.230 | 0.235 | 0.229 ± 0.011 | 0.207 (SR) | 0.217 | **0.190** (XGBoost) |
-| psm ² | PR-AUC ↑ | 0.543 | 0.279 | 0.304 |  | **0.562** (lasso) | 0.562 | 0.519 (XGBoost) |
+| psm ² | PR-AUC ↑ | 0.543 | 0.279 | 0.304 | 0.385 ± 0.308 | **0.562** (lasso) | 0.562 | 0.519 (XGBoost) |
 | smd ² | PR-AUC ↑ | 0.001355 | **0.09162** | 0.0572 | 0.183 ± 0.236 | 0.01108 (tree) | 0.007099 | 0.007901 (LightGBM) |
 | stocknet_size ³ | RMSE ↓ | 0.01108 | 0.01094 | 0.01094 |  | 0.01091 (RuleFit) | 0.01095 | **0.01087** (XGBoost) |
 | stocknet_up ³ | log loss ↓ | 0.691 | 0.694 | 0.694 |  | **0.680** (tree) | 0.690 | 0.765 (LightGBM) |
@@ -530,22 +531,23 @@ with. Medians over the tasks:
 <!-- interp:start -->
 | model | tasks | median size | stability of the explanation | stability of the inputs | faithfulness |
 |---|---|---|---|---|---|
-| IBA readable | 21 | 9 literals | 0.46 | 0.66 | 0.63 |
-| lasso | 21 | 14 inputs | 0.69 | 0.69 | 0.50 |
-| decision tree | 21 | 15 leaves | 0.50 | 0.50 |  |
-| RuleFit | 18 | 30 rules and terms | 0.56 | 0.56 |  |
-| symbolic regression | 18 | 25 nodes | 0.50 | 0.50 |  |
+| IBA readable | 22 | 11 literals | 0.41 | 0.65 | 0.62 |
+| lasso | 22 | 17 inputs | 0.69 | 0.69 | 0.46 |
+| decision tree | 22 | 15 leaves | 0.48 | 0.48 |  |
+| RuleFit | 19 | 30 rules and terms | 0.56 | 0.56 |  |
+| symbolic regression | 19 | 24 nodes | 0.50 | 0.50 |  |
 <!-- interp:end -->
 
-* **Short for one target.** On a single target the readable model reads as 1–20 literals (median 8), against a median
-  of 13 inputs for lasso, 15 leaves for the decision tree, about 30 rules and terms for RuleFit and 25 nodes for
+* **Short for one target.** On a single target the readable model reads as 1–20 literals (median 9), against a median
+  of 17 inputs for lasso, 15 leaves for the decision tree, about 30 rules and terms for RuleFit and 24 nodes for
   symbolic regression. With one formula set per class or label it grows long: Dry Bean 31 literals, Emotions 120, crop
   130, Yeast 606 and DSADS 725, each set short but many sets to read.
 * **Faithful.** The statement the model weighs most is also the one whose removal hurts most in 74 % of the splits
-  (lasso: 54 %), and the rank correlation between weights and removal losses has a median of 0.63 (lasso 0.50).
+  (lasso: 54 %), and the rank correlation between weights and removal losses has a median of 0.62 (lasso 0.46).
 * **Less stable in its literals than in its variables.** It uses the same variables about as consistently as the
-  other models (input stability 0.66, against 0.50–0.69), but recombines them into different literals from one split
-  to the next (0.46) and from one search seed to the next (0.31). Consensus formulas, or a stability term in the
+  other models (input stability 0.65, against 0.48–0.69), but recombines them into different literals from one split
+  to the next (0.41) and from one search seed to the next (0.20). Two statements per group and PSM's shifting
+  anomalies make this worse (Jena change 0.10, PSM 0.12). Consensus formulas, or a stability term in the
   search, are the next step. EBM is not in the table: it keeps one shape function per input plus its interactions,
   a curve to read for every input rather than a statement.
 
@@ -607,7 +609,10 @@ with. Medians over the tasks:
    level with the linear model there (PR-AUC 0.39 against 0.39; LightGBM 0.71), but on the hold-out every model drops
    (LightGBM to 0.51, the linear model to 0.56) and the readable model falls to 0.28, below the share of anomalous
    rows (0.39), in each of the three hold-out windows: the statements learned on the earlier anomalies point the wrong
-   way on the later ones. So the SMD result does not carry over, and the anomaly tasks are where IBA is weakest.
+   way on the later ones. Tuning on PSM's own development splits (E21, added after this result, IBA and the
+   comparison models alike) lifts the readable model only to 0.39, the share of anomalous rows, while the tuned
+   comparison models reach 0.41–0.54. So the SMD result does not carry over, and the anomaly tasks are where IBA is
+   weakest.
 8. **Do the statements travel? (ETTh1 → ETTh2, E22.)** ETTh1 and ETTh2 are two transformers with the same eleven
    variables, so ETTh1's statements can be used on ETTh2 unchanged, refitting only the scaling and the weights. For
    the 6-hour change they reach RMSE 4.08 on ETTh2's hold-out, between the default model (4.09) and ETTh2's own
