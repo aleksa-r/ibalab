@@ -242,8 +242,8 @@ formula search (mean of three seeds); metric = log loss averaged over the labels
   and the readable set-up gets 0.132.
 - **EBM** is the strongest interpretable baseline where the hold-out looks like the training data (crop, DSADS,
   Dry Bean, both multilabel tasks), but on time-series hold-outs that drift it is badly calibrated, so readable IBA
-  is better on 11–12 of 20–21 tasks with a median gap of 8–9%. Interpret's default settings (much slower) do not
-  change this; that run is still missing for appliances_change.
+  is better on 11–13 of 21 tasks with a median gap of 8–11%. Interpret's default settings (much slower) do not
+  change this.
 - **Where IBA loses**: targets driven by fine non-linear detail of single variables (Jena, Beijing and ETTh2
   temperature change), where readable IBA's error is 33–38% higher than the best boosted model's.
 - **StockNet** ³: tweets and prices predict next-day direction barely better than chance (the best models reach log loss

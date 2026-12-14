@@ -128,7 +128,7 @@ recipe fixed before seeing them (E15), the two StockNet tasks (E11) and the two 
 | RuleFit | 18 | 9 | 9 | +1.3 % |
 | symbolic regression | 18 | 12 | 6 | +1.0 % |
 | EBM (light settings) | 21 | 11 | 10 | +7.8 % |
-| EBM (interpret defaults) | 20 | 12 | 8 | +9.3 % |
+| EBM (interpret defaults) | 21 | 13 | 8 | +11.3 % |
 | raw LightGBM | 21 | 11 | 10 | +0.9 % |
 | raw XGBoost | 12 | 4 | 8 | -6.4 % |
 | linear on 'about' inputs | 3 | 1 | 2 | -3.5 % |
@@ -171,7 +171,7 @@ recipe fixed before seeing them (E15), the two StockNet tasks (E11) and the two 
   on the hold-out itself, so they flatter those columns; the head-to-head table above does not.
 - EBM runs twice: with four bags and ten pairwise interactions, and with interpret's default settings (14 bags,
   automatic interactions; 15–20 minutes and more per fit on the larger sets, run on four cores). The defaults help
-  on some tasks and hurt on others (Yeast 0.438 against 0.423; the appliances_change run is still going) (EBM full vs light in `E12_confirmation_confirmation.md` and
+  on some tasks and hurt on others (Yeast 0.438 against 0.423; appliances_change 0.771 against 0.823) (EBM full vs light in `E12_confirmation_confirmation.md` and
   `E15_second_datasets_confirmation_confirmation.md`). Symbolic regression fits on at most 5,000 training rows, 20 generations of 1,000 programs.
   PySR could not be installed here (it needs Julia) and is left for later.
 - The boosted models use fixed, sensible hyperparameters rather than per-task tuning; IBA's set-ups were tuned.
