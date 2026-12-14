@@ -27,7 +27,7 @@ def main() -> None:
             variants = {}
             for v, ov in ds["variants"].items():
                 m = re.match(r"(.*)_s(\d+)$", v)
-                if m and m.group(2) != "0":
+                if (m and m.group(2) != "0") or v == "raw_ebm":  # EBM: up to 20 min per fit on the larger sets
                     continue
                 variants[m.group(1) if m else v] = ov
             datasets.append({**{k: v for k, v in ds.items() if k != "variants"}, "variants": variants})
@@ -35,7 +35,8 @@ def main() -> None:
         "name": "E13_rolling",
         "stage": "rolling",
         "question": "Do the confirmation results hold over three held-out windows rather than one? The set-ups of "
-        "E12 and E15, unchanged (first seed of each search set-up), each scored on three consecutive windows.",
+        "E12 and E15, unchanged (first seed of each search set-up; EBM left out for its cost), each scored on three "
+        "consecutive windows.",
         "base": {**base, "evaluation": {"windows": 3}},
         "datasets": datasets,
         "reference": "default_iba",

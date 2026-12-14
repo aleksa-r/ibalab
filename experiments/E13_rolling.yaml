@@ -1,7 +1,7 @@
 name: E13_rolling
 stage: rolling
 question: Do the confirmation results hold over three held-out windows rather than one? The set-ups of E12 and E15, unchanged
-  (first seed of each search set-up), each scored on three consecutive windows.
+  (first seed of each search set-up; EBM left out for its cost), each scored on three consecutive windows.
 base:
   iba:
     init: correlation
@@ -47,10 +47,6 @@ datasets:
     raw_lasso:
       transforms.default: *id002
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id002
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id002
       iba.representation: raw
@@ -103,10 +99,6 @@ datasets:
     raw_lasso:
       transforms.default: *id004
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id004
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id004
       iba.representation: raw
@@ -158,10 +150,6 @@ datasets:
     raw_lasso:
       transforms.default: *id006
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id006
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id006
       iba.representation: raw
@@ -215,10 +203,6 @@ datasets:
     raw_lasso:
       transforms.default: *id008
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id008
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id008
       iba.representation: raw
@@ -270,10 +254,6 @@ datasets:
     raw_lasso:
       transforms.default: *id009
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id009
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id009
       iba.representation: raw
@@ -323,10 +303,6 @@ datasets:
     raw_lasso:
       transforms.default: *id010
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id010
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id010
       iba.representation: raw
@@ -383,10 +359,6 @@ datasets:
     raw_lasso:
       transforms.default: *id012
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id012
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id012
       iba.representation: raw
@@ -434,10 +406,6 @@ datasets:
     raw_lasso:
       transforms.default: *id013
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id013
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id013
       iba.representation: raw
@@ -482,10 +450,6 @@ datasets:
     raw_lasso:
       transforms.default: *id015
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id015
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id015
       iba.representation: raw
@@ -536,10 +500,6 @@ datasets:
     raw_lasso:
       transforms.default: *id016
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id016
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id016
       iba.representation: raw
@@ -596,10 +556,6 @@ datasets:
     raw_lasso:
       transforms.default: *id017
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id017
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id017
       iba.representation: raw
@@ -655,10 +611,6 @@ datasets:
     raw_lasso:
       transforms.default: *id018
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id018
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id018
       iba.representation: raw
@@ -713,10 +665,6 @@ datasets:
     raw_lasso:
       transforms.default: *id019
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id019
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id019
       iba.representation: raw
@@ -778,10 +726,6 @@ datasets:
     raw_lasso:
       transforms.default: *id020
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id020
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id020
       iba.representation: raw
@@ -836,10 +780,6 @@ datasets:
     raw_lasso:
       transforms.default: *id021
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id021
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id021
       iba.representation: raw
@@ -895,10 +835,6 @@ datasets:
     raw_lasso:
       transforms.default: *id022
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id022
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id022
       iba.representation: raw
@@ -959,10 +895,6 @@ datasets:
     raw_lasso:
       transforms.default: *id023
       iba.representation: lasso
-    raw_ebm:
-      transforms.default: *id023
-      iba.representation: raw
-      estimator.name: ebm
     raw_tree:
       transforms.default: *id023
       iba.representation: raw

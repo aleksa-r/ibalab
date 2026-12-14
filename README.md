@@ -140,28 +140,27 @@ python -m ibalab.experiments report experiments/E1_init.yaml   # -> docs/results
 
 ### Results at a glance
 
-Confirmation on held-out data (E8), never used while developing. The full discussion is in
-[`docs/results/SUMMARY.md`](docs/results/SUMMARY.md).
-
-| task | metric | IBA (default) | IBA + search | IBA + LLM start + search | IBA, min-max | raw, linear | raw, LightGBM |
-|---|---|---|---|---|---|---|---|
-| crop | log loss ↓ | 0.229 | 0.228 | 0.231 | 0.195 | 0.313 | **0.146** |
-| dsads | log loss ↓ | 0.493 | 0.452 | 0.510 | 0.510 | **0.319** | 0.488 |
-| ett_change | RMSE ↓ | 1.471 | 1.463 | 1.434 | **1.428** | 1.622 | 2.456 |
-| ett_rise | log loss ↓ | 0.359 | **0.337** | 0.340 | 0.342 | 0.396 | 0.545 |
-| jena_change | RMSE ↓ | 2.635 | 2.484 | 2.525 | 2.563 | 2.340 | **1.739** |
-| jena_frost | log loss ↓ | 0.204 | 0.206 | 0.207 | 0.199 | **0.197** | 0.207 |
-| occupancy | log loss ↓ | 0.134 | 0.065 | 0.065 | **0.059** | 0.070 | 0.096 |
-| skab | PR-AUC ↑ | 0.361 | **0.474** | 0.366 | 0.390 | 0.367 | 0.420 |
-| skippd | RMSE ↓ | 3.919 | 3.805 | **3.572** | 3.713 | 3.657 | 3.663 |
-
-- An IBA model with 4–5 readable statements is the best model on 5 of 9 tasks.
-- Gradient boosting on all raw variables keeps a clear lead on 24-h-ahead weather and crop choice.
-- Correlation starts beat random ones everywhere.
-- Formula search helps on most tasks.
-- Language-model formulas are good starting points for the search.
-- Min-max predicates beat rank predicates on 8 of 9 tasks: use `iba.scaler: minmax`. The library default
-  stays `rank` only so that the reported experiments reproduce exactly.
+<!-- glance:start -->
+| task | metric | IBA default | IBA readable | IBA overall | readable, 3 windows | best other interpretable ¹ | raw linear | raw boosted ¹ |
+|---|---|---|---|---|---|---|---|---|
+| crop | log loss ↓ | 0.229 | 0.132 | **0.121** |  | 0.127 (EBM) | 0.313 | 0.146 (LightGBM) |
+| dsads | log loss ↓ | 0.493 | **0.316** | **0.316** |  | 0.375 (lasso) | 0.319 | 0.488 (LightGBM) |
+| ett_change | RMSE ↓ | 1.471 | 1.466 | 1.531 |  | **1.420** (RuleFit) | 1.622 | 2.456 (LightGBM) |
+| ett_rise | log loss ↓ | 0.359 | 0.376 | 0.365 |  | **0.322** (SR) | 0.396 | 0.545 (LightGBM) |
+| jena_change | RMSE ↓ | 2.635 | 2.404 | 1.753 |  | 1.995 (EBM) | 2.340 | **1.739** (LightGBM) |
+| jena_frost | log loss ↓ | 0.204 | 0.203 | 0.201 |  | 0.197 (lasso) | **0.197** | 0.207 (LightGBM) |
+| occupancy | log loss ↓ | 0.134 | 0.059 | 0.104 |  | **0.054** (lasso) | 0.070 | 0.096 (LightGBM) |
+| skab | PR-AUC ↑ | 0.361 | 0.364 | 0.398 |  | **0.629** (RuleFit) | 0.367 | 0.420 (LightGBM) |
+| skippd | RMSE ↓ | 3.919 | 3.629 | 3.629 |  | **3.560** (lasso) | 3.657 | 3.663 (LightGBM) |
+| appliances_change ² | RMSE ↓ | 0.366 | 0.357 | 0.350 |  | **0.318** (RuleFit) | 0.334 | 0.376 (LightGBM) |
+| appliances_spike ² | log loss ↓ | 0.392 | 0.383 | 0.386 |  | 0.362 (tree) | 0.384 | **0.360** (XGBoost) |
+| beijing_change ² | RMSE ↓ | 2.690 | 2.688 | 2.676 |  | 2.262 (EBM) | 2.443 | **2.026** (LightGBM) |
+| beijing_frost ² | log loss ↓ | 0.128 | 0.125 | 0.122 |  | 0.120 (lasso) | **0.120** | 0.130 (XGBoost) |
+| drybean ² | log loss ↓ | 0.197 | 0.189 | 0.186 |  | 0.196 (lasso) | 0.195 | **0.164** (XGBoost) |
+| ett2_change ² | RMSE ↓ | 4.094 | 4.023 | 3.949 |  | 3.451 (tree) | 4.011 | **2.973** (XGBoost) |
+| ett2_rise ² | log loss ↓ | 0.243 | 0.230 | 0.235 |  | 0.207 (SR) | 0.217 | **0.190** (XGBoost) |
+| smd ² | PR-AUC ↑ | 0.001 | **0.092** | 0.057 |  | 0.011 (tree) | 0.007 | 0.008 (LightGBM) |
+<!-- glance:end -->
 
 All reports are in [`docs/results`](docs/results), and the design is in [`docs/DESIGN.md`](docs/DESIGN.md).
 
