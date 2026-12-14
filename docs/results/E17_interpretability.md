@@ -91,7 +91,9 @@ Across the three search seeds on the same split, readable IBA's literals overlap
 | jena_change | lasso | 30.0 inputs | 30.0 | 1.00 | 1.00 |  | 0.97 |
 | jena_change | lasso, tuned | 40.8 inputs | 40.8 | 0.87 | 0.87 |  | 0.98 |
 | jena_change | RuleFit | 27.5 terms | 38.0 | 0.85 | 0.85 |  |  |
+| jena_change | RuleFit, tuned | 59.5 terms | 57.0 | 0.75 | 0.75 |  |  |
 | jena_change | symbolic regression | 7.0 nodes | 38.0 | 0.75 | 0.75 |  |  |
+| jena_change | symbolic regression, tuned | 21.0 nodes | 19.0 | 0.62 | 0.62 |  |  |
 | jena_change | decision tree | 16.0 leaves | 38.0 | 0.92 | 0.92 |  |  |
 | jena_change | decision tree, tuned | 62.2 leaves | 38.0 | 0.68 | 0.68 |  |  |
 | jena_frost | IBA readable | 9.0 literals | 7.0 | 0.34 | 0.51 | 0.31 | 0.64 |

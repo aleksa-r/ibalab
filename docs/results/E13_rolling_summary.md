@@ -199,6 +199,7 @@ Mean and spread (sd) of the primary metric over the windows; *beats default* and
 | raw_lightgbm_tuned | 1.6518 | 1.6976 | 1.5228 | 1.6241 | 0.0907 | 3/3 |  |
 | raw_lightgbm | 1.7302 | 1.7812 | 1.6786 | 1.7300 | 0.0513 | 3/3 |  |
 | tuned_overall | 1.7455 | 1.7962 | 1.7145 | 1.7521 | 0.0412 | 3/3 | 0/3 |
+| raw_rulefit_tuned | 2.0019 | 2.0397 | 1.8877 | 1.9765 | 0.0791 | 3/3 | 0/3 |
 | raw_tree_tuned | 2.1286 | 2.0800 | 1.9841 | 2.0643 | 0.0736 | 3/3 | 0/3 |
 | raw_linear_tuned | 2.2399 | 2.0861 | 2.2711 | 2.1990 | 0.0990 | 3/3 |  |
 | raw_lasso_tuned | 2.2315 | 2.0927 | 2.2847 | 2.2030 | 0.0991 | 3/3 | 0/3 |
@@ -207,6 +208,7 @@ Mean and spread (sd) of the primary metric over the windows; *beats default* and
 | raw_linear | 2.3393 | 2.2052 | 2.4792 | 2.3412 | 0.1370 | 3/3 |  |
 | tuned_readable | 2.4015 | 2.2753 | 2.5104 | 2.3957 | 0.1177 | 3/3 | 0/3 |
 | raw_rulefit | 2.2421 | 2.4054 | 2.5469 | 2.3981 | 0.1526 | 3/3 | 0/3 |
+| raw_symreg_tuned | 2.4242 | 2.4549 | 2.5261 | 2.4684 | 0.0522 | 3/3 | 0/3 |
 | raw_symreg | 2.4063 | 2.5327 | 2.6500 | 2.5297 | 0.1219 | 2/3 | 0/3 |
 | default_iba | 2.6254 | 2.4845 | 2.8003 | 2.6367 | 0.1582 |  | 0/3 |
 
