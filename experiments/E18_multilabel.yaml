@@ -1,0 +1,123 @@
+name: E18_multilabel
+stage: development
+question: 'Does IBA carry over to multilabel tasks (several labels per row) with binary relevance: one formula set and one
+  sigmoid per label? The E15 recipe, with and without search, against raw-variable models and the established interpretable
+  models, each also fitted per label.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: emotions
+  data:
+    source: emotions
+  task:
+    kind: multilabel
+  variants:
+    default_iba: {}
+    recipe:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+    recipe_abc_s0:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.search: abc
+      iba.seed: 0
+    recipe_abc_s1:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.search: abc
+      iba.seed: 1
+    recipe_abc_s2:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.search: abc
+      iba.seed: 2
+    recipe_lgbm:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+    raw_linear:
+      iba.representation: raw
+    raw_lightgbm:
+      iba.representation: raw
+      estimator.name: lightgbm
+    raw_xgboost:
+      iba.representation: raw
+      estimator.name: xgboost
+    raw_lasso:
+      iba.representation: lasso
+    raw_ebm:
+      iba.representation: raw
+      estimator.name: ebm
+    raw_tree:
+      iba.representation: raw
+      estimator.name: tree
+    raw_rulefit:
+      iba.representation: raw
+      estimator.name: rulefit
+    raw_symreg:
+      iba.representation: raw
+      estimator.name: symreg
+- id: yeast
+  data:
+    source: yeast
+  task:
+    kind: multilabel
+  variants:
+    default_iba: {}
+    recipe:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+    recipe_abc_s0:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      iba.search: abc
+      iba.seed: 0
+    recipe_abc_s1:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      iba.search: abc
+      iba.seed: 1
+    recipe_abc_s2:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      iba.search: abc
+      iba.seed: 2
+    recipe_lgbm:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      estimator.name: lightgbm
+    raw_linear:
+      iba.representation: raw
+    raw_lightgbm:
+      iba.representation: raw
+      estimator.name: lightgbm
+    raw_xgboost:
+      iba.representation: raw
+      estimator.name: xgboost
+    raw_lasso:
+      iba.representation: lasso
+    raw_ebm:
+      iba.representation: raw
+      estimator.name: ebm
+    raw_tree:
+      iba.representation: raw
+      estimator.name: tree
+    raw_rulefit:
+      iba.representation: raw
+      estimator.name: rulefit
+    raw_symreg:
+      iba.representation: raw
+      estimator.name: symreg
+reference: default_iba

@@ -16,12 +16,12 @@ import numpy as np
 import pandas as pd
 
 from .algebra import PredicateScaler
-from .config import StudyConfig, TransformConfig
+from .config import StudyConfig, TransformConfig, override
 from .data.frame import Frame
 from .data.sources import load
 from .embeddings import EmbeddingPredicates
 from .estimators import Estimator, quick_loss
-from .evaluation import PRIMARY, holdout_mask, inner_folds, metrics, pointwise_loss, splits
+from .evaluation import PRIMARY, holdout_mask, inner_folds, metrics, multilabel_metrics, pointwise_loss, splits
 from .features import TIME_TRANSFORMS, build_design, transform_of
 from .formula import PredicateSpace, correlation_init, empty_solution, literal_limits, n_literals, random_solution
 from .grouping import auto_groups
@@ -565,7 +565,60 @@ def rolling_windows(prep: Prepared, eligible, conf, dev_rows, y_strat) -> list[t
     return [(f"window{i + 1}", dev_rows, rows[te]) for i, (_, te) in enumerate(cut)]
 
 
+def run_multilabel(cfg: StudyConfig, frame: Frame | None = None, progress=None) -> StudyResult:
+    """Binary relevance: one formula set and one sigmoid per label, all labels on the same splits.
+
+    Splits are stratified on the number of labels a row carries, so every label sees the same training and test
+    rows; each label is then an ordinary binary study (formulas, search, model on top) on those rows.
+    """
+    t0 = time.time()
+    frame = frame if frame is not None else load(cfg.data.source, **cfg.data.params)
+    labels = list(cfg.task.labels or frame.meta.get("labels") or [])
+    if not labels:
+        raise KeyError("a multilabel task needs task.labels or a source that lists its labels")
+    cfgs = [override(cfg, **{"task.kind": "binary", "task.target": lab, "task.labels": None}) for lab in labels]
+    base = prepare(cfgs[0], frame)
+    Y = np.column_stack([frame.df[lab].to_numpy(float) for lab in labels])
+    card = np.minimum(Y.sum(1), 4).astype(int).astype(str)  # labels per row, capped, for stratification
+    strat = Prepared(cfgs[0], base.frame, "multiclass", card, base.X, base.origin, base.rows, None, base.purge)
+    plan = study_splits(strat)
+    preps = [
+        Prepared(c, base.frame, "binary", Y[:, j], base.X, base.origin, base.rows, None, base.purge)
+        for j, c in enumerate(cfgs)
+    ]
+    X_full = None
+    results, rows, split_metrics = [], [], []
+    for i, (name, tr, te) in enumerate(plan):
+        if progress:
+            progress(i, len(plan), name)
+        per = []
+        for p in preps:
+            X_full = _impute(base.X, tr) if X_full is None else X_full
+            per.append(run_split(p, tr, te, X_full))
+        X_full = None
+        P = np.column_stack([r.pred for r in per])
+        info = {
+            "split": name,
+            "seconds": round(sum(r.info["seconds"] for r in per), 2),
+            "n_literals": int(sum(r.info.get("n_literals", 0) or 0 for r in per)),
+            "formula_per_label": {lab: r.info.get("formula") for lab, r in zip(labels, per) if r.info.get("formula")},
+            "_per_label": per,
+        }
+        r = SplitResult(te, P, Y[te], info)
+        results.append(r)
+        split_metrics.append({"split": name, "n_test": len(te), **multilabel_metrics(Y[te], P)})
+        Pc = np.clip(P, 1e-12, 1 - 1e-12)
+        loss = -(Y[te] * np.log(Pc) + (1 - Y[te]) * np.log(1 - Pc)).mean(1)
+        rows.append(pd.DataFrame({"row": te, "split": name, "loss": loss}))
+    pred = pd.concat(rows, ignore_index=True)
+    P_all = np.vstack([r.pred for r in results])
+    Y_all = np.vstack([r.y for r in results])
+    return StudyResult(cfg, results, multilabel_metrics(Y_all, P_all), split_metrics, pred, round(time.time() - t0, 1))
+
+
 def run_study(cfg: StudyConfig, frame: Frame | None = None, prep: Prepared | None = None, progress=None) -> StudyResult:
+    if cfg.task.kind == "multilabel":
+        return run_multilabel(cfg, frame, progress)
     t0 = time.time()
     prep = prep or prepare(cfg, frame)
     if prep.cfg is not cfg:

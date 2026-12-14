@@ -179,3 +179,25 @@ def test_interpretable_baselines_and_about_control(toy_frame):
         res.metrics["log_loss"]
         < run_study(cfg("multiclass", representation="raw"), frame=toy_frame).metrics["log_loss"] * 1.5
     )
+
+
+def test_multilabel_binary_relevance(toy_frame):
+    from ibalab.data.frame import Frame
+
+    df = toy_frame.df.copy()
+    df["l_a"] = (df["a"] > 0).astype(int)
+    df["l_c"] = (df["c"] > 0.5).astype(int)
+    fr = Frame(
+        df=df,
+        features=toy_frame.features,
+        targets={"multilabel": "labels"},
+        groups=toy_frame.groups,
+        time_series=False,
+        meta={"labels": ["l_a", "l_c"]},
+    )
+    c = StudyConfig.from_dict({"name": "ml", "task": {"kind": "multilabel"}, "evaluation": {"n_splits": 2}})
+    res = run_study(c, frame=fr)
+    assert set(res.metrics) >= {"log_loss", "macro_roc_auc", "hamming_loss", "subset_accuracy"}
+    assert res.metrics["macro_roc_auc"] > 0.8  # both labels are simple thresholds of one input
+    assert set(res.splits[0].info["formula_per_label"]) == {"l_a", "l_c"}
+    assert res.splits[0].pred.shape[1] == 2

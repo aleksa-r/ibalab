@@ -139,6 +139,7 @@ def _run_one(sid: str, cfg_dict: dict, out: str) -> tuple[str, str, float]:
         "formula",
         "formula_dict",
         "formula_per_class",
+        "formula_per_label",
         "n_literals",
         "groups",
         "coefficients",

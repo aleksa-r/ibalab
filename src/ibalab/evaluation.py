@@ -142,8 +142,46 @@ def metrics(task: str, y, pred, classes=None, naive=None) -> dict[str, float]:
     return out
 
 
-PRIMARY = {"regression": "rmse", "binary": "log_loss", "anomaly": "pr_auc", "multiclass": "log_loss"}
-HIGHER_IS_BETTER = {"pr_auc", "roc_auc", "accuracy", "balanced_accuracy", "macro_f1", "f1", "skill", "r2"}
+def multilabel_metrics(Y, P) -> dict[str, float]:
+    """Y, P: (rows, labels) 0/1 truth and probabilities. Log loss and Brier are means over labels."""
+    from sklearn import metrics as M
+
+    Y, P = np.asarray(Y, float), np.asarray(P, float)
+    eps = 1e-12
+    Pc = np.clip(P, eps, 1 - eps)
+    hard = P >= 0.5
+    auc = [M.roc_auc_score(Y[:, j], P[:, j]) for j in range(Y.shape[1]) if 0 < Y[:, j].mean() < 1]
+    return {
+        "log_loss": float(np.mean(-(Y * np.log(Pc) + (1 - Y) * np.log(1 - Pc)))),
+        "brier": float(np.mean((Y - P) ** 2)),
+        "macro_roc_auc": float(np.mean(auc)) if auc else float("nan"),
+        "hamming_loss": float(np.mean(hard != Y)),
+        "micro_f1": float(M.f1_score(Y, hard, average="micro", zero_division=0)),
+        "macro_f1": float(M.f1_score(Y, hard, average="macro", zero_division=0)),
+        "subset_accuracy": float(np.mean(np.all(hard == Y, axis=1))),
+    }
+
+
+PRIMARY = {
+    "regression": "rmse",
+    "binary": "log_loss",
+    "anomaly": "pr_auc",
+    "multiclass": "log_loss",
+    "multilabel": "log_loss",
+}
+HIGHER_IS_BETTER = {
+    "pr_auc",
+    "roc_auc",
+    "accuracy",
+    "balanced_accuracy",
+    "macro_f1",
+    "f1",
+    "skill",
+    "r2",
+    "macro_roc_auc",
+    "micro_f1",
+    "subset_accuracy",
+}
 
 
 # ----------------------------------------------------------------------------- paired comparison

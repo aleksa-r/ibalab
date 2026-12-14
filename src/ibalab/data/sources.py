@@ -785,3 +785,92 @@ def drybean() -> Frame:
             "url": "https://archive.ics.uci.edu/dataset/602",
         },
     )
+
+
+# ----------------------------------------------------------------------------- multilabel (MULAN benchmarks)
+MULAN = "https://raw.githubusercontent.com/tsoumakas/mulan/master/data/multi-label/{0}/{0}.arff"
+
+
+def _arff(path: Path) -> pd.DataFrame:
+    from scipy.io import arff
+
+    data, _ = arff.loadarff(path)
+    df = pd.DataFrame(data)
+    for c in df.columns:
+        if df[c].dtype == object:  # nominal {0,1} labels come back as bytes
+            df[c] = df[c].str.decode("utf-8").astype(int)
+    return df
+
+
+@register("emotions")
+def emotions() -> Frame:
+    """Music emotions: 593 songs, 72 rhythm and timbre features, 6 emotion labels a song can carry together."""
+    df = _arff(fetch(MULAN.format("emotions"), "emotions.arff"))
+    labels = ["amazed-suprised", "happy-pleased", "relaxing-calm", "quiet-still", "sad-lonely", "angry-aggresive"]
+    rename = {}
+    groups: dict[str, list[str]] = {"rhythm": []}
+    for c in df.columns:
+        if c in labels:
+            continue
+        if c.startswith("BH"):
+            rename[c] = c.lower()
+            groups["rhythm"].append(c.lower())
+            continue
+        # Mean|Std _Acc1298_ Mean|Std _Mem40_ <feature>: statistic over the clip, then within 40-frame windows
+        over, _, within, _, feat = c.split("_", 4)
+        short = f"{feat.lower()}_{over[0].lower()}{within[0].lower()}"
+        kind = "mfcc" if feat.startswith("MFCC") else "spectral"
+        rename[c] = short
+        groups.setdefault(f"{kind}_{over.lower()}_of_{within.lower()}", []).append(short)
+    df = df.rename(columns=rename)
+    tidy = {
+        lab: lab.replace("-", "_").replace("suprised", "surprised").replace("aggresive", "aggressive") for lab in labels
+    }
+    df = df.rename(columns=tidy)
+    labels = list(tidy.values())
+    feats = [c for g in groups.values() for c in g]
+    desc = {
+        c: "rhythm histogram feature"
+        if c in groups["rhythm"]
+        else f"{c.rsplit('_', 1)[0]} ({'mean' if c[-2] == 'm' else 'std'} over the clip of the window "
+        f"{'mean' if c[-1] == 'm' else 'std'})"
+        for c in feats
+    }
+    return Frame(
+        df=df,
+        features=feats,
+        targets={"multilabel": "labels"},
+        groups=groups,
+        time_series=False,
+        descriptions=desc,
+        meta={
+            "title": "Emotions in music (Trohidis et al., ISMIR 2008; MULAN)",
+            "labels": labels,
+            "licence": "research use (MULAN repository)",
+            "url": "https://mulan.sourceforge.net/datasets-mlc.html",
+        },
+    )
+
+
+@register("yeast")
+def yeast() -> Frame:
+    """Yeast genes: 2,417 genes, 103 expression and phylogenetic features, 14 functional classes (multilabel)."""
+    df = _arff(fetch(MULAN.format("yeast"), "yeast.arff"))
+    labels = [c for c in df.columns if c.startswith("Class")]
+    feats = [c for c in df.columns if c.startswith("Att")]
+    df = df.rename(columns={c: c.lower() for c in labels + feats})
+    labels, feats = [c.lower() for c in labels], [c.lower() for c in feats]
+    return Frame(
+        df=df,
+        features=feats,
+        targets={"multilabel": "labels"},
+        groups={"all_features": feats},
+        time_series=False,
+        descriptions={c: "gene expression / phylogenetic profile feature (unnamed in the source)" for c in feats},
+        meta={
+            "title": "Yeast gene functions (Elisseeff and Weston, NIPS 2001; MULAN)",
+            "labels": labels,
+            "licence": "research use (MULAN repository)",
+            "url": "https://mulan.sourceforge.net/datasets-mlc.html",
+        },
+    )

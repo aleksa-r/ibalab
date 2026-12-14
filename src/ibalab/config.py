@@ -18,7 +18,7 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
-TASKS = ("regression", "binary", "multiclass", "anomaly")
+TASKS = ("regression", "binary", "multiclass", "anomaly", "multilabel")
 TRANSFORMS = ("raw", "zscore", "diff", "lag", "rolling_mean", "rolling_std", "log")
 GROUP_MODES = ("source", "manual", "auto", "single", "none")
 CLUSTER_METHODS = ("hierarchical", "spectral", "kmeans", "varclus")
@@ -44,6 +44,7 @@ class TaskConfig:
     horizon: int = 0  # time series: predict the target h steps ahead (0 = now / nowcast)
     target_transform: str = "level"  # level | change (y[t+h] - y[t]) — regression only
     threshold_quantile: float | None = None  # binary from a numeric target: y > training quantile
+    labels: list[str] | None = None  # multilabel: the 0/1 label columns (default: the source's list)
 
 
 @dataclass
@@ -176,6 +177,8 @@ class StudyConfig:
         if d["transforms"]["select"] is None:  # options added later leave older fingerprints unchanged
             d["transforms"].pop("select")
             d["transforms"].pop("candidates")
+        if d["task"]["labels"] is None:
+            d["task"].pop("labels")
         if d["evaluation"]["stage"] != "rolling":
             d["evaluation"].pop("windows")
         if not d["iba"]["about"]:

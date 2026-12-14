@@ -45,6 +45,7 @@ BASELINES = ["raw_lasso", "raw_tree", "raw_rulefit", "raw_symreg"]
 SOURCES = [  # spec, readable IBA variant(s), where the baselines live
     ("E12_confirmation", ["tuned_readable", "tuned_readable_s0", "tuned_readable_s1", "tuned_readable_s2"], None),
     ("E15_second_datasets_confirmation", ["recipe"], None),
+    ("E18_multilabel_confirmation", ["recipe"], None),
     (
         "E11_stocknet_confirmation",
         ["both_prototypes_abc_s0", "both_prototypes_abc_s1", "both_prototypes_abc_s2"],
@@ -75,6 +76,9 @@ def items() -> list[tuple[str, str, object]]:
 
 def literal_set(info: dict) -> set[str]:
     lits = set()
+    for lab, fs in (info.get("formula_per_label") or {}).items():
+        for g, f in fs.items():
+            lits |= {f"{lab}|{g}|{ABOUT.sub(' about ·', x.strip())}" for x in f.split(" AND ") if x.strip()}
     if info.get("formula_per_class"):
         for c, fs in info["formula_per_class"].items():
             for g, f in fs.items():
@@ -132,15 +136,31 @@ def measure(task: str, model: str, cfg) -> dict:
     res = run_study(cfg)
     splits = []
     for s in res.splits:
-        est, Z = s.model
-        rec = {"split": s.info["split"], "terms": int(Z.shape[1])}
-        if model.startswith("iba"):
-            lits = literal_set(s.info)
-            rec.update({"items": sorted(lits), "size": len(lits)})
+        # multilabel: one binary model per label; sizes add up, input sets are kept per label
+        if "_per_label" in s.info:
+            parts = [(f"label{j}", p) for j, p in enumerate(s.info["_per_label"])]
         else:
-            feats, extra = used_inputs(model, est, s.info.get("_input_names", []))
-            rec.update({"items": sorted(feats), **extra})
-        rec.update(faithfulness(cfg.task.kind, s, est))
+            parts = [(None, s)]
+        rec = {"split": s.info["split"], "terms": 0, "items": [], "size": 0}
+        faiths = []
+        for lab, p in parts:
+            est, Z = p.model
+            rec["terms"] += int(Z.shape[1])
+            if model.startswith("iba"):
+                lits = literal_set(p.info)
+                rec["items"] += sorted(f"{lab}|{x}" if lab else x for x in lits)
+                rec["size"] += len(lits)
+            else:
+                feats, extra = used_inputs(model, est, p.info.get("_input_names", []))
+                rec["items"] += sorted(f"{lab}|{x}" if lab else x for x in feats)
+                rec["size"] += extra.pop("size")
+                for k, v in extra.items():
+                    rec[k] = rec.get(k, 0) + v
+            faiths.append(faithfulness(cfg.task.kind if lab is None else "binary", p, est))
+        faiths = [f for f in faiths if f]
+        if faiths:
+            rec["faithfulness"] = float(np.nanmean([f["faithfulness"] for f in faiths]))
+            rec["top1_agrees"] = float(np.mean([f["top1_agrees"] for f in faiths]))
         splits.append(rec)
     return {
         "task": task,
