@@ -49,6 +49,21 @@ def logistic_regression(C: float = 1.0, **kw):
     return LogisticRegression(C=C, **kw)
 
 
+def _patch_gplearn() -> None:
+    """gplearn 0.4.2 calls BaseEstimator._validate_data, which scikit-learn 1.6 removed; route it to the public
+    sklearn.utils.validation.validate_data (same behaviour)."""
+    from gplearn.genetic import BaseSymbolic
+
+    if hasattr(BaseSymbolic, "_validate_data"):
+        return
+    from sklearn.utils.validation import validate_data
+
+    def _validate_data(self, X="no_validation", y="no_validation", reset=True, **kw):
+        return validate_data(self, X, y, reset=reset, **kw)
+
+    BaseSymbolic._validate_data = _validate_data
+
+
 class Estimator:
     def __init__(self, name: str, task: str, params: dict[str, Any] | None = None, seed: int = 0):
         self.name, self.task, self.params, self.seed = name, task, dict(params or {}), seed
@@ -95,6 +110,22 @@ class Estimator:
 
             p = {"max_rules": 30, **self.params, "random_state": self.seed}
             return RuleFitClassifier(**p) if clf else RuleFitRegressor(**p)
+        if self.name == "symreg":  # genetic-programming symbolic regression (gplearn)
+            if self.task == "multiclass":
+                raise ValueError("symreg supports regression and binary tasks only")
+            _patch_gplearn()
+            from gplearn.genetic import SymbolicClassifier, SymbolicRegressor
+
+            p = {
+                "population_size": 1000,
+                "generations": 20,
+                "parsimony_coefficient": 0.001,
+                "function_set": ("add", "sub", "mul", "div", "max", "min"),
+                "n_jobs": 1,
+                **{k: v for k, v in self.params.items() if k != "max_rows"},
+                "random_state": self.seed,
+            }
+            return SymbolicClassifier(**p) if clf else SymbolicRegressor(**p)
         raise ValueError(f"unknown estimator {self.name!r}")
 
     def fit(self, Z: np.ndarray, y: np.ndarray) -> Estimator:
@@ -116,6 +147,11 @@ class Estimator:
             self.model_ = self._model().fit(Z)
             self.train_scores_ = np.sort(-self.model_.score_samples(Z))
             return self
+        if self.name == "symreg":  # the evolution is slow: fit on at most max_rows training rows (seeded sample)
+            cap = int(self.params.get("max_rows", 5000))
+            if len(Z) > cap:
+                keep = np.sort(np.random.default_rng(self.seed).choice(len(Z), cap, replace=False))
+                Z, y_enc = Z[keep], np.asarray(y_enc)[keep]
         self.model_ = self._model().fit(Z, y_enc)
         if self.task == "multiclass":
             self.model_classes_ = self._final().classes_

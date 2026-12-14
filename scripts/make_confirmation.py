@@ -2,8 +2,8 @@
 
 Per task: the best readable set-up and the best set-up overall from E10 (a search set-up is judged by its mean over
 seeds and confirmed with the same three seeds), next to the default IBA model, the raw-variable benchmarks and
-established interpretable models (lasso, Explainable Boosting Machine, a depth-4 decision tree, RuleFit; for
-multiclass tasks also a linear model on the same "about" inputs the formulas use, without formulas).
+established interpretable models (lasso, Explainable Boosting Machine, a depth-4 decision tree, RuleFit, symbolic
+regression; for multiclass tasks also a linear model on the same "about" inputs the formulas use, without formulas).
 
     python scripts/make_confirmation.py docs/results/E10_search_development.csv
 """
@@ -56,7 +56,7 @@ def main(csv: str) -> None:
         }
         # established interpretable models on the same raw variables
         variants["raw_lasso"] = {"transforms.default": default_tf, "iba.representation": "lasso"}
-        for est in ("ebm", "tree") + (() if ds["task"]["kind"] == "multiclass" else ("rulefit",)):
+        for est in ("ebm", "tree") + (() if ds["task"]["kind"] == "multiclass" else ("rulefit", "symreg")):
             variants[f"raw_{est}"] = {
                 "transforms.default": default_tf,
                 "iba.representation": "raw",
