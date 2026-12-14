@@ -7,6 +7,7 @@ All run single-threaded so that studies can run in parallel processes.
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 import numpy as np
@@ -96,7 +97,15 @@ class Estimator:
         if self.name == "ebm":
             from interpret.glassbox import ExplainableBoostingClassifier, ExplainableBoostingRegressor
 
-            p = {"outer_bags": 8, "n_jobs": 1, **self.params, "random_state": self.seed}
+            # lighter than interpret's defaults (14 bags, 5x interactions), which take tens of minutes per split
+            # on 30k rows; still a GA2M with ten pairwise interactions. IBALAB_EBM_JOBS sets its processes.
+            p = {
+                "outer_bags": 4,
+                "interactions": 10,
+                "n_jobs": int(os.environ.get("IBALAB_EBM_JOBS", "1")),
+                **self.params,
+                "random_state": self.seed,
+            }
             return ExplainableBoostingClassifier(**p) if clf else ExplainableBoostingRegressor(**p)
         if self.name == "tree":
             from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
