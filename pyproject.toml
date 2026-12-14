@@ -54,3 +54,6 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/i18n.py" = ["E501"]  # display formulas must stay on one line for Streamlit's markdown

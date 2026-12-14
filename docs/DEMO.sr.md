@@ -141,9 +141,9 @@ agregacija) i svaki korak, pa se aplikacija može koristiti i bez README-a.
 
 ![Kartica Formule](demo/sr/6b_formulas_tab.png)
 
-Zaglavlje prikazuje ocene na razvojnim podelama: METRICS_SR. Tabela sadrži po jedan iskaz za svaku grupu u tri oblika:
+Zaglavlje prikazuje ocene na razvojnim podelama: log gubitak 0,258 i ROC-AUC 0,919. Tabela sadrži po jedan iskaz za svaku grupu u tri oblika:
 kao rečenicu, kao logičku funkciju (`a ∧ ¬b`) i kao njen GBP (`a − a⊗b`, što je pod proizvodom `a·(1−b)`), sa težinom
-linearnog modela. FORMULA_READING_SR *Stabilnost* pokazuje da li se isti iskazi vraćaju u svakoj podeli.
+linearnog modela. Čita se ovako: rizik visokog PM2.5 za šest sati raste kada je PM2.5 visok sada (+1,98) i kada je tačka rose neuobičajeno visoka za to doba dana dok ne pada kiša i nema vetra (+0,60); malo opada kada je ozon visok (−0,21). *Stabilnost* pokazuje da li se isti iskazi vraćaju u svakoj podeli.
 
 **Sami izmenite formule**: izaberite atribute koji treba da budu visoki (a) ili ne smeju biti (¬a) u svakoj grupi i
 pritisnite **Oceni moje formule**; vaše formule se tada ocenjuju na istim podelama. *Nazad na automatske formule*
@@ -155,7 +155,7 @@ poništava izmenu.
 
 **Pokreni poređenje** uči modele koji umesto formula vide svaku promenljivu izabranih grupa, na istim podelama:
 podrazumevano linearni model, LightGBM i laso (mogu se dodati stablo odlučivanja, EBM i jedna glavna komponenta po
-grupi). BENCH_READING_SR
+grupi). Na ovom fajlu tri iskaza (log gubitak 0,258) dostižu linearni model nad svih jedanaest promenljivih (0,258) i približavaju se lasu (0,251); LightGBM nad svim promenljivama (0,224) pokazuje koliko nelinearne tačnosti preostaje, što je ovde cena čitljivosti. LightGBM iznad iskaza (korak 5) je srednje rešenje koje vredi probati.
 
 ### Objašnjenje predviđanja
 

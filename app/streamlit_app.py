@@ -86,6 +86,31 @@ def get_result(cfg_json: str, source: str, params_json: str):
     return prep, run_study(cfg, prep=prep)
 
 
+METRIC_SR = {
+    "log loss": "log gubitak",
+    "accuracy": "tačnost",
+    "balanced accuracy": "uravnotežena tačnost",
+    "skill": "veština",
+    "roc auc": "ROC-AUC",
+    "pr auc": "PR-AUC",
+    "macro roc auc": "makro ROC-AUC",
+}
+
+
+def metric_name(m: str) -> str:
+    name = m.replace("_", " ")
+    return METRIC_SR.get(name, name) if lang == "sr" else name
+
+
+def say(statement: str) -> str:
+    """A formula as the library writes it ('x high AND y NOT high'), in the chosen language."""
+    if lang != "sr" or not statement:
+        return statement
+    out = statement.replace(" NOT about ", " NIJE oko ").replace(" about ", " oko ")
+    out = out.replace(" NOT high", " NIJE visoko").replace(" high", " visoko").replace(" AND ", " I ")
+    return out
+
+
 def fmt_metric(v: float) -> str:
     return "–" if v is None or not np.isfinite(v) else (f"{v:.4f}" if abs(v) < 100 else f"{v:,.1f}")
 
@@ -174,7 +199,7 @@ with step("s1", "s1_cap", "s1", expanded=True):
                 pd.to_numeric(head[c].astype(str).str.replace(",", "."), errors="coerce").dropna()
             )
         ]
-        with main_top.expander(T("vars_title"), expanded=True):
+        with main_top.expander(T("vars_title"), expanded=False):
             st.markdown(T("vars_text"))
             table = pd.DataFrame(
                 {"variable": numeric, "use": True, "group": [c.split("_")[0] for c in numeric], "meaning": ""}
@@ -411,7 +436,7 @@ last = res.splits[-1]
 prim = PRIMARY[kind]
 cols = st.columns(5)
 cols[0].metric(
-    prim.replace("_", " "),
+    metric_name(prim),
     fmt_metric(res.metrics[prim]),
     help=T("higher_better") if prim in HIGHER_IS_BETTER else T("lower_better"),
 )
@@ -421,7 +446,7 @@ extra = [
     if m in res.metrics and m != prim
 ]
 for c, m in zip(cols[1:4], extra[:3]):
-    c.metric(m.replace("_", " "), fmt_metric(res.metrics[m]), help=T("skill_help") if m == "skill" else None)
+    c.metric(metric_name(m), fmt_metric(res.metrics[m]), help=T("skill_help") if m == "skill" else None)
 cols[4].metric(T("seconds"), f"{res.seconds:.1f}")
 
 
@@ -473,8 +498,9 @@ with tabs[1]:
                 continue
             names = [sp.names[i] for i in sp.members[g]]
             logic, gbp = logic_and_gbp(names, lits, cfg.iba.tnorm)
-            rows.append({"group": sp.groups[g], T("col_formula"): last.info["formula_per_class"][cls][sp.groups[g]],
-                         T("col_logic"): logic, T("col_gbp"): gbp})  # fmt: skip
+            statement = say(last.info["formula_per_class"][cls][sp.groups[g]])
+            rows.append({T("col_group"): sp.groups[g], T("col_formula"): statement, T("col_logic"): logic,
+                         T("col_gbp"): gbp})  # fmt: skip
         st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
         st.caption(T("formulas_caption"))
     else:
@@ -493,11 +519,11 @@ with tabs[1]:
             gname = space.groups[g]
             rows.append(
                 {
-                    "group": gname,
-                    T("col_formula"): v.info["formula"][gname],
+                    T("col_group"): gname,
+                    T("col_coef"): coef.get(gname, np.nan),
+                    T("col_formula"): say(v.info["formula"][gname]),
                     T("col_logic"): logic,
                     T("col_gbp"): gbp,
-                    T("col_coef"): coef.get(gname, np.nan),
                 }
             )
         st.dataframe(
@@ -508,7 +534,10 @@ with tabs[1]:
         )
         st.caption(T("formulas_caption"))
         with st.expander(T("stability")):
-            per_split = {s.info["split"]: views(s)[key].info.get("formula", {}) for s in res.splits}
+            per_split = {
+                s.info["split"]: {g: say(f) for g, f in views(s)[key].info.get("formula", {}).items()}
+                for s in res.splits
+            }
             st.dataframe(pd.DataFrame(per_split).fillna("—"), width="stretch")
 
         if kind != "multilabel":
@@ -526,12 +555,14 @@ with tabs[1]:
                         names,
                         default=[names[j] for j, p in cur if p],
                         key=f"a_{cfg.fingerprint()}_{gname}",
+                        placeholder=T("choose"),
                     )
                     n = st.multiselect(
                         T("is_not_high"),
                         [x for x in names if x not in a],
                         default=[names[j] for j, p in cur if not p and names[j] not in a],
                         key=f"n_{cfg.fingerprint()}_{gname}",
+                        placeholder=T("choose"),
                     )
                     if a or n:
                         edited[gname] = {"asserted": a, "negated": n}
@@ -675,7 +706,7 @@ with tabs[3]:
             c = None
             if contrib is not None:
                 c = float(contrib[0, k]) if contrib.ndim == 2 else float(contrib[0, k, ci])
-            rows.append({"group": gname, T("col_logic"): logic, T("col_literals"): " · ".join(parts),
+            rows.append({T("col_group"): gname, T("col_logic"): logic, T("col_literals"): " · ".join(parts),
                          T("col_value"): value, T("col_contrib"): c})  # fmt: skip
         df = pd.DataFrame(rows)
         st.dataframe(
@@ -690,7 +721,7 @@ with tabs[3]:
                 .mark_bar()
                 .encode(
                     x=alt.X("c:Q", title=T("contrib_axis")),
-                    y=alt.Y("group:N", sort="-x"),
+                    y=alt.Y(f"{T('col_group')}:N", sort="-x"),
                     color=alt.condition("datum.c > 0", alt.value("#2b8a3e"), alt.value("#c92a2a")),
                 ),
                 width="stretch",
@@ -736,7 +767,7 @@ with tabs[5]:
         pd.DataFrame(
             [
                 {
-                    "group": g,
+                    T("col_group"): g,
                     T("variables"): ", ".join(c),
                     T("meaning"): "; ".join(frame.descriptions.get(x, x) for x in c),
                 }

@@ -140,9 +140,9 @@ and every step, so the app can be used without the README.
 
 ![Formulas tab](demo/6b_formulas_tab.png)
 
-The header shows the scores on the development splits: METRICS_EN. The table holds one statement per group in three
+The header shows the scores on the development splits: log loss 0.258 and ROC-AUC 0.919. The table holds one statement per group in three
 forms: as a sentence, as a logical function (`a ∧ ¬b`) and as its GBP (`a − a⊗b`, which under the product is
-`a·(1−b)`), with the weight of the linear model. FORMULA_READING_EN *Stability* shows whether the same statements come
+`a·(1−b)`), with the weight of the linear model. Read it as: the six-hours-ahead risk of high PM2.5 rises when PM2.5 is high now (+1.98) and when the dew point is unusually high for the hour while it is neither raining nor windy (+0.60); it falls slightly when ozone is high (−0.21). *Stability* shows whether the same statements come
 back in every split.
 
 **Edit the formulas yourself**: choose the attributes that must be high (a) or must not be (¬a) in each group and
@@ -155,7 +155,7 @@ it.
 
 **Run the comparison** fits models that see every variable of the selected groups instead of formulas, on the same
 splits: by default a linear model, LightGBM and lasso (a decision tree, EBM and one principal component per group can
-be added). BENCH_READING_EN
+be added). On this file the three statements (log loss 0.258) match a linear model on all eleven variables (0.258) and come close to lasso (0.251); LightGBM on every variable (0.224) shows how much non-linear accuracy remains, which is the price of readability here. LightGBM on top of the statements (step 5) is the middle ground to try.
 
 ### Explain a prediction
 

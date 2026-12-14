@@ -16,8 +16,9 @@ HIGHER = {"pr_auc"}
 
 def main() -> None:
     df = pd.read_csv(RES / "E19_baseline_tuning_development.csv")
-    parts = df["variant"].str.split(".", n=2, expand=True)
-    df["model"], df["setting"], df["inputs"] = parts[0], parts[1], parts[2]
+    head = df["variant"].str.rsplit(".", n=1).str[0]  # names are <model>.<setting>.<inputs>; settings hold dots
+    df["inputs"] = df["variant"].str.rsplit(".", n=1).str[1]
+    df["model"], df["setting"] = head.str.split(".", n=1).str[0], head.str.split(".", n=1).str[1]
     lines = [
         "# E19: the comparison models tuned on the development splits",
         "",

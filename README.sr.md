@@ -44,14 +44,14 @@ Radojevićevoj notaciji:
   atome sadrži određuje njegova **struktura** $\sigma_\varphi(S)\in\{0,1\}$. Struktura ne zavisi od vrednosti, zbog
   čega svaki Bulov zakon (isključenje trećeg, neprotivrečnost, De Morganovi zakoni…) važi za bilo koje vrednosti u
   $[0,1]$.
-* Vrednost $\varphi$ je njen **generalizovani Bulov polinom** (GBP)
+* Vrednost $\varphi$ je njen **generalizovani Bulov polinom** (GBP), ispod, sa **generalizovanim proizvodom**
+  $\otimes$: t-normom pod kojom svaki atom ostaje nenegativan. Običan proizvod $a\otimes b=ab$ odgovara atributima
+  koji se tretiraju kao nezavisni; $a\otimes b=\min(a,b)$ odgovara atributima koji mere istu veličinu.
 
-  $$\varphi^{\otimes}(x)=\sum_{S\subseteq\Omega}\sigma_\varphi(S)\,\alpha^{\otimes}(S)(x),\qquad
-  \alpha^{\otimes}(S)(x)=\sum_{K\subseteq\Omega\setminus S}(-1)^{|K|}\bigotimes_{a_i\in S\cup K}a_i(x),$$
+```math
+\varphi^{\otimes}(x)=\sum_{S\subseteq\Omega}\sigma_\varphi(S)\,\alpha^{\otimes}(S)(x),\qquad \alpha^{\otimes}(S)(x)=\sum_{K\subseteq\Omega\setminus S}(-1)^{|K|}\bigotimes_{a_i\in S\cup K}a_i(x)
+```
 
-  sa **generalizovanim proizvodom** $\otimes$: t-normom pod kojom svaki atom ostaje nenegativan. Običan proizvod
-  $a\otimes b=ab$ odgovara atributima koji se tretiraju kao nezavisni; $a\otimes b=\min(a,b)$ odgovara atributima koji
-  mere istu veličinu.
 * U praksi $(\varphi\wedge\psi)^{\otimes}=\varphi^{\otimes}\otimes\psi^{\otimes}$,
   $(\neg\varphi)^{\otimes}=1-\varphi^{\otimes}$ i
   $(\varphi\vee\psi)^{\otimes}=\varphi^{\otimes}+\psi^{\otimes}-(\varphi\wedge\psi)^{\otimes}$; na primer
@@ -83,10 +83,11 @@ ponovo se dele). Za svaku grupu metod bira jednu logičku funkciju $\varphi_k\in
 **konjunkciju najviše $L$ literala** nad različitim atributima, gde je literal atribut $a$ ili njegova negacija
 $\neg a$. Sa potvrđenim atributima $A_k$ i negiranim atributima $N_k$ njen GBP je
 
-$$\varphi_k^{\otimes}=\sum_{K\subseteq N_k}(-1)^{|K|}\bigotimes_{a\in A_k\cup K}a
-\;\overset{\otimes=\cdot}{=}\;\prod_{a\in A_k}a\prod_{b\in N_k}(1-b),$$
+```math
+\varphi_k^{\otimes}=\sum_{K\subseteq N_k}(-1)^{|K|}\bigotimes_{a\in A_k\cup K}a \;\overset{\otimes=\cdot}{=}\;\prod_{a\in A_k}a\prod_{b\in N_k}(1-b)
+```
 
-na primer *"deficit pritiska vodene pare je visok I brzina vetra NIJE visoka"* ima vrednost $a(1-b)$. Grupa može biti
+Na primer *"deficit pritiska vodene pare je visok I brzina vetra NIJE visoka"* ima vrednost $a(1-b)$. Grupa može biti
 i isključena ($\varphi_k$ ne postoji). Granica $L$ je fiksan broj ili raste sa brojem promenljivih grupe $n$
 ($\lceil\sqrt n\rceil$ ili $1+\lfloor\log_2 n\rfloor$). Konjunkcije drže iskaze kratkim; pod proizvodom duga konjunkcija
 ima vrednosti blizu $2^{-L}$ i nosi malo signala, pa $L$ ostaje malo.
@@ -110,7 +111,9 @@ ima vrednosti blizu $2^{-L}$ i nosi malo signala, pa $L$ ostaje malo.
 
 Čitljivi model je linearni model nad vrednostima GBP,
 
-$$\hat y=w_0+\sum_{k=1}^{m}w_k\,\varphi_k^{\otimes}(x)$$
+```math
+\hat y=w_0+\sum_{k=1}^{m}w_k\,\varphi_k^{\otimes}(x)
+```
 
 (ridž regresija za brojeve, logistička regresija za klase, po jedna ocena za svaku klasu kod više klasa). To je
 uopštena logička agregacija: težine su slobodne i sa znakom umesto konveksnih, pa iskaz može da podigne ili spusti

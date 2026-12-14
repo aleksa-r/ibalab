@@ -285,6 +285,7 @@ UI: dict[str, dict[str, str]] = {
         "sr": "Izaberite atribute koji treba da budu visoki (a) i one koji ne smeju biti (¬a) u svakoj grupi, pa "
         "ocenite.",
     },
+    "choose": {"en": "Choose attributes", "sr": "Izaberite atribute"},
     "is_high": {"en": "is high (a)", "sr": "je visoko (a)"},
     "is_not_high": {"en": "is NOT high (¬a)", "sr": "NIJE visoko (¬a)"},
     "evaluate_mine": {"en": "Evaluate my formulas", "sr": "Oceni moje formule"},
@@ -538,12 +539,12 @@ fajl i ponovo pokrenuti iz komandne linije.
   $\alpha(S)=\bigwedge_{a_i\in S}a_i\wedge\bigwedge_{a_j\in\Omega\setminus S}\neg a_j$, $S\subseteq\Omega$; which
   atoms it contains is its **structure** $\sigma_\varphi(S)\in\{0,1\}$. The structure is value-independent, so all
   Boolean laws hold for any values in $[0,1]$.
-* Values are computed with the **generalized Boolean polynomial** (GBP)
-  $$\varphi^{\otimes}(x)=\sum_{S\subseteq\Omega}\sigma_\varphi(S)\,\alpha^{\otimes}(S)(x),\qquad
-  \alpha^{\otimes}(S)(x)=\sum_{K\subseteq\Omega\setminus S}(-1)^{|K|}\bigotimes_{a_i\in S\cup K}a_i(x),$$
-  where $\otimes$ is a **generalized product** (a t-norm that keeps every atom non-negative). The ordinary product
-  $a\otimes b=a\,b$ treats attributes as independent; $a\otimes b=\min(a,b)$ suits attributes that measure the same
-  quantity.
+* Values are computed with the **generalized Boolean polynomial** (GBP), shown below, where $\otimes$ is a
+  **generalized product** (a t-norm that keeps every atom non-negative). The ordinary product $a\otimes b=a\,b$ treats
+  attributes as independent; $a\otimes b=\min(a,b)$ suits attributes that measure the same quantity.
+
+$$\varphi^{\otimes}(x)=\sum_{S\subseteq\Omega}\sigma_\varphi(S)\,\alpha^{\otimes}(S)(x),\qquad\alpha^{\otimes}(S)(x)=\sum_{K\subseteq\Omega\setminus S}(-1)^{|K|}\bigotimes_{a_i\in S\cup K}a_i(x)$$
+
 * In practice: $(\varphi\wedge\psi)^{\otimes}=\varphi^{\otimes}\otimes\psi^{\otimes}$,
   $(\neg\varphi)^{\otimes}=1-\varphi^{\otimes}$ and
   $(\varphi\vee\psi)^{\otimes}=\varphi^{\otimes}+\psi^{\otimes}-(\varphi\wedge\psi)^{\otimes}$, so for example
@@ -551,9 +552,10 @@ fajl i ponovo pokrenuti iz komandne linije.
 
 **What ibalab builds on top.** The variables are arranged in groups $G_1,\dots,G_m$, each with its own attributes
 $\Omega_k$. For every group the method chooses one logical function $\varphi_k\in BA(\Omega_k)$ of a simple, readable
-form: a conjunction of a few **literals** (an attribute $a$ or its negation $\neg a$). Its GBP
-$$\varphi_k^{\otimes}(x)=\bigotimes_{a\in A_k}a(x)\;\otimes\;\bigotimes_{b\in N_k}\bigl(1-b(x)\bigr)
-\quad(\text{product }\otimes)$$
+form: a conjunction of a few **literals** (an attribute $a$ or its negation $\neg a$). Its GBP under the product
+
+$$\varphi_k^{\otimes}(x)=\prod_{a\in A_k}a(x)\prod_{b\in N_k}\bigl(1-b(x)\bigr)$$
+
 is one input of the model, for asserted attributes $A_k$ and negated attributes $N_k$. The model is a
 **logical aggregation** of the statements, $\hat y=w_0+\sum_k w_k\,\varphi_k^{\otimes}(x)$ (a logistic link for
 classes). Radojević's logical aggregation uses non-negative weights that sum to 1; here the weights are free and
@@ -570,12 +572,12 @@ visible.
   $\alpha(S)=\bigwedge_{a_i\in S}a_i\wedge\bigwedge_{a_j\in\Omega\setminus S}\neg a_j$, $S\subseteq\Omega$; koje
   atome sadrži određuje njegova **struktura** $\sigma_\varphi(S)\in\{0,1\}$. Struktura ne zavisi od vrednosti, pa svi
   Bulovi zakoni važe za bilo koje vrednosti u $[0,1]$.
-* Vrednosti se računaju **generalizovanim Bulovim polinomom** (GBP)
-  $$\varphi^{\otimes}(x)=\sum_{S\subseteq\Omega}\sigma_\varphi(S)\,\alpha^{\otimes}(S)(x),\qquad
-  \alpha^{\otimes}(S)(x)=\sum_{K\subseteq\Omega\setminus S}(-1)^{|K|}\bigotimes_{a_i\in S\cup K}a_i(x),$$
-  gde je $\otimes$ **generalizovani proizvod** (t-norma koja svaki atom drži nenegativnim). Običan proizvod
-  $a\otimes b=a\,b$ tretira atribute kao nezavisne; $a\otimes b=\min(a,b)$ odgovara atributima koji mere istu
-  veličinu.
+* Vrednosti se računaju **generalizovanim Bulovim polinomom** (GBP), prikazanim ispod, gde je $\otimes$
+  **generalizovani proizvod** (t-norma koja svaki atom drži nenegativnim). Običan proizvod $a\otimes b=a\,b$ tretira
+  atribute kao nezavisne; $a\otimes b=\min(a,b)$ odgovara atributima koji mere istu veličinu.
+
+$$\varphi^{\otimes}(x)=\sum_{S\subseteq\Omega}\sigma_\varphi(S)\,\alpha^{\otimes}(S)(x),\qquad\alpha^{\otimes}(S)(x)=\sum_{K\subseteq\Omega\setminus S}(-1)^{|K|}\bigotimes_{a_i\in S\cup K}a_i(x)$$
+
 * U praksi: $(\varphi\wedge\psi)^{\otimes}=\varphi^{\otimes}\otimes\psi^{\otimes}$,
   $(\neg\varphi)^{\otimes}=1-\varphi^{\otimes}$ i
   $(\varphi\vee\psi)^{\otimes}=\varphi^{\otimes}+\psi^{\otimes}-(\varphi\wedge\psi)^{\otimes}$, pa je na primer
@@ -583,9 +585,10 @@ visible.
 
 **Šta ibalab gradi na tome.** Promenljive su raspoređene u grupe $G_1,\dots,G_m$, svaka sa svojim atributima
 $\Omega_k$. Za svaku grupu metod bira jednu logičku funkciju $\varphi_k\in BA(\Omega_k)$ jednostavnog, čitljivog
-oblika: konjunkciju nekoliko **literala** (atribut $a$ ili njegova negacija $\neg a$). Njen GBP
-$$\varphi_k^{\otimes}(x)=\bigotimes_{a\in A_k}a(x)\;\otimes\;\bigotimes_{b\in N_k}\bigl(1-b(x)\bigr)
-\quad(\text{proizvod }\otimes)$$
+oblika: konjunkciju nekoliko **literala** (atribut $a$ ili njegova negacija $\neg a$). Njen GBP pod proizvodom
+
+$$\varphi_k^{\otimes}(x)=\prod_{a\in A_k}a(x)\prod_{b\in N_k}\bigl(1-b(x)\bigr)$$
+
 je jedan ulaz modela, za potvrđene atribute $A_k$ i negirane atribute $N_k$. Model je **logička agregacija**
 iskaza, $\hat y=w_0+\sum_k w_k\,\varphi_k^{\otimes}(x)$ (sa logističkom vezom za klase). Radojevićeva logička
 agregacija koristi nenegativne težine sa zbirom 1; ovde su težine slobodne i sa znakom, pa iskaz može da podigne ili

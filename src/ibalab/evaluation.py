@@ -101,9 +101,10 @@ def pointwise_loss(task: str, y, pred, classes=None) -> np.ndarray:
         return (np.asarray(y, float) - pred) ** 2
     if task == "multiclass":
         col = {c: i for i, c in enumerate(classes)}
-        p = np.array([pred[i, col[c]] if c in col else eps for i, c in enumerate(y)])
+        p = np.array([pred[i, col[c]] if c in col else eps for i, c in enumerate(y)], dtype=np.float64)
         return -np.log(np.clip(p, eps, 1))
-    p = np.clip(pred, eps, 1 - eps)
+    # float64 first: in float32 (XGBoost's output) 1 - 1e-12 rounds to 1, and 0 * log(0) would give NaN
+    p = np.clip(np.asarray(pred, dtype=np.float64), eps, 1 - eps)
     y = np.asarray(y, float)
     return -(y * np.log(p) + (1 - y) * np.log(1 - p))
 

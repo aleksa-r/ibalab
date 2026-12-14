@@ -43,14 +43,14 @@ Radojević's notation:
   $\alpha(S)=\bigwedge_{a_i\in S}a_i\wedge\bigwedge_{a_j\in\Omega\setminus S}\neg a_j$, $S\subseteq\Omega$. Which
   atoms it contains is its **structure** $\sigma_\varphi(S)\in\{0,1\}$. The structure does not depend on values,
   which is why every Boolean law (excluded middle, contradiction, De Morgan…) holds for any values in $[0,1]$.
-* The value of $\varphi$ is its **generalized Boolean polynomial** (GBP)
+* The value of $\varphi$ is its **generalized Boolean polynomial** (GBP), below, with a **generalized product**
+  $\otimes$: a t-norm under which every atom stays non-negative. The ordinary product $a\otimes b=ab$ suits attributes
+  treated as independent; $a\otimes b=\min(a,b)$ suits attributes that measure the same quantity.
 
-  $$\varphi^{\otimes}(x)=\sum_{S\subseteq\Omega}\sigma_\varphi(S)\,\alpha^{\otimes}(S)(x),\qquad
-  \alpha^{\otimes}(S)(x)=\sum_{K\subseteq\Omega\setminus S}(-1)^{|K|}\bigotimes_{a_i\in S\cup K}a_i(x),$$
+```math
+\varphi^{\otimes}(x)=\sum_{S\subseteq\Omega}\sigma_\varphi(S)\,\alpha^{\otimes}(S)(x),\qquad \alpha^{\otimes}(S)(x)=\sum_{K\subseteq\Omega\setminus S}(-1)^{|K|}\bigotimes_{a_i\in S\cup K}a_i(x)
+```
 
-  with a **generalized product** $\otimes$: a t-norm under which every atom stays non-negative. The ordinary product
-  $a\otimes b=ab$ suits attributes treated as independent; $a\otimes b=\min(a,b)$ suits attributes that measure the
-  same quantity.
 * In practice $(\varphi\wedge\psi)^{\otimes}=\varphi^{\otimes}\otimes\psi^{\otimes}$,
   $(\neg\varphi)^{\otimes}=1-\varphi^{\otimes}$ and
   $(\varphi\vee\psi)^{\otimes}=\varphi^{\otimes}+\psi^{\otimes}-(\varphi\wedge\psi)^{\otimes}$; for example
@@ -83,10 +83,11 @@ split again). For every group the method chooses one logical function $\varphi_k
 a **conjunction of at most $L$ literals** on different attributes, where a literal is an attribute $a$ or its
 negation $\neg a$. With asserted attributes $A_k$ and negated attributes $N_k$ its GBP is
 
-$$\varphi_k^{\otimes}=\sum_{K\subseteq N_k}(-1)^{|K|}\bigotimes_{a\in A_k\cup K}a
-\;\overset{\otimes=\cdot}{=}\;\prod_{a\in A_k}a\prod_{b\in N_k}(1-b),$$
+```math
+\varphi_k^{\otimes}=\sum_{K\subseteq N_k}(-1)^{|K|}\bigotimes_{a\in A_k\cup K}a \;\overset{\otimes=\cdot}{=}\;\prod_{a\in A_k}a\prod_{b\in N_k}(1-b)
+```
 
-for example *"vapour pressure deficit is high AND wind speed is NOT high"* has the value $a(1-b)$. A group can also be
+For example *"vapour pressure deficit is high AND wind speed is NOT high"* has the value $a(1-b)$. A group can also be
 switched off ($\varphi_k$ absent). The limit $L$ is a fixed number or grows with the group's number of variables $n$
 ($\lceil\sqrt n\rceil$ or $1+\lfloor\log_2 n\rfloor$). Conjunctions keep the statements short; under the product a long
 conjunction has values near $2^{-L}$ and carries little signal, so $L$ stays small.
@@ -111,7 +112,9 @@ conjunction has values near $2^{-L}$ and carries little signal, so $L$ stays sma
 
 The readable model is a linear model on the GBP values,
 
-$$\hat y=w_0+\sum_{k=1}^{m}w_k\,\varphi_k^{\otimes}(x)$$
+```math
+\hat y=w_0+\sum_{k=1}^{m}w_k\,\varphi_k^{\otimes}(x)
+```
 
 (ridge regression for numbers, logistic regression for classes, one score per class for several classes). It is a
 generalised logical aggregation: the weights are free and signed rather than convex, so a statement can raise or lower
