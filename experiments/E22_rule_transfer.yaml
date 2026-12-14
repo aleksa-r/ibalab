@@ -1,0 +1,161 @@
+name: E22_rule_transfer
+stage: confirmation
+question: Do the statements learned on ETTh1 (E12) predict on ETTh2, a second transformer with the same variables and tasks,
+  when only the attribute scaling and the weights are refitted on ETTh2's development rows? Compared with ETTh2's own recipe
+  (E15), the default IBA model and the linear model.
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: ett2_change
+  data:
+    source: ett2
+  task:
+    kind: regression
+  variants:
+    recipe:
+      transforms.default: &id001
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id001
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id001
+      iba.representation: raw
+    transfer:
+      transforms.default:
+      - raw
+      - diff
+      - zscore
+      - lag
+      groups.mode: manual
+      groups.manual:
+        high_voltage_load:
+        - HUFL
+        - HULL
+        middle_voltage_load:
+        - MUFL
+        - MULL
+        low_voltage_load:
+        - LUFL
+        - LULL
+        oil_temperature:
+        - OT
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.tnorm: product
+      iba.init: manual
+      iba.manual_formula:
+        high_voltage_load:
+          asserted:
+          - HULL__z24
+          negated:
+          - HUFL__diff1
+        middle_voltage_load:
+          asserted:
+          - MULL__z24
+          negated:
+          - MUFL__diff1
+        low_voltage_load:
+          asserted:
+          - LULL__z24
+          negated: []
+        oil_temperature:
+          asserted: []
+          negated:
+          - OT__z24
+        calendar:
+          asserted:
+          - hour_sin__lag1
+          negated: []
+      iba.search: none
+- id: ett2_rise
+  data:
+    source: ett2
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    recipe:
+      transforms.default: &id002
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id002
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id002
+      iba.representation: raw
+    transfer:
+      transforms.default:
+      - raw
+      - diff
+      - zscore
+      - lag
+      groups.mode: manual
+      groups.manual:
+        around_MUFL:
+        - HUFL
+        - MUFL
+        - hour_cos
+        around_HULL:
+        - HULL
+        - MULL
+        around_LUFL:
+        - LUFL
+        - LULL
+        around_OT:
+        - OT
+        - season_cos
+        around_hour_sin:
+        - hour_sin
+        around_season_sin:
+        - season_sin
+      iba.scaler: rank
+      iba.tnorm: product
+      iba.init: manual
+      iba.manual_formula:
+        around_MUFL:
+          asserted: []
+          negated:
+          - hour_cos__diff1
+        around_HULL:
+          asserted:
+          - HULL__z24
+          negated: []
+        around_LUFL:
+          asserted:
+          - LULL__z24
+          negated: []
+        around_OT:
+          asserted: []
+          negated:
+          - OT__z24
+        around_hour_sin:
+          asserted:
+          - hour_sin
+          - hour_sin__z24
+          negated:
+          - hour_sin__diff1
+        around_season_sin:
+          asserted:
+          - season_sin__diff1
+          negated:
+          - season_sin__z24
+      iba.search: none
+reference: recipe
+show_formulas:
+- transfer
+- recipe

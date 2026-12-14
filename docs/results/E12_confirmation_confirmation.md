@@ -1,6 +1,6 @@
 # E12_confirmation (confirmation)
 
-Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once on the hold-out next to the default IBA model, the raw-variable benchmarks and established interpretable models.
+Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, run once on the hold-out next to the default IBA model, the raw-variable benchmarks and established interpretable models.
 
 ## crop — multiclass, log_loss (lower is better)
 
@@ -109,7 +109,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 | raw_tree_tuned | 2.0608 |  | 1 |  | 3 |
 | raw_xgboost_tuned | 1.6102 |  | 1 |  | 11 |
 | tuned_overall | 1.7528 |  | 1 | 19.0 | 3 |
-| tuned_readable | 2.4045 | 0.0039 | 3 | 9.3 | 8 |
+| tuned_readable | 2.3281 | 0.0293 | 3 | 19.7 | 27 |
 
 ## jena_frost — binary, log_loss (lower is better)
 
@@ -131,8 +131,8 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 | raw_tree | 0.2096 |  | 1 |  | 2 |
 | raw_tree_tuned | 0.2081 |  | 1 |  | 3 |
 | raw_xgboost_tuned | 0.1852 |  | 1 |  | 4 |
-| tuned_overall | 0.2011 | 0.0018 | 3 | 12.7 | 48 |
-| tuned_readable | 0.2030 | 0.0024 | 3 | 8.3 | 27 |
+| tuned_overall | 0.2008 | 0.0012 | 3 | 17.3 | 132 |
+| tuned_readable | 0.2008 | 0.0012 | 3 | 17.3 | 132 |
 
 ## occupancy — binary, log_loss (lower is better)
 
@@ -200,8 +200,8 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 | raw_tree | 4.1557 |  | 1 |  | 0 |
 | raw_tree_tuned | 3.9291 |  | 1 |  | 0 |
 | raw_xgboost_tuned | 3.6530 |  | 1 |  | 1 |
-| tuned_overall | 3.6289 | 0.0777 | 3 | 6.0 | 1 |
-| tuned_readable | 3.6289 | 0.0777 | 3 | 6.0 | 1 |
+| tuned_overall | 3.6366 | 0.0236 | 3 | 7.0 | 4 |
+| tuned_readable | 3.6366 | 0.0236 | 3 | 7.0 | 4 |
 
 ## Paired comparison against `default_iba` (pointwise loss on identical test rows)
 
@@ -283,7 +283,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | jena_change | raw_tree_tuned | 10506 | -2.69625 | -38.83 | [-3.08578, -2.32804] | 0.000 | – |
 | jena_change | raw_xgboost_tuned | 10506 | -4.35014 | -62.65 | [-4.83868, -3.90874] | 0.000 | – |
 | jena_change | tuned_overall | 10506 | -3.87082 | -55.75 | [-4.31821, -3.45870] | 0.000 | – |
-| jena_change | tuned_readable | 10506 | -1.16147 | -16.73 | [-1.34214, -0.97063] | 0.000 | – |
+| jena_change | tuned_readable | 10506 | -1.52256 | -21.93 | [-1.73340, -1.31522] | 0.000 | – |
 | jena_frost | raw_ebm | 10506 | +0.13055 | +64.11 | [+0.07333, +0.19140] | 0.000 | – |
 | jena_frost | raw_lasso | 10506 | -0.00629 | -3.09 | [-0.01460, +0.00164] | 0.123 | – |
 | jena_frost | raw_lasso_tuned | 10506 | -0.00803 | -3.94 | [-0.01839, +0.00170] | 0.110 | – |
@@ -298,8 +298,8 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | jena_frost | raw_tree | 10506 | +0.00592 | +2.91 | [-0.01135, +0.02136] | 0.469 | – |
 | jena_frost | raw_tree_tuned | 10506 | +0.00449 | +2.21 | [-0.01255, +0.02001] | 0.584 | – |
 | jena_frost | raw_xgboost_tuned | 10506 | -0.01844 | -9.05 | [-0.03334, -0.00421] | 0.013 | – |
-| jena_frost | tuned_overall | 10506 | -0.00252 | -1.24 | [-0.01215, +0.00712] | 0.611 | – |
-| jena_frost | tuned_readable | 10506 | -0.00063 | -0.31 | [-0.00999, +0.00886] | 0.896 | – |
+| jena_frost | tuned_overall | 10506 | -0.00286 | -1.40 | [-0.01191, +0.00656] | 0.535 | – |
+| jena_frost | tuned_readable | 10506 | -0.00286 | -1.40 | [-0.01191, +0.00656] | 0.535 | – |
 | occupancy | raw_ebm | 12417 | -0.03181 | -23.66 | [-0.06674, +0.00759] | 0.091 | 0.954 |
 | occupancy | raw_ebm_full | 12417 | -0.00538 | -4.00 | [-0.04968, +0.04413] | 0.820 | 0.820 |
 | occupancy | raw_lasso | 12417 | -0.08055 | -59.91 | [-0.10190, -0.05942] | 0.000 | 0.656 |
@@ -349,8 +349,8 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | skippd | raw_tree | 1773 | +1.90882 | +12.43 | [-0.41492, +4.58868] | 0.140 | – |
 | skippd | raw_tree_tuned | 1773 | +0.07688 | +0.50 | [-2.17708, +2.31226] | 0.945 | – |
 | skippd | raw_xgboost_tuned | 1773 | -2.01681 | -13.13 | [-2.93344, -1.12762] | 0.000 | – |
-| skippd | tuned_overall | 1773 | -2.18822 | -14.25 | [-3.16932, -1.30102] | 0.000 | – |
-| skippd | tuned_readable | 1773 | -2.18822 | -14.25 | [-3.16932, -1.30102] | 0.000 | – |
+| skippd | tuned_overall | 1773 | -2.13591 | -13.90 | [-3.24633, -1.13350] | 0.000 | – |
+| skippd | tuned_readable | 1773 | -2.13591 | -13.90 | [-3.24633, -1.13350] | 0.000 | – |
 
 ## Formulas of `tuned_readable` (final split)
 
@@ -393,24 +393,34 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 
 | group | formula | coefficient |
 |---|---|---|
-| around_h2o_conc | T__diff1 high AND T_potential__diff1 high AND vp_max NOT high | +1.396 |
-| around_wind_x | wind_y high AND wind_x NOT high | +0.457 |
-| around_rel_humidity | rel_humidity high AND rel_humidity__diff1 high | +1.256 |
-| around_wind_gust | hour_cos__diff1 high | -1.944 |
-| around_hour_sin | hour_sin high | +0.328 |
-| around_season_cos | season_cos high | -1.067 |
+| around_h2o_conc | T__diff1 high AND air_density__diff1 NOT high AND vp_max NOT high | +0.837 |
+| around_h2o_conc (2) | vp_max high AND vp_max__diff1 NOT high AND specific_humidity NOT high | -0.860 |
+| around_wind_x | wind_y high AND wind_x NOT high | +0.492 |
+| around_wind_x (2) | wind_y high AND pressure NOT high | -0.281 |
+| around_rel_humidity | rel_humidity__diff1 NOT high AND wind_speed NOT high | -0.610 |
+| around_rel_humidity (2) | rel_humidity high | +0.705 |
+| around_wind_gust | wind_gust NOT high AND hour_cos__diff1 NOT high | +4.648 |
+| around_wind_gust (2) | wind_gust high AND hour_cos high | +0.392 |
+| around_hour_sin | hour_sin high AND hour_sin__diff1 high | -0.311 |
+| around_hour_sin (2) | hour_sin NOT high | +1.917 |
+| around_season_cos (2) | season_cos NOT high | +1.212 |
 
 **jena_frost**
 
 | group | formula | coefficient |
 |---|---|---|
-| around_h2o_conc | T NOT high AND h2o_conc NOT high | +5.209 |
-| around_rel_humidity | vp_deficit high | +1.162 |
-| around_wind_speed | wind_gust NOT high | +0.280 |
-| around_wind_x | wind_x high | +0.328 |
-| around_hour_sin | hour_sin high | -0.379 |
-| around_hour_cos | hour_cos NOT high | +0.350 |
-| around_season_sin | season_sin high AND season_sin__z24 high | +0.216 |
+| around_h2o_conc | T NOT high AND T_potential NOT high | +4.242 |
+| around_h2o_conc (2) | T_potential high AND specific_humidity high | -2.132 |
+| around_rel_humidity | vp_deficit NOT high | -4.241 |
+| around_rel_humidity (2) | vp_deficit high AND vp_deficit__std24 high | -4.129 |
+| around_wind_speed | wind_gust__std24 NOT high | -0.342 |
+| around_wind_speed (2) | wind_gust NOT high AND wind_gust__std24 NOT high | +0.629 |
+| around_wind_x | wind_x high | +0.341 |
+| around_pressure | pressure__lag1 NOT high | +1.770 |
+| around_pressure (2) | pressure high AND pressure__lag1 high | +1.574 |
+| around_hour_sin | hour_sin high | -0.298 |
+| around_hour_cos | hour_cos high | -0.273 |
+| around_season_cos | season_cos__z24 NOT high | +0.082 |
 
 **occupancy**
 
@@ -434,8 +444,10 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 
 | group | formula | coefficient |
 |---|---|---|
-| power_history | k_lag0 high AND pv_now high | +1.970 |
-| clear_sky | pv_clear_target high | +4.502 |
-| sun | sin_azimuth high | +0.295 |
-| weather_forecast | gfs_cloud_cover high | -0.286 |
-| emb:sky_image | emb:sky_image:like_prototype_2 high AND emb:sky_image:like_prototype_3 NOT high | -1.630 |
+| power_history | pv_now high | +3.065 |
+| power_history (2) | k_trend NOT high | +0.296 |
+| clear_sky | pv_clear_target high | +4.691 |
+| clear_sky (2) | pv_clear_now high | -1.860 |
+| sun | cos_azimuth NOT high | +0.437 |
+| emb:sky_image | emb:sky_image:like_prototype_2 NOT high | +0.846 |
+| emb:sky_image (2) | emb:sky_image:like_prototype_3 NOT high | -0.965 |

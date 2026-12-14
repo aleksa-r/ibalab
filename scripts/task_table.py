@@ -178,6 +178,8 @@ def table() -> dict[str, str]:
         exps = EXPERIMENTS[tag]
         if task in ("crop", "dsads"):  # the multiclass tuning grid
             exps = exps.replace("E14, E17", "E14, E16, E17")
+        if task in ("ett2_change", "ett2_rise"):  # ETTh1's statements on ETTh2
+            exps += ", E22"
         for lang, names, metric, emb_word in (
             ("en", TASKS, METRIC, "embedding"),
             ("sr", TASKS_SR, METRIC_SR, "embedding"),

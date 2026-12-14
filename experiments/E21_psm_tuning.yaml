@@ -1,0 +1,1079 @@
+name: E21_psm_tuning
+stage: development
+question: 'PSM tuned (added after the fixed recipe failed on its hold-out): IBA set-ups (scaling x grouping x literal limit
+  x model on top x transformations) and the comparison models'' main hyperparameters, on the same development splits.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: psm
+  data:
+    source: psm
+  task:
+    kind: anomaly
+  variants:
+    iba.minmax.hier.L2.linear.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: &id001
+      - raw
+    iba.minmax.hier.L2.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: &id002
+      - raw
+      - rolling_std
+    iba.minmax.hier.L2.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.hier.L2.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.hier.L3.linear.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.hier.L3.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.hier.L3.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.hier.L3.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.hier.sqrt.linear.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.hier.sqrt.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.hier.sqrt.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.hier.sqrt.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.varclus.L2.linear.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.varclus.L2.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.varclus.L2.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.varclus.L2.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.varclus.L3.linear.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.varclus.L3.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.varclus.L3.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.varclus.L3.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.varclus.sqrt.linear.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.varclus.sqrt.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.varclus.sqrt.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.varclus.sqrt.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.kmeans.L2.linear.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.kmeans.L2.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.kmeans.L2.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.kmeans.L2.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.kmeans.L3.linear.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.kmeans.L3.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.kmeans.L3.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.kmeans.L3.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.kmeans.sqrt.linear.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.kmeans.sqrt.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.kmeans.sqrt.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.kmeans.sqrt.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.single.L2.linear.raw:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.single.L2.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.single.L2.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.single.L2.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.single.L3.linear.raw:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.single.L3.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.single.L3.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.single.L3.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.minmax.single.sqrt.linear.raw:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+    iba.minmax.single.sqrt.linear.rstd:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id002
+    iba.minmax.single.sqrt.lgbm.raw:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.minmax.single.sqrt.lgbm.rstd:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.hier.L2.linear.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.hier.L2.linear.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.hier.L2.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.hier.L2.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.hier.L3.linear.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.hier.L3.linear.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.hier.L3.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.hier.L3.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.hier.sqrt.linear.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.hier.sqrt.linear.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.hier.sqrt.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.hier.sqrt.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.varclus.L2.linear.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.varclus.L2.linear.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.varclus.L2.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.varclus.L2.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.varclus.L3.linear.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.varclus.L3.linear.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.varclus.L3.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.varclus.L3.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.varclus.sqrt.linear.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.varclus.sqrt.linear.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.varclus.sqrt.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.varclus.sqrt.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.kmeans.L2.linear.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.kmeans.L2.linear.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.kmeans.L2.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.kmeans.L2.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.kmeans.L3.linear.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.kmeans.L3.linear.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.kmeans.L3.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.kmeans.L3.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.kmeans.sqrt.linear.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.kmeans.sqrt.linear.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.kmeans.sqrt.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.kmeans.sqrt.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.single.L2.linear.raw:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.single.L2.linear.rstd:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.single.L2.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.single.L2.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: 2
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.single.L3.linear.raw:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.single.L3.linear.rstd:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.single.L3.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.single.L3.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id002
+    iba.rank.single.sqrt.linear.raw:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+    iba.rank.single.sqrt.linear.rstd:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id002
+    iba.rank.single.sqrt.lgbm.raw:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id001
+    iba.rank.single.sqrt.lgbm.rstd:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id002
+    linear.C0.1.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id003
+        C: 0.1
+    linear.C0.1.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id003
+    linear.C1.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id004
+        C: 1.0
+    linear.C1.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id004
+    linear.C10.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id005
+        C: 10.0
+    linear.C10.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id005
+    lasso.C0.01.raw:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id006
+        lasso_C: 0.01
+    lasso.C0.01.rstd:
+      transforms.default: *id002
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id006
+    lasso.C0.05.raw:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id007
+        lasso_C: 0.05
+    lasso.C0.05.rstd:
+      transforms.default: *id002
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id007
+    lasso.C0.2.raw:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id008
+        lasso_C: 0.2
+    lasso.C0.2.rstd:
+      transforms.default: *id002
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id008
+    tree.d3_leaf20.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id009
+        max_depth: 3
+        min_samples_leaf: 20
+    tree.d3_leaf20.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id009
+    tree.d3_leaf100.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id010
+        max_depth: 3
+        min_samples_leaf: 100
+    tree.d3_leaf100.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id010
+    tree.d4_leaf20.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id011
+        max_depth: 4
+        min_samples_leaf: 20
+    tree.d4_leaf20.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id011
+    tree.d4_leaf100.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id012
+        max_depth: 4
+        min_samples_leaf: 100
+    tree.d4_leaf100.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id012
+    tree.d6_leaf20.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id013
+        max_depth: 6
+        min_samples_leaf: 20
+    tree.d6_leaf20.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id013
+    tree.d6_leaf100.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id014
+        max_depth: 6
+        min_samples_leaf: 100
+    tree.d6_leaf100.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id014
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id015
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl7_lr0.03_n200.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id015
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id016
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl7_lr0.03_n600.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id016
+    lightgbm.nl7_lr0.1_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id017
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl7_lr0.1_n200.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id017
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id018
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl7_lr0.1_n600.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id018
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id019
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl31_lr0.03_n200.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id019
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id020
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl31_lr0.03_n600.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id020
+    lightgbm.nl31_lr0.1_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id021
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl31_lr0.1_n200.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id021
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id022
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl31_lr0.1_n600.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id022
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id023
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d3_lr0.03_n200.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id023
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id024
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d3_lr0.03_n600.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id024
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id025
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d3_lr0.1_n200.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id025
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id026
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d3_lr0.1_n600.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id026
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id027
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d6_lr0.03_n200.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id027
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id028
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d6_lr0.03_n600.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id028
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id029
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d6_lr0.1_n200.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id029
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id030
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d6_lr0.1_n600.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id030
+    rulefit.r15.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id031
+        max_rules: 15
+    rulefit.r15.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id031
+    rulefit.r30.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id032
+        max_rules: 30
+    rulefit.r30.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id032
+    rulefit.r60.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id033
+        max_rules: 60
+    rulefit.r60.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id033
+    symreg.p0.0005.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id034
+        parsimony_coefficient: 0.0005
+    symreg.p0.0005.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id034
+    symreg.p0.001.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id035
+        parsimony_coefficient: 0.001
+    symreg.p0.001.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id035
+    symreg.p0.003.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id036
+        parsimony_coefficient: 0.003
+    symreg.p0.003.rstd:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id036
+reference: iba.minmax.varclus.sqrt.linear.rstd

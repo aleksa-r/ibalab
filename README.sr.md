@@ -26,17 +26,20 @@ eksperiment, zapisano je posebno u [docs/HISTORY.md](docs/HISTORY.md) (na engles
 * **Metod.** Svaka grupa promenljivih dobija jedan kratak logički iskaz, konjunkciju nekoliko literala kao što su
   *"x je visoko"*, *"x NIJE visoko"* ili *"x je oko v"*, čiji je stepen istinitosti u [0, 1] njegov generalizovani Bulov
   polinom; linearni model ponderiše iskaze (§1). Predviđanje se objašnjava sa nekoliko iskaza i njihovim težinama.
-* **Tačnost na 21 test skupu** (§5). Čitljivi model je otprilike tačan kao linearni model nad svim promenljivama
-  (bolji na 12 zadataka, lošiji na 9, medijana razlike +0,2 %), bolji od nepodešenog IBA modela na 17, i bolji od
-  podešenog stabla odlučivanja, RuleFit-a, simboličke regresije i EBM-a na većini zadataka. Laso i boosting modeli
-  (LightGBM, XGBoost) tačniji su za medijanu od 2–3 %, a za mnogo više tamo gde je signal u pragovima i interakcijama.
+* **Tačnost na 22 test skupa** (§5). Čitljivi model je otprilike tačan kao linearni model nad svim promenljivama
+  (bolji na 12 zadataka, lošiji na 10, medijana razlike +0,1 %) i bolji od nepodešenog IBA modela na 17. U ravni je
+  sa podešenim stablom odlučivanja (11 od 22), a ispred RuleFit-a, simboličke regresije i EBM-a na polovini zadataka
+  ili više; laso i boosting modeli (LightGBM, XGBoost) tačniji su za medijanu od 3–5 %, a za mnogo više tamo gde je
+  signal u pragovima i interakcijama.
 * **Čitljivost, izmerena** (§5.4). Za jedan cilj čitljivi model ima medijanu od 8 literala, manje nego što drugi
   interpretabilni modeli imaju ulaza, listova, pravila ili čvorova (13–30), a iskaz sa najvećom težinom je u 74 %
   podela i onaj na koji se model najviše oslanja. Sa posebnim skupom formula za svaku klasu postaje dug (130 literala
   na crop).
 * **Slabe tačke** (§5.6, §5.7). Sa atributima "oko" i logaritamskom vezom previše je siguran na ljudima koje nije
-  video (DSADS); recept zadat unapred zaostaje za linearnim modelom na novim skupovima podataka; a formule mu se menjaju
-  od podele do podele više nego promenljive koje koristi.
+  video (DSADS); recept zadat unapred zaostaje za linearnim modelom na novim skupovima podataka; na PSM-u, većem testu
+  anomalija, njegovi iskazi nisu preneli ono što su naučili na ranijim anomalijama na kasnije; a formule mu se menjaju
+  od podele do podele više nego promenljive koje koristi. Šira pretraga (roj čestica, diferencijalna evolucija, dva
+  iskaza po grupi; E20) pomogla je samo tamo gde je pretraga već pomagala.
 
 **Sadržaj:** [1 Metod](#1-metod) · [2 Konfiguracija](#2-konfiguracija) · [3 Podaci i zadaci](#3-podaci-i-zadaci) ·
 [4 Eksperimenti](#4-eksperimenti) · [5 Rezultati](#5-rezultati) · [6 Korišćenje](#6-korišćenje) ·
@@ -92,8 +95,9 @@ v i pada na oko 0,6 na udaljenosti od jedne širine:
 
 ![Atribut 'oko'](docs/figures/eq/about_sr.png)
 
-Kod više klasa svaka klasa dobija svoje atribute "oko"; kod binarnog zadatka ili anomalija oni se računaju oko klase
-događaja (E20 proverava da li to pomaže). Kao i svaki atribut, ostaje u [0,01, 0,99], pa se algebra iznad ne menja.
+Kod više klasa svaka klasa dobija svoje atribute "oko"; kod binarnog zadatka ili anomalija mogu se računati oko klase
+događaja, ali E20 je pokazao da to ne pomaže: događaj kao što je mraz leži na jednom kraju promenljive, a to već
+opisuje *"x je visoko"*. Kao i svaki atribut, ostaje u [0,01, 0,99], pa se algebra iznad ne menja.
 
 **Vektorska reprezentacija** (embedding) je naučeni vektor po redu (slika neba, prozor pokreta tela, tvitovi jednog
 dana) čije pojedinačne dimenzije čitaocu ništa ne znače. Pre nego što uđe u formulu, sažima se u nekoliko atributa sa
@@ -126,7 +130,8 @@ na uobičajeni nivo tog iskaza; model iznad formula je koristi standardizovanu n
 biti i isključena. Granica L je fiksan broj ili raste sa brojem promenljivih u grupi n (⌈√n⌉ ili 1 + ⌊log₂ n⌋).
 Konjunkcije drže iskaze kratkim; pod proizvodom duga konjunkcija ima vrednosti blizu 2⁻ᴸ i nosi malo signala, pa L
 ostaje malo. Grupa po izboru može imati i **dva iskaza**, svaki konjunkciju sa sopstvenom težinom
-(`iba.statements: 2`), što je šire područje pretrage koje proverava E20.
+(`iba.statements: 2`); u E20 je to pomoglo samo tamo gde je pretraga već pomagala, i čitljive konfiguracije za Jena
+change, Jena frost i SKIPP'D ga koriste.
 
 ### 1.4 Pronalaženje formula
 
@@ -258,6 +263,30 @@ tvitovima) i dva skupa sa više oznaka dodati su kao posebni testovi. Oznaka zad
 tabelama rezultata. Tabelu iz podataka pravi [`scripts/task_table.py`](scripts/task_table.py).
 
 <!-- tasks:start -->
+| zadatak | domen | skup podataka | predviđa | metrika | redova razvoj / test | ulazi (grupe) | test skup čine | eksperimenti |
+|---|---|---|---|---|---|---|---|---|
+| ett_change | energetika | transformator ETTh1 | promena temperature ulja za 6 h | RMSE ↓ | 14.795 / 2.613 | 11 (5) | poslednji period | E0–E10, E12–E14, E17, E19, E20 |
+| ett_rise | energetika | transformator ETTh1 | veliki rast temperature ulja (gornjih 20%) | log-gubitak ↓ | 14.795 / 2.613 | 11 (5) | poslednji period | E0–E10, E12–E14, E17, E19, E20 |
+| ett2_change | energetika | transformator ETTh2 | promena temperature ulja za 6 h | RMSE ↓ | 14.795 / 2.613 | 11 (5) | poslednji period | E13, E15, E17, E22 |
+| ett2_rise | energetika | transformator ETTh2 | veliki rast temperature ulja (gornjih 20%) | log-gubitak ↓ | 14.795 / 2.613 | 11 (5) | poslednji period | E13, E15, E17, E22 |
+| jena_change | meteorologija | meteorološka stanica Jena | promena temperature za 6 h | RMSE ↓ | 59.505 / 10.506 | 19 (5) | poslednji period | E0–E10, E12–E14, E17, E19, E20 |
+| jena_frost | meteorologija | meteorološka stanica Jena | mraz u narednih 24 h | log-gubitak ↓ | 59.505 / 10.506 | 19 (5) | poslednji period | E0–E10, E12–E14, E17, E19, E20 |
+| beijing_change | meteorologija | Peking, Aotizhongxin | promena temperature za 6 h | RMSE ↓ | 29.760 / 5.256 | 17 (6) | poslednji period | E13, E15, E17 |
+| beijing_frost | meteorologija | Peking, Aotizhongxin | mraz u narednih 24 h | log-gubitak ↓ | 29.760 / 5.256 | 17 (6) | poslednji period | E13, E15, E17 |
+| skab | industrijske anomalije | SKAB, pumpa i ventili | anomalno očitavanje | PR-AUC ↑ | 6.751 / 1.178 | 8 (4) | eksperimenti van učenja | E0–E10, E12–E14, E17, E19, E20 |
+| smd | industrijske anomalije | SMD, server machine-1-1 | anomalno očitavanje | PR-AUC ↑ | 24.207 / 4.272 | 32 (1) | poslednji period | E13, E15, E17 |
+| psm | industrijske anomalije | PSM, metrike servera (eBay) | anomalno očitavanje | PR-AUC ↑ | 74.664 / 13.177 | 25 (1) | poslednji period | E13, E15, E17 |
+| occupancy | zgrade | Zauzetost kancelarije (UCI) | prostorija je zauzeta | log-gubitak ↓ | 8.143 / 12.417 | 8 (4) | dva zadata perioda | E0–E10, E12–E14, E17, E19, E20 |
+| appliances_change | zgrade | Potrošnja uređaja (UCI) | promena potrošnje u narednom satu | RMSE ↓ | 16.759 / 2.959 | 30 (12) | poslednji period | E13, E15, E17 |
+| appliances_spike | zgrade | Potrošnja uređaja (UCI) | veliki rast potrošnje (gornjih 20%) | log-gubitak ↓ | 16.759 / 2.959 | 30 (12) | poslednji period | E13, E15, E17 |
+| crop | poljoprivreda | Preporuka useva | koji od 22 useva odgovara parceli | log-gubitak ↓ | 1.870 / 330 | 7 (2) | stratifikovani uzorak | E0–E10, E12–E14, E16, E17, E19, E20 |
+| drybean | poljoprivreda | Dry Bean (UCI) | koja od 7 sorti pasulja | log-gubitak ↓ | 11.569 / 2.042 | 16 (3) | stratifikovani uzorak | E13, E15, E17 |
+| dsads | aktivnost, multimodalno | DSADS, 5 inercijalnih senzora na telu + reprezentacija pokreta | koja od 19 aktivnosti | log-gubitak ↓ | 6.840 / 2.280 | 90 + 16 embedding (15 + emb) | osobe van učenja | E0–E10, E12–E14, E16, E17, E19, E20 |
+| skippd | solarna energija, multimodalno | SKIPP'D, slike neba + vremenska prognoza | snaga panela 15 min unapred | RMSE ↓ | 10.616 / 1.773 | 18 + 64 embedding (4 + emb) | dani van učenja | E0–E10, E12–E14, E17, E19, E20 |
+| stocknet_up | finansije, tekst | StockNet: 88 akcija + tvitovi | akcija sutra zatvara više | log-gubitak ↓ | 22.883 / 3.720 | 14 + 32 embedding (7 + emb) | test period iz rada | E11, E17 |
+| stocknet_size | finansije, tekst | StockNet: 88 akcija + tvitovi | veličina sutrašnje promene | RMSE ↓ | 37.834 / 5.568 | 14 + 32 embedding (7 + emb) | test period iz rada | E11, E17 |
+| emotions | više oznaka | Emocije u muzici (MULAN) | koje od 6 emocija pesma izaziva (više njih) | log-gubitak ↓ | 504 / 89 | 72 (9) | stratifikovani uzorak | E17, E18 |
+| yeast | više oznaka | Geni kvasca (MULAN) | koje od 14 funkcija gen ima (više njih) | log-gubitak ↓ | 2.054 / 363 | 103 (1) | stratifikovani uzorak | E17, E18 |
 <!-- tasks:end -->
 
 | izvor | skup podataka | licenca |
@@ -310,18 +339,19 @@ specifikacija eksperimenata).
 |---|---|---|---|
 | ett_change | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; bez pretrage; linearni | jedna promenljiva po grupi; rang; ≤3 literala; raw+diff+zscore; bez pretrage; XGBoost | laso (raw+diff); LightGBM (raw+diff+zscore; listova 7, lr 0,03, stabala 200); linearni (raw); RuleFit (raw+diff+zscore; pravila 30); SR (raw; parsimonija 0,001); stablo (raw+diff+zscore; dubina 3, list 20); XGBoost (raw+diff+zscore; dubina 3, lr 0,03, stabala 200) |
 | ett_rise | grupe iz klasterovanja (hijerarhijsko); rang; ≤3 literala; raw+diff+zscore; bez pretrage; linearni | jedna promenljiva po grupi; min-max; ≤3 literala; raw+diff+zscore; bez pretrage; linearni | laso (raw+diff+zscore; C 0,01); LightGBM (raw+diff+zscore; listova 7, lr 0,03, stabala 200); linearni (raw+diff; C 0,1); RuleFit (raw+diff; pravila 60); SR (raw+diff+zscore; parsimonija 0,0005); stablo (raw+diff+zscore; dubina 3, list 100); XGBoost (raw+diff+zscore; dubina 3, lr 0,03, stabala 200) |
-| jena_change | grupe iz klasterovanja (VARCLUS); min-max; ≤√n literala; raw+diff; ABC pretraga (3 semena); linearni | jedna promenljiva po grupi; rang; ≤√n literala; raw+diff; bez pretrage; LightGBM | laso (raw+diff+zscore); LightGBM (raw+diff+zscore; listova 31, lr 0,03, stabala 600); linearni (raw+diff+zscore); RuleFit (raw+diff+zscore; pravila 60); SR (raw; parsimonija 0,003); stablo (raw+diff; dubina 6, list 100); XGBoost (raw+diff+zscore; dubina 6, lr 0,03, stabala 600) |
-| jena_frost | grupe iz klasterovanja (hijerarhijsko); min-max; ≤2 literala; transformacije se biraju po grupi; ABC pretraga (3 semena); linearni | jedna promenljiva po grupi; min-max; ≤√n literala; raw+diff+zscore; ABC pretraga (3 semena); linearni | laso (raw+diff+zscore; C 0,2); LightGBM (raw+diff; listova 7, lr 0,03, stabala 200); linearni (raw+diff+zscore; C 0,1); RuleFit (raw; pravila 60); SR (raw; parsimonija 0,0005); stablo (raw+diff; dubina 4, list 20); XGBoost (raw+diff+zscore; dubina 3, lr 0,03, stabala 200) |
+| jena_change | grupe iz klasterovanja (VARCLUS); min-max; ≤√n literala; raw+diff; PSO pretraga (3 semena); dva iskaza po grupi; linearni | jedna promenljiva po grupi; rang; ≤√n literala; raw+diff; bez pretrage; LightGBM | laso (raw+diff+zscore); LightGBM (raw+diff+zscore; listova 31, lr 0,03, stabala 600); linearni (raw+diff+zscore); RuleFit (raw+diff+zscore; pravila 60); SR (raw; parsimonija 0,003); stablo (raw+diff; dubina 6, list 100); XGBoost (raw+diff+zscore; dubina 6, lr 0,03, stabala 600) |
+| jena_frost | grupe iz klasterovanja (hijerarhijsko); min-max; ≤2 literala; transformacije se biraju po grupi; DE pretraga (3 semena); dva iskaza po grupi; linearni | grupe iz klasterovanja (hijerarhijsko); min-max; ≤2 literala; transformacije se biraju po grupi; DE pretraga (3 semena); dva iskaza po grupi; linearni | laso (raw+diff+zscore; C 0,2); LightGBM (raw+diff; listova 7, lr 0,03, stabala 200); linearni (raw+diff+zscore; C 0,1); RuleFit (raw; pravila 60); SR (raw; parsimonija 0,0005); stablo (raw+diff; dubina 4, list 20); XGBoost (raw+diff+zscore; dubina 3, lr 0,03, stabala 200) |
 | skab | ekspertske grupe; rang; ≤3 literala; raw; bez pretrage; linearni | jedna promenljiva po grupi; min-max; ≤3 literala; raw+rolling_std+diff; bez pretrage; LightGBM | laso (raw; C 0,01); LightGBM (raw+rolling_std+diff; listova 7, lr 0,03, stabala 200); linearni (raw; C 0,1); RuleFit (raw+rolling_std+diff; pravila 30); SR (raw; parsimonija 0,003); stablo (raw+rolling_std+diff; dubina 6, list 100); XGBoost (raw+rolling_std+diff; dubina 3, lr 0,03, stabala 200) |
 | occupancy | ekspertske grupe; min-max; ≤3 literala; raw+diff; bez pretrage; linearni | ekspertske grupe; min-max; ≤√n literala; raw; bez pretrage; XGBoost | laso (raw; C 0,05); LightGBM (raw; listova 31, lr 0,03, stabala 600); linearni (raw; C 10); RuleFit (raw; pravila 30); SR (raw; parsimonija 0,0005); stablo (raw+diff; dubina 3, list 20); XGBoost (raw+diff; dubina 3, lr 0,03, stabala 600) |
 | crop | grupe iz klasterovanja (k-means); min-max + 'oko'; ≤4 literala; raw; po klasi; bez pretrage; linearni, log-veza | grupe iz klasterovanja (k-means); min-max + 'oko'; ≤4 literala; raw; po klasi; bez pretrage; linearni, log-veza | laso (raw+log; C 0,05); LightGBM (raw; listova 7, lr 0,03, stabala 600); linearni (raw+log; C 10); stablo (raw; dubina 6, list 20); XGBoost (raw; dubina 3, lr 0,1, stabala 200) |
-| skippd | ekspertske grupe; min-max; ≤2 literala; raw; reprezentacije: prototipovi; ABC pretraga (3 semena); početak iz jezičkog modela; linearni | ekspertske grupe; min-max; ≤2 literala; raw; reprezentacije: prototipovi; ABC pretraga (3 semena); početak iz jezičkog modela; linearni | laso (raw); LightGBM (raw; listova 7, lr 0,03, stabala 200); linearni (raw); RuleFit (raw; pravila 30); SR (raw; parsimonija 0,001); stablo (raw; dubina 6, list 100); XGBoost (raw; dubina 3, lr 0,03, stabala 200) |
+| skippd | ekspertske grupe; min-max; ≤2 literala; raw; reprezentacije: prototipovi; ABC pretraga (3 semena); dva iskaza po grupi; početak iz jezičkog modela; linearni | ekspertske grupe; min-max; ≤2 literala; raw; reprezentacije: prototipovi; ABC pretraga (3 semena); dva iskaza po grupi; početak iz jezičkog modela; linearni | laso (raw); LightGBM (raw; listova 7, lr 0,03, stabala 200); linearni (raw); RuleFit (raw; pravila 30); SR (raw; parsimonija 0,001); stablo (raw; dubina 6, list 100); XGBoost (raw; dubina 3, lr 0,03, stabala 200) |
 | dsads | grupe iz klasterovanja (k-means); min-max + 'oko'; ≤√n literala; raw; reprezentacije: prototipovi; po klasi; bez pretrage; linearni, log-veza | grupe iz klasterovanja (k-means); min-max + 'oko'; ≤√n literala; raw; reprezentacije: prototipovi; po klasi; bez pretrage; linearni, log-veza | laso (raw; C 0,2); LightGBM (raw; listova 7, lr 0,1, stabala 600); linearni (raw; C 0,1); stablo (raw; dubina 6, list 100); XGBoost (raw; dubina 3, lr 0,03, stabala 600) |
 | ett2_change | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; bez pretrage; linearni | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; ABC pretraga (3 semena); linearni | standardna podešavanja |
 | ett2_rise | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; bez pretrage; linearni | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; ABC pretraga (3 semena); linearni | standardna podešavanja |
 | beijing_change | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; bez pretrage; linearni | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; ABC pretraga (3 semena); linearni | standardna podešavanja |
 | beijing_frost | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; bez pretrage; linearni | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; ABC pretraga (3 semena); linearni | standardna podešavanja |
 | smd | grupe iz klasterovanja (VARCLUS); min-max; ≤√n literala; transformacije se biraju po grupi; bez pretrage; linearni | grupe iz klasterovanja (VARCLUS); min-max; ≤√n literala; transformacije se biraju po grupi; ABC pretraga (3 semena); linearni | standardna podešavanja |
+| psm | grupe iz klasterovanja (VARCLUS); min-max; ≤√n literala; transformacije se biraju po grupi; bez pretrage; linearni | grupe iz klasterovanja (VARCLUS); min-max; ≤√n literala; transformacije se biraju po grupi; ABC pretraga (3 semena); linearni | standardna podešavanja |
 | appliances_change | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; bez pretrage; linearni | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; ABC pretraga (3 semena); linearni | standardna podešavanja |
 | appliances_spike | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; bez pretrage; linearni | ekspertske grupe; min-max; ≤√n literala; transformacije se biraju po grupi; ABC pretraga (3 semena); linearni | standardna podešavanja |
 | drybean | ekspertske grupe; min-max + 'oko'; ≤√n literala; raw; po klasi; bez pretrage; linearni, log-veza | ekspertske grupe; min-max + 'oko'; ≤√n literala; raw; po klasi; ABC pretraga (3 semena); linearni, log-veza | standardna podešavanja |
@@ -357,6 +387,7 @@ Konačni rezultati počivaju na ovim eksperimentima:
 | E12 | potvrda | Izabrane IBA konfiguracije i modeli za poređenje (podešeni i standardni) na test skupu prvih devet zadataka | [E12](docs/results/E12_confirmation_confirmation.md) |
 | E15 | razvoj, potvrda | Drugi skupovi podataka (ETTh2, Peking, SMD, PSM, potrošnja uređaja, Dry Bean): jedan recept zadat pre nego što su viđeni | [E15](docs/results/E15_second_datasets_confirmation_confirmation.md) |
 | E11 | razvoj, potvrda | StockNet: cene i tvitovi (broj tvitova, FinBERT sentiment, FinBERT i BGE reprezentacije kao prototipovi) | [E11](docs/results/E11_stocknet_confirmation.md), [modeli za poređenje](docs/results/E11_stocknet_baselines_confirmation.md) |
+| E22 | potvrda | Potvrđeni iskazi sa ETTh1 primenjeni bez izmena na ETTh2 (iste promenljive); ponovo se uče samo skaliranje i težine | [E22](docs/results/E22_rule_transfer_confirmation.md) |
 | E18 | razvoj, potvrda | Zadaci sa više oznaka (Emotions, Yeast), binarnom relevantnošću (poseban model za svaku oznaku) | [E18](docs/results/E18_multilabel_confirmation_confirmation.md) |
 | E13 | uzastopni prozori | Potvrđene konfiguracije na tri uzastopna prozora test skupa umesto jednog | [E13](docs/results/E13_rolling_summary.md) |
 | E14 | potvrda | Deset semena pretrage, na dve mašine | [E14](docs/results/E14_seeds_confirmation.md) |
@@ -377,7 +408,7 @@ zadatka, korišćenog jednom po konfiguraciji. Tabele iz fajlova sa rezultatima 
 grupa sa njihovim transformacijama; reprezentacije kao sirove dimenzije). Na prvih devet zadataka IBA konfiguracije su
 birane iz velike razvojne mreže (E9, E10, E16, E20), pa su i modeli za poređenje podešeni na istim razvojnim podelama
 (E19: skup transformacija × glavni hiperparametri, 702 pokretanja), i u tabelama ispod je podešena verzija. IBA mreža
-je ipak bila veća (oko 270 do 1.100 razvojnih pokretanja po zadatku, prema 1 do 24 podešavanja po modelu za poređenje;
+je ipak bila veća (oko 250 do 1.100 razvojnih pokretanja po zadatku, prema 1 do 24 podešavanja po modelu za poređenje;
 ridž i laso regresija same biraju kaznu), logistička regresija nad formulama zadržava podrazumevanu kaznu dok je kazna
 linearnog modela nad sirovim promenljivama podešena, a EBM radi sa dva fiksna podešavanja (podrazumevanim u biblioteci
 interpret i lakšim), jer jedno učenje sa podrazumevanim podešavanjima traje i do 1,5 sata. Na drugim skupovima
@@ -394,6 +425,30 @@ interpretabilni ¹** je najbolji od lasa, stabla odlučivanja, RuleFit-a, simbol
 vrednost u svakom redu je podebljana.
 
 <!-- glance:start -->
+| zadatak | metrika | IBA podrazumevani | IBA čitljivi | IBA najbolji | čitljivi, 3 prozora | najbolji drugi interpretabilni ¹ | linearni | boosting ¹ |
+|---|---|---|---|---|---|---|---|---|
+| crop | log-gubitak ↓ | 0,229 | 0,128 | 0,128 | 0,128 ± 0,041 | **0,121** (EBM podrazumevani) | 0,168 | 0,148 (LightGBM) |
+| dsads | log-gubitak ↓ | 0,493 | 0,512 | 0,512 | 0,512 ± 0,368 | 0,293 (EBM podrazumevani) | **0,263** | 0,446 (LightGBM) |
+| ett_change | RMSE ↓ | 1,471 | 1,466 | 1,531 | 1,456 ± 0,145 | **1,403** (RuleFit) | 1,671 | 1,562 (XGBoost) |
+| ett_rise | log-gubitak ↓ | 0,359 | 0,376 | 0,365 | 0,374 ± 0,003 | **0,338** (SR) | 0,395 | 0,365 (XGBoost) |
+| jena_change | RMSE ↓ | 2,635 | 2,328 | 1,753 | 2,396 ± 0,118 | 1,832 (EBM podrazumevani) | 2,199 | **1,610** (XGBoost) |
+| jena_frost | log-gubitak ↓ | 0,204 | 0,201 | 0,201 | 0,204 ± 0,130 | 0,196 (laso) | 0,195 | **0,185** (XGBoost) |
+| occupancy | log-gubitak ↓ | 0,134 | 0,05942 | 0,104 | 0,07822 ± 0,02267 | **0,05335** (SR) | 0,07697 | 0,102 (LightGBM) |
+| skab | PR-AUC ↑ | 0,361 | 0,364 | 0,398 | 0,337 ± 0,145 | **0,635** (RuleFit) | 0,360 | 0,418 (LightGBM) |
+| skippd | RMSE ↓ | 3,919 | 3,637 | 3,637 | 3,213 ± 1,836 | **3,560** (laso) | 3,657 | 3,560 (LightGBM) |
+| appliances_change ² | RMSE ↓ | 0,366 | 0,357 | 0,350 | 0,350 ± 0,053 | **0,318** (RuleFit) | 0,334 | 0,376 (LightGBM) |
+| appliances_spike ² | log-gubitak ↓ | 0,392 | 0,383 | 0,386 | 0,390 ± 0,053 | 0,362 (stablo) | 0,384 | **0,360** (XGBoost) |
+| beijing_change ² | RMSE ↓ | 2,690 | 2,688 | 2,676 | 2,674 ± 0,120 | 2,261 (EBM podrazumevani) | 2,443 | **2,026** (LightGBM) |
+| beijing_frost ² | log-gubitak ↓ | 0,128 | 0,125 | 0,122 | 0,186 ± 0,045 | 0,120 (laso) | **0,120** | 0,130 (XGBoost) |
+| drybean ² | log-gubitak ↓ | 0,197 | 0,189 | 0,186 | 0,189 ± 0,001 | 0,166 (EBM podrazumevani) | 0,195 | **0,164** (XGBoost) |
+| ett2_change ² | RMSE ↓ | 4,094 | 4,023 | 3,949 | 4,000 ± 0,436 | 3,451 (stablo) | 4,011 | **2,973** (XGBoost) |
+| ett2_rise ² | log-gubitak ↓ | 0,243 | 0,230 | 0,235 | 0,229 ± 0,011 | 0,207 (SR) | 0,217 | **0,190** (XGBoost) |
+| psm ² | PR-AUC ↑ | 0,543 | 0,279 | 0,304 |  | **0,562** (laso) | 0,562 | 0,519 (XGBoost) |
+| smd ² | PR-AUC ↑ | 0,001355 | **0,09162** | 0,0572 | 0,183 ± 0,236 | 0,01108 (stablo) | 0,007099 | 0,007901 (LightGBM) |
+| stocknet_size ³ | RMSE ↓ | 0,01108 | 0,01094 | 0,01094 |  | 0,01091 (RuleFit) | 0,01095 | **0,01087** (XGBoost) |
+| stocknet_up ³ | log-gubitak ↓ | 0,691 | 0,694 | 0,694 |  | **0,680** (stablo) | 0,690 | 0,765 (LightGBM) |
+| emotions ⁴ | log-gubitak ↓ | 0,412 | 0,425 | 0,418 |  | **0,372** (EBM) | 0,441 | 0,375 (XGBoost) |
+| yeast ⁴ | log-gubitak ↓ | 0,480 | 0,450 | 0,453 |  | **0,423** (EBM) | 0,459 | 0,424 (XGBoost) |
 <!-- glance:end -->
 
 ¹ Najbolji od više modela, izabran na samom test skupu, pa su ove kolone ulepšane; svaka IBA kolona izabrana je pre
@@ -412,6 +467,19 @@ prema svakom modelu, poređenja po vrsti zadatka, posebno za podešene zadatke i
 testovi na istim test redovima, razlike zadatak po zadatak i poređenje sa nepodešenim modelima.
 
 <!-- h2h:start -->
+| čitljivi IBA protiv | zadataka | IBA bolji | IBA lošiji | medijana razlike (+ = IBA bolji) |
+|---|---|---|---|---|
+| IBA podrazumevani | 22 | 17 | 5 | +1,9 % |
+| linearni model | 22 | 12 | 10 | +0,1 % |
+| laso | 22 | 6 | 16 | -2,9 % |
+| stablo odlučivanja | 22 | 11 | 11 | -0,3 % |
+| RuleFit | 19 | 10 | 9 | +2,9 % |
+| simbolička regresija | 19 | 11 | 8 | +1,1 % |
+| EBM (lakša podešavanja) | 22 | 11 | 11 | +3,8 % |
+| EBM (podrazumevana podešavanja) | 21 | 13 | 8 | +11,3 % |
+| LightGBM | 22 | 7 | 15 | -3,6 % |
+| XGBoost | 22 | 9 | 13 | -4,7 % |
+| linearni model na atributima „oko“ | 3 | 1 | 2 | 0,0 % |
 <!-- h2h:end -->
 
 ### 5.3 Šta kažu čitljivi modeli
@@ -433,20 +501,23 @@ E12](docs/results/E12_confirmation_confirmation.md#formulas-of-tuned_readable-fi
 Prva tri iskaza čitaju se onako kako se očekuje. Negativna težina temperature, kada su osvetljenost i CO₂ već poznati,
 vrsta je nalaza koju čitalac može da proveri na samoj zgradi umesto da ga prihvati na poverenje.
 
-**SKIPP'D** (snaga solarnih panela 15 minuta unapred, iz kamere neba, vremenske prognoze i nedavne snage; RMSE 3,63 na
-test skupu, prosek tri semena pretrage; iskazi su iz semena 0):
+**SKIPP'D** (snaga solarnih panela 15 minuta unapred, iz kamere neba, vremenske prognoze i nedavne snage; RMSE 3,64 na
+test skupu, prosek tri semena pretrage; iskazi su iz semena 0). Ova konfiguracija dozvoljava dva iskaza po grupi (E20):
 
 | grupa | iskaz | težina |
 |---|---|---|
-| vedro nebo | snaga pri vedrom nebu u ciljnom trenutku je visoka | +4,50 |
-| istorija snage | snaga je sada visoka I indeks vedrog neba je sada visok | +1,97 |
-| slika neba | nebo liči na prototip 2 I NE liči na prototip 3 | −1,63 |
-| sunce | sinus azimuta sunca je visok | +0,29 |
-| vremenska prognoza | prognozirana oblačnost je visoka | −0,29 |
+| vedro nebo | snaga pri vedrom nebu za 15 minuta je visoka | +4,69 |
+| vedro nebo (2) | snaga pri vedrom nebu sada je visoka | −1,86 |
+| istorija snage | snaga je sada visoka | +3,07 |
+| istorija snage (2) | indeks vedrog neba NIJE porastao u poslednjih 10 minuta | +0,30 |
+| slika neba | nebo NE liči na prototip 2 | +0,85 |
+| slika neba (2) | nebo NE liči na prototip 3 | −0,97 |
+| sunce | kosinus azimuta sunca NIJE visok | +0,44 |
 
-Slika neba ulazi kao iskaz o tome na koji od četiri naučena prototipa neba liči; aplikacija opisuje svaki prototip
-redovima koji su mu najbliži. Na ovom zadatku pretraga je krenula od formule koju je jezički model predložio iz opisa
-promenljivih (E10).
+Dva iskaza o vedrom nebu, sa težinama suprotnog znaka, zajedno kažu koliko će se snaga pri vedrom nebu promeniti u
+narednih 15 minuta. Slika neba ulazi kao iskazi o tome na koji od četiri naučena prototipa neba liči; aplikacija
+opisuje svaki prototip redovima koji su mu najbliži. Pretraga je krenula od formule koju je jezički model predložio iz
+opisa promenljivih (E10).
 
 ### 5.4 Interpretabilnost, izmerena
 
@@ -457,6 +528,13 @@ isto), a **vernost** je rang-korelacija između težine člana i porasta gubitka
 modelom iznad). Svaki model za poređenje meren je sa podešavanjima sa kojima je potvrđen. Medijane po zadacima:
 
 <!-- interp:start -->
+| model | zadataka | medijana veličine | stabilnost objašnjenja | stabilnost ulaza | vernost |
+|---|---|---|---|---|---|
+| IBA čitljivi | 21 | 9 literala | 0,46 | 0,66 | 0,63 |
+| laso | 21 | 14 ulaza | 0,69 | 0,69 | 0,50 |
+| stablo odlučivanja | 21 | 15 listova | 0,50 | 0,50 |  |
+| RuleFit | 18 | 30 pravila i članova | 0,56 | 0,56 |  |
+| simbolička regresija | 18 | 25 čvorova | 0,50 | 0,50 |  |
 <!-- interp:end -->
 
 * **Kratak za jedan cilj.** Za jedan cilj čitljivi model ima 1–20 literala (medijana 8), prema medijani od 13 ulaza za
@@ -476,10 +554,10 @@ modelom iznad). Svaki model za poređenje meren je sa podešavanjima sa kojima j
 * **Tri prozora test skupa (E13).** Svaka potvrđena konfiguracija ponovo je pokrenuta na tri prozora test skupa
   (vremenske serije: uzastopni prozori, svaki učen na svemu pre njega; ostali podaci: tri dela test skupa); kolona
   *čitljivi, 3 prozora* u §5.1 daje srednju vrednost i standardnu devijaciju. Prozori se dosta razlikuju: standardna
-  devijacija čitljivog modela preko prozora iznosi medijanski 15 % njegove srednje vrednosti, pa su razlike od nekoliko
+  devijacija čitljivog modela preko prozora iznosi medijanski 20 % njegove srednje vrednosti, pa su razlike od nekoliko
   procenata između modela u okviru promena od jednog perioda do drugog. U proseku preko prozora čitljivi model je bolji
-  od podrazumevanog IBA modela na 14 od 17 zadataka sa prozorima, a od linearnog modela na 6 (na jednom test skupu na
-  9) ([izveštaj E13](docs/results/E13_rolling_summary.md)).
+  od podrazumevanog IBA modela na 15 od 18 zadataka sa prozorima, a od linearnog modela na 5 (na jednom test skupu na
+  10) ([izveštaj E13](docs/results/E13_rolling_summary.md)).
 * **Semena i mašine (E14).** Deset semena pretrage formula, na test skupu, na dve mašine: standardna devijacija preko
   semena je 1–2 % metrike (10 % na occupancy, čiji je log-gubitak vrlo mali). Pošto pretraga zaokružuje ocenu na devet
   značajnih cifara, virtuelna mašina na Apple silicon procesoru i x86 mašina u oblaku daju isti rezultat za svako seme
@@ -496,19 +574,19 @@ modelom iznad). Svaki model za poređenje meren je sa podešavanjima sa kojima j
 
 ### 5.6 Nalazi
 
-1. **Otprilike tačan kao linearni model nad svim promenljivama, a čitljiv.** Na 21 test skupu čitljivi model je bolji
-   od linearnog modela nad istim promenljivama na 12, a lošiji na 9 (medijana razlike +0,2 %), i bolji od nepodešenog
-   IBA modela na 17. Svaki njegov ulaz je iskaz koji čitalac može da proveri, a iskaz sa najvećom težinom obično je i
-   onaj na koji se model najviše oslanja (§5.4).
-2. **Prema drugim interpretabilnim modelima** bolji je od podešenog stabla odlučivanja na 11 od 21 zadatka, od
-   RuleFit-a na 10 od 18, od simboličke regresije na 11 od 18 i od dva EBM podešavanja na 11 i 13 od 21, ali zaostaje
-   za lasom na 15 od 21 (medijana razlike −3,1 %): linearni model sa L1 izborom nad sirovim promenljivama je jak i
-   jednostavan model za poređenje.
-3. **Boosting modeli ostaju tačniji**, za medijanu od 2–3 % (podešeni LightGBM je bolji na 14 od 21 zadatka, XGBoost
-   na 12), a za mnogo više tamo gde je signal u pragovima i interakcijama: anomalije u SKAB-u (PR-AUC 0,36 prema 0,64
-   za RuleFit), promena temperature u Jeni (RMSE 2,40 prema 1,61), u Pekingu i u ETTh2. Na promeni temperature u Jeni
-   najbolja razvojna konfiguracija već je stavila boosting model iznad formula (IBA najbolji, 1,75), što zatvara veći
-   deo te razlike.
+1. **Otprilike tačan kao linearni model nad svim promenljivama, a čitljiv.** Na 22 test skupa čitljivi model je bolji
+   od linearnog modela nad istim promenljivama na 12, a lošiji na 10 (medijana razlike +0,1 %), i bolji od
+   nepodešenog IBA modela na 17. Svaki njegov ulaz je iskaz koji čitalac može da proveri, a iskaz sa najvećom težinom
+   obično je i onaj na koji se model najviše oslanja (§5.4).
+2. **Prema drugim interpretabilnim modelima** u ravni je sa podešenim stablom odlučivanja (bolji na 11 od 22
+   zadatka), a bolji od RuleFit-a na 10 od 19, od simboličke regresije na 11 od 19 i od dva EBM podešavanja na 11 od 22
+   i 13 od 21, ali zaostaje za lasom na 16 od 22 (medijana razlike −2,9 %): linearni model sa L1 izborom nad sirovim
+   promenljivama je jak i jednostavan model za poređenje.
+3. **Boosting modeli ostaju tačniji**, za medijanu od 3,6 % (podešeni LightGBM, bolji na 15 od 22 zadatka) i 4,7 %
+   (XGBoost, 13 od 22), a za mnogo više tamo gde je signal u pragovima i interakcijama: anomalije u SKAB-u (PR-AUC 0,36
+   prema 0,64 za RuleFit), promena temperature u Jeni (RMSE 2,33 prema 1,61), u Pekingu i u ETTh2. Na promeni
+   temperature u Jeni najbolja razvojna konfiguracija stavila je boosting model iznad formula (IBA najbolji, 1,75),
+   što zatvara veći deo te razlike.
 4. **Klase koje žive u pojasevima promenljive (crop).** Sa atributima "oko" i logaritamskom vezom čitljivi model
    dostiže log-gubitak 0,128 i tačnost od 96 % na crop, ispred podešenog linearnog modela (0,168) i LightGBM-a (0,149)
    i blizu EBM-a (0,121). Linearni model nad istim atributima "oko", bez formula, postiže isto (0,128): tačnost dolazi
@@ -520,28 +598,61 @@ modelom iznad). Svaki model za poređenje meren je sa podešavanjima sa kojima j
    koje takođe izdvajaju ljude, to nisu pokazale (0,17), a konfiguracija izabrana pre nego što su grupe iz
    klasterovanja ušle u mrežu bila je bolja na test skupu (0,32). Kalibracija logaritamske veze, ili njeno
    ograničavanje, očigledan je sledeći korak.
-6. **Recept zadat unapred (drugi skupovi podataka).** Na osam zadataka pet drugih skupova podataka zadati recept je
-   bolji od podrazumevanog IBA modela na svih osam, ali od linearnog modela samo na tri (appliances_spike, Dry Bean,
-   SMD): bez podešavanja čitljivi model je nešto manje tačan od linearnog. Njegova velika prednost na SMD-u (PR-AUC
-   0,092 prema najviše 0,011) počiva na sedam anomalnih redova.
-7. **Tekst i više oznaka.** Na StockNet-u je smer sledeće promene cene akcije blizu slučajnog za svaki model (tačnost
+6. **Recept zadat unapred (drugi skupovi podataka).** Na devet zadataka šest drugih skupova podataka zadati recept je
+   bolji od podrazumevanog IBA modela na osam (svima osim PSM-a), ali od linearnog modela samo na tri
+   (appliances_spike, Dry Bean, SMD): bez podešavanja čitljivi model je nešto manje tačan od linearnog.
+7. **Anomalije: obećavajuće na SMD-u, ali ne i na PSM-u.** Na SMD-u čitljivi model svih sedam anomalnih redova test
+   skupa svrstava među svojih 73 najrizičnija reda od 4.272 (dva na sam vrh), dok svaki drugi model svoju prvu anomaliju
+   stavlja tek na 167. mesto ili niže; ali tih sedam redova potiče iz tri anomalna događaja. PSM je dodat kao veći test
+   (5.194 anomalna reda u osam događaja u test skupu, 64 događaja u razvojnom delu). U razvoju je čitljivi model tu u
+   ravni sa linearnim (PR-AUC 0,39 prema 0,39; LightGBM 0,71), ali na test skupu svi modeli padaju (LightGBM na 0,51,
+   linearni na 0,56), a čitljivi pada na 0,28, ispod udela anomalnih redova (0,39), u svakom od tri prozora test
+   skupa: iskazi naučeni na ranijim anomalijama na kasnijima pokazuju u pogrešnom smeru. Rezultat sa SMD-a se dakle ne
+   prenosi, i anomalije su zadaci na kojima je IBA najslabiji.
+8. **Da li se iskazi prenose? (ETTh1 → ETTh2, E22.)** ETTh1 i ETTh2 su dva transformatora sa istih jedanaest
+   promenljivih, pa se iskazi sa ETTh1 mogu primeniti na ETTh2 bez izmena, uz ponovno učenje samo skaliranja i težina.
+   Za promenu za 6 sati dostižu RMSE 4,08 na test skupu ETTh2, između podrazumevanog modela (4,09) i sopstvenog
+   recepta ETTh2 (4,02), a dva najjača iskaza oba modela su ista (*"temperatura ulja NIJE visoka u odnosu na poslednja
+   24 sata"*, *"sinus sata, pre sat vremena, je visok"*); za veliki rast lošiji su od podrazumevanog modela (0,249 prema
+   0,243). Ostali drugi skupovi podataka ne dele promenljive sa svojim prvim skupom, pa proveravaju recept, a ne iskaze
+   (tabela ispod).
+9. **Tekst i više oznaka.** Na StockNet-u je smer sledeće promene cene akcije blizu slučajnog za svaki model (tačnost
    47–55 %). Jedini izuzetak, stablo odlučivanja sa 60 %, deli samo po prinosu i volatilnosti tržišta prethodnog dana,
    koje svih 88 akcija dele u istom danu, pa njegov test skup ima samo 64 nezavisna dana. Veličina promene predviđa se
    iz volatilnosti, a ne iz tvitova, i čitljivi model je tu u ravni sa ostalima. Na dva zadatka sa više oznaka bolji
    je od linearnog modela (Yeast 0,450 prema 0,459, Emotions 0,425 prema 0,441), a zaostaje za EBM-om i XGBoost-om
    (0,37–0,42).
-8. **Podešavanje modela za poređenje** ih je poboljšalo na test skupu tamo gde je standardno podešavanje bilo loše, a
-   ponekad pogoršalo drugde (§5, poštenost;
-   [HISTORY.md](docs/HISTORY.md#round-2-e9-e10-e16-tuning-the-set-up-per-task)). U odnosu na njihove nepodešene verzije
-   ishod čitljivog modela menja se za najviše tri zadatka po modelu ([HEAD_TO_HEAD.md](docs/results/HEAD_TO_HEAD.md)).
+10. **Šira pretraga (E20).** Optimizacija rojem čestica i diferencijalna evolucija rade jednako dobro kao kolonija
+    pčela, ne bolje (medijana +0,1 % u razvoju). Dva iskaza po grupi poboljšala su izabranu konfiguraciju samo tamo gde
+    je pretraga već bila njen deo (Jena change −2,3 %, Jena frost −3,2 %, SKIPP'D −1,5 % u razvoju; na test skupu
+    Jena change 2,40 → 2,33, Jena frost 0,203 → 0,201, SKIPP'D 3,63 → 3,64), uz otprilike dvostruko više literala.
+    Atributi "oko" ne pomažu binarnim zadacima, čiji događaji leže na jednom kraju promenljive, a ne u pojasu
+    ([HISTORY.md](docs/HISTORY.md#a-wider-search-space-e20)).
+11. **Podešavanje modela za poređenje** ih je poboljšalo na test skupu tamo gde je standardno podešavanje bilo loše, a
+    ponekad pogoršalo drugde (§5, poštenost;
+    [HISTORY.md](docs/HISTORY.md#round-2-e9-e10-e16-tuning-the-set-up-per-task)). U odnosu na njihove nepodešene
+    verzije ishod čitljivog modela menja se za najviše tri zadatka po modelu
+    ([HEAD_TO_HEAD.md](docs/results/HEAD_TO_HEAD.md)).
+
+| prvi skup → drugi skup | zajedničke promenljive | šta drugi skup proverava |
+|---|---|---|
+| ETTh1 → ETTh2 | svih jedanaest, ista imena, jedinice i zadaci | recept, i same iskaze (E22) |
+| Jena → Peking | ista dva zadatka; temperatura, tačka rošenja, pritisak i vetar pod drugim imenima, bez promenljivih vlažnosti | recept |
+| SKAB → SMD, PSM | nijedna (senzori pumpe prema anonimnim metrikama servera) | recept |
+| occupancy → appliances | samo sat; drugi cilj | recept |
+| crop → Dry Bean | nijedna | recept |
 
 ### 5.7 Ograničenja
 
 * **Jedan test skup po zadatku.** Svaki broj potvrde potiče iz jednog izdvojenog perioda ili uzorka. Tri uzastopna
   prozora (E13) i upareni testovi u izveštajima pokazuju koliko se on pomera; razlike od nekoliko procenata između
   modela često su u tom opsegu.
-* **Mali test skupovi.** SMD ima 7 anomalnih redova među 4.272 reda test skupa, a Emotions 89 test redova, pa su
-  njihovi brojevi nepouzdani.
+* **Malo nezavisnih događaja.** Test skup SMD-a ima 7 anomalnih redova iz 3 događaja, PSM-a 8 događaja, a Emotions 89
+  test redova, pa su njihovi brojevi nepouzdani. Detekcija anomalija je ovde postavljena kao nadgledano predviđanje
+  označenih anomalija; nenadgledana izolaciona šuma (isolation forest) nad istim promenljivama dostiže PR-AUC 0,54 na
+  PSM-u, 0,03 na SMD-u i 0,48 na SKAB-u (nije deo tabela).
+* **Drugi skupovi podataka proveravaju recept.** Samo ETTh1 → ETTh2 deli promenljive, pa se samo tu sami iskazi mogu
+  isprobati na drugom skupu podataka (nalaz 8).
 * **Kolone "najbolji od" ulepšavaju modele za poređenje** (fusnota ¹); tabela u §5.2 poredi uvek jedan model sa jednim
   modelom.
 * **Budžeti podešavanja se razlikuju.** IBA konfiguracije imale su veću razvojnu mrežu od modela za poređenje (§5,
@@ -634,7 +745,7 @@ ruff check . && pytest -q
 | [`app/`](app) | Streamlit aplikacija i njeni tekstovi na engleskom i srpskom |
 | [`experiments/`](experiments) | specifikacije eksperimenata |
 | [`docs/results/`](docs/results) | izveštaj svakog eksperimenta, [poređenja jedan na jedan](docs/results/HEAD_TO_HEAD.md) |
-| [`docs/HISTORY.md`](docs/HISTORY.md) | kako je metod razvijan (E0–E20) |
+| [`docs/HISTORY.md`](docs/HISTORY.md) | kako je metod razvijan (E0–E22) |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | softverski dizajn |
 | [`docs/DEMO.sr.md`](docs/DEMO.sr.md) | aplikacija na vašem CSV fajlu, korak po korak |
 | [`docs/PREDICTION_WALKTHROUGH.sr.md`](docs/PREDICTION_WALKTHROUGH.sr.md) | jedno predviđanje izračunato ručno, od sirovih ulaza do prijavljenog rezultata |

@@ -377,11 +377,13 @@ def main() -> None:
         "The first nine tasks, where IBA and the comparison models were both tuned on the same splits:\n\n"
         + head_to_head(tasks=tuned_tasks)
         + "\n\n"
-        "The other twelve tasks, where IBA used one recipe fixed in advance and the comparison models their standard "
-        "settings:\n\n" + head_to_head(tasks=sorted(set(results().dataset) - set(tuned_tasks))) + "\n\n"
+        f"The other {len(set(results().dataset) - set(tuned_tasks))} tasks, where IBA used one recipe fixed in "
+        "advance (StockNet: its own development choice) and the comparison models their standard settings:\n\n"
+        + head_to_head(tasks=sorted(set(results().dataset) - set(tuned_tasks)))
+        + "\n\n"
         "## 5. Is the difference clear? Paired tests\n\n"
         "Moving-block bootstrap 95 % interval of the mean per-row loss difference (squared error or log loss) on "
-        "identical test rows. Tasks scored by PR-AUC (SKAB, SMD) and rows copied without per-row losses are left "
+        "identical test rows. Tasks scored by PR-AUC (SKAB, SMD, PSM) and rows copied without per-row losses are left "
         "out. Clearly better = the whole interval below zero.\n\n" + paired_table() + "\n\n"
         "## 6. Task by task\n\n"
         "Gap of readable IBA to each model, in % (+ = IBA better).\n\n" + per_task() + "\n\n"

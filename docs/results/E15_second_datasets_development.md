@@ -120,6 +120,20 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 | recipe_abc | 0.2300 | 0.0018 | 3 | 3.8 | 15 |
 | recipe_lgbm | 0.2240 |  | 1 | 8.0 | 3 |
 
+## psm — anomaly, pr_auc (higher is better)
+
+| variant | pr_auc | sd over seeds | seeds | literals | seconds |
+|---|---|---|---|---|---|
+| default_iba | 0.3262 |  | 1 | 1.8 | 7 |
+| raw_lasso | 0.3788 |  | 1 |  | 62 |
+| raw_lightgbm | 0.7072 |  | 1 |  | 12 |
+| raw_linear | 0.3906 |  | 1 |  | 2 |
+| raw_tree | 0.3758 |  | 1 |  | 5 |
+| raw_xgboost | 0.6508 |  | 1 |  | 8 |
+| recipe | 0.3931 |  | 1 | 12.5 | 23 |
+| recipe_abc | 0.3420 | 0.0186 | 3 | 8.8 | 109 |
+| recipe_lgbm | 0.5695 |  | 1 | 12.5 | 26 |
+
 ## smd — anomaly, pr_auc (higher is better)
 
 | variant | pr_auc | sd over seeds | seeds | literals | seconds |
@@ -216,6 +230,14 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | ett2_rise | recipe | 10361 | -0.01308 | -5.39 | [-0.01711, -0.00886] | 0.000 | 0.232 |
 | ett2_rise | recipe_abc | 10361 | -0.01236 | -5.10 | [-0.01654, -0.00797] | 0.000 | 0.343 |
 | ett2_rise | recipe_lgbm | 10361 | -0.01844 | -7.61 | [-0.02497, -0.01179] | 0.000 | 0.234 |
+| psm | raw_lasso | 52265 | +0.49570 | +76.69 | [+0.41398, +0.57841] | 0.000 | 0.856 |
+| psm | raw_lightgbm | 52265 | -0.20068 | -31.05 | [-0.23766, -0.16138] | 0.000 | 0.283 |
+| psm | raw_linear | 52265 | +0.46293 | +71.62 | [+0.38062, +0.54431] | 0.000 | 0.852 |
+| psm | raw_tree | 52265 | +0.07651 | +11.84 | [+0.04384, +0.10859] | 0.000 | 0.378 |
+| psm | raw_xgboost | 52265 | -0.16512 | -25.55 | [-0.19777, -0.13064] | 0.000 | 0.280 |
+| psm | recipe | 52265 | +0.07621 | +11.79 | [+0.03481, +0.11604] | 0.000 | 0.549 |
+| psm | recipe_abc | 52265 | +0.23948 | +37.05 | [+0.17873, +0.29951] | 0.000 | 0.528 |
+| psm | recipe_lgbm | 52265 | -0.00230 | -0.36 | [-0.04944, +0.04693] | 0.927 | 0.151 |
 | smd | raw_lasso | 16945 | +0.02380 | +0.67 | [-0.00677, +0.06253] | 0.190 | – |
 | smd | raw_lightgbm | 16945 | +0.01296 | +0.36 | [-0.01642, +0.04976] | 0.449 | – |
 | smd | raw_linear | 16945 | +0.02596 | +0.73 | [-0.00651, +0.06689] | 0.180 | – |
@@ -311,6 +333,19 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | low_voltage_load | LUFL__z24 NOT high AND LULL__z24 NOT high | -0.054 |
 | oil_temperature | OT__z24 NOT high | -0.270 |
 | calendar | hour_sin__lag1 high | +4.619 |
+
+**psm**
+
+| group | formula | coefficient |
+|---|---|---|
+| around_f09 | f10 high AND f07 NOT high AND f16__std24 NOT high | +0.247 |
+| around_f00 | f01 high | +0.077 |
+| around_f14 | f13 high | +0.328 |
+| around_f11 | f24 high AND f24__std24 high | +0.230 |
+| around_f21 | f21 high AND f23 high | +0.047 |
+| around_f15 | f15__std24 high | +1.950 |
+| around_f18 | f18 high | +0.439 |
+| around_f22 | f22 high | +0.547 |
 
 **smd**
 

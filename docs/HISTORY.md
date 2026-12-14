@@ -32,6 +32,7 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E17 | development | Interpretability measured: size, stability, faithfulness | [E17](results/E17_interpretability.md) |
 | E18 | development, confirmation | Multilabel tasks by binary relevance | [E18](results/E18_multilabel_confirmation_confirmation.md) |
 | E20 | development | A wider search space: PSO and DE next to ABC, two statements per group, "about" attributes for binary tasks | [E20](results/E20_search_space_development.md) |
+| E22 | confirmation | Do the statements travel? ETTh1's statements on ETTh2 | [E22](results/E22_rule_transfer_confirmation.md) |
 
 ## Round 1 (E0–E8): the first design
 
@@ -195,6 +196,48 @@ the paper's test period (October–December 2015):
   general BGE embedder did as well as the finance-specific FinBERT.
 - **Size of the move.** It is predictable from volatility, not text: skill 2–4% over the recent-volatility
   forecast. IBA with search reaches a skill of 3.5%, level with the raw-variable models.
+
+## A wider search space (E20)
+
+E20 asked whether the readable set-up chosen in E10 could be improved by another search algorithm, a wider search
+space or "about" attributes on binary tasks. For each of the first nine tasks it took the chosen set-up and ran, on
+the same development splits ([E20 report](results/E20_search_space_development.md)):
+
+- the bee colony (ABC), particle swarm optimisation (PSO) and differential evolution (DE), three seeds each, with the
+  same budget of 400 formula sets;
+- the same three with **two statements per group** and twice the budget (800);
+- for the four binary and anomaly tasks, **"about" attributes** around the event class, with and without the log link.
+
+Relative to one-statement ABC (median over the nine tasks; + = worse):
+
+| change | median | best case | worst case |
+|---|---|---|---|
+| PSO instead of ABC | +0.1 % | DSADS −3.2 % | occupancy +43 % (one seed) |
+| DE instead of ABC | +0.1 % | occupancy −3.8 % | DSADS +3.9 % |
+| two statements, PSO | −2.0 % | DSADS −6.2 % | occupancy +33 % |
+| two statements, DE | −0.9 % | Jena frost −3.2 % | DSADS +3.5 % |
+| two statements, ABC | −0.1 % | DSADS −12.1 % | occupancy +3.8 % |
+| "about" attributes (binary) | +21 % | ETT rise −0.5 % | occupancy +152 % |
+| "about" with the log link | +16 % | – | ETT rise +6.7 % |
+
+- **The search algorithm matters little.** PSO and DE are as good as ABC on the median and no better on any task by
+  more than a few per cent; PSO varies most between seeds (one PSO seed on occupancy lost 43 %).
+- **Two statements per group help where the search already helped.** They improved on the chosen set-up only on the
+  three tasks whose chosen set-up already used a search: Jena change (PSO, 2.4385 against 2.4957, −2.3 %), Jena frost
+  (DE, 0.1846 against 0.1907 for the same set-up with one statement and three seeds, −3.2 %) and SKIPP'D (ABC, 2.8576
+  against 2.9016, −1.5 %). The price is length: about twice the literals (Jena change 19 against 9). On the six tasks
+  whose chosen set-up had no search, adding any search, with one statement or two, did not beat it in development,
+  as in E10.
+- **"About" attributes do not help binary tasks.** They describe a class that sits in a band of a variable; the
+  event classes here (frost, a rise, an anomaly, an occupied room) sit at one end of their variables, where
+  *"x is high"* already says it. They stay a multiclass tool (crop, DSADS, Dry Bean).
+- **Selection.** The confirmation spec (E12) now chooses the readable set-up from E10 and E20 together, on development
+  results only; an E10 family that E20 repeats with three seeds (the same configurations) is judged on all three. The
+  choice changed on Jena change, Jena frost and SKIPP'D, which were confirmed again on the hold-out (E12), over the
+  three windows (E13) and for interpretability (E17).
+- **A bug found on the way.** The first E20 runs started the second statement of a group as a copy of the first, and
+  per-class models with two statements failed; both were fixed and all two-statement runs repeated before these
+  results.
 
 ## Should cointegration join correlation? (checked, not added)
 
