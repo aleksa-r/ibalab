@@ -25,6 +25,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 |---|---|---|---|---|---|
 | default_iba | 0.3918 |  | 1 | 15.0 | 0 |
 | raw_ebm | 1.7820 |  | 1 |  | 623 |
+| raw_ebm_full | 1.7558 |  | 1 |  | 759 |
 | raw_lasso | 0.3840 |  | 1 |  | 0 |
 | raw_lightgbm | 0.3646 |  | 1 |  | 1 |
 | raw_linear | 0.3840 |  | 1 |  | 0 |
@@ -42,6 +43,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 |---|---|---|---|---|---|
 | default_iba | 2.6897 |  | 1 | 9.0 | 1 |
 | raw_ebm | 2.2619 |  | 1 |  | 22 |
+| raw_ebm_full | 2.2613 |  | 1 |  | 1380 |
 | raw_lasso | 2.4427 |  | 1 |  | 1 |
 | raw_lightgbm | 2.0259 |  | 1 |  | 1 |
 | raw_linear | 2.4427 |  | 1 |  | 0 |
@@ -59,6 +61,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 |---|---|---|---|---|---|
 | default_iba | 0.1278 |  | 1 | 8.0 | 0 |
 | raw_ebm | 0.3154 |  | 1 |  | 281 |
+| raw_ebm_full | 0.2902 |  | 1 |  | 1059 |
 | raw_lasso | 0.1198 |  | 1 |  | 1 |
 | raw_lightgbm | 0.1428 |  | 1 |  | 1 |
 | raw_linear | 0.1195 |  | 1 |  | 0 |
@@ -77,6 +80,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 | default_iba | 0.1972 |  | 1 |  | 2 |
 | raw_about_linear | 0.1688 |  | 1 |  | 2 |
 | raw_ebm | 0.1695 |  | 1 |  | 22 |
+| raw_ebm_full | 0.1656 |  | 1 |  | 283 |
 | raw_lasso | 0.1959 |  | 1 |  | 3 |
 | raw_lightgbm | 0.1697 |  | 1 |  | 3 |
 | raw_linear | 0.1950 |  | 1 |  | 1 |
@@ -92,6 +96,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 |---|---|---|---|---|---|
 | default_iba | 4.0939 |  | 1 | 6.0 | 0 |
 | raw_ebm | 3.6898 |  | 1 |  | 35 |
+| raw_ebm_full | 4.5362 |  | 1 |  | 1718 |
 | raw_lasso | 4.0077 |  | 1 |  | 0 |
 | raw_lightgbm | 2.9903 |  | 1 |  | 0 |
 | raw_linear | 4.0113 |  | 1 |  | 0 |
@@ -109,6 +114,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 |---|---|---|---|---|---|
 | default_iba | 0.2431 |  | 1 | 8.0 | 0 |
 | raw_ebm | 0.2178 |  | 1 |  | 25 |
+| raw_ebm_full | 0.2370 |  | 1 |  | 741 |
 | raw_lasso | 0.2170 |  | 1 |  | 2 |
 | raw_lightgbm | 0.1905 |  | 1 |  | 0 |
 | raw_linear | 0.2170 |  | 1 |  | 0 |
@@ -126,6 +132,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 |---|---|---|---|---|---|
 | default_iba | 0.0014 |  | 1 | 1.0 | 1 |
 | raw_ebm | 0.0110 |  | 1 |  | 279 |
+| raw_ebm_full | 0.0096 |  | 1 |  | 158 |
 | raw_lasso | 0.0069 |  | 1 |  | 27 |
 | raw_lightgbm | 0.0079 |  | 1 |  | 1 |
 | raw_linear | 0.0071 |  | 1 |  | 1 |
@@ -164,6 +171,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | appliances_spike | recipe_abc | 2959 | -0.00585 | -1.49 | [-0.01910, +0.00768] | 0.379 | – |
 | appliances_spike | recipe_lgbm | 2959 | -0.01050 | -2.68 | [-0.03979, +0.02114] | 0.499 | – |
 | beijing_change | raw_ebm | 5256 | -2.11785 | -29.28 | [-2.60774, -1.66452] | 0.000 | – |
+| beijing_change | raw_ebm_full | 5256 | -2.12099 | -29.32 | [-2.75952, -1.55777] | 0.000 | – |
 | beijing_change | raw_lasso | 5256 | -1.26766 | -17.52 | [-1.64936, -0.90975] | 0.000 | – |
 | beijing_change | raw_lightgbm | 5256 | -3.13001 | -43.27 | [-3.56976, -2.72170] | 0.000 | – |
 | beijing_change | raw_linear | 5256 | -1.26765 | -17.52 | [-1.64935, -0.90974] | 0.000 | – |
@@ -174,6 +182,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | beijing_change | recipe | 5256 | -0.00772 | -0.11 | [-0.28857, +0.27473] | 0.958 | – |
 | beijing_change | recipe_abc | 5256 | -0.07351 | -1.02 | [-0.30813, +0.15119] | 0.549 | – |
 | beijing_change | recipe_lgbm | 5256 | -1.23752 | -17.11 | [-1.60334, -0.86223] | 0.000 | – |
+| beijing_frost | raw_ebm_full | 5256 | +0.16242 | +127.11 | [+0.06401, +0.27927] | 0.003 | – |
 | beijing_frost | raw_lasso | 5256 | -0.00799 | -6.25 | [-0.01544, -0.00122] | 0.030 | – |
 | beijing_frost | raw_lightgbm | 5256 | +0.01504 | +11.77 | [-0.01465, +0.04988] | 0.353 | – |
 | beijing_frost | raw_linear | 5256 | -0.00824 | -6.45 | [-0.01514, -0.00186] | 0.018 | – |
@@ -185,6 +194,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | beijing_frost | recipe_abc | 5256 | -0.00569 | -4.45 | [-0.01441, +0.00113] | 0.158 | – |
 | beijing_frost | recipe_lgbm | 5256 | +0.03212 | +25.14 | [+0.00925, +0.05880] | 0.012 | – |
 | drybean | raw_about_linear | 2042 | -0.02842 | -14.41 | [-0.04262, -0.01240] | 0.000 | – |
+| drybean | raw_ebm_full | 2042 | -0.03158 | -16.02 | [-0.04503, -0.01401] | 0.000 | – |
 | drybean | raw_lasso | 2042 | -0.00132 | -0.67 | [-0.01345, +0.01188] | 0.836 | – |
 | drybean | raw_lightgbm | 2042 | -0.02753 | -13.96 | [-0.04241, -0.01189] | 0.001 | – |
 | drybean | raw_linear | 2042 | -0.00220 | -1.11 | [-0.01391, +0.01093] | 0.732 | – |
@@ -194,6 +204,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | drybean | recipe_abc | 2042 | -0.01122 | -5.69 | [-0.02238, -0.00052] | 0.044 | – |
 | drybean | recipe_lgbm | 2042 | -0.01066 | -5.41 | [-0.02993, +0.00709] | 0.297 | – |
 | ett2_change | raw_ebm | 2613 | -3.14581 | -18.77 | [-5.43916, -0.79064] | 0.009 | – |
+| ett2_change | raw_ebm_full | 2613 | +3.81687 | +22.77 | [+0.24785, +7.59168] | 0.046 | – |
 | ett2_change | raw_lasso | 2613 | -0.69847 | -4.17 | [-1.93697, +0.46659] | 0.271 | – |
 | ett2_change | raw_lightgbm | 2613 | -7.81857 | -46.65 | [-9.36317, -6.29032] | 0.000 | – |
 | ett2_change | raw_linear | 2613 | -0.66996 | -4.00 | [-1.90032, +0.50260] | 0.292 | – |
@@ -205,6 +216,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | ett2_change | recipe_abc | 2613 | -1.16830 | -6.97 | [-1.85436, -0.39931] | 0.002 | – |
 | ett2_change | recipe_lgbm | 2613 | -5.05223 | -30.14 | [-6.15864, -3.94373] | 0.000 | – |
 | ett2_rise | raw_ebm | 2613 | -0.02524 | -10.38 | [-0.05047, +0.00286] | 0.059 | – |
+| ett2_rise | raw_ebm_full | 2613 | -0.00604 | -2.49 | [-0.03257, +0.02403] | 0.676 | – |
 | ett2_rise | raw_lasso | 2613 | -0.02609 | -10.73 | [-0.03410, -0.01804] | 0.000 | – |
 | ett2_rise | raw_lightgbm | 2613 | -0.05256 | -21.62 | [-0.06759, -0.03782] | 0.000 | – |
 | ett2_rise | raw_linear | 2613 | -0.02603 | -10.71 | [-0.03438, -0.01777] | 0.000 | – |

@@ -1,7 +1,8 @@
 # Results summary
 
-Nine tasks on seven public datasets (energy, weather, industry, buildings, agriculture, and two multimodal
-sets) were used to decide the design in **development** (E0–E7). The development stage uses rolling-origin
+Twenty-one tasks on fifteen public datasets in all (the README's "Tasks and datasets" table says which dataset
+feeds which task and experiment). The first nine tasks, on seven datasets (energy, weather, industry, buildings,
+agriculture, and two multimodal sets), were used to decide the design in **development** (E0–E7). The development stage uses rolling-origin
 or cross-validated splits that never touch the final hold-out. The choices were then frozen and tested once
 on the **confirmation** hold-out (E8). Per-experiment reports, with paired tests on identical test rows, are
 in this folder.
@@ -113,23 +114,23 @@ held-out data that played no part in choosing the set-ups, and all tables are ge
 
 **The comparison.** Readable IBA (one formula per group, linear model on top) against established interpretable
 models on the same raw variables: lasso, a depth-4 decision tree, RuleFit (30 rules), symbolic regression
-(gplearn) and an Explainable Boosting Machine (EBM), plus raw linear, LightGBM and XGBoost. Seventeen tasks: the
-nine first tasks with set-ups tuned in development (E9, E10, E16 → E12) and eight second-dataset tasks with one
-recipe fixed before seeing them (E15).
+(gplearn) and an Explainable Boosting Machine (EBM), plus raw linear, LightGBM and XGBoost. Twenty-one tasks: the
+nine first tasks with set-ups tuned in development (E9, E10, E16 → E12), eight second-dataset tasks with one
+recipe fixed before seeing them (E15), the two StockNet tasks (E11) and the two multilabel tasks (E18).
 
 <!-- h2h:start -->
 | readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |
 |---|---|---|---|---|
-| IBA default | 19 | 17 | 2 | +2.2 % |
-| raw linear | 19 | 10 | 9 | +0.1 % |
-| lasso | 19 | 8 | 11 | -0.6 % |
-| decision tree (depth 4) | 19 | 10 | 9 | +1.4 % |
-| RuleFit | 16 | 7 | 9 | -0.5 % |
-| symbolic regression | 16 | 11 | 5 | +1.0 % |
-| EBM (light settings) | 19 | 11 | 8 | +18.5 % |
-| EBM (interpret defaults) | 2 | 2 | 0 | +17.8 % |
-| raw LightGBM | 19 | 11 | 8 | +1.8 % |
-| raw XGBoost | 10 | 4 | 6 | -3.6 % |
+| IBA default | 21 | 18 | 3 | +2.2 % |
+| raw linear | 21 | 12 | 9 | +0.2 % |
+| lasso | 21 | 8 | 13 | -1.7 % |
+| decision tree (depth 4) | 21 | 12 | 9 | +3.1 % |
+| RuleFit | 18 | 9 | 9 | +1.3 % |
+| symbolic regression | 18 | 12 | 6 | +1.0 % |
+| EBM (light settings) | 21 | 11 | 10 | +7.8 % |
+| EBM (interpret defaults) | 19 | 12 | 7 | +11.3 % |
+| raw LightGBM | 21 | 11 | 10 | +0.9 % |
+| raw XGBoost | 12 | 4 | 8 | -6.4 % |
 | linear on 'about' inputs | 3 | 1 | 2 | -3.5 % |
 <!-- h2h:end -->
 
@@ -140,20 +141,27 @@ recipe fixed before seeing them (E15).
 - **Readable IBA is on a par with the established interpretable models, not ahead of them.** Against each of
   lasso, the tree, RuleFit and symbolic regression it wins on roughly half the tasks, and the median gap is
   within a few per cent either way. Against EBM it wins on about half too, but the median gap is large because
-  EBM (with the lighter settings used here) is badly calibrated on some shifted hold-outs (ETT rise, Appliances). Its advantage is the form of the model, not its accuracy: a handful of
-  statements about named groups of variables (typically 5–18 literals for a single target; 88 for 22 crop
+  EBM is badly calibrated on some shifted time-series hold-outs (ETT, Appliances), with interpret's default
+  settings as with the lighter ones; where the hold-out looks like the training data (crop, DSADS, Dry Bean,
+  multilabel) EBM is better. IBA's advantage is the form of the model, not its accuracy: a handful of statements
+  about named groups of variables (median 8 literals for a single target, measured in E17; 136 for 22 crop
   classes), each a truth value in [0, 1].
 - **It beats untuned gradient boosting on raw variables more often than not** (LightGBM), and loses to it where
   the target depends on fine non-linear detail of single variables (Jena and Beijing temperature change, ETTh2).
-- **Tuning the set-up pays off over the default** (better on 16 of 17 tasks; median 2.6%). Large-effect choices
+- **Tuning the set-up pays off over the default** (better on 18 of 21 tasks; median 2.2%). Large-effect choices
   carry over to the hold-out (min-max predicates, per-class formulas with "about" predicates and the log link,
   the model on top); small differences between set-ups do not.
 - **Crop.** The new options take crop from 0.229 (default) to 0.132 (readable, three seeds) and 0.121 (tuned
   overall) log loss, ahead of EBM (0.127) and raw LightGBM (0.146). A linear model fed the same "about" inputs
   without formulas reaches 0.128, so most of the gain comes from the "about" representation; the formulas give it
-  in four literals per class instead of 161 dense inputs.
+  in about six literals per class instead of 161 dense inputs.
 - **Anomalies (SMD servers).** The recipe with clustered groups reaches PR-AUC 0.09 where every raw-variable
   model stays near 0.01, but the hold-out window holds only about seven anomalous rows: treat it as a hint.
+- **StockNet** stays near chance for direction with every model (the depth-4 tree is best at 0.680 log loss;
+  boosted models and EBM are worse than a coin flip), and readable IBA is within 1% of the best model on move
+  size.
+- **Multilabel (E18)** works with one binary IBA model per label, but EBM and XGBoost are 6–13% better on both
+  sets, and the formulas add up to 120 (Emotions) and 606 (Yeast) literals.
 - **Over rolling held-out windows (E13)** the readable set-up beats the default IBA model in 41 of 51 windows and
   the best raw-variable model of the window in 14 (`E13_rolling_summary.md` has every window).
 
@@ -161,10 +169,42 @@ recipe fixed before seeing them (E15).
 
 - The "best other interpretable" and "raw boosted" columns of the README table take the best of several models
   on the hold-out itself, so they flatter those columns; the head-to-head table above does not.
-- EBM runs with four bags and ten pairwise interactions (interpret's defaults took 15–20 minutes per fit on the
-  larger sets); symbolic regression fits on at most 5,000 training rows, 20 generations of 1,000 programs.
+- EBM runs twice: with four bags and ten pairwise interactions, and with interpret's default settings (14 bags,
+  automatic interactions; 15–20 minutes and more per fit on the larger sets, run on four cores). The defaults help
+  on some tasks and hurt on others (EBM full vs light in `E12_confirmation_confirmation.md` and
+  `E15_second_datasets_confirmation_confirmation.md`). Symbolic regression fits on at most 5,000 training rows, 20 generations of 1,000 programs.
   PySR could not be installed here (it needs Julia) and is left for later.
 - The boosted models use fixed, sensible hyperparameters rather than per-task tuning; IBA's set-ups were tuned.
+
+## Interpretability, measured (E17)
+
+Readable IBA gives the smallest explanations and the most faithful ranking of its terms, but its formulas are less
+stable than the inputs they use. Measured on the development splits of all 21 tasks
+(`E17_interpretability.md`; method in `scripts/interpretability.py`):
+
+<!-- interp:start -->
+| model | tasks | median size | stability of the explanation | stability of the inputs | faithfulness |
+|---|---|---|---|---|---|
+| IBA readable | 21 | 9 literals | 0.40 | 0.66 | 0.61 |
+| lasso | 21 | 13 inputs | 0.66 | 0.66 | 0.52 |
+| decision tree (depth 4) | 21 | 15 leaves | 0.59 | 0.59 |  |
+| RuleFit | 18 | 29 rules and terms | 0.63 | 0.63 |  |
+| symbolic regression | 18 | 21 nodes | 0.50 | 0.50 |  |
+<!-- interp:end -->
+
+- **Size.** For a single target, readable IBA reads as 1–20 literals (median 8), against a median of 13 inputs for
+  lasso, 15 leaves for the tree, 29 rules and terms for RuleFit and 21 nodes for symbolic regression. With one
+  formula set per class or label it grows with the classes: 31 literals for Dry Bean, 136 for crop, 120 for
+  Emotions, 606 for Yeast and 794 for DSADS, which is no longer a short read.
+- **Stability.** IBA uses the same variables about as consistently as the baselines (Jaccard 0.66 against 0.66 for
+  lasso, 0.59 for the tree, 0.63 for RuleFit), but it recombines them into different literals from split to split
+  (0.40), and the three search seeds agree at 0.32. The formula a reader sees on one split is therefore one of
+  several near-equivalent formulas. Consensus formulas across splits and seeds, or a stability term in the search,
+  are the natural next step.
+- **Faithfulness.** The formula the model weighs most is the one whose removal hurts most in 79% of splits, and the
+  rank correlation is 0.61 (lasso: 62%, 0.52). It is low where the model weighs hundreds of formulas (DSADS 0.02,
+  Yeast 0.15).
+- EBM was not refitted for E17; it keeps one shape function per input plus its interactions.
 
 ## Round 2: tuning the set-up per task (E9, E10, E16, E12)
 
@@ -206,4 +246,47 @@ the paper's test period (October–December 2015):
 - **Text.** It lowers the loss by 0.2–0.3% at most. BGE prototypes gave −0.2% (Diebold–Mariano p = 0.03). The
   general BGE embedder did as well as the finance-specific FinBERT.
 - **Size of the move.** It is predictable from volatility, not text: skill 2–4% over the recent-volatility
-  forecast. IBA with search reaches 0.035, level with the raw-variable models.
+  forecast. IBA with search reaches a skill of 3.5%, level with the raw-variable models.
+
+**The interpretable baselines on StockNet** (`E11_stocknet_baselines_confirmation.md`, same test period, all raw
+variables including both tweet embeddings):
+
+| model | direction: log loss ↓ (chance 0.693) | move size: RMSE ↓ (yesterday's move 0.01134) |
+|---|---|---|
+| IBA readable (search, three seeds) | 0.694 | 0.01094 |
+| IBA default | 0.691 | 0.01108 |
+| raw linear / lasso | 0.690 / 0.690 | 0.01095 / 0.01095 |
+| decision tree (depth 4) | **0.680** | 0.01109 |
+| RuleFit | 0.714 | 0.01091 |
+| symbolic regression | 0.694 | 0.01193 |
+| EBM light / default settings | 0.985 / 0.966 | 0.01187 / 0.01181 |
+| LightGBM / XGBoost | 0.765 / 0.771 | 0.01093 / **0.01087** |
+
+The depth-4 tree is the only model clearly better than chance on direction (accuracy 0.605, MCC 0.22), from a
+few price and volatility splits rather than text. The flexible models overfit the 2014–2015 training period and
+are worse than a coin flip. On move size every sensible model lands within 1% of each other.
+
+## Multilabel (E18)
+
+Two standard multilabel sets from the MULAN repository: Emotions (593 music clips, 72 audio features in nine
+groups, six moods) and Yeast (2,417 genes, 103 expression features, 14 functional classes). Each label gets its
+own binary model on shared, label-stratified splits (binary relevance); the metric is log loss averaged over the
+labels, with macro ROC-AUC, Hamming loss and micro-F1 alongside (`E18_multilabel_confirmation_confirmation.md`).
+
+| model | Emotions: log loss ↓ | macro AUC ↑ | Yeast: log loss ↓ | macro AUC ↑ |
+|---|---|---|---|---|
+| IBA default | 0.412 | 0.858 | 0.480 | 0.629 |
+| IBA readable (E15 recipe) | 0.425 | 0.847 | 0.450 | 0.698 |
+| IBA recipe + search (mean of three seeds) | 0.418 | 0.847 | 0.453 | 0.683 |
+| lasso | 0.391 | 0.869 | 0.443 | 0.703 |
+| EBM light | **0.372** | 0.889 | **0.423** | 0.737 |
+| XGBoost | 0.375 | 0.889 | 0.424 | **0.740** |
+| LightGBM | 0.400 | **0.897** | 0.449 | 0.738 |
+
+- Binary relevance with IBA works out of the box, but on these two sets IBA is a mid-table model: better than the
+  tree and RuleFit, level with symbolic regression (worse on Emotions, better on Yeast), worse than lasso, EBM and
+  boosting.
+- The recipe fixed in E15 helps on Yeast and not on Emotions, where the default IBA model is better.
+- Readability suffers most here: one formula set per label means 120 literals for Emotions and 606 for Yeast
+  (E17). A shared set of formulas across labels is the natural extension.
+

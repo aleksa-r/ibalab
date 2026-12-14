@@ -9,6 +9,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 | default_iba | 0.2291 |  | 1 |  | 0 |
 | raw_about_linear | 0.1277 |  | 1 |  | 0 |
 | raw_ebm | 0.1274 |  | 1 |  | 11 |
+| raw_ebm_full | 0.1208 |  | 1 |  | 431 |
 | raw_lasso | 0.3127 |  | 1 |  | 0 |
 | raw_lightgbm | 0.1465 |  | 1 |  | 1 |
 | raw_linear | 0.3127 |  | 1 |  | 0 |
@@ -23,6 +24,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 | default_iba | 0.4931 |  | 1 |  | 4 |
 | raw_about_linear | 0.5526 |  | 1 |  | 2 |
 | raw_ebm | 0.3039 |  | 1 |  | 1202 |
+| raw_ebm_full | 0.2927 |  | 1 |  | 540 |
 | raw_lasso | 0.3747 |  | 1 |  | 16 |
 | raw_lightgbm | 0.4878 |  | 1 |  | 9 |
 | raw_linear | 0.3191 |  | 1 |  | 0 |
@@ -36,6 +38,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 |---|---|---|---|---|---|
 | default_iba | 1.4713 |  | 1 | 6.0 | 0 |
 | raw_ebm | 2.3054 |  | 1 |  | 87 |
+| raw_ebm_full | 4.0341 |  | 1 |  | 636 |
 | raw_lasso | 1.5692 |  | 1 |  | 0 |
 | raw_lightgbm | 2.4557 |  | 1 |  | 0 |
 | raw_linear | 1.6223 |  | 1 |  | 0 |
@@ -51,6 +54,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 |---|---|---|---|---|---|
 | default_iba | 0.3589 |  | 1 | 6.0 | 0 |
 | raw_ebm | 1.1211 |  | 1 |  | 64 |
+| raw_ebm_full | 0.8445 |  | 1 |  | 682 |
 | raw_lasso | 0.3977 |  | 1 |  | 0 |
 | raw_lightgbm | 0.5454 |  | 1 |  | 0 |
 | raw_linear | 0.3957 |  | 1 |  | 0 |
@@ -66,6 +70,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 |---|---|---|---|---|---|
 | default_iba | 2.6350 |  | 1 | 9.0 | 3 |
 | raw_ebm | 1.9947 |  | 1 |  | 56 |
+| raw_ebm_full | 1.8316 |  | 1 |  | 507 |
 | raw_lasso | 2.3353 |  | 1 |  | 3 |
 | raw_lightgbm | 1.7393 |  | 1 |  | 3 |
 | raw_linear | 2.3396 |  | 1 |  | 1 |
@@ -81,6 +86,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 |---|---|---|---|---|---|
 | default_iba | 0.2036 |  | 1 | 6.0 | 2 |
 | raw_ebm | 0.3342 |  | 1 |  | 1103 |
+| raw_ebm_full | 0.3696 |  | 1 |  | 1569 |
 | raw_lasso | 0.1973 |  | 1 |  | 5 |
 | raw_lightgbm | 0.2067 |  | 1 |  | 2 |
 | raw_linear | 0.1972 |  | 1 |  | 2 |
@@ -96,6 +102,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 |---|---|---|---|---|---|
 | default_iba | 0.1344 |  | 1 | 5.0 | 0 |
 | raw_ebm | 0.1026 |  | 1 |  | 12 |
+| raw_ebm_full | 0.1291 |  | 1 |  | 129 |
 | raw_lasso | 0.0539 |  | 1 |  | 0 |
 | raw_lightgbm | 0.0957 |  | 1 |  | 0 |
 | raw_linear | 0.0696 |  | 1 |  | 0 |
@@ -111,6 +118,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 |---|---|---|---|---|---|
 | default_iba | 0.3614 |  | 1 | 6.0 | 0 |
 | raw_ebm | 0.6218 |  | 1 |  | 80 |
+| raw_ebm_full | 0.6130 |  | 1 |  | 842 |
 | raw_lasso | 0.4021 |  | 1 |  | 0 |
 | raw_lightgbm | 0.4204 |  | 1 |  | 0 |
 | raw_linear | 0.3672 |  | 1 |  | 0 |
@@ -126,6 +134,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once o
 |---|---|---|---|---|---|
 | default_iba | 3.9193 |  | 1 | 7.0 | 0 |
 | raw_ebm | 4.4509 |  | 1 |  | 111 |
+| raw_ebm_full | 4.6498 |  | 1 |  | 2787 |
 | raw_lasso | 3.5599 |  | 1 |  | 0 |
 | raw_lightgbm | 3.6631 |  | 1 |  | 0 |
 | raw_linear | 3.6571 |  | 1 |  | 0 |
@@ -143,6 +152,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 |---|---|---|---|---|---|---|---|
 | crop | raw_about_linear | 330 | -0.10138 | -44.25 | [-0.13494, -0.06695] | 0.000 | – |
 | crop | raw_ebm | 330 | -0.10168 | -44.38 | [-0.12924, -0.07011] | 0.000 | – |
+| crop | raw_ebm_full | 330 | -0.10838 | -47.30 | [-0.13643, -0.07323] | 0.000 | – |
 | crop | raw_lasso | 330 | +0.08354 | +36.46 | [+0.04450, +0.11257] | 0.000 | – |
 | crop | raw_lightgbm | 330 | -0.08263 | -36.06 | [-0.13416, -0.02506] | 0.002 | – |
 | crop | raw_linear | 330 | +0.08354 | +36.46 | [+0.04450, +0.11257] | 0.000 | – |
@@ -158,6 +168,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | dsads | tuned_overall | 2280 | -0.17724 | -35.95 | [-0.39073, -0.00053] | 0.071 | – |
 | dsads | tuned_readable | 2280 | -0.17724 | -35.95 | [-0.39073, -0.00053] | 0.071 | – |
 | ett_change | raw_ebm | 2613 | +3.14997 | +145.51 | [+2.57901, +3.74088] | 0.000 | – |
+| ett_change | raw_ebm_full | 2613 | +14.10918 | +651.74 | [+10.94954, +16.98398] | 0.000 | – |
 | ett_change | raw_lasso | 2613 | +0.29758 | +13.75 | [+0.17690, +0.41909] | 0.000 | – |
 | ett_change | raw_lightgbm | 2613 | +3.86558 | +178.56 | [+3.00456, +4.67542] | 0.000 | – |
 | ett_change | raw_linear | 2613 | +0.46712 | +21.58 | [+0.30385, +0.63685] | 0.000 | – |
@@ -167,6 +178,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | ett_change | tuned_overall | 2613 | +0.17967 | +8.30 | [+0.03322, +0.32078] | 0.015 | – |
 | ett_change | tuned_readable | 2613 | -0.01492 | -0.69 | [-0.11290, +0.07183] | 0.757 | – |
 | ett_rise | raw_ebm | 2613 | +0.76227 | +212.42 | [+0.56782, +0.95319] | 0.000 | – |
+| ett_rise | raw_ebm_full | 2613 | +0.48568 | +135.34 | [+0.37790, +0.59141] | 0.000 | – |
 | ett_rise | raw_lasso | 2613 | +0.03884 | +10.82 | [+0.02226, +0.05534] | 0.000 | – |
 | ett_rise | raw_lightgbm | 2613 | +0.18652 | +51.98 | [+0.13779, +0.23403] | 0.000 | – |
 | ett_rise | raw_linear | 2613 | +0.03689 | +10.28 | [+0.02038, +0.05346] | 0.000 | – |
@@ -194,6 +206,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | jena_frost | tuned_overall | 10506 | -0.00252 | -1.24 | [-0.01215, +0.00712] | 0.611 | – |
 | jena_frost | tuned_readable | 10506 | -0.00063 | -0.31 | [-0.00999, +0.00886] | 0.896 | – |
 | occupancy | raw_ebm | 12417 | -0.03181 | -23.66 | [-0.06674, +0.00759] | 0.091 | 0.954 |
+| occupancy | raw_ebm_full | 12417 | -0.00538 | -4.00 | [-0.04968, +0.04413] | 0.820 | 0.820 |
 | occupancy | raw_lasso | 12417 | -0.08055 | -59.91 | [-0.10190, -0.05942] | 0.000 | 0.656 |
 | occupancy | raw_lightgbm | 12417 | -0.03876 | -28.83 | [-0.07028, -0.00267] | 0.027 | 0.946 |
 | occupancy | raw_linear | 12417 | -0.06483 | -48.22 | [-0.08705, -0.04300] | 0.000 | 0.673 |
@@ -203,6 +216,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | occupancy | tuned_overall | 12417 | -0.03056 | -22.73 | [-0.06630, +0.00695] | 0.106 | 0.959 |
 | occupancy | tuned_readable | 12417 | -0.07502 | -55.80 | [-0.09566, -0.05451] | 0.000 | 0.642 |
 | skab | raw_ebm | 1178 | +1.66741 | +196.70 | [+0.56028, +3.08696] | 0.011 | – |
+| skab | raw_ebm_full | 1178 | +1.81126 | +213.67 | [+0.63333, +3.26961] | 0.009 | – |
 | skab | raw_lasso | 1178 | +2.52841 | +298.27 | [+0.82540, +4.70186] | 0.012 | – |
 | skab | raw_lightgbm | 1178 | +0.22799 | +26.90 | [-0.04216, +0.53942] | 0.112 | – |
 | skab | raw_linear | 1178 | +2.74474 | +323.80 | [+1.03206, +4.91090] | 0.006 | – |
@@ -212,6 +226,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | skab | tuned_overall | 1178 | +0.92557 | +109.19 | [+0.60232, +1.33859] | 0.000 | – |
 | skab | tuned_readable | 1178 | +0.08202 | +9.68 | [-0.04639, +0.25383] | 0.285 | – |
 | skippd | raw_ebm | 1773 | +4.44921 | +28.96 | [+1.41489, +7.98381] | 0.010 | – |
+| skippd | raw_ebm_full | 1773 | +6.25978 | +40.75 | [+2.63299, +10.54497] | 0.002 | – |
 | skippd | raw_lasso | 1773 | -2.68834 | -17.50 | [-3.81458, -1.73672] | 0.000 | – |
 | skippd | raw_lightgbm | 1773 | -1.94306 | -12.65 | [-3.50412, -0.44730] | 0.010 | – |
 | skippd | raw_linear | 1773 | -1.98695 | -12.93 | [-3.26064, -0.77089] | 0.002 | – |

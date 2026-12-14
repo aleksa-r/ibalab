@@ -188,6 +188,12 @@ def main() -> None:
         i, j = text.index("<!-- interp:start -->") + len("<!-- interp:start -->"), text.index("<!-- interp:end -->")
         text = text[:i] + "\n" + it + "\n" + text[j:]
     readme.write_text(text)
+    if it:  # the same table in SUMMARY.md
+        sm = RES / "SUMMARY.md"
+        st = sm.read_text()
+        if "<!-- interp:start -->" in st:
+            i, j = st.index("<!-- interp:start -->") + len("<!-- interp:start -->"), st.index("<!-- interp:end -->")
+            sm.write_text(st[:i] + "\n" + it + "\n" + st[j:])
     h2h = head_to_head()
     (RES / "HEAD_TO_HEAD.md").write_text(
         "# Readable IBA, head to head (held-out data: E12, E15, E11, E18)\n\n"

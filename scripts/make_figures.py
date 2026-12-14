@@ -110,15 +110,16 @@ def tuning_regret() -> None:
 
 
 def _confirmation_table() -> pd.DataFrame:
-    frames = []
-    for f in ("E12_confirmation_confirmation.csv", "E15_second_datasets_confirmation_confirmation.csv"):
-        if (RES / f).exists():
-            frames.append(pd.read_csv(RES / f))
-    if not frames:
+    """The README table's results (E12, E15, E11 StockNet, E18 multilabel), one row per task and set-up family."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("results_glance", Path(__file__).with_name("results_glance.py"))
+    glance = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(glance)
+    try:
+        return glance.results().drop(columns="source")
+    except ValueError:  # no result files
         return pd.DataFrame()
-    df = pd.concat(frames, ignore_index=True)
-    df["family"] = df["variant"].str.replace(r"_s\d+$", "", regex=True)
-    return df.groupby(["dataset", "family", "primary"], as_index=False, sort=False)["value"].mean()
 
 
 def confirmation() -> None:
@@ -127,7 +128,7 @@ def confirmation() -> None:
         return
     roll = pd.read_csv(RES / "E13_rolling_summary.csv") if (RES / "E13_rolling_summary.csv").exists() else None
     readable = ["tuned_readable", "recipe"]
-    interp = ["raw_lasso", "raw_ebm", "raw_tree", "raw_rulefit", "raw_symreg"]
+    interp = ["raw_lasso", "raw_ebm", "raw_ebm_full", "raw_tree", "raw_rulefit", "raw_symreg"]
     boosted = ["raw_lightgbm", "raw_xgboost"]
     rows = []
     for ds, g in df.groupby("dataset", sort=False):

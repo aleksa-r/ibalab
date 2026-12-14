@@ -9,11 +9,11 @@ Measured on the development splits only; the hold-out is not touched. Medians ov
 
 | model | tasks | median size | stability, explanation | stability, inputs | faithfulness | top term agrees |
 |---|---|---|---|---|---|---|
-| IBA readable | 19 | 9 literals | 0.40 | 0.66 | 0.63 | 82% of splits |
-| lasso | 19 | 13 inputs | 0.69 | 0.69 | 0.53 | 66% of splits |
-| tree (depth 4) | 19 | 15 leaves | 0.60 | 0.60 |  |  |
-| RuleFit | 16 | 29 terms | 0.65 | 0.65 |  |  |
-| symbolic regression | 16 | 18 nodes | 0.53 | 0.53 |  |  |
+| IBA readable | 21 | 9 literals | 0.40 | 0.66 | 0.61 | 79% of splits |
+| lasso | 21 | 13 inputs | 0.66 | 0.66 | 0.52 | 62% of splits |
+| tree (depth 4) | 21 | 15 leaves | 0.59 | 0.59 |  |  |
+| RuleFit | 18 | 29 terms | 0.63 | 0.63 |  |  |
+| symbolic regression | 18 | 21 nodes | 0.50 | 0.50 |  |  |
 
 Across the three search seeds on the same split, readable IBA's literals overlap with a median Jaccard of 0.32 (6 tasks with search).
 
@@ -50,6 +50,11 @@ Across the three search seeds on the same split, readable IBA's literals overlap
 | dsads | IBA readable | 794.0 literals | 508.2 | 0.13 | 0.97 |  | 0.02 |
 | dsads | lasso | 82.2 inputs | 82.2 | 0.85 | 0.85 |  | 0.13 |
 | dsads | tree (depth 4) | 9.8 leaves | 106.0 | 0.29 | 0.29 |  |  |
+| emotions | IBA readable | 120.0 literals | 54.0 | 0.52 | 0.53 |  | 0.36 |
+| emotions | lasso | 60.5 inputs | 60.5 | 0.49 | 0.49 |  | 0.32 |
+| emotions | RuleFit | 166.2 terms | 432.0 | 0.44 | 0.44 |  |  |
+| emotions | symbolic regression | 155.0 nodes | 432.0 | 0.36 | 0.36 |  |  |
+| emotions | tree (depth 4) | 32.8 leaves | 432.0 | 0.17 | 0.17 |  |  |
 | ett2_change | IBA readable | 7.8 literals | 5.0 | 0.73 | 0.73 |  | 0.92 |
 | ett2_change | lasso | 12.8 inputs | 12.8 | 0.76 | 0.76 |  | 0.77 |
 | ett2_change | RuleFit | 29.8 terms | 22.0 | 0.76 | 0.76 |  |  |
@@ -110,5 +115,10 @@ Across the three search seeds on the same split, readable IBA's literals overlap
 | stocknet_up | RuleFit | 26.8 terms | 46.0 | 0.28 | 0.28 |  |  |
 | stocknet_up | symbolic regression | 1.5 nodes | 46.0 | 0.50 | 0.50 |  |  |
 | stocknet_up | tree (depth 4) | 14.5 leaves | 46.0 | 0.40 | 0.40 |  |  |
+| yeast | IBA readable | 606.0 literals | 336.0 | 0.13 | 0.45 |  | 0.15 |
+| yeast | lasso | 351.2 inputs | 351.2 | 0.51 | 0.51 |  | 0.24 |
+| yeast | RuleFit | 383.0 terms | 1442.0 | 0.37 | 0.37 |  |  |
+| yeast | symbolic regression | 202.0 nodes | 1442.0 | 0.34 | 0.34 |  |  |
+| yeast | tree (depth 4) | 140.5 leaves | 1442.0 | 0.15 | 0.15 |  |  |
 
 EBM (not refitted): one shape function per input plus ten pairwise interactions with the light settings; it uses every input on every split, so its input set is trivially stable, but each shape function is a curve to read rather than a statement.

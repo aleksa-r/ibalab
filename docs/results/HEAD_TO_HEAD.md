@@ -4,14 +4,14 @@ Each row compares the readable IBA model (tuned in E9-E10 for the first datasets
 
 | readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |
 |---|---|---|---|---|
-| IBA default | 19 | 17 | 2 | +2.2 % |
-| raw linear | 19 | 10 | 9 | +0.1 % |
-| lasso | 19 | 8 | 11 | -0.6 % |
-| decision tree (depth 4) | 19 | 10 | 9 | +1.4 % |
-| RuleFit | 16 | 7 | 9 | -0.5 % |
-| symbolic regression | 16 | 11 | 5 | +1.0 % |
-| EBM (light settings) | 19 | 11 | 8 | +18.5 % |
-| EBM (interpret defaults) | 2 | 2 | 0 | +17.8 % |
-| raw LightGBM | 19 | 11 | 8 | +1.8 % |
-| raw XGBoost | 10 | 4 | 6 | -3.6 % |
+| IBA default | 21 | 18 | 3 | +2.2 % |
+| raw linear | 21 | 12 | 9 | +0.2 % |
+| lasso | 21 | 8 | 13 | -1.7 % |
+| decision tree (depth 4) | 21 | 12 | 9 | +3.1 % |
+| RuleFit | 18 | 9 | 9 | +1.3 % |
+| symbolic regression | 18 | 12 | 6 | +1.0 % |
+| EBM (light settings) | 21 | 11 | 10 | +7.8 % |
+| EBM (interpret defaults) | 19 | 12 | 7 | +11.3 % |
+| raw LightGBM | 21 | 11 | 10 | +0.9 % |
+| raw XGBoost | 12 | 4 | 8 | -6.4 % |
 | linear on 'about' inputs | 3 | 1 | 2 | -3.5 % |

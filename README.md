@@ -80,23 +80,23 @@ results table. The table is written by `scripts/task_table.py` from the data.
 <!-- tasks:start -->
 | task | domain | dataset | predicts | metric | development / hold-out rows | inputs (groups) | held out by | experiments |
 |---|---|---|---|---|---|---|---|---|
-| ett_change | energy | ETTh1 transformer | oil temperature change over 6 h | RMSE ↓ | 14,795 / 2,613 | 11 (5) | last period | E9–E14, E17 |
-| ett_rise | energy | ETTh1 transformer | large oil-temperature rise (top 20%) | log loss ↓ | 14,795 / 2,613 | 11 (5) | last period | E9–E14, E17 |
+| ett_change | energy | ETTh1 transformer | oil temperature change over 6 h | RMSE ↓ | 14,795 / 2,613 | 11 (5) | last period | E0–E14, E17 |
+| ett_rise | energy | ETTh1 transformer | large oil-temperature rise (top 20%) | log loss ↓ | 14,795 / 2,613 | 11 (5) | last period | E0–E14, E17 |
 | ett2_change | energy | ETTh2 transformer | oil temperature change over 6 h | RMSE ↓ | 14,795 / 2,613 | 11 (5) | last period | E13, E15, E17 |
 | ett2_rise | energy | ETTh2 transformer | large oil-temperature rise (top 20%) | log loss ↓ | 14,795 / 2,613 | 11 (5) | last period | E13, E15, E17 |
-| jena_change | weather | Jena station | temperature change over 6 h | RMSE ↓ | 59,505 / 10,506 | 19 (5) | last period | E9–E14, E17 |
-| jena_frost | weather | Jena station | frost within 24 h | log loss ↓ | 59,505 / 10,506 | 19 (5) | last period | E9–E14, E17 |
+| jena_change | weather | Jena station | temperature change over 6 h | RMSE ↓ | 59,505 / 10,506 | 19 (5) | last period | E0–E14, E17 |
+| jena_frost | weather | Jena station | frost within 24 h | log loss ↓ | 59,505 / 10,506 | 19 (5) | last period | E0–E14, E17 |
 | beijing_change | weather | Beijing Aotizhongxin | temperature change over 6 h | RMSE ↓ | 29,760 / 5,256 | 17 (6) | last period | E13, E15, E17 |
 | beijing_frost | weather | Beijing Aotizhongxin | frost within 24 h | log loss ↓ | 29,760 / 5,256 | 17 (6) | last period | E13, E15, E17 |
-| skab | industrial anomalies | SKAB pump and valve testbed | anomalous reading | PR-AUC ↑ | 6,751 / 1,178 | 8 (4) | unseen experiments | E9–E14, E17 |
+| skab | industrial anomalies | SKAB pump and valve testbed | anomalous reading | PR-AUC ↑ | 6,751 / 1,178 | 8 (4) | unseen experiments | E0–E14, E17 |
 | smd | industrial anomalies | SMD server machine-1-1 | anomalous reading | PR-AUC ↑ | 24,207 / 4,272 | 32 (1) | last period | E13, E15, E17 |
-| occupancy | buildings | Office occupancy (UCI) | room occupied | log loss ↓ | 8,143 / 12,417 | 8 (4) | two fixed test periods | E9–E14, E17 |
+| occupancy | buildings | Office occupancy (UCI) | room occupied | log loss ↓ | 8,143 / 12,417 | 8 (4) | two fixed test periods | E0–E14, E17 |
 | appliances_change | buildings | Appliances energy (UCI) | change in appliance energy next hour | RMSE ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
 | appliances_spike | buildings | Appliances energy (UCI) | large rise in appliance energy (top 20%) | log loss ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
-| crop | agriculture | Crop recommendation | which of 22 crops suits the field | log loss ↓ | 1,870 / 330 | 7 (2) | stratified sample | E9–E14, E17 |
+| crop | agriculture | Crop recommendation | which of 22 crops suits the field | log loss ↓ | 1,870 / 330 | 7 (2) | stratified sample | E0–E14, E17 |
 | drybean | agriculture | Dry Bean (UCI) | which of 7 bean varieties | log loss ↓ | 11,569 / 2,042 | 16 (3) | stratified sample | E13, E15, E17 |
-| dsads | human activity, multimodal | DSADS, 5 body-worn IMUs + motion embedding | which of 19 activities | log loss ↓ | 6,840 / 2,280 | 90 + 16 embedding (15 + emb) | unseen people | E9–E14, E17 |
-| skippd | solar energy, multimodal | SKIPP'D sky images + weather | PV power 15 min ahead | RMSE ↓ | 10,616 / 1,773 | 18 + 64 embedding (4 + emb) | unseen days | E9–E14, E17 |
+| dsads | human activity, multimodal | DSADS, 5 body-worn IMUs + motion embedding | which of 19 activities | log loss ↓ | 6,840 / 2,280 | 90 + 16 embedding (15 + emb) | unseen people | E0–E14, E17 |
+| skippd | solar energy, multimodal | SKIPP'D sky images + weather | PV power 15 min ahead | RMSE ↓ | 10,616 / 1,773 | 18 + 64 embedding (4 + emb) | unseen days | E0–E14, E17 |
 | stocknet_up | finance, text | StockNet: 88 US stocks + tweets | stock closes up next day | log loss ↓ | 22,883 / 3,720 | 14 + 32 embedding (7 + emb) | the paper's test period | E11, E17 |
 | stocknet_size | finance, text | StockNet: 88 US stocks + tweets | size of next day's move | RMSE ↓ | 37,834 / 5,568 | 14 + 32 embedding (7 + emb) | the paper's test period | E11, E17 |
 | emotions | multilabel | Emotions in music (MULAN) | which of 6 emotions a song carries (several) | log loss ↓ | 504 / 89 | 72 (9) | stratified sample | E17, E18 |
@@ -187,33 +187,36 @@ python -m ibalab.experiments report experiments/E1_init.yaml   # -> docs/results
 ### Results at a glance
 
 Held-out data only, never used while choosing the set-ups: the first nine tasks with set-ups tuned in development
-(E9, E10, E16 → E12), the eight marked ² with one recipe fixed before they were seen (E15). The table is written by
-`scripts/results_glance.py` from the result files. "IBA readable" is one formula per group under a linear model;
-"IBA overall" is the best development set-up, which may use one variable per group or a boosted model on top;
-"3 windows" is the readable set-up's mean ± sd over three rolling held-out windows (E13). Bold = best in the row.
+(E9, E10, E16 → E12), the eight marked ² with one recipe fixed before they were seen (E15), the two StockNet tasks ³
+(E11) and the two multilabel tasks ⁴ (E18). The table is written by `scripts/results_glance.py` from the result
+files. "IBA readable" is one formula per group under a linear model; "IBA overall" is the best development set-up,
+which may use one variable per group or a boosted model on top; "3 windows" is the readable set-up's mean ± sd over
+three rolling held-out windows (E13). Bold = best in the row.
 
 <!-- glance:start -->
 | task | metric | IBA default | IBA readable | IBA overall | readable, 3 windows | best other interpretable ¹ | raw linear | raw boosted ¹ |
 |---|---|---|---|---|---|---|---|---|
-| crop | log loss ↓ | 0.229 | 0.132 | **0.121** | 0.125 ± 0.057 | 0.127 (EBM) | 0.313 | 0.146 (LightGBM) |
-| dsads | log loss ↓ | 0.493 | 0.316 | 0.316 | 0.316 ± 0.117 | **0.304** (EBM) | 0.319 | 0.488 (LightGBM) |
+| crop | log loss ↓ | 0.229 | 0.132 | 0.121 | 0.125 ± 0.057 | **0.121** (EBM full) | 0.313 | 0.146 (LightGBM) |
+| dsads | log loss ↓ | 0.493 | 0.316 | 0.316 | 0.316 ± 0.117 | **0.293** (EBM full) | 0.319 | 0.488 (LightGBM) |
 | ett_change | RMSE ↓ | 1.471 | 1.466 | 1.531 | 1.456 ± 0.145 | **1.420** (RuleFit) | 1.622 | 2.456 (LightGBM) |
 | ett_rise | log loss ↓ | 0.359 | 0.376 | 0.365 | 0.374 ± 0.003 | **0.322** (SR) | 0.396 | 0.545 (LightGBM) |
-| jena_change | RMSE ↓ | 2.635 | 2.404 | 1.753 | 2.396 ± 0.118 | 1.995 (EBM) | 2.340 | **1.739** (LightGBM) |
+| jena_change | RMSE ↓ | 2.635 | 2.404 | 1.753 | 2.396 ± 0.118 | 1.832 (EBM full) | 2.340 | **1.739** (LightGBM) |
 | jena_frost | log loss ↓ | 0.204 | 0.203 | 0.201 | 0.204 ± 0.130 | 0.197 (lasso) | **0.197** | 0.207 (LightGBM) |
 | occupancy | log loss ↓ | 0.134 | 0.05942 | 0.104 | 0.078 ± 0.023 | **0.05389** (lasso) | 0.06962 | 0.09568 (LightGBM) |
 | skab | PR-AUC ↑ | 0.361 | 0.364 | 0.398 | 0.337 ± 0.145 | **0.629** (RuleFit) | 0.367 | 0.420 (LightGBM) |
 | skippd | RMSE ↓ | 3.919 | 3.629 | 3.629 | 3.213 ± 1.836 | **3.560** (lasso) | 3.657 | 3.663 (LightGBM) |
 | appliances_change ² | RMSE ↓ | 0.366 | 0.357 | 0.350 | 0.350 ± 0.053 | **0.318** (RuleFit) | 0.334 | 0.376 (LightGBM) |
 | appliances_spike ² | log loss ↓ | 0.392 | 0.383 | 0.386 | 0.390 ± 0.053 | 0.362 (tree) | 0.384 | **0.360** (XGBoost) |
-| beijing_change ² | RMSE ↓ | 2.690 | 2.688 | 2.676 | 2.674 ± 0.120 | 2.262 (EBM) | 2.443 | **2.026** (LightGBM) |
+| beijing_change ² | RMSE ↓ | 2.690 | 2.688 | 2.676 | 2.674 ± 0.120 | 2.261 (EBM full) | 2.443 | **2.026** (LightGBM) |
 | beijing_frost ² | log loss ↓ | 0.128 | 0.125 | 0.122 | 0.186 ± 0.045 | 0.120 (lasso) | **0.120** | 0.130 (XGBoost) |
-| drybean ² | log loss ↓ | 0.197 | 0.189 | 0.186 | 0.189 ± 0.001 | 0.169 (EBM) | 0.195 | **0.164** (XGBoost) |
+| drybean ² | log loss ↓ | 0.197 | 0.189 | 0.186 | 0.189 ± 0.001 | 0.166 (EBM full) | 0.195 | **0.164** (XGBoost) |
 | ett2_change ² | RMSE ↓ | 4.094 | 4.023 | 3.949 | 4.000 ± 0.436 | 3.451 (tree) | 4.011 | **2.973** (XGBoost) |
 | ett2_rise ² | log loss ↓ | 0.243 | 0.230 | 0.235 | 0.229 ± 0.011 | 0.207 (SR) | 0.217 | **0.190** (XGBoost) |
 | smd ² | PR-AUC ↑ | 0.001355 | **0.09162** | 0.0572 | 0.183 ± 0.236 | 0.01108 (tree) | 0.007099 | 0.007901 (LightGBM) |
 | stocknet_size ³ | RMSE ↓ | 0.01108 | 0.01094 | 0.01094 |  | 0.01091 (RuleFit) | 0.01095 | **0.01087** (XGBoost) |
 | stocknet_up ³ | log loss ↓ | 0.691 | 0.694 | 0.694 |  | **0.680** (tree) | 0.690 | 0.765 (LightGBM) |
+| emotions ⁴ | log loss ↓ | 0.412 | 0.425 | 0.418 |  | **0.372** (EBM) | 0.441 | 0.375 (XGBoost) |
+| yeast ⁴ | log loss ↓ | 0.480 | 0.450 | 0.453 |  | **0.423** (EBM) | 0.459 | 0.424 (XGBoost) |
 <!-- glance:end -->
 
 ¹ The best of several models picked on the hold-out itself (lasso, tree, RuleFit, symbolic regression, EBM with
@@ -223,19 +226,32 @@ comparison, one model at a time, is in [`docs/results/HEAD_TO_HEAD.md`](docs/res
 ³ StockNet (E11): "IBA readable" is the set-up chosen in E11 development (formula search over prices, tweet
 statistics and both tweet-embedding prototypes, three seeds); "IBA default" is the same inputs without search; the
 raw models see every input including both raw embeddings.
-⁴ Multilabel (E18): the E15 recipe per label; metric = log loss averaged over labels.
+⁴ Multilabel (E18): one binary model per label. "IBA readable" is the E15 recipe, "IBA overall" the recipe with
+formula search (mean of three seeds); metric = log loss averaged over the labels.
 
 ![Confirmation on held-out data](docs/figures/confirmation.png)
 
 - **Readable IBA is on a par with established interpretable models**, not ahead of them: against lasso, a
-  depth-4 tree, RuleFit and symbolic regression it wins on 6–9 of 14–17 tasks, within a few per cent either way.
-  What it adds is the form: a few statements about named groups of variables (5–18 literals for one target).
-- **Tuning pays off**: the tuned or fixed-recipe readable model beats the default IBA model on 16 of 17 tasks, and
+  depth-4 tree, RuleFit and symbolic regression it is better on 8–12 of 18–21 tasks, with median gaps between −2% and
+  +3% ([head to head](docs/results/HEAD_TO_HEAD.md)). What it adds is the form: a few statements about named groups
+  of variables (E17 below).
+- **Tuning pays off**: the tuned or fixed-recipe readable model beats the default IBA model on 18 of 21 tasks, and
   in 41 of 51 rolling held-out windows (E13).
 - **Crop**: "about" predicates with the log link take crop from 0.229 to 0.121 log loss for the best set-up,
-  ahead of EBM (0.127) and gradient boosting (0.146); the readable set-up gets 0.132.
+  ahead of the light EBM (0.127) and gradient boosting (0.146); EBM with interpret's default settings ties at 0.121,
+  and the readable set-up gets 0.132.
+- **EBM** is the strongest interpretable baseline where the hold-out looks like the training data (crop, DSADS,
+  Dry Bean, both multilabel tasks), but on time-series hold-outs that drift it is badly calibrated, so readable IBA
+  is better on 11–12 of 19–21 tasks with a median gap of 8–11%. Interpret's default settings (much slower) do not
+  change this.
 - **Where IBA loses**: targets driven by fine non-linear detail of single variables (Jena, Beijing and ETTh2
   temperature change), where readable IBA's error is 33–38% higher than the best boosted model's.
+- **StockNet** ³: tweets and prices predict next-day direction barely better than chance (the best models reach log loss
+  0.68–0.69 against 0.693 for a coin flip; the depth-4 tree is best, boosted models and EBM are worse than chance), and next-day move size only about 4% better
+  than yesterday's move (XGBoost best, IBA within 1%).
+- **Multilabel** ⁴: binary relevance works, and the recipe beats default IBA on Yeast (0.450 against 0.480), but
+  not on Emotions, and EBM and XGBoost are about 6–13% better on both. Formulas per label add up (120 and 606
+  literals).
 - **SMD anomalies**: IBA with clustered groups is far ahead, but the hold-out holds only about seven anomalous
   rows.
 
@@ -250,14 +266,20 @@ hurts most, as a Spearman correlation; models with a linear model on top).
 <!-- interp:start -->
 | model | tasks | median size | stability of the explanation | stability of the inputs | faithfulness |
 |---|---|---|---|---|---|
-| IBA readable | 19 | 9 literals | 0.40 | 0.66 | 0.63 |
-| lasso | 19 | 13 inputs | 0.69 | 0.69 | 0.53 |
-| decision tree (depth 4) | 19 | 15 leaves | 0.60 | 0.60 |  |
-| RuleFit | 16 | 29 rules and terms | 0.65 | 0.65 |  |
-| symbolic regression | 16 | 18 nodes | 0.53 | 0.53 |  |
+| IBA readable | 21 | 9 literals | 0.40 | 0.66 | 0.61 |
+| lasso | 21 | 13 inputs | 0.66 | 0.66 | 0.52 |
+| decision tree (depth 4) | 21 | 15 leaves | 0.59 | 0.59 |  |
+| RuleFit | 18 | 29 rules and terms | 0.63 | 0.63 |  |
+| symbolic regression | 18 | 21 nodes | 0.50 | 0.50 |  |
 <!-- interp:end -->
 
-INTERP_BULLETS
+- **Smallest model**: for one target, readable IBA reads as 1–20 literals (median 8), against 13 inputs for lasso,
+  15 leaves for the tree, 29 terms for RuleFit and 21 nodes for symbolic regression. With one formula set per class
+  or label it gets long (Dry Bean 31, crop 136, Emotions 120, Yeast 606, DSADS 794 literals).
+- **Most faithful**: the formula it weighs most is the one whose removal hurts most in 79% of splits (lasso: 62%).
+- **Least stable at the level of literals**: it picks the same variables about as consistently as the baselines
+  (0.66), but recombines them differently from split to split (0.40) and from search seed to seed (0.32). Consensus
+  formulas, or a stability term in the search, are the next step.
 
 All reports are in [`docs/results`](docs/results), and the design is in [`docs/DESIGN.md`](docs/DESIGN.md).
 
