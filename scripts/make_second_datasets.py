@@ -36,7 +36,7 @@ DATASETS = [
 ]
 
 
-def variants(ds: dict) -> dict:
+def variants(ds: dict, confirmation: bool = False) -> dict:
     kind, tf = ds["task"]["kind"], ds["tf"]
     recipe = {"iba.scaler": "minmax", "iba.max_literals": "sqrt", "transforms.select": "auto"}
     if kind == "multiclass":
@@ -57,6 +57,8 @@ def variants(ds: dict) -> dict:
     }
     for est in ("ebm", "tree") + (() if kind == "multiclass" else ("rulefit", "symreg")):
         v[f"raw_{est}"] = {**base_tf, "iba.representation": "raw", "estimator.name": est}
+    if confirmation:  # interpret's full defaults: up to an hour a fit, so on the hold-out only
+        v["raw_ebm_full"] = {**base_tf, "iba.representation": "raw", "estimator.name": "ebm_full"}
     if kind == "multiclass":
         v["raw_about_linear"] = {**base_tf, "iba.representation": "raw_about"}
     return v
@@ -72,6 +74,10 @@ def main() -> None:
         "interpretable models."
     )
     for stage, suffix in (("development", ""), ("confirmation", "_confirmation")):
+        datasets = [
+            {"id": d["id"], "data": d["data"], "task": d["task"], "variants": variants(d, stage == "confirmation")}
+            for d in DATASETS
+        ]
         spec = {
             "name": f"E15_second_datasets{suffix}",
             "stage": stage,

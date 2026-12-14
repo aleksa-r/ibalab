@@ -27,7 +27,7 @@ def main() -> None:
             variants = {}
             for v, ov in ds["variants"].items():
                 m = re.match(r"(.*)_s(\d+)$", v)
-                if (m and m.group(2) != "0") or v == "raw_ebm":  # EBM: up to 20 min per fit on the larger sets
+                if (m and m.group(2) != "0") or v.startswith("raw_ebm"):  # EBM: up to 20 min per fit on the larger sets
                     continue
                 variants[m.group(1) if m else v] = ov
             datasets.append({**{k: v for k, v in ds.items() if k != "variants"}, "variants": variants})

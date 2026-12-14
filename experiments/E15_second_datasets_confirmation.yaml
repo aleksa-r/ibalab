@@ -82,6 +82,10 @@ datasets:
       transforms.default: *id001
       iba.representation: raw
       estimator.name: symreg
+    raw_ebm_full:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: ebm_full
 - id: ett2_rise
   data:
     source: ett2
@@ -156,6 +160,10 @@ datasets:
       transforms.default: *id002
       iba.representation: raw
       estimator.name: symreg
+    raw_ebm_full:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: ebm_full
 - id: beijing_change
   data:
     source: beijing
@@ -229,6 +237,10 @@ datasets:
       transforms.default: *id003
       iba.representation: raw
       estimator.name: symreg
+    raw_ebm_full:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: ebm_full
 - id: beijing_frost
   data:
     source: beijing
@@ -301,6 +313,10 @@ datasets:
       transforms.default: *id004
       iba.representation: raw
       estimator.name: symreg
+    raw_ebm_full:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm_full
 - id: smd
   data:
     source: smd
@@ -384,6 +400,10 @@ datasets:
       transforms.default: *id005
       iba.representation: raw
       estimator.name: symreg
+    raw_ebm_full:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: ebm_full
 - id: appliances_change
   data:
     source: appliances
@@ -456,6 +476,10 @@ datasets:
       transforms.default: *id006
       iba.representation: raw
       estimator.name: symreg
+    raw_ebm_full:
+      transforms.default: *id006
+      iba.representation: raw
+      estimator.name: ebm_full
 - id: appliances_spike
   data:
     source: appliances
@@ -529,6 +553,10 @@ datasets:
       transforms.default: *id007
       iba.representation: raw
       estimator.name: symreg
+    raw_ebm_full:
+      transforms.default: *id007
+      iba.representation: raw
+      estimator.name: ebm_full
 - id: drybean
   data:
     source: drybean
@@ -603,6 +631,10 @@ datasets:
       transforms.default: *id008
       iba.representation: raw
       estimator.name: tree
+    raw_ebm_full:
+      transforms.default: *id008
+      iba.representation: raw
+      estimator.name: ebm_full
     raw_about_linear:
       transforms.default: *id008
       iba.representation: raw_about

@@ -25,7 +25,7 @@ CLUSTER_METHODS = ("hierarchical", "spectral", "kmeans", "varclus")
 EMBEDDING_MODES = ("prototype", "probe", "pca", "raw", "exclude")
 INITS = ("correlation", "random", "empty", "manual", "llm")
 SEARCHES = ("none", "abc", "random")
-ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest", "ebm", "tree", "rulefit", "symreg")
+ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest", "ebm", "ebm_full", "tree", "rulefit", "symreg")
 LITERAL_RULES = ("sqrt", "log2")
 REPRESENTATIONS = ("iba", "raw", "raw_about", "pca", "group_pca", "lasso")
 

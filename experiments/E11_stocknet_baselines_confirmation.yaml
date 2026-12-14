@@ -1,0 +1,41 @@
+name: E11_stocknet_baselines
+question: The interpretable baselines of E12 and E15 (lasso, a depth-4 tree, RuleFit, symbolic regression, EBM with
+  light and with full settings) and XGBoost on StockNet's test period, on the same inputs as raw_linear_all in E11
+  (all price and tweet features plus both raw tweet embeddings), so that StockNet joins the main comparison.
+datasets:
+- id: stocknet_up
+  data:
+    source: stocknet
+  task:
+    kind: binary
+- id: stocknet_size
+  data:
+    source: stocknet
+  task:
+    kind: regression
+base:
+  iba:
+    init: correlation
+    search: none
+    scaler: minmax
+    representation: raw
+  embeddings:
+    mode: raw
+  evaluation:
+    n_splits: 4
+variants:
+  raw_lasso:
+    iba.representation: lasso
+  raw_tree:
+    estimator.name: tree
+  raw_rulefit:
+    estimator.name: rulefit
+  raw_symreg:
+    estimator.name: symreg
+  raw_ebm:
+    estimator.name: ebm
+  raw_ebm_full:
+    estimator.name: ebm_full
+  raw_xgboost:
+    estimator.name: xgboost
+stage: confirmation

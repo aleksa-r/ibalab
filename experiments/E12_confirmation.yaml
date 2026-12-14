@@ -77,6 +77,10 @@ datasets:
       transforms.default: *id002
       iba.representation: raw
       estimator.name: ebm
+    raw_ebm_full:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: ebm_full
     raw_tree:
       transforms.default: *id002
       iba.representation: raw
@@ -133,6 +137,10 @@ datasets:
       transforms.default: *id004
       iba.representation: raw
       estimator.name: ebm
+    raw_ebm_full:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm_full
     raw_tree:
       transforms.default: *id004
       iba.representation: raw
@@ -206,6 +214,10 @@ datasets:
       transforms.default: *id006
       iba.representation: raw
       estimator.name: ebm
+    raw_ebm_full:
+      transforms.default: *id006
+      iba.representation: raw
+      estimator.name: ebm_full
     raw_tree:
       transforms.default: *id006
       iba.representation: raw
@@ -299,6 +311,10 @@ datasets:
       transforms.default: *id008
       iba.representation: raw
       estimator.name: ebm
+    raw_ebm_full:
+      transforms.default: *id008
+      iba.representation: raw
+      estimator.name: ebm_full
     raw_tree:
       transforms.default: *id008
       iba.representation: raw
@@ -354,6 +370,10 @@ datasets:
       transforms.default: *id009
       iba.representation: raw
       estimator.name: ebm
+    raw_ebm_full:
+      transforms.default: *id009
+      iba.representation: raw
+      estimator.name: ebm_full
     raw_tree:
       transforms.default: *id009
       iba.representation: raw
@@ -407,6 +427,10 @@ datasets:
       transforms.default: *id010
       iba.representation: raw
       estimator.name: ebm
+    raw_ebm_full:
+      transforms.default: *id010
+      iba.representation: raw
+      estimator.name: ebm_full
     raw_tree:
       transforms.default: *id010
       iba.representation: raw
@@ -489,6 +513,10 @@ datasets:
       transforms.default: *id012
       iba.representation: raw
       estimator.name: ebm
+    raw_ebm_full:
+      transforms.default: *id012
+      iba.representation: raw
+      estimator.name: ebm_full
     raw_tree:
       transforms.default: *id012
       iba.representation: raw
@@ -580,6 +608,10 @@ datasets:
       transforms.default: *id013
       iba.representation: raw
       estimator.name: ebm
+    raw_ebm_full:
+      transforms.default: *id013
+      iba.representation: raw
+      estimator.name: ebm_full
     raw_tree:
       transforms.default: *id013
       iba.representation: raw
@@ -628,6 +660,10 @@ datasets:
       transforms.default: *id015
       iba.representation: raw
       estimator.name: ebm
+    raw_ebm_full:
+      transforms.default: *id015
+      iba.representation: raw
+      estimator.name: ebm_full
     raw_tree:
       transforms.default: *id015
       iba.representation: raw

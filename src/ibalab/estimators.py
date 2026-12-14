@@ -107,6 +107,11 @@ class Estimator:
                 "random_state": self.seed,
             }
             return ExplainableBoostingClassifier(**p) if clf else ExplainableBoostingRegressor(**p)
+        if self.name == "ebm_full":  # interpret's own defaults (14 bags, interactions as the library chooses)
+            from interpret.glassbox import ExplainableBoostingClassifier, ExplainableBoostingRegressor
+
+            p = {"n_jobs": int(os.environ.get("IBALAB_EBM_JOBS", "1")), **self.params, "random_state": self.seed}
+            return ExplainableBoostingClassifier(**p) if clf else ExplainableBoostingRegressor(**p)
         if self.name == "tree":
             from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 

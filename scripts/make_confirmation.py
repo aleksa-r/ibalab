@@ -56,7 +56,7 @@ def main(csv: str) -> None:
         }
         # established interpretable models on the same raw variables
         variants["raw_lasso"] = {"transforms.default": default_tf, "iba.representation": "lasso"}
-        for est in ("ebm", "tree") + (() if ds["task"]["kind"] == "multiclass" else ("rulefit", "symreg")):
+        for est in ("ebm", "ebm_full", "tree") + (() if ds["task"]["kind"] == "multiclass" else ("rulefit", "symreg")):
             variants[f"raw_{est}"] = {
                 "transforms.default": default_tf,
                 "iba.representation": "raw",
