@@ -438,6 +438,8 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
         A = np.hstack([Xs] + [(E - E[train].mean(0)) / (E[train].std(0) + 1e-9) for _, E in emb])
         if task == "regression":
             coef = LassoCV(cv=3, random_state=0).fit(A[train], y_train).coef_
+        elif len(np.unique(y_train)) < 2:  # no events in this training window: nothing to select on
+            return A[:, :0], {"selected": 0}
         else:
             m = logistic_regression(C=0.05, l1_ratio=1.0, solver="saga", max_iter=500).fit(A[train], y_train)
             coef = np.abs(m.coef_).sum(axis=0)
