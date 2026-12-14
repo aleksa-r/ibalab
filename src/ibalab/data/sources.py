@@ -58,6 +58,9 @@ def fetch(url: str, name: str | None = None) -> Path:
         tmp = target.with_suffix(target.suffix + ".part")
         with urllib.request.urlopen(url, timeout=300) as r, open(tmp, "wb") as fh:  # noqa: S310
             fh.write(r.read())
+        if tmp.read_bytes()[:40].startswith(b"version https://git-lfs"):
+            tmp.unlink()
+            raise RuntimeError(f"{url} is a Git LFS pointer, not the data file")
         tmp.replace(target)
     return target
 
@@ -88,9 +91,11 @@ CAL_DESC = {
 
 # --------------------------------------------------------------------------- A. ETTh1
 @register("ett")
-def ett(horizon_hours: int = 6) -> Frame:
+def ett(horizon_hours: int = 6, station: str = "ETTh1") -> Frame:
     """ETTh1 electricity transformer, hourly: oil-temperature change over the next hours."""
-    path = fetch("https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv", "ETTh1.csv")
+    path = fetch(
+        f"https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/{station}.csv", f"{station}.csv"
+    )
     raw = pd.read_csv(path, parse_dates=["date"]).set_index("date")
     df = pd.concat([raw, calendar(raw.index)], axis=1)
     future = df["OT"].shift(-horizon_hours)
@@ -122,7 +127,7 @@ def ett(horizon_hours: int = 6) -> Frame:
             **CAL_DESC,
         },
         meta={
-            "title": "ETTh1 electricity transformer (Zhou et al., AAAI 2021)",
+            "title": f"{station} electricity transformer (Zhou et al., AAAI 2021)",
             "licence": "CC BY-ND 4.0",
             "naive_regression": "no_change",
             "url": "https://github.com/zhouhaoyi/ETDataset",
@@ -554,5 +559,211 @@ def stocknet(text: bool = True) -> Frame:
             "licence": "MIT",
             "url": "https://github.com/yumoxu/stocknet-dataset",
             "naive_regression": "naive_abs_move",
+        },
+    )
+
+
+# --------------------------------------------------------------------------- second datasets per domain
+@register("ett2")
+def ett2(horizon_hours: int = 6) -> Frame:
+    """ETTh2: a second electricity transformer (another county), same variables and tasks as ETTh1."""
+    return ett(horizon_hours, station="ETTh2")
+
+
+BEIJING = (
+    "https://media.githubusercontent.com/media/hfzdzakii/Dicoding-AirQualityAnalysisData/main/dataset/"
+    "PRSA_Data_{site}_20130301-20170228.csv"
+)
+WIND_DIR = {
+    d: i * 22.5
+    for i, d in enumerate(
+        ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
+    )
+}
+
+
+@register("beijing")
+def beijing(site: str = "Aotizhongxin", horizon_hours: int = 24, change_hours: int = 6) -> Frame:
+    """Beijing weather and air quality, hourly 2013-17 (one site): temperature change, frost within a day."""
+    path = fetch(BEIJING.format(site=site), f"beijing_{site}.csv")
+    raw = pd.read_csv(path)
+    raw.index = pd.to_datetime(raw[["year", "month", "day", "hour"]])
+    num = ["PM2.5", "PM10", "SO2", "NO2", "CO", "O3", "TEMP", "PRES", "DEWP", "RAIN", "WSPM"]
+    df = raw[num].interpolate(limit=6, limit_direction="both")
+    rad = np.deg2rad(raw["wd"].map(WIND_DIR))
+    df["wind_u"] = df["WSPM"] * np.sin(rad).fillna(0)
+    df["wind_v"] = df["WSPM"] * np.cos(rad).fillna(0)
+    df = df.rename(columns={"PM2.5": "PM25"})
+    df = pd.concat([df, calendar(df.index)], axis=1)
+    df["T_change"] = df["TEMP"].shift(-change_hours) - df["TEMP"]
+    fut_min = df["TEMP"][::-1].rolling(horizon_hours, min_periods=horizon_hours).min()[::-1].shift(-1)
+    df["frost_next_24h"] = (fut_min < 0).astype(float).where(fut_min.notna())
+    df["no_change"] = 0.0
+    df = df.dropna(subset=["T_change", "frost_next_24h", "TEMP", "DEWP", "PRES"]).reset_index(names="time")
+    groups = {
+        "temperature": ["TEMP", "DEWP"],
+        "pressure": ["PRES"],
+        "wind": ["WSPM", "wind_u", "wind_v"],
+        "rain": ["RAIN"],
+        "air_quality": ["PM25", "PM10", "SO2", "NO2", "CO", "O3"],
+        "calendar": CAL,
+    }
+    return Frame(
+        df=df,
+        features=[c for g in groups.values() for c in g],
+        targets={"regression": "T_change", "binary": "frost_next_24h"},
+        groups=groups,
+        label_span=horizon_hours,
+        descriptions={
+            "TEMP": "air temperature (degC)",
+            "DEWP": "dew point (degC)",
+            "PRES": "air pressure (hPa)",
+            "WSPM": "wind speed (m/s)",
+            "wind_u": "east-west wind component",
+            "wind_v": "north-south wind component",
+            "RAIN": "precipitation (mm)",
+            "PM25": "PM2.5 concentration",
+            "PM10": "PM10 concentration",
+            "SO2": "SO2 concentration",
+            "NO2": "NO2 concentration",
+            "CO": "CO concentration",
+            "O3": "ozone concentration",
+            "T_change": f"temperature change over the next {change_hours} h",
+            "frost_next_24h": "temperature falls below 0 degC within the next 24 h",
+            **CAL_DESC,
+        },
+        meta={
+            "title": f"Beijing multi-site air quality, site {site} (Zhang et al., 2017; UCI)",
+            "licence": "CC BY 4.0",
+            "naive_regression": "no_change",
+            "url": "https://archive.ics.uci.edu/dataset/501",
+        },
+    )
+
+
+SMD = "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/{part}/{machine}.txt"
+
+
+@register("smd")
+def smd(machine: str = "machine-1-1") -> Frame:
+    """Server Machine Dataset (OmniAnomaly): 38 unnamed server metrics, labelled anomalies (test part)."""
+    x = pd.read_csv(fetch(SMD.format(part="test", machine=machine), f"smd_{machine}_test.txt"), header=None)
+    y = pd.read_csv(fetch(SMD.format(part="test_label", machine=machine), f"smd_{machine}_label.txt"), header=None)
+    x.columns = [f"m{i:02d}" for i in range(x.shape[1])]
+    keep = [c for c in x.columns if x[c].std() > 0]
+    df = x[keep].copy()
+    df["anomaly"] = y[0].astype(float).to_numpy()
+    return Frame(
+        df=df,
+        features=keep,
+        targets={"anomaly": "anomaly", "binary": "anomaly"},
+        groups={"all_metrics": keep},  # no names: use automatic groups
+        descriptions={c: f"server metric {c[1:]} (scaled 0-1)" for c in keep},
+        meta={
+            "title": f"Server Machine Dataset {machine} (Su et al., KDD 2019)",
+            "licence": "MIT",
+            "url": "https://github.com/NetManAIOps/OmniAnomaly",
+        },
+    )
+
+
+APPLIANCES = (
+    "https://raw.githubusercontent.com/LuisM78/Appliances-energy-prediction-data/master/energydata_complete.csv"
+)
+
+
+@register("appliances")
+def appliances(horizon_steps: int = 6) -> Frame:
+    """Appliance energy of a Belgian house, 10-min, 2016: energy in the next hour from room sensors and weather."""
+    raw = pd.read_csv(fetch(APPLIANCES, "energydata_complete.csv"), parse_dates=["date"]).set_index("date")
+    df = raw.drop(columns=["rv1", "rv2"]).copy()
+    df["log_use"] = np.log1p(df["Appliances"])
+    nxt = df["Appliances"][::-1].rolling(horizon_steps).sum()[::-1].shift(-1)
+    df["log_next_hour"] = np.log1p(nxt)
+    df["log_last_hour"] = np.log1p(df["Appliances"].rolling(horizon_steps).sum())
+    df["change_next_hour"] = df["log_next_hour"] - df["log_last_hour"]
+    df["no_change"] = 0.0
+    df = pd.concat([df, calendar(df.index)], axis=1)
+    df["weekend"] = (df.index.dayofweek >= 5).astype(float)
+    df = df.dropna(subset=["change_next_hour", "log_last_hour"]).reset_index(names="time")
+    rooms = {
+        1: "kitchen",
+        2: "living_room",
+        3: "laundry",
+        4: "office",
+        5: "bathroom",
+        7: "ironing_room",
+        8: "teenager_room",
+        9: "parents_room",
+    }
+    groups = {name: [f"T{i}", f"RH_{i}"] for i, name in rooms.items()}
+    groups["outside_north"] = ["T6", "RH_6"]
+    groups["weather"] = ["T_out", "Press_mm_hg", "RH_out", "Windspeed", "Visibility", "Tdewpoint"]
+    groups["recent_use"] = ["log_use", "log_last_hour", "lights"]
+    groups["calendar"] = ["hour_sin", "hour_cos", "weekend"]
+    desc = {f"T{i}": f"temperature in the {n.replace('_', ' ')}" for i, n in rooms.items()}
+    desc.update({f"RH_{i}": f"humidity in the {n.replace('_', ' ')}" for i, n in rooms.items()})
+    desc.update(
+        {
+            "T6": "temperature outside (north side)",
+            "RH_6": "humidity outside (north side)",
+            "T_out": "outdoor temperature (weather station)",
+            "Press_mm_hg": "air pressure",
+            "RH_out": "outdoor humidity",
+            "Windspeed": "wind speed",
+            "Visibility": "visibility",
+            "Tdewpoint": "dew point",
+            "log_use": "appliance energy in the last 10 min (log)",
+            "log_last_hour": "appliance energy in the last hour (log)",
+            "lights": "lights energy (Wh)",
+            "weekend": "weekend day",
+            "hour_sin": CAL_DESC["hour_sin"],
+            "hour_cos": CAL_DESC["hour_cos"],
+            "change_next_hour": "change of appliance energy, next hour vs last hour (log)",
+        }
+    )
+    return Frame(
+        df=df,
+        features=[c for g in groups.values() for c in g],
+        targets={"regression": "change_next_hour", "binary": "change_next_hour"},
+        groups=groups,
+        label_span=horizon_steps,
+        descriptions=desc,
+        meta={
+            "title": "Appliances energy, a low-energy house in Belgium (Candanedo et al., 2017; UCI)",
+            "licence": "CC BY 4.0",
+            "naive_regression": "no_change",
+            "url": "https://github.com/LuisM78/Appliances-energy-prediction-data",
+        },
+    )
+
+
+DRY_BEAN = (
+    "https://raw.githubusercontent.com/rasbt/stat451-machine-learning-fs21/main/hw02-starter/dataset/"
+    "DryBeanDataset/Dry_Bean_Dataset.xlsx"
+)
+
+
+@register("drybean")
+def drybean() -> Frame:
+    """Dry beans: 7 varieties from 16 shape measurements of grain images (agriculture, balanced-ish)."""
+    df = pd.read_excel(fetch(DRY_BEAN, "Dry_Bean_Dataset.xlsx"))  # needs openpyxl
+    df = df.rename(columns={"AspectRation": "AspectRatio", "roundness": "Roundness"})
+    groups = {
+        "size": ["Area", "Perimeter", "MajorAxisLength", "MinorAxisLength", "ConvexArea", "EquivDiameter"],
+        "shape": ["AspectRatio", "Eccentricity", "Extent", "Solidity", "Roundness", "Compactness"],
+        "shape_factors": ["ShapeFactor1", "ShapeFactor2", "ShapeFactor3", "ShapeFactor4"],
+    }
+    return Frame(
+        df=df,
+        features=[c for g in groups.values() for c in g],
+        targets={"multiclass": "Class"},
+        groups=groups,
+        time_series=False,
+        descriptions={c: f"bean {c} from the grain image" for g in groups.values() for c in g},
+        meta={
+            "title": "Dry Bean dataset (Koklu and Ozkan, 2020; UCI)",
+            "licence": "CC BY 4.0",
+            "url": "https://archive.ics.uci.edu/dataset/602",
         },
     )

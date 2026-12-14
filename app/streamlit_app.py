@@ -251,6 +251,8 @@ cfg_dict = {
         "tnorm": tnorm,
         "per_class": per_class,
         "seed": int(seed),
+        "about": bool(about),
+        "link": link,
     },
     "estimator": {"name": estimator},
     "evaluation": {"stage": stage, "n_splits": n_splits},
