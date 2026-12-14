@@ -181,7 +181,8 @@ LightGBM or XGBoost), so these two columns are flattering. The head-to-head comp
 - **Readable IBA is on a par with established interpretable models**, not ahead of them: against lasso, a
   depth-4 tree, RuleFit and symbolic regression it wins on 6–9 of 14–17 tasks, within a few per cent either way.
   What it adds is the form: a few statements about named groups of variables (5–18 literals for one target).
-- **Tuning pays off**: the tuned or fixed-recipe readable model beats the default IBA model on 16 of 17 tasks.
+- **Tuning pays off**: the tuned or fixed-recipe readable model beats the default IBA model on 16 of 17 tasks, and
+  in 41 of 51 rolling held-out windows (E13).
 - **Crop**: "about" predicates with the log link take crop from 0.229 to 0.121 log loss for the best set-up,
   ahead of EBM (0.127) and gradient boosting (0.146); the readable set-up gets 0.132.
 - **Where IBA loses**: targets driven by fine non-linear detail of single variables (Jena, Beijing and ETTh2

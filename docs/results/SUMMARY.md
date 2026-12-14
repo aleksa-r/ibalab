@@ -153,8 +153,8 @@ recipe fixed before seeing them (E15).
   in four literals per class instead of 161 dense inputs.
 - **Anomalies (SMD servers).** The recipe with clustered groups reaches PR-AUC 0.09 where every raw-variable
   model stays near 0.01, but the hold-out window holds only about seven anomalous rows: treat it as a hint.
-- **Over three rolling windows (E13)** the readable set-ups keep their place; see `E13_rolling_summary.md` for the
-  per-window numbers and how often each set-up beats the default and the best raw model.
+- **Over rolling held-out windows (E13)** the readable set-up beats the default IBA model in 41 of 51 windows and
+  the best raw-variable model of the window in 14 (`E13_rolling_summary.md` has every window).
 
 **Caveats specific to this comparison.**
 
