@@ -1,0 +1,71 @@
+name: beijing_dingling_2015_2016
+data:
+  source: csv
+  params:
+    path: examples/beijing_dingling_2015_2016.csv
+    target: air_PM25
+    kind: binary
+    time_column: time
+    target_as_feature: true
+    features:
+    - air_PM10
+    - air_SO2
+    - air_NO2
+    - air_CO
+    - air_O3
+    - weather_TEMP
+    - weather_PRES
+    - weather_DEWP
+    - weather_RAIN
+    - weather_WSPM
+    groups:
+      air:
+      - air_PM10
+      - air_SO2
+      - air_NO2
+      - air_CO
+      - air_O3
+      weather:
+      - weather_TEMP
+      - weather_PRES
+      - weather_DEWP
+      - weather_RAIN
+      - weather_WSPM
+      target_now:
+      - air_PM25
+    descriptions: {}
+task:
+  kind: binary
+  horizon: 6
+  threshold_quantile: 0.8
+transforms:
+  default:
+  - raw
+  windows:
+  - 24
+  lags:
+  - 1
+  select: auto
+groups:
+  mode: source
+  exclude: []
+embeddings:
+  mode: prototype
+  n_components: 4
+iba:
+  init: correlation
+  llm_formula_file: null
+  search: none
+  budget: 200
+  max_literals: sqrt
+  scaler: minmax
+  tnorm: product
+  per_class: false
+  seed: 0
+  about: false
+  link: identity
+estimator:
+  name: linear
+evaluation:
+  stage: development
+  n_splits: 4

@@ -65,6 +65,10 @@ ibalab run configs/studies/occupancy.yaml        # metrics and formulas per spli
 streamlit run app/streamlit_app.py               # the configurable app
 ```
 
+**Your own data:** [docs/DEMO.md](docs/DEMO.md) walks through the app step by step on a CSV of hourly air
+quality (forecasting high PM2.5 six hours ahead), with screenshots: upload, groups, transformations, formulas,
+benchmarks, explanations and exporting the set-up to YAML.
+
 ## Datasets
 
 All are public and download on first use (cached in `~/.cache/ibalab`).

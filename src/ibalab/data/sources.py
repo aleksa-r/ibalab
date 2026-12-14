@@ -473,16 +473,33 @@ def csv(
     groups: dict[str, list[str]] | None = None,
     block_column: str | None = None,
     sep: str = ",",
+    features: list[str] | None = None,
+    target_as_feature: bool = False,
+    descriptions: dict[str, str] | None = None,
 ) -> Frame:
-    """Your own CSV: numeric columns become features, one column is the target; groups by prefix or clustering."""
+    """Your own CSV: numeric columns become features, one column is the target; groups by prefix or clustering.
+
+    ``features`` limits the columns used; ``target_as_feature`` adds the target's current value as a feature
+    (for forecasts with ``task.horizon`` > 0 only: for a same-time target it would leak the answer)."""
     df = pd.read_csv(path, sep=sep)
+    for c in df.columns:  # numbers written as text with a decimal comma or stray spaces
+        if df[c].dtype == object and c not in {target, time_column, block_column}:
+            conv = pd.to_numeric(df[c].astype(str).str.replace(",", ".").str.strip(), errors="coerce")
+            if conv.notna().mean() > 0.95:
+                df[c] = conv
     time_series = False
     if time_column:
         df[time_column] = pd.to_datetime(df[time_column])
         df = df.sort_values(time_column).reset_index(drop=True)
         time_series = True
-    skip = {target, time_column, block_column}
-    features = [c for c in df.columns if c not in skip and pd.api.types.is_numeric_dtype(df[c])]
+    skip = {time_column, block_column} | (set() if target_as_feature else {target})
+    numeric = [c for c in df.columns if c not in skip and pd.api.types.is_numeric_dtype(df[c])]
+    features = [c for c in (features or numeric) if c in numeric]
+    if target_as_feature and target in numeric and target not in features:
+        features.append(target)
+    if groups is not None:
+        groups = {g: [c for c in cols if c in features] for g, cols in groups.items()}
+        groups = {g: cols for g, cols in groups.items() if cols}
     if groups is None:  # columns sharing a prefix before "_" form a group; the rest are singletons
         groups = {}
         for c in features:
@@ -494,7 +511,8 @@ def csv(
         groups=groups,
         time_series=time_series,
         blocks=df[block_column].to_numpy() if block_column else None,
-        meta={"title": Path(path).name},
+        descriptions=descriptions or {},
+        meta={"title": Path(path).name.removeprefix("ibalab_")},
     )
 
 

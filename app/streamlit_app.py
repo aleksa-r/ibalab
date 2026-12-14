@@ -14,6 +14,7 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
+import yaml
 
 from ibalab import SOURCES, StudyConfig, load, prepare, run_study
 from ibalab.config import CLUSTER_METHODS, TRANSFORMS
@@ -74,6 +75,8 @@ def fmt_metric(name: str, v: float) -> str:
     return f"{v:.4f}" if abs(v) < 100 else f"{v:,.1f}"
 
 
+main_top = st.container()  # the upload's variable table goes here, above the results
+
 # ----------------------------------------------------------------------------- sidebar
 st.sidebar.title("🔣 ibalab")
 st.sidebar.caption("Interpretable models from Interpolative Boolean Algebra formulas")
@@ -86,19 +89,79 @@ with st.sidebar.expander("1 · Data and task", expanded=True):
     )
     params: dict = {}
     if choice == "upload":
-        up = st.file_uploader("CSV file", type=["csv"])
+        up = st.file_uploader("CSV file", type=["csv"], help="One row per observation, one column per variable.")
         if up is None:
-            st.info("Upload a CSV with numeric columns and a target column.")
+            st.info("Upload a CSV with numeric columns and a target column. See docs/DEMO.md for a walk-through.")
             st.stop()
         tmp = Path(tempfile.gettempdir()) / f"ibalab_{up.name}"
         tmp.write_bytes(up.getvalue())
-        head = pd.read_csv(tmp, nrows=200)
-        target = st.selectbox("Target column", head.columns, index=len(head.columns) - 1)
-        kind = st.selectbox("Task", ["regression", "binary", "multiclass", "anomaly"])
-        tcol = st.selectbox("Time column (optional)", ["(none)", *head.columns])
+        head = pd.read_csv(tmp, nrows=500)
+        cols = list(head.columns)
+        target = st.selectbox("Target column (what to predict)", cols, index=len(cols) - 1)
+        kind = st.selectbox(
+            "Task",
+            ["regression", "binary", "multiclass", "anomaly"],
+            help="regression: a number · binary: 0/1 · multiclass: a label · anomaly: rare 0/1 events",
+        )
+        tcol = st.selectbox(
+            "Time column (optional)",
+            ["(none)", *cols],
+            help="Rows are sorted by it and evaluated walk-forward: never trained on the future.",
+        )
+        bcol = st.selectbox(
+            "Group column (optional)",
+            ["(none)", *cols],
+            help="E.g. a station, machine or person: its rows are never split between train and test.",
+        )
         params = {"path": str(tmp), "target": target, "kind": kind}
+        upload_task: dict = {}
         if tcol != "(none)":
             params["time_column"] = tcol
+            horizon = st.number_input("Forecast how many rows ahead (0 = explain the current value)", 0, 10_000, 0)
+            if horizon:
+                upload_task["horizon"] = int(horizon)
+                params["target_as_feature"] = True
+                if kind == "regression" and st.checkbox("Predict the change from now", value=True):
+                    upload_task["target_transform"] = "change"
+        if bcol != "(none)":
+            params["block_column"] = bcol
+        if kind in ("binary", "anomaly") and pd.api.types.is_numeric_dtype(head[target]) and head[target].nunique() > 2:
+            q = st.slider("Turn the target into 0/1: above which quantile counts as 1?", 0.5, 0.99, 0.8)
+            upload_task["threshold_quantile"] = float(q)
+        skip = {target, tcol, bcol}
+        numeric = [
+            c
+            for c in cols
+            if c not in skip
+            and pd.api.types.is_numeric_dtype(
+                pd.to_numeric(head[c].astype(str).str.replace(",", "."), errors="coerce").dropna()
+            )
+        ]
+        with main_top.expander("Your variables and groups (edit, then the model refits)", expanded=True):
+            st.markdown(
+                "Untick a variable to leave it out. Variables that describe the same thing get the same "
+                "**group** name: each group becomes one readable formula. Groups are guessed from name "
+                "prefixes (`air_...`, `weather_...`); choose *automatic* in **2 · Groups** to cluster instead."
+            )
+            table = pd.DataFrame(
+                {
+                    "variable": numeric,
+                    "use": True,
+                    "group": [c.split("_")[0] for c in numeric],
+                    "meaning (optional)": "",
+                }
+            )
+            edited = st.data_editor(
+                table, hide_index=True, disabled=["variable"], key=f"groups_{up.name}", width="stretch"
+            )
+        used = edited[edited["use"]]
+        params["features"] = used["variable"].tolist()
+        params["groups"] = {g: list(v) for g, v in used.groupby("group", sort=False)["variable"]}
+        if params.get("target_as_feature"):
+            params["groups"]["target_now"] = [target]
+        params["descriptions"] = {
+            r.variable: r["meaning (optional)"] for _, r in used.iterrows() if r["meaning (optional)"]
+        }
         source = "csv"
     else:
         source = choice
@@ -108,6 +171,8 @@ with st.sidebar.expander("1 · Data and task", expanded=True):
 
 frame = get_frame(source, json.dumps(params, sort_keys=True))
 preset = PRESETS.get((source, kind), {})
+if choice == "upload":
+    preset = {"task": upload_task}
 group_names = list(frame.groups) + [f"emb:{e}" for e in frame.embeddings]
 
 with st.sidebar.expander("2 · Groups of variables", expanded=True):
@@ -269,6 +334,17 @@ except (ValueError, KeyError) as e:
     st.error(str(e))
     st.stop()
 
+export = json.loads(json.dumps(cfg_dict, default=str))
+if choice == "upload":
+    export["data"]["params"]["path"] = up.name  # the temp copy is not portable; point at your own file
+export["name"] = Path(up.name).stem if choice == "upload" else source
+st.sidebar.download_button(
+    "⬇ Download this set-up (YAML)",
+    yaml.safe_dump(export, sort_keys=False, allow_unicode=True),
+    file_name=f"{export['name']}.yaml",
+    help="Run it again without the app: ibalab run <file>.yaml",
+)
+
 # ----------------------------------------------------------------------------- header
 st.title(frame.meta.get("title", source))
 st.caption(
@@ -341,12 +417,14 @@ with tabs[0]:
             cur = sol[gi] or frozenset()
             with ecols[gi % 2]:
                 st.markdown(f"**{gname}**")
-                a = st.multiselect("is high", names, default=[names[j] for j, p in cur if p], key=f"a_{gname}")
+                a = st.multiselect(
+                    "is high", names, default=[names[j] for j, p in cur if p], key=f"a_{cfg.fingerprint()}_{gname}"
+                )
                 n = st.multiselect(
                     "is NOT high",
                     [x for x in names if x not in a],
                     default=[names[j] for j, p in cur if not p and names[j] not in a],
-                    key=f"n_{gname}",
+                    key=f"n_{cfg.fingerprint()}_{gname}",
                 )
                 if a or n:
                     edited[gname] = {"asserted": a, "negated": n}
