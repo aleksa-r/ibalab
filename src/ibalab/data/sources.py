@@ -685,6 +685,34 @@ def smd(machine: str = "machine-1-1") -> Frame:
     )
 
 
+PSM = "https://raw.githubusercontent.com/eBay/RANSynCoders/main/data/{part}.csv"
+
+
+@register("psm")
+def psm() -> Frame:
+    """Pooled Server Metrics (eBay): 25 unnamed server metrics per minute, labelled anomalies (test part)."""
+    x = pd.read_csv(fetch(PSM.format(part="test"), "psm_test.csv"))
+    y = pd.read_csv(fetch(PSM.format(part="test_label"), "psm_test_label.csv"))
+    x = x.sort_values("timestamp_(min)").reset_index(drop=True)
+    y = y.set_index("timestamp_(min)").reindex(x["timestamp_(min)"])
+    x.columns = [c if c.startswith("timestamp") else f"f{int(c.split('_')[1]):02d}" for c in x.columns]
+    feats = [c for c in x.columns if not c.startswith("timestamp") and x[c].std() > 0]
+    df = x[feats].astype(float).copy()
+    df["anomaly"] = y["label"].astype(float).to_numpy()
+    return Frame(
+        df=df,
+        features=feats,
+        targets={"anomaly": "anomaly", "binary": "anomaly"},
+        groups={"all_metrics": feats},  # no names: use automatic groups
+        descriptions={c: f"server metric {c[1:]} (anonymised, scaled)" for c in feats},
+        meta={
+            "title": "Pooled Server Metrics, eBay (Abdulaal et al., KDD 2021)",
+            "licence": "BSD-3-Clause",
+            "url": "https://github.com/eBay/RANSynCoders",
+        },
+    )
+
+
 APPLIANCES = (
     "https://raw.githubusercontent.com/LuisM78/Appliances-energy-prediction-data/master/energydata_complete.csv"
 )

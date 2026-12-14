@@ -21,7 +21,7 @@ from ibalab.data import load
 
 ADF_5 = -2.86  # MacKinnon 5 % critical value, constant, large n
 EG_5 = -3.34  # Engle–Granger 5 % critical value, two variables, constant
-DATASETS = ["ett", "ett2", "jena", "beijing", "appliances", "occupancy", "skab", "smd", "skippd", "stocknet"]
+DATASETS = ["ett", "ett2", "jena", "beijing", "appliances", "occupancy", "skab", "smd", "psm", "skippd", "stocknet"]
 TARGETS = {  # target columns of the tasks built on each dataset (levels; the tasks predict changes or events)
     "ett": ["OT"],
     "ett2": ["OT"],

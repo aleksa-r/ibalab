@@ -32,6 +32,7 @@ TASKS = {
     "beijing_frost": ("weather", "Beijing Aotizhongxin", "frost within 24 h", "last period"),
     "skab": ("industrial anomalies", "SKAB pump and valve testbed", "anomalous reading", "unseen experiments"),
     "smd": ("industrial anomalies", "SMD server machine-1-1", "anomalous reading", "last period"),
+    "psm": ("industrial anomalies", "PSM pooled server metrics (eBay)", "anomalous reading", "last period"),
     "occupancy": ("buildings", "Office occupancy (UCI)", "room occupied", "two fixed test periods"),
     "appliances_change": (
         "buildings",
@@ -99,6 +100,7 @@ TASKS_SR = {
     "beijing_frost": ("meteorologija", "Peking, Aotizhongxin", "mraz u narednih 24 h", "poslednji period"),
     "skab": ("industrijske anomalije", "SKAB, pumpa i ventili", "anomalno očitavanje", "eksperimenti van učenja"),
     "smd": ("industrijske anomalije", "SMD, server machine-1-1", "anomalno očitavanje", "poslednji period"),
+    "psm": ("industrijske anomalije", "PSM, metrike servera (eBay)", "anomalno očitavanje", "poslednji period"),
     "occupancy": ("zgrade", "Zauzetost kancelarije (UCI)", "prostorija je zauzeta", "dva zadata perioda"),
     "appliances_change": ("zgrade", "Potrošnja uređaja (UCI)", "promena potrošnje u narednom satu", "poslednji period"),
     "appliances_spike": (

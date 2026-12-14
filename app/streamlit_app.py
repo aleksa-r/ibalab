@@ -45,6 +45,7 @@ PRESETS = {  # starting points found in the experiments (README, "Results")
     ("ett2", "binary"): {"transforms": {"default": ["raw", "diff"]}, "task": {"threshold_quantile": 0.8}},
     ("beijing", "regression"): {"transforms": {"default": ["raw", "diff"]}},
     ("smd", "anomaly"): {"transforms": {"default": ["raw", "rolling_std"]}, "groups": {"mode": "auto"}},
+    ("psm", "anomaly"): {"transforms": {"default": ["raw", "rolling_std"]}, "groups": {"mode": "auto"}},
     ("appliances", "binary"): {"task": {"threshold_quantile": 0.8}},
     ("yeast", "multilabel"): {"groups": {"mode": "auto"}},
 }
@@ -513,7 +514,7 @@ with tabs[1]:
             statement = say(last.info["formula_per_class"][cls][sp.groups[g]])
             rows.append({T("col_group"): sp.groups[g], T("col_formula"): statement, T("col_logic"): logic,
                          T("col_gbp"): gbp, T("col_legend"): legend})  # fmt: skip
-        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+        st.table(pd.DataFrame(rows).set_index(T("col_group")))  # a static table wraps long statements
         st.caption(T("formulas_caption"))
     else:
         view = views(last)
@@ -532,19 +533,14 @@ with tabs[1]:
             rows.append(
                 {
                     T("col_group"): gname,
-                    T("col_coef"): coef.get(gname, np.nan),
+                    T("col_coef"): f"{coef[gname]:+.3f}" if gname in coef else "",
                     T("col_formula"): say(v.info["formula"][gname]),
                     T("col_logic"): logic,
                     T("col_gbp"): gbp,
                     T("col_legend"): legend,
                 }
             )
-        st.dataframe(
-            pd.DataFrame(rows),
-            hide_index=True,
-            width="stretch",
-            column_config={T("col_coef"): st.column_config.NumberColumn(format="%+.3f")},
-        )
+        st.table(pd.DataFrame(rows).set_index(T("col_group")))  # a static table wraps long statements
         st.caption(T("formulas_caption"))
         with st.expander(T("stability")):
             per_split = {

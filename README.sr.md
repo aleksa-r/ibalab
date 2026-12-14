@@ -16,7 +16,7 @@ broja literala, algoritam pretrage, model iznad formula) je opcija (§2), a Stre
 postavlja uz kratko objašnjenje, na srpskom ili engleskom, nad vašim CSV fajlom:
 [demonstracija korak po korak](docs/DEMO.sr.md) ([English](docs/DEMO.md)).
 
-Ovaj dokument opisuje metod (§1), svaku opciju konfiguracije (§2), 21 zadatak na 15 javnih skupova podataka i kako je
+Ovaj dokument opisuje metod (§1), svaku opciju konfiguracije (§2), 22 zadatka na 16 javnih skupova podataka i kako je
 svaki modelovan (§3), eksperimente (§4) i njihove konačne rezultate (§5). Kako je metod razvijan, eksperiment po
 eksperiment, zapisano je posebno u [docs/HISTORY.md](docs/HISTORY.md) (na engleskom).
 
@@ -118,8 +118,11 @@ negiranim atributima Nₖ njen GBP je
 
 ![GBP konjunkcije literala](docs/figures/eq/conj_sr.png)
 
-Na primer *"deficit pritiska vodene pare je visok I brzina vetra NIJE visoka"* ima vrednost a(1 − b). Grupa može biti
-i isključena. Granica L je fiksan broj ili raste sa brojem promenljivih u grupi n (⌈√n⌉ ili 1 + ⌊log₂ n⌋).
+Na primer *"deficit pritiska vodene pare je visok I brzina vetra NIJE visoka"* ima vrednost a(1 − b): 0,9 × 0,8 = 0,72
+kada je vazduh suv i nema vetra, a 0,9 × 0,1 = 0,09 kada je suv, ali duva vetar. Vrednost je stepen istinitosti, a ne
+verovatnoća, i proizvod se smanjuje sa svakim literalom (dva literala sa 0,5 daju 0,25), pa se vrednost čita u odnosu
+na uobičajeni nivo tog iskaza; model iznad formula je koristi standardizovanu na redovima za učenje (§1.5). Grupa može
+biti i isključena. Granica L je fiksan broj ili raste sa brojem promenljivih u grupi n (⌈√n⌉ ili 1 + ⌊log₂ n⌋).
 Konjunkcije drže iskaze kratkim; pod proizvodom duga konjunkcija ima vrednosti blizu 2⁻ᴸ i nosi malo signala, pa L
 ostaje malo. Grupa po izboru može imati i **dva iskaza**, svaki konjunkciju sa sopstvenom težinom
 (`iba.statements: 2`), što je šire područje pretrage koje proverava E20.
@@ -158,6 +161,9 @@ literala postaje zbir logaritama stepena, koji linearni model ponderiše kao nai
 XGBoost mogu zameniti linearni model; na nekim zadacima predviđaju nešto bolje, ali se ne mogu čitati kao jedna težina
 po iskazu.
 
+**Primer korak po korak** sa stvarnim brojevima, od sirovih ulaza jednog reda do predviđene verovatnoće i od nje do
+prijavljenog log-gubitka, nalazi se u [docs/WORKED_EXAMPLE.sr.md](docs/WORKED_EXAMPLE.sr.md).
+
 ### 1.6 Transformacije i evaluacija bez curenja informacija
 
 * **Transformacije** se računaju kauzalno (red t koristi samo redove do t) i nikad preko granice bloka (eksperimenta,
@@ -193,7 +199,7 @@ evaluation: {stage: development, n_splits: 4}
 
 | opcija | vrednosti (prva je podrazumevana) | značenje |
 |---|---|---|
-| `data.source` | `occupancy`, `jena`, `ett`, `ett2`, `beijing`, `skab`, `smd`, `appliances`, `crop`, `drybean`, `skippd`, `dsads`, `stocknet`, `emotions`, `yeast`, `csv` | priloženi skup podataka ili vaš CSV (`params: {path, target, kind, time_column, block_column, …}`) |
+| `data.source` | `occupancy`, `jena`, `ett`, `ett2`, `beijing`, `skab`, `smd`, `psm`, `appliances`, `crop`, `drybean`, `skippd`, `dsads`, `stocknet`, `emotions`, `yeast`, `csv` | priloženi skup podataka ili vaš CSV (`params: {path, target, kind, time_column, block_column, …}`) |
 | `data.max_rows` | nema / broj | zadržava poslednje redove (vremenska serija) ili stratifikovani uzorak |
 | `task.kind` | `regression`, `binary`, `multiclass`, `anomaly`, `multilabel` | šta se predviđa; metrika RMSE, log-gubitak, log-gubitak, PR-AUC, prosečan log-gubitak po oznakama |
 | `task.target` | podrazumevani cilj skupa | ciljna kolona |
@@ -243,9 +249,9 @@ nad istim atributima "oko" koje koriste formule, bez formula). Instaliraju se sa
 
 ### 3.1 Zadaci
 
-Dvadeset jedan zadatak na petnaest javnih skupova podataka. Svaki domen ima **prvi skup podataka**, na kome su
+Dvadeset dva zadatka na šesnaest javnih skupova podataka. Svaki domen ima **prvi skup podataka**, na kome su
 konfiguracije podešavane, i, gde je postojao, **drugi skup podataka** koji nije učestvovao ni u jednom izboru (ETTh1 →
-ETTh2, Jena → Peking, SKAB → SMD, zauzetost prostorije → potrošnja uređaja, usevi → Dry Bean). StockNet (finansije sa
+ETTh2, Jena → Peking, SKAB → SMD i PSM, zauzetost prostorije → potrošnja uređaja, usevi → Dry Bean). StockNet (finansije sa
 tvitovima) i dva skupa sa više oznaka dodati su kao posebni testovi. Oznaka zadatka je ime koje se koristi u svim
 tabelama rezultata. Tabelu iz podataka pravi [`scripts/task_table.py`](scripts/task_table.py).
 
@@ -259,6 +265,7 @@ tabelama rezultata. Tabelu iz podataka pravi [`scripts/task_table.py`](scripts/t
 | `beijing` | [Beijing multi-site air quality](https://archive.ics.uci.edu/dataset/501) (UCI), stanica Aotizhongxin | CC BY 4.0 |
 | `skab` | [SKAB](https://github.com/waico/SKAB), ispitna instalacija pumpe i ventila (Skoltech) | GPL-3.0 |
 | `smd` | [Server Machine Dataset](https://github.com/NetManAIOps/OmniAnomaly) (OmniAnomaly), machine-1-1 | MIT |
+| `psm` | [Pooled Server Metrics](https://github.com/eBay/RANSynCoders) (eBay; Abdulaal i dr., KDD 2021), test deo | BSD-3-Clause |
 | `occupancy` | [Occupancy detection](https://archive.ics.uci.edu/dataset/357) (UCI) | CC BY 4.0 |
 | `appliances` | [Appliances energy prediction](https://archive.ics.uci.edu/dataset/374) (UCI) | CC BY 4.0 |
 | `crop` | preporuka useva (hranljive materije u zemljištu i klima), kopija na Hugging Face-u | nije navedena |
@@ -346,7 +353,7 @@ Konačni rezultati počivaju na ovim eksperimentima:
 | E20 | razvoj | Šire područje pretrage za izabranu čitljivu konfiguraciju: ABC, PSO i DE (po 3 semena), dva iskaza po grupi sa dvostrukim budžetom, i atributi "oko" za binarne zadatke | [E20](docs/results/E20_search_space_development.md) |
 | E19 | razvoj | Podešava modele za poređenje na istim podelama: skup transformacija × glavni hiperparametri | [E19](docs/results/E19_baseline_tuning_summary.md) |
 | E12 | potvrda | Izabrane IBA konfiguracije i modeli za poređenje (podešeni i standardni) na test skupu prvih devet zadataka | [E12](docs/results/E12_confirmation_confirmation.md) |
-| E15 | razvoj, potvrda | Drugi skupovi podataka (ETTh2, Peking, SMD, potrošnja uređaja, Dry Bean): jedan recept zadat pre nego što su viđeni | [E15](docs/results/E15_second_datasets_confirmation_confirmation.md) |
+| E15 | razvoj, potvrda | Drugi skupovi podataka (ETTh2, Peking, SMD, PSM, potrošnja uređaja, Dry Bean): jedan recept zadat pre nego što su viđeni | [E15](docs/results/E15_second_datasets_confirmation_confirmation.md) |
 | E11 | razvoj, potvrda | StockNet: cene i tvitovi (broj tvitova, FinBERT sentiment, FinBERT i BGE reprezentacije kao prototipovi) | [E11](docs/results/E11_stocknet_confirmation.md), [modeli za poređenje](docs/results/E11_stocknet_baselines_confirmation.md) |
 | E18 | razvoj, potvrda | Zadaci sa više oznaka (Emotions, Yeast), binarnom relevantnošću (poseban model za svaku oznaku) | [E18](docs/results/E18_multilabel_confirmation_confirmation.md) |
 | E13 | uzastopni prozori | Potvrđene konfiguracije na tri uzastopna prozora test skupa umesto jednog | [E13](docs/results/E13_rolling_summary.md) |
@@ -540,6 +547,10 @@ modelom iznad). Svaki model za poređenje meren je sa podešavanjima sa kojima j
   bila dostupna), učena na najviše 5.000 redova.
 * **Početne formule jezičkog modela** izvučene su jednom po zadatku i sačuvane; njihovo rasipanje preko više
   izvlačenja nije mereno.
+* **Bez kointegracije.** Svi ciljevi ovde su stacionarni, kao i gotovo svi ulazi; kointegrisana su samo dva para
+  ulaza, i svaki par dvaput meri istu stvar, pa početna formula ostaje zasnovana na korelaciji. Za podatke o nivoima
+  cena kointegracioni raspon (spread) bi ušao kao transformacija
+  ([HISTORY.md](docs/HISTORY.md#should-cointegration-join-correlation-checked-not-added)).
 * **Duge formule po klasi.** Sa posebnim skupom formula za svaku klasu, zadatak sa 19 klasa ima 19 skupova iskaza;
   svaki je kratak, ali zajedno su dugi za čitanje.
 * **Stabilnost literala.** Promenljive koje čitljivi model koristi vraćaju se preko podela pouzdanije od samih literala

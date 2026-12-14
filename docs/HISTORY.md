@@ -2,7 +2,8 @@
 
 The [README](../README.md) reports the final method and its final results. This document records how the project
 got there: the first round of development experiments (E0–E7) and their confirmation (E8), the second round that
-tuned the set-up per task (E9, E10, E16), and the development of the StockNet task (E11). Numbers here describe
+tuned the set-up per task (E9, E10, E16), the development of the StockNet task (E11) and the wider search space
+(E20). Numbers here describe
 earlier set-ups and are kept for the record; the README's tables supersede them. Every experiment has a spec in
 [`experiments/`](../experiments) and a report in [`docs/results/`](results).
 
@@ -30,6 +31,7 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E11 | development, confirmation | Finance with text: StockNet prices and tweets | [E11](results/E11_stocknet_confirmation.md) |
 | E17 | development | Interpretability measured: size, stability, faithfulness | [E17](results/E17_interpretability.md) |
 | E18 | development, confirmation | Multilabel tasks by binary relevance | [E18](results/E18_multilabel_confirmation_confirmation.md) |
+| E20 | development | A wider search space: PSO and DE next to ABC, two statements per group, "about" attributes for binary tasks | [E20](results/E20_search_space_development.md) |
 
 ## Round 1 (E0–E8): the first design
 
@@ -193,3 +195,24 @@ the paper's test period (October–December 2015):
   general BGE embedder did as well as the finance-specific FinBERT.
 - **Size of the move.** It is predictable from volatility, not text: skill 2–4% over the recent-volatility
   forecast. IBA with search reaches a skill of 3.5%, level with the raw-variable models.
+
+## Should cointegration join correlation? (checked, not added)
+
+Cointegration is a property of pairs of non-stationary series that share a long-run equilibrium; it matters when the
+levels of such series are forecast, through the spread between them (prices of related stocks, for example).
+[`scripts/stationarity.py`](../scripts/stationarity.py) checked the development part of every time-series dataset with
+an augmented Dickey–Fuller test (5 %) and, for pairs of non-stationary inputs within a group, the Engle–Granger test
+([stationarity.csv](results/stationarity.csv)):
+
+- **Every target is stationary.** The tasks predict changes, events or classes, and even the levels behind them (oil
+  temperature, air temperature, appliance energy) reject a unit root (ADF t between −3.7 and −19.2).
+- **22 of 158 inputs look non-stationary**, and most of them are artefacts of the test rather than trends: daily and
+  yearly cycles (the sun's azimuth, the hour), weather forecasts that change in steps once per forecast run (SKIPP'D)
+  and slow drifts within one short experiment (SKAB).
+- **Two pairs are cointegrated within a group**, and each pair measures one thing twice (humidity and humidity ratio
+  in the office; five-day volatility and the absolute return on StockNet).
+
+The starting formula looks for literals associated with a stationary target, for which a rank correlation is the right
+measure, so cointegration has nothing to add there. It would matter for price-level data; its natural place is then a
+transformation, the spread of a cointegrating regression fitted on the training rows, which becomes an attribute like
+any other (*"the spread is high"*). That is left for future work.

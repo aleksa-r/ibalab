@@ -222,6 +222,7 @@ KIND = {
         "beijing_frost",
         "ett2_rise",
         "smd",
+        "psm",
         "stocknet_up",
     ],
     "multiclass": ["crop", "dsads", "drybean"],

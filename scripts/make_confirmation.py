@@ -21,6 +21,8 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from ibalab.experiments import expand, load_spec
+
 ROOT = Path(__file__).resolve().parents[1]
 HIGHER = {"pr_auc"}
 
@@ -65,7 +67,21 @@ def main(csv: str, csv20: str | None = None) -> None:
     if csv20 and Path(csv20).exists():  # the wider search space (E20) joins the candidates, E10 first in a tie
         spec20 = yaml.safe_load((ROOT / "experiments" / "E20_search_space.yaml").read_text())
         e20 = {d["id"]: d["variants"] for d in spec20["datasets"]}
-        res = pd.concat([res, pd.read_csv(csv20).assign(stage=1)], ignore_index=True)
+        res20 = pd.read_csv(csv20).assign(stage=1)
+        # an E10 family whose runs E20 repeats with more seeds (same configurations) is judged on all of E20's seeds
+        prints = {}
+        for name in ("E10_search", "E20_search_space"):
+            for sid, c in expand(load_spec(ROOT / "experiments" / f"{name}.yaml")):
+                task, var = sid.split("/")
+                prints.setdefault((name, task, re.sub(r"_s\d+$", "", var)), set()).add(c.fingerprint())
+        dup = {
+            (t, f)
+            for (n, t, f), fp in prints.items()
+            if n == "E10_search"
+            and any(n2 == "E20_search_space" and t2 == t and fp <= fp2 for (n2, t2, _), fp2 in prints.items())
+        }
+        res = res[[(d, v) not in dup for d, v in zip(res.dataset, res.variant)]]
+        res = pd.concat([res, res20], ignore_index=True)
     res["family"] = res["variant"]  # the report already splits a trailing _s<seed> into the seed column
     datasets, chosen = [], {}
     current = yaml.safe_load((ROOT / "experiments" / "E12_confirmation.yaml").read_text())

@@ -33,7 +33,7 @@ Aplikacija se otvara u pregledaču na http://localhost:8501.
   **ℹ️ Objašnjenje** sa punim objašnjenjem opcija; većina opcija ima i oblačić **?**.
 * Prva kartica, **📘 Vodič**, objašnjava ceo metod: interpolativnu Bulovu algebru u Radojevićevoj notaciji, svaki korak
   i kako se čitaju rezultati.
-* Posle svake promene model se ponovo uči, za nekoliko sekundi do minut.
+* Posle svake promene model se ponovo uči, što traje od nekoliko sekundi do minuta.
 
 ### Kako treba da izgleda vaš CSV
 
@@ -101,14 +101,15 @@ Ova demonstracija zadržava ekspertske grupe.
 ![Atributi i formule](demo/sr/4_formulas.png)
 
 Svaka promenljiva postaje **primarni atribut** *"x je visoko"* sa stepenom istinitosti u [0, 1]. Formula grupe je
-konjunkcija nekoliko literala (atributa ili njegove negacije), kao `air_CO high AND weather_WSPM NOT high`; njena
+konjunkcija nekoliko literala (atributa ili negacije atributa), kao `air_CO high AND weather_WSPM NOT high`; njena
 vrednost za red je generalizovani Bulov polinom (GBP) te logičke funkcije, ovde `a·(1 − b)`.
 
 * **Primarni atribut 'x je visoko' meri se**: *min-max* vrednostima za učenje (izvorno IBA skaliranje, češće bolje u
   eksperimentima) ili *rangom* među njima: udeo vrednosti za učenje manjih od x, pa 0,9 znači "veće od 90 % redova
   za učenje". Oba su u [0,01, 0,99].
 * **Generalizovani proizvod ⊗**: običan proizvod (podrazumevano) ili minimum.
-* **Literala po formuli** → *√ veličine grupe*: fiksan broj ili granica koja raste sa grupom (√n ili 1 + log₂n).
+* **Literala po formuli** → *√ veličine grupe*: fiksan broj ili granica koja raste sa veličinom grupe (√n ili
+  1 + log₂n).
 * **Početna formula**: iz korelacija na učenju (podrazumevano), slučajna, prazna ili sačuvana formula koju je
   predložio jezički model.
 * **Pretraga formula** → *veštačka kolonija pčela (ABC)*, *roj čestica (PSO)* ili *diferencijalna evolucija (DE)*;

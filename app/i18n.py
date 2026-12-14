@@ -164,7 +164,7 @@ UI: dict[str, dict[str, str]] = {
     "lit_sqrt": {"en": "√ of group size", "sr": "√ veličine grupe"},
     "lit_log2": {"en": "1 + log₂ of group size", "sr": "1 + log₂ veličine grupe"},
     "per_class": {"en": "One formula set per class", "sr": "Poseban skup formula za svaku klasu"},
-    "about": {"en": "Also 'x about v' attributes", "sr": "Takođe atributi 'x je oko v'"},
+    "about": {"en": "Add 'x is about v' attributes", "sr": "Dodaj i atribute 'x je oko v'"},
     "about_help": {
         "en": "Each variable also gets 'x is about v', where v is its typical value (median) in a class: per class "
         "for several classes, the event class for a binary task. A bell-shaped degree of truth, 1 at v.",
@@ -447,6 +447,10 @@ DATASETS = {  # source: (name, tasks)
         {"en": "Server machine metrics (second anomaly dataset)", "sr": "Metrike servera (drugi skup anomalija)"},
         ["anomaly"],
     ),
+    "psm": (
+        {"en": "Pooled server metrics, eBay (third anomaly dataset)", "sr": "Metrike servera, eBay (treći skup anomalija)"},
+        ["anomaly"],
+    ),
     "appliances": (
         {
             "en": "Household appliances energy (second buildings dataset)",
@@ -494,6 +498,7 @@ TASK_TEXT = {
         "sr": "promena temperature u narednih 6 h",
     },
     ("smd", "anomaly"): {"en": "is the server in an anomalous state?", "sr": "da li je server u anomalnom stanju?"},
+    ("psm", "anomaly"): {"en": "are the servers in an anomalous state?", "sr": "da li su serveri u anomalnom stanju?"},
     ("appliances", "regression"): {
         "en": "change in appliance energy over the next hour",
         "sr": "promena potrošnje uređaja u narednom satu",

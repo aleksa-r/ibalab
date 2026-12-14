@@ -25,6 +25,7 @@ DATASETS = [
     {"id": "beijing_change", "data": {"source": "beijing"}, "task": {"kind": "regression"}, "tf": ["raw", "diff"]},
     {"id": "beijing_frost", "data": {"source": "beijing"}, "task": {"kind": "binary"}, "tf": ["raw"]},
     {"id": "smd", "data": {"source": "smd"}, "task": {"kind": "anomaly"}, "tf": ["raw", "rolling_std"]},
+    {"id": "psm", "data": {"source": "psm"}, "task": {"kind": "anomaly"}, "tf": ["raw", "rolling_std"]},
     {"id": "appliances_change", "data": {"source": "appliances"}, "task": {"kind": "regression"}, "tf": ["raw"]},
     {
         "id": "appliances_spike",
@@ -42,7 +43,7 @@ def variants(ds: dict, confirmation: bool = False) -> dict:
     if kind == "multiclass":
         recipe.update({"iba.per_class": True, "iba.about": True, "iba.link": "log"})
         recipe.pop("transforms.select")
-    if ds["id"] == "smd":  # one block of 32 server metrics: let the groups come from clustering
+    if ds["id"] in ("smd", "psm"):  # one block of unnamed server metrics: let the groups come from clustering
         recipe.update({"groups.mode": "auto", "groups.method": "varclus"})
     base_tf = {"transforms.default": tf}
     v = {

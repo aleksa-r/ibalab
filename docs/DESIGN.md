@@ -18,7 +18,8 @@ algebra and search ideas and replaces everything finance-specific. The method it
 - Groups: declared by the dataset or by hand, or found by clustering with a fixed or estimated number of groups.
 - Embeddings (multimodal data): a learned vector per row becomes a few attributes in [0, 1].
 - Starting formula: correlation-based, random, empty, manual, or stored language-model formulas.
-- Search over formulas: none, artificial bee colony (ABC), random search with the same budget.
+- Search over formulas: none, artificial bee colony (ABC), particle swarm (PSO), differential evolution (DE), random
+  search with the same budget; optionally two or three statements per group.
 - Models on top of the formula values: linear (ridge, logistic, multinomial), LightGBM, XGBoost; isolation forest
   for anomalies; the comparison models through the same pipeline.
 - Every reported number is out of sample, with paired tests against a reference.
@@ -48,9 +49,9 @@ algebra and search ideas and replaces everything finance-specific. The method it
      ┌───────────────────────────┼─────────────────────────────────────────────────────────────┐
      │ groups          source │ manual │ clustering (grouping.py) │ single │ none                 │
      │ transformations fixed recipe, or chosen per group on inner folds (select_transforms)     │
-     │ attributes      PredicateScaler (min-max │ rank); "about" per class; embeddings.py        │
+     │ attributes      PredicateScaler (min-max │ rank); "about" (class / event); embeddings.py  │
      │ formulas        correlation_init │ random │ empty │ manual │ LLM (formula.py)             │
-     │ search          none │ ABC │ random (search.py; fitness = inner-fold loss, quick_loss)  │
+     │ search          none │ ABC │ PSO │ DE │ random (search.py; fitness = inner-fold loss)    │
      │ GBP values      PredicateSpace.features → algebra.conjunction (product │ minimum)        │
      │ model           estimators.Estimator (linear │ LightGBM │ XGBoost │ comparison models)   │
      └───────────────────────────┼─────────────────────────────────────────────────────────────┘
@@ -102,8 +103,12 @@ correlation with the target (correlation ratio for classes), polarity from its s
 conjunction's association grows by at least 2 % (relative), up to the literal limit.
 
 **Search** (`search.py`): discrete ABC with employed, onlooker and scout bees over the moves add, drop, negate, swap a
-literal, switch a group on or off; scouts restart near the start formula (or at random for a random start). Random
-search with the same budget is the control. The fitness is the mean inner-fold loss of a fast model (closed-form
+literal, switch a group on or off; scouts restart near the start formula (or at random for a random start). PSO and
+DE (DE/rand/1/bin) search a continuous code of the formulas, one number in [−1, 1] per attribute: an attribute whose
+number is at least 0.5 in size enters its group's conjunction, negated if the number is negative, the largest first up
+to the literal limit (`search.decode`; `search.encode` maps the start formula into the swarm or population). With
+`iba.statements: k` each group has k statement slots (`PredicateSpace.with_statements`); the extra slots start empty.
+Random search with the same budget is the control. The fitness is the mean inner-fold loss of a fast model (closed-form
 ridge; L2-logistic regression; least squares on one-hot classes scored by the Brier score for multiclass) times
 (1 + λ · literals); evaluations are cached by formula and the budget counts distinct formula sets.
 

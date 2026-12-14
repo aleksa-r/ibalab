@@ -16,8 +16,8 @@ literal limit, search algorithm, model on top) is an option ([§2](#2-configurat
 one with a short explanation, in English or Serbian, on your own CSV file:
 [a step-by-step demo](docs/DEMO.md) ([srpski](docs/DEMO.sr.md)).
 
-This document describes the method ([§1](#1-method)), every configuration option ([§2](#2-configuration)), the 21
-tasks on 15 public datasets and how each was modelled ([§3](#3-data-and-tasks)), the experiments
+This document describes the method ([§1](#1-method)), every configuration option ([§2](#2-configuration)), the 22
+tasks on 16 public datasets and how each was modelled ([§3](#3-data-and-tasks)), the experiments
 ([§4](#4-experiments)) and their final results ([§5](#5-results)). How the method was developed, experiment by
 experiment, is recorded separately in [docs/HISTORY.md](docs/HISTORY.md).
 
@@ -120,8 +120,11 @@ attributes Aₖ and negated attributes Nₖ its GBP is
 
 ![GBP of a conjunction of literals](docs/figures/eq/conj.png)
 
-For example *"vapour pressure deficit is high AND wind speed is NOT high"* has the value a(1 − b). A group can also be
-switched off. The limit L is a fixed number or grows with the group's number of variables n (⌈√n⌉ or 1 + ⌊log₂ n⌋).
+For example *"vapour pressure deficit is high AND wind speed is NOT high"* has the value a(1 − b): 0.9 × 0.8 = 0.72
+when the air is dry and calm, 0.9 × 0.1 = 0.09 when it is dry but windy. The value is a degree of truth, not a
+probability, and a product shrinks with every literal (two literals at 0.5 give 0.25), so a value is read against
+the statement's usual level; the model on top uses it standardised on the training rows ([§1.5](#15-the-model-on-top-logical-aggregation)). A group can
+also be switched off. The limit L is a fixed number or grows with the group's number of variables n (⌈√n⌉ or 1 + ⌊log₂ n⌋).
 Conjunctions keep the statements short; under the product a long conjunction has values near 2⁻ᴸ and carries little
 signal, so L stays small. Optionally a group may hold **two statements**, each a conjunction with its own weight
 (`iba.statements: 2`), a wider space that E20 tests.
@@ -161,6 +164,9 @@ sees log φₖ⊗: a product of literals becomes a sum of log-degrees, which the
 score. LightGBM or XGBoost can replace the linear model; they predict a little better on some tasks but cannot be read
 as one weight per statement.
 
+**A worked example** with real numbers, from the raw inputs of one row to its predicted probability and from there to
+the reported log loss, is in [docs/WORKED_EXAMPLE.md](docs/WORKED_EXAMPLE.md).
+
 ### 1.6 Transformations and evaluation without leakage
 
 * **Transformations** are computed causally (row t uses rows up to t only) and never across a block (an experiment, a
@@ -195,7 +201,7 @@ evaluation: {stage: development, n_splits: 4}
 
 | option | values (default first) | meaning |
 |---|---|---|
-| `data.source` | `occupancy`, `jena`, `ett`, `ett2`, `beijing`, `skab`, `smd`, `appliances`, `crop`, `drybean`, `skippd`, `dsads`, `stocknet`, `emotions`, `yeast`, `csv` | built-in dataset, or your own CSV (`params: {path, target, kind, time_column, block_column, …}`) |
+| `data.source` | `occupancy`, `jena`, `ett`, `ett2`, `beijing`, `skab`, `smd`, `psm`, `appliances`, `crop`, `drybean`, `skippd`, `dsads`, `stocknet`, `emotions`, `yeast`, `csv` | built-in dataset, or your own CSV (`params: {path, target, kind, time_column, block_column, …}`) |
 | `data.max_rows` | none / number | keep the last rows (time series) or a stratified sample |
 | `task.kind` | `regression`, `binary`, `multiclass`, `anomaly`, `multilabel` | what is predicted; metric RMSE, log loss, log loss, PR-AUC, mean log loss over labels |
 | `task.target` | the dataset's default | target column |
@@ -245,9 +251,10 @@ with `pip install -e ".[baselines]"`.
 
 ### 3.1 Tasks
 
-Twenty-one tasks on fifteen public datasets. Each domain has a **first dataset**, on which the set-ups were tuned, and
+Twenty-two tasks on sixteen public datasets. Each domain has a **first dataset**, on which the set-ups were tuned, and
 where one was available a **second dataset** that played no part in choosing anything (ETTh1 → ETTh2, Jena → Beijing,
-SKAB → SMD, occupancy → appliances, crop → Dry Bean). StockNet (finance with tweets) and the two multilabel datasets
+SKAB → SMD and PSM, occupancy → appliances, crop → Dry
+Bean). StockNet (finance with tweets) and the two multilabel datasets
 were added as separate tests. The task id is the name used in every results table. The table is generated from the
 data by [`scripts/task_table.py`](scripts/task_table.py).
 
@@ -284,6 +291,7 @@ data by [`scripts/task_table.py`](scripts/task_table.py).
 | `beijing` | [Beijing multi-site air quality](https://archive.ics.uci.edu/dataset/501) (UCI), Aotizhongxin site | CC BY 4.0 |
 | `skab` | [SKAB](https://github.com/waico/SKAB) Skoltech pump and valve testbed | GPL-3.0 |
 | `smd` | [Server Machine Dataset](https://github.com/NetManAIOps/OmniAnomaly) (OmniAnomaly), machine-1-1 | MIT |
+| `psm` | [Pooled Server Metrics](https://github.com/eBay/RANSynCoders) (eBay; Abdulaal et al., KDD 2021), test part | BSD-3-Clause |
 | `occupancy` | [Occupancy detection](https://archive.ics.uci.edu/dataset/357) (UCI) | CC BY 4.0 |
 | `appliances` | [Appliances energy prediction](https://archive.ics.uci.edu/dataset/374) (UCI) | CC BY 4.0 |
 | `crop` | Crop recommendation (soil nutrients and climate), Hugging Face mirror | not stated by the mirror |
@@ -369,7 +377,7 @@ The final results rest on these experiments:
 | E20 | development | A wider search space for the chosen readable set-up: ABC, PSO and DE (3 seeds each), two statements per group with twice the budget, and "about" attributes for binary tasks | [E20](docs/results/E20_search_space_development.md) |
 | E19 | development | Tune the comparison models on the same splits: transformation recipe × main hyperparameters | [E19](docs/results/E19_baseline_tuning_summary.md) |
 | E12 | confirmation | The chosen IBA set-ups and the comparison models (tuned and standard) on the hold-out of the first nine tasks | [E12](docs/results/E12_confirmation_confirmation.md) |
-| E15 | development, confirmation | Second datasets (ETTh2, Beijing, SMD, appliances, Dry Bean): one recipe fixed before they were seen | [E15](docs/results/E15_second_datasets_confirmation_confirmation.md) |
+| E15 | development, confirmation | Second datasets (ETTh2, Beijing, SMD, PSM, appliances, Dry Bean): one recipe fixed before they were seen | [E15](docs/results/E15_second_datasets_confirmation_confirmation.md) |
 | E11 | development, confirmation | StockNet: prices and tweets (counts, FinBERT sentiment, FinBERT and BGE embeddings as prototypes) | [E11](docs/results/E11_stocknet_confirmation.md), [baselines](docs/results/E11_stocknet_baselines_confirmation.md) |
 | E18 | development, confirmation | Multilabel tasks (Emotions, Yeast) by binary relevance | [E18](docs/results/E18_multilabel_confirmation_confirmation.md) |
 | E13 | rolling | The confirmed set-ups over three consecutive hold-out windows instead of one | [E13](docs/results/E13_rolling_summary.md) |
@@ -601,6 +609,9 @@ with. Medians over the tasks:
   EBM was not tuned, and symbolic regression ran with gplearn only (PySR needs Julia, which was not available),
   fitted on at most 5,000 training rows.
 * **Language-model starts** were drawn once per task and stored; their variance over draws is not measured.
+* **No cointegration.** Every target here is stationary and so are almost all inputs; only two pairs of inputs are
+  cointegrated, each measuring one thing twice, so the correlation start stays. For price-level data a cointegration
+  spread would enter as a transformation ([HISTORY.md](docs/HISTORY.md#should-cointegration-join-correlation-checked-not-added)).
 * **Long per-class formulas.** With one formula set per class, a 19-class task has 19 sets of statements; each is
   short, but together they are long to read.
 * **Literal stability.** The variables a readable model uses come back across splits more reliably than the exact
