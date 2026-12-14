@@ -120,7 +120,8 @@ class EvalConfig:
     n_splits: int = 4
     repeats: int = 1
     test_fraction: float = 0.15  # confirmation hold-out kept aside (never used in development)
-    stage: str = "development"  # development | confirmation
+    stage: str = "development"  # development | confirmation | rolling (the hold-out cut into `windows`)
+    windows: int = 3
     inner_splits: int = 3
     seed: int = 0  # fixes the hold-out and the folds (kept apart from iba.seed so that
     # seeds of a randomised method are compared on identical splits)
@@ -175,6 +176,8 @@ class StudyConfig:
         if d["transforms"]["select"] is None:  # options added later leave older fingerprints unchanged
             d["transforms"].pop("select")
             d["transforms"].pop("candidates")
+        if d["evaluation"]["stage"] != "rolling":
+            d["evaluation"].pop("windows")
         if not d["iba"]["about"]:
             d["iba"].pop("about")
         if d["iba"]["link"] == "identity":

@@ -142,3 +142,22 @@ def test_about_predicates_and_log_link(toy_frame):
         "about" not in json.dumps(base.to_dict())
         or base.fingerprint() == StudyConfig.from_dict(base.to_dict()).fingerprint()
     )
+
+
+def test_rolling_windows_never_train_on_their_test(toy_frame):
+    from ibalab.config import StudyConfig
+    from ibalab.pipeline import prepare, study_splits
+
+    c = StudyConfig.from_dict(
+        {
+            "data": {"source": "toy"},
+            "task": {"kind": "regression"},
+            "evaluation": {"stage": "rolling", "windows": 3, "test_fraction": 0.3},
+        }
+    )
+    prep = prepare(c, toy_frame)
+    plan = study_splits(prep)
+    assert len(plan) == 3
+    for _name, tr, te in plan:
+        assert tr.max() < te.min()  # expanding windows: training ends before each window
+    assert len(plan[2][1]) > len(plan[0][1])

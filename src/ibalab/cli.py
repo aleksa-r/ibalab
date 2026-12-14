@@ -21,7 +21,7 @@ def main(argv: list[str] | None = None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run one study from a YAML config and print metrics and formulas")
     r.add_argument("config")
-    r.add_argument("--stage", choices=["development", "confirmation"])
+    r.add_argument("--stage", choices=["development", "confirmation", "rolling"])
     sub.add_parser("sources", help="list the built-in datasets")
     sub.add_parser("exp", help="experiments: ibalab exp run|report SPEC.yaml")
     sub.add_parser("elicit", help="prior formulas from a language model (needs ibalab[llm])")

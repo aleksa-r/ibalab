@@ -484,6 +484,8 @@ def study_splits(prep: Prepared) -> list[tuple[str, np.ndarray, np.ndarray]]:
     eligible = np.zeros(len(fr), bool)
     eligible[prep.rows] = True
     dev_rows = np.flatnonzero(eligible & ~conf)
+    if ev.stage == "rolling":
+        return rolling_windows(prep, eligible, conf, dev_rows, y_strat)
     if ev.stage == "confirmation":
         if fr.fixed_test:
             return [(name, dev_rows, np.flatnonzero(eligible & m)) for name, m in fr.fixed_test.items()]
@@ -503,6 +505,41 @@ def study_splits(prep: Prepared) -> list[tuple[str, np.ndarray, np.ndarray]]:
         seed=ev.seed,
     )
     return [(f"split{i}", tr, te) for i, (tr, te) in enumerate(out)]
+
+
+def rolling_windows(prep: Prepared, eligible, conf, dev_rows, y_strat) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    """The hold-out cut into several test windows, so a comparison has a spread instead of one number.
+
+    Time series: consecutive windows, each trained on everything before it (development rows and earlier windows,
+    minus the purge gap). Blocks (experiments, days, people): groups of hold-out blocks. Fixed test sets: each cut
+    into consecutive parts. Other tables: stratified parts of the hold-out. The last three train on development rows.
+    """
+    fr, k = prep.frame, max(1, prep.cfg.evaluation.windows)
+    hold = eligible & conf
+    if fr.blocks is not None:
+        blocks = pd.unique(fr.blocks[hold])
+        parts = np.array_split(np.asarray(blocks), min(k, len(blocks)))
+        return [(f"window{i + 1}", dev_rows, np.flatnonzero(hold & np.isin(fr.blocks, p))) for i, p in enumerate(parts)]
+    if fr.fixed_test:
+        out = []
+        for name, m in fr.fixed_test.items():
+            for i, part in enumerate(np.array_split(np.flatnonzero(eligible & m), k)):
+                out.append((f"{name}, part {i + 1}", dev_rows, part))
+        return out
+    rows = np.flatnonzero(hold)
+    if fr.time_series:
+        idx = np.arange(len(fr))
+        return [
+            (f"window{i + 1}", np.flatnonzero(eligible & (idx < part[0] - prep.purge)), part)
+            for i, part in enumerate(np.array_split(rows, k))
+        ]
+    from sklearn.model_selection import KFold, StratifiedKFold
+
+    if y_strat is not None:
+        cut = StratifiedKFold(k, shuffle=True, random_state=0).split(rows, y_strat[rows])
+    else:
+        cut = KFold(k, shuffle=True, random_state=0).split(rows)
+    return [(f"window{i + 1}", dev_rows, rows[te]) for i, (_, te) in enumerate(cut)]
 
 
 def run_study(cfg: StudyConfig, frame: Frame | None = None, prep: Prepared | None = None, progress=None) -> StudyResult:
