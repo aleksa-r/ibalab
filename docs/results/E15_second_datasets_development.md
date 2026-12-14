@@ -7,6 +7,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 | variant | rmse | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
 | default_iba | 0.4224 |  | 1 | 16.2 | 2 |
+| raw_ebm | 0.7672 |  | 1 |  | 4156 |
 | raw_lasso | 0.3890 |  | 1 |  | 0 |
 | raw_lightgbm | 0.3982 |  | 1 |  | 2 |
 | raw_linear | 0.3982 |  | 1 |  | 0 |
@@ -23,6 +24,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 | variant | log_loss | sd over seeds | seeds | literals | seconds |
 |---|---|---|---|---|---|
 | default_iba | 0.4245 |  | 1 | 16.2 | 0 |
+| raw_ebm | 0.9733 |  | 1 |  | 2392 |
 | raw_lasso | 0.4166 |  | 1 |  | 0 |
 | raw_lightgbm | 0.3734 |  | 1 |  | 2 |
 | raw_linear | 0.4250 |  | 1 |  | 0 |
@@ -141,6 +143,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 
 | dataset | variant | n | mean loss diff | rel. % | 95% CI | DM p | fold t p |
 |---|---|---|---|---|---|---|---|
+| appliances_change | raw_ebm | 11736 | +0.41016 | +229.88 | [+0.35802, +0.46810] | 0.000 | 0.020 |
 | appliances_change | raw_lasso | 11736 | -0.02709 | -15.18 | [-0.03427, -0.02018] | 0.000 | 0.093 |
 | appliances_change | raw_lightgbm | 11736 | -0.01988 | -11.14 | [-0.03183, -0.00786] | 0.001 | 0.107 |
 | appliances_change | raw_linear | 11736 | -0.01989 | -11.15 | [-0.02761, -0.01248] | 0.000 | 0.188 |
@@ -151,6 +154,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | appliances_change | recipe | 11736 | -0.02629 | -14.74 | [-0.03435, -0.01865] | 0.000 | 0.098 |
 | appliances_change | recipe_abc | 11736 | -0.02632 | -14.75 | [-0.03348, -0.01946] | 0.000 | 0.085 |
 | appliances_change | recipe_lgbm | 11736 | -0.01961 | -10.99 | [-0.03197, -0.00688] | 0.001 | 0.236 |
+| appliances_spike | raw_ebm | 11736 | +0.54879 | +129.28 | [+0.46439, +0.64051] | 0.000 | 0.034 |
 | appliances_spike | raw_lasso | 11736 | -0.00786 | -1.85 | [-0.01681, +0.00204] | 0.112 | 0.623 |
 | appliances_spike | raw_lightgbm | 11736 | -0.05111 | -12.04 | [-0.06636, -0.03465] | 0.000 | 0.031 |
 | appliances_spike | raw_linear | 11736 | +0.00044 | +0.10 | [-0.00992, +0.01192] | 0.937 | 0.984 |
