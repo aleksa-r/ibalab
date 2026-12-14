@@ -141,7 +141,9 @@ fit on the larger sets).
   for at most three minutes, so the runner has `--max-seconds`; long jobs (EBM with interpret's defaults, the
   interpretability refits, the tuning grids) ran in a long-running Python process on the same VM. Results from there
   were copied in as records (metrics per split) without per-row losses, so those rows have no paired test in the
-  reports.
+  reports. In December 2026 this applied to the DSADS and Jena-change search stage (E10), RuleFit and symbolic
+  regression tuned on the two Jena tasks (E19), and the hold-out, rolling and interpretability runs of the tuned
+  RuleFit on Jena change; studies that ran on both machines gave identical numbers.
 - **Language-model priors.** Elicited once (`scripts/elicit_priors.sh`, Claude Opus 5.5) and stored in `priors/`; the
   experiments read the stored files and never call the API.
 - **Order.** Round 1 (E0–E7 development, E8 confirmation) and round 2 (E9, E10, E16 development, E12 confirmation,

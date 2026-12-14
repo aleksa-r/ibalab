@@ -369,7 +369,7 @@ izabrane iz velike razvojne mreže (E9, E10, E16), pa su i modeli za poređenje 
 je ipak bila veća (oko 270 do 1.100 razvojnih pokretanja po zadatku, prema 1 do 24 podešavanja po modelu za poređenje;
 ridž i laso regresija same biraju kaznu unutrašnjom unakrsnom validacijom), logistička regresija nad formulama
 zadržava podrazumevanu kaznu dok je kazna sirovog linearnog modela podešena, a EBM radi sa dva fiksna podešavanja
-(podrazumevanim u biblioteci interpret i lakšim), jer jedno učenje sa podrazumevanim podešavanjima traje do 1,5 sat.
+(podrazumevanim u biblioteci interpret i lakšim), jer jedno učenje sa podrazumevanim podešavanjima traje do 1,5 sata.
 Na drugim skupovima podataka i zadacima sa više oznaka ništa nije podešavano: jedan IBA recept utvrđen unapred protiv
 modela za poređenje sa standardnim podešavanjima.
 
