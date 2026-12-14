@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 
-from ibalab.config import StudyConfig
+from ibalab.config import StudyConfig, override
 from ibalab.evaluation import walk_forward
 from ibalab.pipeline import run_study
 
@@ -161,3 +161,17 @@ def test_rolling_windows_never_train_on_their_test(toy_frame):
     for _name, tr, te in plan:
         assert tr.max() < te.min()  # expanding windows: training ends before each window
     assert len(plan[2][1]) > len(plan[0][1])
+
+
+def test_interpretable_baselines_and_about_control(toy_frame):
+    import importlib.util
+
+    ests = ["tree"] + [e for e, m in (("ebm", "interpret"), ("rulefit", "imodels")) if importlib.util.find_spec(m)]
+    for est in ests:
+        res = run_study(override(cfg("binary", representation="raw"), **{"estimator.name": est}), frame=toy_frame)
+        assert np.isfinite(res.metrics["log_loss"])
+    res = run_study(cfg("multiclass", representation="raw_about"), frame=toy_frame)
+    assert (
+        res.metrics["log_loss"]
+        < run_study(cfg("multiclass", representation="raw"), frame=toy_frame).metrics["log_loss"] * 1.5
+    )

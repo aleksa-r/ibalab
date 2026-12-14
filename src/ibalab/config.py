@@ -25,9 +25,9 @@ CLUSTER_METHODS = ("hierarchical", "spectral", "kmeans", "varclus")
 EMBEDDING_MODES = ("prototype", "probe", "pca", "raw", "exclude")
 INITS = ("correlation", "random", "empty", "manual", "llm")
 SEARCHES = ("none", "abc", "random")
-ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest")
+ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest", "ebm", "tree", "rulefit")
 LITERAL_RULES = ("sqrt", "log2")
-REPRESENTATIONS = ("iba", "raw", "pca", "group_pca", "lasso")
+REPRESENTATIONS = ("iba", "raw", "raw_about", "pca", "group_pca", "lasso")
 
 
 @dataclass
@@ -88,7 +88,7 @@ class EmbeddingConfig:
 
 @dataclass
 class IBAConfig:
-    representation: str = "iba"  # iba | raw | pca | group_pca | lasso (benchmarks)
+    representation: str = "iba"  # iba | raw | raw_about | pca | group_pca | lasso (benchmarks)
     scaler: str = "rank"
     tnorm: str = "product"
     max_literals: int | str = 2  # literals per formula: a number, or "sqrt" / "log2" of each group's size

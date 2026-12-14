@@ -1,53 +1,55 @@
 name: E10_search
-question: 'Round 2, stage B: on the best set-ups of stage A (E9), does the formula search help, how much does it vary with
-  the seed, and do automatic per-group transformations or the language-model start add anything? Development splits only.'
+question: 'Round 2, stage B: on the best set-ups of stage A (E9; E16 for crop and dsads), does the formula search help, how
+  much does it vary with the seed, and do automatic per-group transformations or the language-model start add anything? Development
+  splits only.'
 base:
   iba:
     init: correlation
     budget: 400
 picked_from_E9:
   ett_change:
-    r1: minmax.expert.sqrt.linear.raw_diff_z
-    r2: minmax.expert.L2.linear.raw_diff_z
-    r3: rank.expert.L3.linear.raw_diff_z
-    best: rank.singletons.L3.lgbm.raw_diff_z
+    r1: 'E9: minmax.expert.sqrt.linear.raw_diff_z'
+    r2: 'E9: minmax.expert.L2.linear.raw_diff_z'
+    r3: 'E9: rank.expert.L2.linear.raw_diff_z'
+    best: 'E9: rank.singletons.L3.xgb.raw_diff_z'
   ett_rise:
-    r1: rank.hier.L3.linear.raw_diff_z
-    r2: minmax.hier.L3.linear.raw_diff_z
-    r3: minmax.hier.L2.linear.raw_diff_z
-    best: minmax.singletons.L3.linear.raw_diff_z
+    r1: 'E9: rank.hier.L3.linear.raw_diff_z'
+    r2: 'E9: minmax.hier.L3.linear.raw_diff_z'
+    r3: 'E9: minmax.hier.L2.linear.raw_diff_z'
+    best: 'E9: minmax.singletons.L3.linear.raw_diff_z'
   jena_change:
-    r1: minmax.hier.L2.linear.raw_diff
-    r2: minmax.varclus.sqrt.linear.raw_diff
-    r3: minmax.hier.sqrt.linear.raw_diff
-    best: rank.singletons.sqrt.lgbm.raw_diff
+    r1: 'E9: minmax.hier.L2.linear.raw_diff'
+    r2: 'E9: minmax.varclus.sqrt.linear.raw_diff'
+    r3: 'E9: minmax.hier.sqrt.linear.raw_diff'
+    best: 'E9: rank.singletons.sqrt.lgbm.raw_diff'
   jena_frost:
-    r1: minmax.hier.L2.linear.raw_diff_z
-    r2: minmax.hier.sqrt.linear.raw_diff_z
-    r3: minmax.hier.L3.linear.raw_diff_z
-    best: minmax.singletons.sqrt.linear.raw_diff_z
+    r1: 'E9: minmax.hier.L2.linear.raw_diff_z'
+    r2: 'E9: minmax.hier.sqrt.linear.raw_diff_z'
+    r3: 'E9: minmax.hier.L3.linear.raw_diff_z'
+    best: 'E9: minmax.singletons.sqrt.linear.raw_diff_z'
   skab:
-    r1: rank.expert.L3.linear.raw
-    r2: rank.expert.sqrt.linear.raw
-    r3: rank.expert.L2.linear.raw
-    best: minmax.singletons.L3.lgbm.raw_std_diff
+    r1: 'E9: rank.expert.L3.linear.raw'
+    r2: 'E9: rank.expert.sqrt.linear.raw'
+    r3: 'E9: rank.expert.L2.linear.raw'
+    best: 'E9: minmax.singletons.L3.lgbm.raw_std_diff'
   occupancy:
-    r1: minmax.expert.L2.linear.raw_diff
-    r2: minmax.expert.L3.linear.raw_diff
-    r3: minmax.expert.sqrt.linear.raw_diff
+    r1: 'E9: minmax.expert.L2.linear.raw_diff'
+    r2: 'E9: minmax.expert.sqrt.linear.raw_diff'
+    r3: 'E9: minmax.expert.L3.linear.raw_diff'
+    best: 'E9: minmax.expert.L2.xgb.raw'
   crop:
-    r1: minmax.varclus.L3.linear.raw_log
-    r2: minmax.varclus.L2.linear.raw_log
-    r3: minmax.varclus.sqrt.linear.raw_log
-    best: minmax.singletons.L2.linear.raw_log
+    r1: 'E16: rank.varclus.L4.about.log.linear.raw'
+    r2: 'E16: rank.varclus.L4.about.log.linear.raw_log'
+    r3: 'E16: rank.varclus.sqrt.about.log.linear.raw_log'
+    best: 'E16: minmax.singletons.L2.about.log.linear.raw_log'
   skippd:
-    r1: minmax.expert.sqrt.linear.proto
-    r2: minmax.expert.L2.linear.proto
-    r3: minmax.expert.L3.linear.pca
+    r1: 'E9: minmax.expert.sqrt.linear.proto'
+    r2: 'E9: minmax.expert.L2.linear.proto'
+    r3: 'E9: minmax.expert.L3.linear.pca'
   dsads:
-    r1: minmax.expert.sqrt.linear.proto
-    r2: minmax.expert.L3.linear.proto
-    r3: minmax.expert.sqrt.linear.pca
+    r1: 'E16: minmax.varclus.sqrt.about.log.linear'
+    r2: 'E16: minmax.varclus.L2.about.log.linear'
+    r3: 'E16: rank.varclus.L2.about.log.linear'
 datasets:
 - id: ett_change
   data:
@@ -156,14 +158,14 @@ datasets:
     r3_none:
       iba.scaler: rank
       groups.mode: source
-      iba.max_literals: 3
+      iba.max_literals: 2
       estimator.name: linear
       transforms.default: *id001
       iba.search: none
     r3_abc_s0:
       iba.scaler: rank
       groups.mode: source
-      iba.max_literals: 3
+      iba.max_literals: 2
       estimator.name: linear
       transforms.default: *id001
       iba.search: abc
@@ -171,7 +173,7 @@ datasets:
     r3_abc_s1:
       iba.scaler: rank
       groups.mode: source
-      iba.max_literals: 3
+      iba.max_literals: 2
       estimator.name: linear
       transforms.default: *id001
       iba.search: abc
@@ -179,7 +181,7 @@ datasets:
     r3_abc_s2:
       iba.scaler: rank
       groups.mode: source
-      iba.max_literals: 3
+      iba.max_literals: 2
       estimator.name: linear
       transforms.default: *id001
       iba.search: abc
@@ -187,7 +189,7 @@ datasets:
     r3_llm_abc_s0:
       iba.scaler: rank
       groups.mode: source
-      iba.max_literals: 3
+      iba.max_literals: 2
       estimator.name: linear
       transforms.default: *id001
       iba.init: llm
@@ -197,14 +199,14 @@ datasets:
       iba.scaler: rank
       groups.mode: none
       iba.max_literals: 3
-      estimator.name: lightgbm
+      estimator.name: xgboost
       transforms.default: *id001
       iba.search: none
     best_abc_s0:
       iba.scaler: rank
       groups.mode: none
       iba.max_literals: 3
-      estimator.name: lightgbm
+      estimator.name: xgboost
       transforms.default: *id001
       iba.search: abc
       iba.seed: 0
@@ -212,7 +214,7 @@ datasets:
       iba.scaler: rank
       groups.mode: none
       iba.max_literals: 3
-      estimator.name: lightgbm
+      estimator.name: xgboost
       transforms.default: *id001
       iba.search: abc
       iba.seed: 1
@@ -220,7 +222,7 @@ datasets:
       iba.scaler: rank
       groups.mode: none
       iba.max_literals: 3
-      estimator.name: lightgbm
+      estimator.name: xgboost
       transforms.default: *id001
       iba.search: abc
       iba.seed: 2
@@ -952,14 +954,14 @@ datasets:
     r2_none:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: 3
+      iba.max_literals: sqrt
       estimator.name: linear
       transforms.default: *id007
       iba.search: none
     r2_abc_s0:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: 3
+      iba.max_literals: sqrt
       estimator.name: linear
       transforms.default: *id007
       iba.search: abc
@@ -967,7 +969,7 @@ datasets:
     r2_abc_s1:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: 3
+      iba.max_literals: sqrt
       estimator.name: linear
       transforms.default: *id007
       iba.search: abc
@@ -975,7 +977,7 @@ datasets:
     r2_abc_s2:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: 3
+      iba.max_literals: sqrt
       estimator.name: linear
       transforms.default: *id007
       iba.search: abc
@@ -983,7 +985,7 @@ datasets:
     r2_llm_abc_s0:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: 3
+      iba.max_literals: sqrt
       estimator.name: linear
       transforms.default: *id007
       iba.init: llm
@@ -992,14 +994,14 @@ datasets:
     r3_none:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: sqrt
+      iba.max_literals: 3
       estimator.name: linear
       transforms.default: *id007
       iba.search: none
     r3_abc_s0:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: sqrt
+      iba.max_literals: 3
       estimator.name: linear
       transforms.default: *id007
       iba.search: abc
@@ -1007,7 +1009,7 @@ datasets:
     r3_abc_s1:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: sqrt
+      iba.max_literals: 3
       estimator.name: linear
       transforms.default: *id007
       iba.search: abc
@@ -1015,7 +1017,7 @@ datasets:
     r3_abc_s2:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: sqrt
+      iba.max_literals: 3
       estimator.name: linear
       transforms.default: *id007
       iba.search: abc
@@ -1023,9 +1025,50 @@ datasets:
     r3_llm_abc_s0:
       iba.scaler: minmax
       groups.mode: source
-      iba.max_literals: sqrt
+      iba.max_literals: 3
       estimator.name: linear
       transforms.default: *id007
+      iba.init: llm
+      iba.search: abc
+      iba.llm_formula_file: priors/occupancy_draw0.yaml
+    best_none:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: xgboost
+      transforms.default: &id008
+      - raw
+      iba.search: none
+    best_abc_s0:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: xgboost
+      transforms.default: *id008
+      iba.search: abc
+      iba.seed: 0
+    best_abc_s1:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: xgboost
+      transforms.default: *id008
+      iba.search: abc
+      iba.seed: 1
+    best_abc_s2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: xgboost
+      transforms.default: *id008
+      iba.search: abc
+      iba.seed: 2
+    best_llm_abc_s0:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: xgboost
+      transforms.default: *id008
       iba.init: llm
       iba.search: abc
       iba.llm_formula_file: priors/occupancy_draw0.yaml
@@ -1038,158 +1081,195 @@ datasets:
     per_class: true
   variants:
     r1_none:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
-      iba.max_literals: 3
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: &id008
+      transforms.default: &id009
       - raw
-      - log
       iba.search: none
     r1_abc_s0:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
-      iba.max_literals: 3
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id009
       iba.search: abc
       iba.seed: 0
     r1_abc_s1:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
-      iba.max_literals: 3
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id009
       iba.search: abc
       iba.seed: 1
     r1_abc_s2:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
-      iba.max_literals: 3
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id009
       iba.search: abc
       iba.seed: 2
     r1_autotf:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
-      iba.max_literals: 3
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id009
       transforms.select: auto
     r1_autotf_abc_s0:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
-      iba.max_literals: 3
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id009
       transforms.select: auto
       iba.search: abc
     r2_none:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
-      iba.max_literals: 2
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: &id010
+      - raw
+      - log
       iba.search: none
     r2_abc_s0:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
-      iba.max_literals: 2
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: abc
       iba.seed: 0
     r2_abc_s1:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
-      iba.max_literals: 2
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: abc
       iba.seed: 1
     r2_abc_s2:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
-      iba.max_literals: 2
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: abc
       iba.seed: 2
     r3_none:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
       iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: none
     r3_abc_s0:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
       iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: abc
       iba.seed: 0
     r3_abc_s1:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
       iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: abc
       iba.seed: 1
     r3_abc_s2:
-      iba.scaler: minmax
+      iba.scaler: rank
       groups.mode: auto
       groups.method: varclus
       iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: abc
       iba.seed: 2
     best_none:
       iba.scaler: minmax
       groups.mode: none
       iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: none
     best_abc_s0:
       iba.scaler: minmax
       groups.mode: none
       iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: abc
       iba.seed: 0
     best_abc_s1:
       iba.scaler: minmax
       groups.mode: none
       iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: abc
       iba.seed: 1
     best_abc_s2:
       iba.scaler: minmax
       groups.mode: none
       iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      transforms.default: *id008
+      transforms.default: *id010
       iba.search: abc
       iba.seed: 2
 - id: skippd
@@ -1343,136 +1423,137 @@ datasets:
   variants:
     r1_none:
       iba.scaler: minmax
-      groups.mode: source
+      groups.mode: auto
+      groups.method: varclus
       iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: prototype
       iba.search: none
     r1_abc_s0:
       iba.scaler: minmax
-      groups.mode: source
+      groups.mode: auto
+      groups.method: varclus
       iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: prototype
       iba.search: abc
       iba.seed: 0
     r1_abc_s1:
       iba.scaler: minmax
-      groups.mode: source
+      groups.mode: auto
+      groups.method: varclus
       iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: prototype
       iba.search: abc
       iba.seed: 1
     r1_abc_s2:
       iba.scaler: minmax
-      groups.mode: source
+      groups.mode: auto
+      groups.method: varclus
       iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: prototype
       iba.search: abc
       iba.seed: 2
     r1_autotf:
       iba.scaler: minmax
-      groups.mode: source
+      groups.mode: auto
+      groups.method: varclus
       iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: prototype
       transforms.select: auto
     r1_autotf_abc_s0:
       iba.scaler: minmax
-      groups.mode: source
+      groups.mode: auto
+      groups.method: varclus
       iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: prototype
       transforms.select: auto
       iba.search: abc
-    r1_llm_abc_s0:
-      iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: sqrt
-      estimator.name: linear
-      embeddings.mode: prototype
-      iba.init: llm
-      iba.search: abc
-      iba.llm_formula_file: priors/dsads_draw0.yaml
     r2_none:
       iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: 3
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: prototype
       iba.search: none
     r2_abc_s0:
       iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: 3
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: prototype
       iba.search: abc
       iba.seed: 0
     r2_abc_s1:
       iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: 3
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: prototype
       iba.search: abc
       iba.seed: 1
     r2_abc_s2:
       iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: 3
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: prototype
       iba.search: abc
       iba.seed: 2
-    r2_llm_abc_s0:
-      iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: 3
-      estimator.name: linear
-      embeddings.mode: prototype
-      iba.init: llm
-      iba.search: abc
-      iba.llm_formula_file: priors/dsads_draw0.yaml
     r3_none:
-      iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: sqrt
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: pca
       iba.search: none
     r3_abc_s0:
-      iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: sqrt
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: pca
       iba.search: abc
       iba.seed: 0
     r3_abc_s1:
-      iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: sqrt
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: pca
       iba.search: abc
       iba.seed: 1
     r3_abc_s2:
-      iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: sqrt
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: 2
+      iba.about: true
+      iba.link: log
       estimator.name: linear
-      embeddings.mode: pca
       iba.search: abc
       iba.seed: 2
-    r3_llm_abc_s0:
-      iba.scaler: minmax
-      groups.mode: source
-      iba.max_literals: sqrt
-      estimator.name: linear
-      embeddings.mode: pca
-      iba.init: llm
-      iba.search: abc
-      iba.llm_formula_file: priors/dsads_draw0.yaml

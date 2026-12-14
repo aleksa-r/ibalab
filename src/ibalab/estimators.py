@@ -77,6 +77,24 @@ class Estimator:
 
             p = {**DEFAULTS["xgboost"], **self.params, "random_state": self.seed, "n_jobs": 1}
             return xgb.XGBClassifier(**p) if clf else xgb.XGBRegressor(**p)
+        # interpretable benchmarks (see docs/results): EBM, a shallow decision tree, RuleFit
+        if self.name == "ebm":
+            from interpret.glassbox import ExplainableBoostingClassifier, ExplainableBoostingRegressor
+
+            p = {"outer_bags": 8, "n_jobs": 1, **self.params, "random_state": self.seed}
+            return ExplainableBoostingClassifier(**p) if clf else ExplainableBoostingRegressor(**p)
+        if self.name == "tree":
+            from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+
+            p = {"max_depth": 4, "min_samples_leaf": 50, **self.params, "random_state": self.seed}
+            return DecisionTreeClassifier(**p) if clf else DecisionTreeRegressor(**p)
+        if self.name == "rulefit":
+            if self.task == "multiclass":
+                raise ValueError("rulefit supports regression and binary tasks only")
+            from imodels import RuleFitClassifier, RuleFitRegressor
+
+            p = {"max_rules": 30, **self.params, "random_state": self.seed}
+            return RuleFitClassifier(**p) if clf else RuleFitRegressor(**p)
         raise ValueError(f"unknown estimator {self.name!r}")
 
     def fit(self, Z: np.ndarray, y: np.ndarray) -> Estimator:
@@ -118,6 +136,8 @@ class Estimator:
             s = -self.model_.score_samples(Z)
             return np.clip(np.searchsorted(self.train_scores_, s) / len(self.train_scores_), 1e-4, 1 - 1e-4)
         proba = self.model_.predict_proba(Z)
+        if self.name == "tree":  # leaves can be pure: shrink towards uniform so log loss stays finite
+            proba = 0.99 * proba + 0.01 / proba.shape[1]
         if self.task == "multiclass":
             out = np.zeros((n, len(self.classes_)))
             out[:, self.model_classes_] = proba

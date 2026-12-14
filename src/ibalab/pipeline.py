@@ -393,6 +393,25 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
     if rep == "raw":
         parts = [Xs] + [(E - E[train].mean(0)) / (E[train].std(0) + 1e-9) for _, E in emb]
         return np.hstack(parts), {"n_features": int(sum(p.shape[1] for p in parts))}
+    if rep == "raw_about":
+        # control for the "about" predicates: every raw variable plus, for every class and raw variable, the
+        # log of the same Gaussian membership the formulas use (-0.5 z^2 around the class's training median).
+        # Same inputs as per-class IBA with about + log link, but no formulas and no search.
+        if task != "multiclass":
+            raise ValueError("iba.representation 'raw_about' needs a multiclass task")
+        parts = [Xs]
+        raw_idx = [i for i, c in enumerate(cols) if transform_of(c) == "raw"]
+        for c in np.unique(y_train):
+            in_c = train[y_train == c]
+            for i in raw_idx:
+                xc = X_full[in_c, i]
+                mu = float(np.median(xc))
+                q75, q25 = np.percentile(xc, [75, 25])
+                sc = max((q75 - q25) / 1.349, 0.5 * float(np.std(xc)), 1e-6 * (abs(mu) + 1.0))
+                m = np.clip(np.exp(-0.5 * ((X_full[:, i] - mu) / sc) ** 2), 0.01, 0.99)
+                parts.append(np.log(m)[:, None])
+        parts += [(E - E[train].mean(0)) / (E[train].std(0) + 1e-9) for _, E in emb]
+        return np.hstack(parts), {"n_features": int(sum(p.shape[1] for p in parts))}
     from sklearn.decomposition import PCA
 
     if rep == "pca":

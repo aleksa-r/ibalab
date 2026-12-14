@@ -1,7 +1,9 @@
 """Write the round-2 confirmation spec (E12) from the stage-B results (E10), chosen on development splits only.
 
 Per task: the best readable set-up and the best set-up overall from E10 (a search set-up is judged by its mean over
-seeds and confirmed with the same three seeds), next to the default IBA model and the raw-variable benchmarks.
+seeds and confirmed with the same three seeds), next to the default IBA model, the raw-variable benchmarks and
+established interpretable models (lasso, Explainable Boosting Machine, a depth-4 decision tree, RuleFit; for
+multiclass tasks also a linear model on the same "about" inputs the formulas use, without formulas).
 
     python scripts/make_confirmation.py docs/results/E10_search_development.csv
 """
@@ -52,6 +54,16 @@ def main(csv: str) -> None:
             "iba.representation": "raw",
             "estimator.name": "lightgbm",
         }
+        # established interpretable models on the same raw variables
+        variants["raw_lasso"] = {"transforms.default": default_tf, "iba.representation": "lasso"}
+        for est in ("ebm", "tree") + (() if ds["task"]["kind"] == "multiclass" else ("rulefit",)):
+            variants[f"raw_{est}"] = {
+                "transforms.default": default_tf,
+                "iba.representation": "raw",
+                "estimator.name": est,
+            }
+        if ds["task"]["kind"] == "multiclass":  # control for the "about" predicates: same inputs, no formulas
+            variants["raw_about_linear"] = {"transforms.default": default_tf, "iba.representation": "raw_about"}
         entry = {k: v for k, v in ds.items() if k != "variants"}
         entry["variants"] = variants
         datasets.append(entry)
@@ -60,7 +72,7 @@ def main(csv: str) -> None:
         "name": "E12_confirmation",
         "stage": "confirmation",
         "question": "Round 2, stage C: the set-ups chosen in E9-E10 on development splits, run once on the hold-out "
-        "next to the default IBA model and the raw-variable benchmarks.",
+        "next to the default IBA model, the raw-variable benchmarks and established interpretable models.",
         "chosen_in_development": chosen,
         "base": e10["base"],
         "datasets": datasets,
