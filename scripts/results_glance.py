@@ -148,12 +148,46 @@ def head_to_head() -> str:
     return "\n".join(head + rows)
 
 
+def interp_table() -> str:
+    """Median size, stability and faithfulness per model, from E17 (development splits)."""
+    f = RES / "E17_interpretability.csv"
+    if not f.exists():
+        return ""
+    df = pd.read_csv(f)
+    names = {
+        "iba_readable": ("IBA readable", "literals"),
+        "raw_lasso": ("lasso", "inputs"),
+        "raw_tree": ("decision tree (depth 4)", "leaves"),
+        "raw_rulefit": ("RuleFit", "rules and terms"),
+        "raw_symreg": ("symbolic regression", "nodes"),
+    }
+    lines = [
+        "| model | tasks | median size | stability of the explanation | stability of the inputs | faithfulness |",
+        "|---|---|---|---|---|---|",
+    ]
+    for m, (name, unit) in names.items():
+        g = df[df.model == m]
+        if g.empty:
+            continue
+        faith = g["faithfulness"].median()
+        lines.append(
+            f"| {name} | {g.task.nunique()} | {g['size'].median():.0f} {unit} | {g.stability_splits.median():.2f} | "
+            f"{g.stability_inputs.median():.2f} | {'' if np.isnan(faith) else f'{faith:.2f}'} |"
+        )
+    return "\n".join(lines)
+
+
 def main() -> None:
     readme = ROOT / "README.md"
     text = readme.read_text()
     a, b = "<!-- glance:start -->", "<!-- glance:end -->"
     i, j = text.index(a) + len(a), text.index(b)
-    readme.write_text(text[:i] + "\n" + table() + "\n" + text[j:])
+    text = text[:i] + "\n" + table() + "\n" + text[j:]
+    it = interp_table()
+    if it and "<!-- interp:start -->" in text:
+        i, j = text.index("<!-- interp:start -->") + len("<!-- interp:start -->"), text.index("<!-- interp:end -->")
+        text = text[:i] + "\n" + it + "\n" + text[j:]
+    readme.write_text(text)
     h2h = head_to_head()
     (RES / "HEAD_TO_HEAD.md").write_text(
         "# Readable IBA, head to head (held-out data: E12, E15, E11, E18)\n\n"

@@ -216,9 +216,14 @@ Held-out data only, never used while choosing the set-ups: the first nine tasks 
 | stocknet_up ³ | log loss ↓ | 0.691 | 0.694 | 0.694 |  | **0.680** (tree) | 0.690 | 0.765 (LightGBM) |
 <!-- glance:end -->
 
-¹ The best of several models picked on the hold-out itself (lasso, tree, RuleFit, symbolic regression, EBM;
-LightGBM or XGBoost), so these two columns are flattering. The head-to-head comparison, one model at a time, is in
-[`docs/results/HEAD_TO_HEAD.md`](docs/results/HEAD_TO_HEAD.md).
+¹ The best of several models picked on the hold-out itself (lasso, tree, RuleFit, symbolic regression, EBM with
+light and with default settings; LightGBM or XGBoost), so these two columns are flattering. The head-to-head
+comparison, one model at a time, is in [`docs/results/HEAD_TO_HEAD.md`](docs/results/HEAD_TO_HEAD.md).
+² Second dataset of its domain, one recipe fixed before it was seen (E15).
+³ StockNet (E11): "IBA readable" is the set-up chosen in E11 development (formula search over prices, tweet
+statistics and both tweet-embedding prototypes, three seeds); "IBA default" is the same inputs without search; the
+raw models see every input including both raw embeddings.
+⁴ Multilabel (E18): the E15 recipe per label; metric = log loss averaged over labels.
 
 ![Confirmation on held-out data](docs/figures/confirmation.png)
 
@@ -233,6 +238,26 @@ LightGBM or XGBoost), so these two columns are flattering. The head-to-head comp
   temperature change), where readable IBA's error is 33–38% higher than the best boosted model's.
 - **SMD anomalies**: IBA with clustered groups is far ahead, but the hold-out holds only about seven anomalous
   rows.
+
+### Interpretability, measured (E17)
+
+Interpretability is measured, not only claimed, on the development splits of every task
+([`docs/results/E17_interpretability.md`](docs/results/E17_interpretability.md)): **size** (what a reader reads),
+**stability** (whether the same explanation comes back across splits, as the Jaccard similarity of its literals or
+of the inputs it uses) and **faithfulness** (whether the terms the model weighs most are the ones whose removal
+hurts most, as a Spearman correlation; models with a linear model on top).
+
+<!-- interp:start -->
+| model | tasks | median size | stability of the explanation | stability of the inputs | faithfulness |
+|---|---|---|---|---|---|
+| IBA readable | 19 | 9 literals | 0.40 | 0.66 | 0.63 |
+| lasso | 19 | 13 inputs | 0.69 | 0.69 | 0.53 |
+| decision tree (depth 4) | 19 | 15 leaves | 0.60 | 0.60 |  |
+| RuleFit | 16 | 29 rules and terms | 0.65 | 0.65 |  |
+| symbolic regression | 16 | 18 nodes | 0.53 | 0.53 |  |
+<!-- interp:end -->
+
+INTERP_BULLETS
 
 All reports are in [`docs/results`](docs/results), and the design is in [`docs/DESIGN.md`](docs/DESIGN.md).
 

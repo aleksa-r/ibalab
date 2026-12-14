@@ -31,6 +31,12 @@ DATASETS = {
     "crop": ("Crop recommendation (agriculture)", ["multiclass"]),
     "skippd": ("Solar power + sky images (multimodal)", ["regression"]),
     "dsads": ("Sport activities from body sensors (multimodal)", ["multiclass"]),
+    "stocknet": ("Stocks + tweets (finance, text)", ["binary", "regression"]),
+    "ett2": ("Electricity transformer 2 (energy, second dataset)", ["regression", "binary"]),
+    "beijing": ("Beijing weather (second weather dataset)", ["binary", "regression"]),
+    "smd": ("Server machine metrics (second anomaly dataset)", ["anomaly"]),
+    "appliances": ("Household appliances energy (second buildings dataset)", ["regression", "binary"]),
+    "drybean": ("Dry bean varieties (second agriculture dataset)", ["multiclass"]),
 }
 TASK_TEXT = {
     ("jena", "binary"): "frost within the next 24 h",
@@ -42,6 +48,16 @@ TASK_TEXT = {
     ("crop", "multiclass"): "which of 22 crops suits the field",
     ("skippd", "regression"): "PV power 15 minutes ahead",
     ("dsads", "multiclass"): "which of 19 activities",
+    ("stocknet", "binary"): "does the stock close up tomorrow?",
+    ("stocknet", "regression"): "size of tomorrow's move",
+    ("ett2", "regression"): "oil-temperature change over the next 6 h",
+    ("ett2", "binary"): "large rise of the oil temperature (top fifth)",
+    ("beijing", "binary"): "frost within the next 24 h",
+    ("beijing", "regression"): "temperature change over the next 6 h",
+    ("smd", "anomaly"): "is the server in an anomalous state?",
+    ("appliances", "regression"): "change in appliance energy over the next hour",
+    ("appliances", "binary"): "large rise in appliance energy (top fifth)",
+    ("drybean", "multiclass"): "which of 7 bean varieties",
 }
 PRIOR_ID = {
     ("ett", "regression"): "ett_change",
@@ -54,6 +70,11 @@ PRESETS = {  # sensible starting points found in the experiments (docs/results)
     ("ett", "binary"): {"transforms": {"default": ["raw", "diff"]}, "task": {"threshold_quantile": 0.8}},
     ("jena", "regression"): {"transforms": {"default": ["raw", "diff"]}},
     ("skab", "anomaly"): {"transforms": {"default": ["raw", "rolling_std"]}},
+    ("ett2", "regression"): {"transforms": {"default": ["raw", "diff"]}},
+    ("ett2", "binary"): {"transforms": {"default": ["raw", "diff"]}, "task": {"threshold_quantile": 0.8}},
+    ("beijing", "regression"): {"transforms": {"default": ["raw", "diff"]}},
+    ("smd", "anomaly"): {"transforms": {"default": ["raw", "rolling_std"]}},
+    ("appliances", "binary"): {"task": {"threshold_quantile": 0.8}},
 }
 
 
