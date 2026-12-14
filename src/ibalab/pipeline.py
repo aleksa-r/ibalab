@@ -388,8 +388,8 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
     keep = [i for i, c in enumerate(cols) if prep.origin[c] in in_groups]
     X_full = X_full[:, keep]
     cols = [cols[i] for i in keep]
-    mu, sd = X_full[train].mean(0), X_full[train].std(0) + 1e-9
-    Xs = (X_full - mu) / sd
+    mu, sd = X_full[train].mean(0), X_full[train].std(0)
+    Xs = (X_full - mu) / np.where(sd > 0, sd, 1.0)  # a column constant in training stays a plain offset
     # input names, kept in memory only (keys starting with "_" are not written): interpretability measures
     names = cols + [f"emb:{name}[{k}]" for name, E in emb for k in range(E.shape[1])]
     if rep == "raw":
@@ -443,7 +443,8 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
         elif len(np.unique(y_train)) < 2:  # no events in this training window: nothing to select on
             return A[:, :0], {"selected": 0}
         else:
-            m = logistic_regression(C=0.05, l1_ratio=1.0, solver="saga", max_iter=500).fit(A[train], y_train)
+            C = float(prep.cfg.estimator.params.get("lasso_C", 0.05))  # tunable; 0.05 unless set
+            m = logistic_regression(C=C, l1_ratio=1.0, solver="saga", max_iter=500).fit(A[train], y_train)
             coef = np.abs(m.coef_).sum(axis=0)
         keep = np.flatnonzero(np.abs(coef) > 1e-8)
         if len(keep) == 0:

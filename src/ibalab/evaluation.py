@@ -86,8 +86,8 @@ def splits(
 def inner_folds(n: int, *, time_series: bool, blocks, y, n_splits: int, purge: int, seed: int = 0) -> list[Split]:
     """Folds over positions 0..n-1 of a training set (for the formula search)."""
     rows = np.arange(n)
-    if blocks is not None and len(np.unique(blocks)) >= n_splits:
-        return list(grouped(rows, blocks, n_splits))
+    if blocks is not None and len(np.unique(blocks)) >= 2:  # a block is never split, even with few blocks
+        return list(grouped(rows, blocks, min(n_splits, len(np.unique(blocks)))))
     if time_series:
         return list(walk_forward(rows, n_splits, purge, min_train_fraction=0.4))
     return list(stratified(rows, y, n_splits, 1, seed))

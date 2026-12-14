@@ -6,6 +6,8 @@ A derived column is named ``<column>__<transform>`` and belongs to the same grou
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pandas as pd
 
@@ -55,14 +57,18 @@ def transform_column(s: pd.Series, recipe: list[str], cfg: TransformConfig, bloc
 
 
 TAGS = {"z": "zscore", "mean": "rolling_mean", "std": "rolling_std", "diff": "diff", "lag": "lag", "log": "log"}
+_DERIVED = re.compile(r"__(z|mean|std|diff|lag)\d+$|__log$")
 
 
 def transform_of(column: str) -> str:
-    """The transformation that made a design column (``raw`` for an untransformed one)."""
-    if "__" not in column:
+    """The transformation that made a design column (``raw`` for an untransformed one).
+
+    Only the exact suffixes written by :func:`transform_column` count, so a raw column whose own name contains
+    ``__`` (e.g. ``torso__acc__x_mean``) stays raw."""
+    m = _DERIVED.search(column)
+    if not m:
         return "raw"
-    tag = column.rsplit("__", 1)[1].rstrip("0123456789")
-    return TAGS.get(tag, "raw")
+    return TAGS[m.group(1) or "log"]
 
 
 TIME_TRANSFORMS = {"zscore", "rolling_mean", "rolling_std", "diff", "lag"}

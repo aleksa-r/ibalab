@@ -25,6 +25,9 @@ grid:
     expert: {groups.mode: source}
     singletons: {groups.mode: none}
     varclus: {groups.mode: auto, groups.method: varclus}
+    hier: {groups.mode: auto, groups.method: hierarchical}
+    spectral: {groups.mode: auto, groups.method: spectral}
+    kmeans: {groups.mode: auto, groups.method: kmeans}
   lit: {L2: {iba.max_literals: 2}, L4: {iba.max_literals: 4}, sqrt: {iba.max_literals: sqrt}}
   about: {plain: {iba.about: false}, about: {iba.about: true}}
   link: {id: {iba.link: identity}, log: {iba.link: log}}

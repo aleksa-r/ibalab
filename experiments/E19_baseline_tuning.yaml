@@ -1,0 +1,4222 @@
+name: E19_baseline_tuning
+question: Are the comparison models handicapped by fixed settings? Each is tuned on the development splits of the first nine
+  tasks, over the same transformation recipes the IBA grid used and a small grid of its main hyperparameters; the best per
+  task goes to the hold-out (E12, raw_<model>_tuned).
+base:
+  iba:
+    init: correlation
+    search: none
+datasets:
+- id: ett_change
+  data:
+    source: ett
+  task:
+    kind: regression
+  variants:
+    linear.default.raw:
+      transforms.default: &id001
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+    linear.default.raw_diff:
+      transforms.default: &id002
+      - raw
+      - diff
+      iba.representation: raw
+      estimator.name: linear
+    linear.default.raw_diff_z:
+      transforms.default: &id003
+      - raw
+      - diff
+      - zscore
+      iba.representation: raw
+      estimator.name: linear
+    lasso.default.raw:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+    lasso.default.raw_diff:
+      transforms.default: *id002
+      iba.representation: lasso
+      estimator.name: linear
+    lasso.default.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: lasso
+      estimator.name: linear
+    tree.d3_leaf20.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id004
+        max_depth: 3
+        min_samples_leaf: 20
+    tree.d3_leaf20.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id004
+    tree.d3_leaf20.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id004
+    tree.d3_leaf100.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id005
+        max_depth: 3
+        min_samples_leaf: 100
+    tree.d3_leaf100.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id005
+    tree.d3_leaf100.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id005
+    tree.d4_leaf20.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id006
+        max_depth: 4
+        min_samples_leaf: 20
+    tree.d4_leaf20.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id006
+    tree.d4_leaf20.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id006
+    tree.d4_leaf100.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id007
+        max_depth: 4
+        min_samples_leaf: 100
+    tree.d4_leaf100.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id007
+    tree.d4_leaf100.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id007
+    tree.d6_leaf20.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id008
+        max_depth: 6
+        min_samples_leaf: 20
+    tree.d6_leaf20.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id008
+    tree.d6_leaf20.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id008
+    tree.d6_leaf100.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id009
+        max_depth: 6
+        min_samples_leaf: 100
+    tree.d6_leaf100.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id009
+    tree.d6_leaf100.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id009
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id010
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl7_lr0.03_n200.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id010
+    lightgbm.nl7_lr0.03_n200.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id010
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id011
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl7_lr0.03_n600.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id011
+    lightgbm.nl7_lr0.03_n600.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id011
+    lightgbm.nl7_lr0.1_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id012
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl7_lr0.1_n200.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id012
+    lightgbm.nl7_lr0.1_n200.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id012
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id013
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl7_lr0.1_n600.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id013
+    lightgbm.nl7_lr0.1_n600.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id013
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id014
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl31_lr0.03_n200.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id014
+    lightgbm.nl31_lr0.03_n200.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id014
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id015
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl31_lr0.03_n600.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id015
+    lightgbm.nl31_lr0.03_n600.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id015
+    lightgbm.nl31_lr0.1_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id016
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl31_lr0.1_n200.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id016
+    lightgbm.nl31_lr0.1_n200.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id016
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id017
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl31_lr0.1_n600.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id017
+    lightgbm.nl31_lr0.1_n600.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id017
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id018
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d3_lr0.03_n200.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id018
+    xgboost.d3_lr0.03_n200.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id018
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id019
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d3_lr0.03_n600.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id019
+    xgboost.d3_lr0.03_n600.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id019
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id020
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d3_lr0.1_n200.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id020
+    xgboost.d3_lr0.1_n200.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id020
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id021
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d3_lr0.1_n600.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id021
+    xgboost.d3_lr0.1_n600.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id021
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id022
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d6_lr0.03_n200.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id022
+    xgboost.d6_lr0.03_n200.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id022
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id023
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d6_lr0.03_n600.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id023
+    xgboost.d6_lr0.03_n600.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id023
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id024
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d6_lr0.1_n200.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id024
+    xgboost.d6_lr0.1_n200.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id024
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id025
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d6_lr0.1_n600.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id025
+    xgboost.d6_lr0.1_n600.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id025
+    rulefit.r15.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id026
+        max_rules: 15
+    rulefit.r15.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id026
+    rulefit.r15.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id026
+    rulefit.r30.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id027
+        max_rules: 30
+    rulefit.r30.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id027
+    rulefit.r30.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id027
+    rulefit.r60.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id028
+        max_rules: 60
+    rulefit.r60.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id028
+    rulefit.r60.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id028
+    symreg.p0.0005.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id029
+        parsimony_coefficient: 0.0005
+    symreg.p0.0005.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id029
+    symreg.p0.0005.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id029
+    symreg.p0.001.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id030
+        parsimony_coefficient: 0.001
+    symreg.p0.001.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id030
+    symreg.p0.001.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id030
+    symreg.p0.003.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id031
+        parsimony_coefficient: 0.003
+    symreg.p0.003.raw_diff:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id031
+    symreg.p0.003.raw_diff_z:
+      transforms.default: *id003
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id031
+- id: ett_rise
+  data:
+    source: ett
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    linear.C0.1.raw:
+      transforms.default: &id033
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id032
+        C: 0.1
+    linear.C0.1.raw_diff:
+      transforms.default: &id034
+      - raw
+      - diff
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id032
+    linear.C0.1.raw_diff_z:
+      transforms.default: &id036
+      - raw
+      - diff
+      - zscore
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id032
+    linear.C1.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id035
+        C: 1.0
+    linear.C1.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id035
+    linear.C1.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id035
+    linear.C10.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id037
+        C: 10.0
+    linear.C10.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id037
+    linear.C10.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id037
+    lasso.C0.01.raw:
+      transforms.default: *id033
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id038
+        lasso_C: 0.01
+    lasso.C0.01.raw_diff:
+      transforms.default: *id034
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id038
+    lasso.C0.01.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id038
+    lasso.C0.05.raw:
+      transforms.default: *id033
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id039
+        lasso_C: 0.05
+    lasso.C0.05.raw_diff:
+      transforms.default: *id034
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id039
+    lasso.C0.05.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id039
+    lasso.C0.2.raw:
+      transforms.default: *id033
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id040
+        lasso_C: 0.2
+    lasso.C0.2.raw_diff:
+      transforms.default: *id034
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id040
+    lasso.C0.2.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id040
+    tree.d3_leaf20.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id041
+        max_depth: 3
+        min_samples_leaf: 20
+    tree.d3_leaf20.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id041
+    tree.d3_leaf20.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id041
+    tree.d3_leaf100.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id042
+        max_depth: 3
+        min_samples_leaf: 100
+    tree.d3_leaf100.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id042
+    tree.d3_leaf100.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id042
+    tree.d4_leaf20.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id043
+        max_depth: 4
+        min_samples_leaf: 20
+    tree.d4_leaf20.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id043
+    tree.d4_leaf20.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id043
+    tree.d4_leaf100.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id044
+        max_depth: 4
+        min_samples_leaf: 100
+    tree.d4_leaf100.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id044
+    tree.d4_leaf100.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id044
+    tree.d6_leaf20.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id045
+        max_depth: 6
+        min_samples_leaf: 20
+    tree.d6_leaf20.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id045
+    tree.d6_leaf20.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id045
+    tree.d6_leaf100.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id046
+        max_depth: 6
+        min_samples_leaf: 100
+    tree.d6_leaf100.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id046
+    tree.d6_leaf100.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id046
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id047
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl7_lr0.03_n200.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id047
+    lightgbm.nl7_lr0.03_n200.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id047
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id048
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl7_lr0.03_n600.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id048
+    lightgbm.nl7_lr0.03_n600.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id048
+    lightgbm.nl7_lr0.1_n200.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id049
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl7_lr0.1_n200.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id049
+    lightgbm.nl7_lr0.1_n200.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id049
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id050
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl7_lr0.1_n600.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id050
+    lightgbm.nl7_lr0.1_n600.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id050
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id051
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl31_lr0.03_n200.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id051
+    lightgbm.nl31_lr0.03_n200.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id051
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id052
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl31_lr0.03_n600.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id052
+    lightgbm.nl31_lr0.03_n600.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id052
+    lightgbm.nl31_lr0.1_n200.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id053
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl31_lr0.1_n200.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id053
+    lightgbm.nl31_lr0.1_n200.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id053
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id054
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl31_lr0.1_n600.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id054
+    lightgbm.nl31_lr0.1_n600.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id054
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id055
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d3_lr0.03_n200.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id055
+    xgboost.d3_lr0.03_n200.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id055
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id056
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d3_lr0.03_n600.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id056
+    xgboost.d3_lr0.03_n600.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id056
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id057
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d3_lr0.1_n200.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id057
+    xgboost.d3_lr0.1_n200.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id057
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id058
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d3_lr0.1_n600.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id058
+    xgboost.d3_lr0.1_n600.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id058
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id059
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d6_lr0.03_n200.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id059
+    xgboost.d6_lr0.03_n200.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id059
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id060
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d6_lr0.03_n600.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id060
+    xgboost.d6_lr0.03_n600.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id060
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id061
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d6_lr0.1_n200.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id061
+    xgboost.d6_lr0.1_n200.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id061
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id062
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d6_lr0.1_n600.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id062
+    xgboost.d6_lr0.1_n600.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id062
+    rulefit.r15.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id063
+        max_rules: 15
+    rulefit.r15.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id063
+    rulefit.r15.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id063
+    rulefit.r30.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id064
+        max_rules: 30
+    rulefit.r30.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id064
+    rulefit.r30.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id064
+    rulefit.r60.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id065
+        max_rules: 60
+    rulefit.r60.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id065
+    rulefit.r60.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id065
+    symreg.p0.0005.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id066
+        parsimony_coefficient: 0.0005
+    symreg.p0.0005.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id066
+    symreg.p0.0005.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id066
+    symreg.p0.001.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id067
+        parsimony_coefficient: 0.001
+    symreg.p0.001.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id067
+    symreg.p0.001.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id067
+    symreg.p0.003.raw:
+      transforms.default: *id033
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id068
+        parsimony_coefficient: 0.003
+    symreg.p0.003.raw_diff:
+      transforms.default: *id034
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id068
+    symreg.p0.003.raw_diff_z:
+      transforms.default: *id036
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id068
+- id: jena_change
+  data:
+    source: jena
+  task:
+    kind: regression
+  variants:
+    linear.default.raw:
+      transforms.default: &id069
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+    linear.default.raw_diff:
+      transforms.default: &id070
+      - raw
+      - diff
+      iba.representation: raw
+      estimator.name: linear
+    linear.default.raw_diff_z:
+      transforms.default: &id071
+      - raw
+      - diff
+      - zscore
+      iba.representation: raw
+      estimator.name: linear
+    lasso.default.raw:
+      transforms.default: *id069
+      iba.representation: lasso
+      estimator.name: linear
+    lasso.default.raw_diff:
+      transforms.default: *id070
+      iba.representation: lasso
+      estimator.name: linear
+    lasso.default.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: lasso
+      estimator.name: linear
+    tree.d3_leaf20.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id072
+        max_depth: 3
+        min_samples_leaf: 20
+    tree.d3_leaf20.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id072
+    tree.d3_leaf20.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id072
+    tree.d3_leaf100.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id073
+        max_depth: 3
+        min_samples_leaf: 100
+    tree.d3_leaf100.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id073
+    tree.d3_leaf100.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id073
+    tree.d4_leaf20.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id074
+        max_depth: 4
+        min_samples_leaf: 20
+    tree.d4_leaf20.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id074
+    tree.d4_leaf20.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id074
+    tree.d4_leaf100.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id075
+        max_depth: 4
+        min_samples_leaf: 100
+    tree.d4_leaf100.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id075
+    tree.d4_leaf100.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id075
+    tree.d6_leaf20.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id076
+        max_depth: 6
+        min_samples_leaf: 20
+    tree.d6_leaf20.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id076
+    tree.d6_leaf20.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id076
+    tree.d6_leaf100.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id077
+        max_depth: 6
+        min_samples_leaf: 100
+    tree.d6_leaf100.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id077
+    tree.d6_leaf100.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id077
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id078
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl7_lr0.03_n200.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id078
+    lightgbm.nl7_lr0.03_n200.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id078
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id079
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl7_lr0.03_n600.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id079
+    lightgbm.nl7_lr0.03_n600.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id079
+    lightgbm.nl7_lr0.1_n200.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id080
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl7_lr0.1_n200.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id080
+    lightgbm.nl7_lr0.1_n200.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id080
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id081
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl7_lr0.1_n600.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id081
+    lightgbm.nl7_lr0.1_n600.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id081
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id082
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl31_lr0.03_n200.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id082
+    lightgbm.nl31_lr0.03_n200.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id082
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id083
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl31_lr0.03_n600.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id083
+    lightgbm.nl31_lr0.03_n600.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id083
+    lightgbm.nl31_lr0.1_n200.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id084
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl31_lr0.1_n200.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id084
+    lightgbm.nl31_lr0.1_n200.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id084
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id085
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl31_lr0.1_n600.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id085
+    lightgbm.nl31_lr0.1_n600.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id085
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id086
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d3_lr0.03_n200.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id086
+    xgboost.d3_lr0.03_n200.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id086
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id087
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d3_lr0.03_n600.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id087
+    xgboost.d3_lr0.03_n600.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id087
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id088
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d3_lr0.1_n200.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id088
+    xgboost.d3_lr0.1_n200.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id088
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id089
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d3_lr0.1_n600.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id089
+    xgboost.d3_lr0.1_n600.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id089
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id090
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d6_lr0.03_n200.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id090
+    xgboost.d6_lr0.03_n200.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id090
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id091
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d6_lr0.03_n600.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id091
+    xgboost.d6_lr0.03_n600.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id091
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id092
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d6_lr0.1_n200.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id092
+    xgboost.d6_lr0.1_n200.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id092
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id093
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d6_lr0.1_n600.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id093
+    xgboost.d6_lr0.1_n600.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id093
+    rulefit.r15.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id094
+        max_rules: 15
+    rulefit.r15.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id094
+    rulefit.r15.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id094
+    rulefit.r30.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id095
+        max_rules: 30
+    rulefit.r30.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id095
+    rulefit.r30.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id095
+    rulefit.r60.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id096
+        max_rules: 60
+    rulefit.r60.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id096
+    rulefit.r60.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id096
+    symreg.p0.0005.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id097
+        parsimony_coefficient: 0.0005
+    symreg.p0.0005.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id097
+    symreg.p0.0005.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id097
+    symreg.p0.001.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id098
+        parsimony_coefficient: 0.001
+    symreg.p0.001.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id098
+    symreg.p0.001.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id098
+    symreg.p0.003.raw:
+      transforms.default: *id069
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id099
+        parsimony_coefficient: 0.003
+    symreg.p0.003.raw_diff:
+      transforms.default: *id070
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id099
+    symreg.p0.003.raw_diff_z:
+      transforms.default: *id071
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id099
+- id: jena_frost
+  data:
+    source: jena
+  task:
+    kind: binary
+  variants:
+    linear.C0.1.raw:
+      transforms.default: &id101
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id100
+        C: 0.1
+    linear.C0.1.raw_diff:
+      transforms.default: &id102
+      - raw
+      - diff
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id100
+    linear.C0.1.raw_diff_z:
+      transforms.default: &id104
+      - raw
+      - diff
+      - zscore
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id100
+    linear.C1.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id103
+        C: 1.0
+    linear.C1.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id103
+    linear.C1.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id103
+    linear.C10.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id105
+        C: 10.0
+    linear.C10.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id105
+    linear.C10.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id105
+    lasso.C0.01.raw:
+      transforms.default: *id101
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id106
+        lasso_C: 0.01
+    lasso.C0.01.raw_diff:
+      transforms.default: *id102
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id106
+    lasso.C0.01.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id106
+    lasso.C0.05.raw:
+      transforms.default: *id101
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id107
+        lasso_C: 0.05
+    lasso.C0.05.raw_diff:
+      transforms.default: *id102
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id107
+    lasso.C0.05.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id107
+    lasso.C0.2.raw:
+      transforms.default: *id101
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id108
+        lasso_C: 0.2
+    lasso.C0.2.raw_diff:
+      transforms.default: *id102
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id108
+    lasso.C0.2.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id108
+    tree.d3_leaf20.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id109
+        max_depth: 3
+        min_samples_leaf: 20
+    tree.d3_leaf20.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id109
+    tree.d3_leaf20.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id109
+    tree.d3_leaf100.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id110
+        max_depth: 3
+        min_samples_leaf: 100
+    tree.d3_leaf100.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id110
+    tree.d3_leaf100.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id110
+    tree.d4_leaf20.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id111
+        max_depth: 4
+        min_samples_leaf: 20
+    tree.d4_leaf20.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id111
+    tree.d4_leaf20.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id111
+    tree.d4_leaf100.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id112
+        max_depth: 4
+        min_samples_leaf: 100
+    tree.d4_leaf100.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id112
+    tree.d4_leaf100.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id112
+    tree.d6_leaf20.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id113
+        max_depth: 6
+        min_samples_leaf: 20
+    tree.d6_leaf20.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id113
+    tree.d6_leaf20.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id113
+    tree.d6_leaf100.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id114
+        max_depth: 6
+        min_samples_leaf: 100
+    tree.d6_leaf100.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id114
+    tree.d6_leaf100.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id114
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id115
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl7_lr0.03_n200.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id115
+    lightgbm.nl7_lr0.03_n200.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id115
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id116
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl7_lr0.03_n600.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id116
+    lightgbm.nl7_lr0.03_n600.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id116
+    lightgbm.nl7_lr0.1_n200.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id117
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl7_lr0.1_n200.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id117
+    lightgbm.nl7_lr0.1_n200.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id117
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id118
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl7_lr0.1_n600.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id118
+    lightgbm.nl7_lr0.1_n600.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id118
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id119
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl31_lr0.03_n200.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id119
+    lightgbm.nl31_lr0.03_n200.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id119
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id120
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl31_lr0.03_n600.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id120
+    lightgbm.nl31_lr0.03_n600.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id120
+    lightgbm.nl31_lr0.1_n200.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id121
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl31_lr0.1_n200.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id121
+    lightgbm.nl31_lr0.1_n200.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id121
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id122
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl31_lr0.1_n600.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id122
+    lightgbm.nl31_lr0.1_n600.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id122
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id123
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d3_lr0.03_n200.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id123
+    xgboost.d3_lr0.03_n200.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id123
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id124
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d3_lr0.03_n600.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id124
+    xgboost.d3_lr0.03_n600.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id124
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id125
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d3_lr0.1_n200.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id125
+    xgboost.d3_lr0.1_n200.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id125
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id126
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d3_lr0.1_n600.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id126
+    xgboost.d3_lr0.1_n600.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id126
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id127
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d6_lr0.03_n200.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id127
+    xgboost.d6_lr0.03_n200.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id127
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id128
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d6_lr0.03_n600.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id128
+    xgboost.d6_lr0.03_n600.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id128
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id129
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d6_lr0.1_n200.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id129
+    xgboost.d6_lr0.1_n200.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id129
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id130
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d6_lr0.1_n600.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id130
+    xgboost.d6_lr0.1_n600.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id130
+    rulefit.r15.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id131
+        max_rules: 15
+    rulefit.r15.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id131
+    rulefit.r15.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id131
+    rulefit.r30.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id132
+        max_rules: 30
+    rulefit.r30.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id132
+    rulefit.r30.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id132
+    rulefit.r60.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id133
+        max_rules: 60
+    rulefit.r60.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id133
+    rulefit.r60.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id133
+    symreg.p0.0005.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id134
+        parsimony_coefficient: 0.0005
+    symreg.p0.0005.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id134
+    symreg.p0.0005.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id134
+    symreg.p0.001.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id135
+        parsimony_coefficient: 0.001
+    symreg.p0.001.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id135
+    symreg.p0.001.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id135
+    symreg.p0.003.raw:
+      transforms.default: *id101
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id136
+        parsimony_coefficient: 0.003
+    symreg.p0.003.raw_diff:
+      transforms.default: *id102
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id136
+    symreg.p0.003.raw_diff_z:
+      transforms.default: *id104
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id136
+- id: skab
+  data:
+    source: skab
+  task:
+    kind: anomaly
+  variants:
+    linear.C0.1.raw:
+      transforms.default: &id138
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id137
+        C: 0.1
+    linear.C0.1.raw_std:
+      transforms.default: &id139
+      - raw
+      - rolling_std
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id137
+    linear.C0.1.raw_std_diff:
+      transforms.default: &id141
+      - raw
+      - rolling_std
+      - diff
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id137
+    linear.C1.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id140
+        C: 1.0
+    linear.C1.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id140
+    linear.C1.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id140
+    linear.C10.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id142
+        C: 10.0
+    linear.C10.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id142
+    linear.C10.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id142
+    lasso.C0.01.raw:
+      transforms.default: *id138
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id143
+        lasso_C: 0.01
+    lasso.C0.01.raw_std:
+      transforms.default: *id139
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id143
+    lasso.C0.01.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id143
+    lasso.C0.05.raw:
+      transforms.default: *id138
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id144
+        lasso_C: 0.05
+    lasso.C0.05.raw_std:
+      transforms.default: *id139
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id144
+    lasso.C0.05.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id144
+    lasso.C0.2.raw:
+      transforms.default: *id138
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id145
+        lasso_C: 0.2
+    lasso.C0.2.raw_std:
+      transforms.default: *id139
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id145
+    lasso.C0.2.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id145
+    tree.d3_leaf20.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id146
+        max_depth: 3
+        min_samples_leaf: 20
+    tree.d3_leaf20.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id146
+    tree.d3_leaf20.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id146
+    tree.d3_leaf100.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id147
+        max_depth: 3
+        min_samples_leaf: 100
+    tree.d3_leaf100.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id147
+    tree.d3_leaf100.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id147
+    tree.d4_leaf20.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id148
+        max_depth: 4
+        min_samples_leaf: 20
+    tree.d4_leaf20.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id148
+    tree.d4_leaf20.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id148
+    tree.d4_leaf100.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id149
+        max_depth: 4
+        min_samples_leaf: 100
+    tree.d4_leaf100.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id149
+    tree.d4_leaf100.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id149
+    tree.d6_leaf20.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id150
+        max_depth: 6
+        min_samples_leaf: 20
+    tree.d6_leaf20.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id150
+    tree.d6_leaf20.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id150
+    tree.d6_leaf100.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id151
+        max_depth: 6
+        min_samples_leaf: 100
+    tree.d6_leaf100.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id151
+    tree.d6_leaf100.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id151
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id152
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl7_lr0.03_n200.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id152
+    lightgbm.nl7_lr0.03_n200.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id152
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id153
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl7_lr0.03_n600.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id153
+    lightgbm.nl7_lr0.03_n600.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id153
+    lightgbm.nl7_lr0.1_n200.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id154
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl7_lr0.1_n200.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id154
+    lightgbm.nl7_lr0.1_n200.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id154
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id155
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl7_lr0.1_n600.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id155
+    lightgbm.nl7_lr0.1_n600.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id155
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id156
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl31_lr0.03_n200.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id156
+    lightgbm.nl31_lr0.03_n200.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id156
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id157
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl31_lr0.03_n600.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id157
+    lightgbm.nl31_lr0.03_n600.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id157
+    lightgbm.nl31_lr0.1_n200.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id158
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl31_lr0.1_n200.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id158
+    lightgbm.nl31_lr0.1_n200.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id158
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id159
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl31_lr0.1_n600.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id159
+    lightgbm.nl31_lr0.1_n600.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id159
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id160
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d3_lr0.03_n200.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id160
+    xgboost.d3_lr0.03_n200.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id160
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id161
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d3_lr0.03_n600.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id161
+    xgboost.d3_lr0.03_n600.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id161
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id162
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d3_lr0.1_n200.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id162
+    xgboost.d3_lr0.1_n200.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id162
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id163
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d3_lr0.1_n600.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id163
+    xgboost.d3_lr0.1_n600.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id163
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id164
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d6_lr0.03_n200.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id164
+    xgboost.d6_lr0.03_n200.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id164
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id165
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d6_lr0.03_n600.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id165
+    xgboost.d6_lr0.03_n600.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id165
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id166
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d6_lr0.1_n200.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id166
+    xgboost.d6_lr0.1_n200.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id166
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id167
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d6_lr0.1_n600.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id167
+    xgboost.d6_lr0.1_n600.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id167
+    rulefit.r15.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id168
+        max_rules: 15
+    rulefit.r15.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id168
+    rulefit.r15.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id168
+    rulefit.r30.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id169
+        max_rules: 30
+    rulefit.r30.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id169
+    rulefit.r30.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id169
+    rulefit.r60.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id170
+        max_rules: 60
+    rulefit.r60.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id170
+    rulefit.r60.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id170
+    symreg.p0.0005.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id171
+        parsimony_coefficient: 0.0005
+    symreg.p0.0005.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id171
+    symreg.p0.0005.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id171
+    symreg.p0.001.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id172
+        parsimony_coefficient: 0.001
+    symreg.p0.001.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id172
+    symreg.p0.001.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id172
+    symreg.p0.003.raw:
+      transforms.default: *id138
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id173
+        parsimony_coefficient: 0.003
+    symreg.p0.003.raw_std:
+      transforms.default: *id139
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id173
+    symreg.p0.003.raw_std_diff:
+      transforms.default: *id141
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id173
+- id: occupancy
+  data:
+    source: occupancy
+  task:
+    kind: binary
+  variants:
+    linear.C0.1.raw:
+      transforms.default: &id175
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id174
+        C: 0.1
+    linear.C0.1.raw_diff:
+      transforms.default: &id176
+      - raw
+      - diff
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id174
+    linear.C0.1.raw_mean:
+      transforms.default: &id178
+      - raw
+      - rolling_mean
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id174
+    linear.C1.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id177
+        C: 1.0
+    linear.C1.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id177
+    linear.C1.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id177
+    linear.C10.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id179
+        C: 10.0
+    linear.C10.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id179
+    linear.C10.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id179
+    lasso.C0.01.raw:
+      transforms.default: *id175
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id180
+        lasso_C: 0.01
+    lasso.C0.01.raw_diff:
+      transforms.default: *id176
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id180
+    lasso.C0.01.raw_mean:
+      transforms.default: *id178
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id180
+    lasso.C0.05.raw:
+      transforms.default: *id175
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id181
+        lasso_C: 0.05
+    lasso.C0.05.raw_diff:
+      transforms.default: *id176
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id181
+    lasso.C0.05.raw_mean:
+      transforms.default: *id178
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id181
+    lasso.C0.2.raw:
+      transforms.default: *id175
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id182
+        lasso_C: 0.2
+    lasso.C0.2.raw_diff:
+      transforms.default: *id176
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id182
+    lasso.C0.2.raw_mean:
+      transforms.default: *id178
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id182
+    tree.d3_leaf20.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id183
+        max_depth: 3
+        min_samples_leaf: 20
+    tree.d3_leaf20.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id183
+    tree.d3_leaf20.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id183
+    tree.d3_leaf100.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id184
+        max_depth: 3
+        min_samples_leaf: 100
+    tree.d3_leaf100.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id184
+    tree.d3_leaf100.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id184
+    tree.d4_leaf20.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id185
+        max_depth: 4
+        min_samples_leaf: 20
+    tree.d4_leaf20.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id185
+    tree.d4_leaf20.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id185
+    tree.d4_leaf100.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id186
+        max_depth: 4
+        min_samples_leaf: 100
+    tree.d4_leaf100.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id186
+    tree.d4_leaf100.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id186
+    tree.d6_leaf20.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id187
+        max_depth: 6
+        min_samples_leaf: 20
+    tree.d6_leaf20.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id187
+    tree.d6_leaf20.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id187
+    tree.d6_leaf100.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id188
+        max_depth: 6
+        min_samples_leaf: 100
+    tree.d6_leaf100.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id188
+    tree.d6_leaf100.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id188
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id189
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl7_lr0.03_n200.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id189
+    lightgbm.nl7_lr0.03_n200.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id189
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id190
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl7_lr0.03_n600.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id190
+    lightgbm.nl7_lr0.03_n600.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id190
+    lightgbm.nl7_lr0.1_n200.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id191
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl7_lr0.1_n200.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id191
+    lightgbm.nl7_lr0.1_n200.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id191
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id192
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl7_lr0.1_n600.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id192
+    lightgbm.nl7_lr0.1_n600.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id192
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id193
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl31_lr0.03_n200.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id193
+    lightgbm.nl31_lr0.03_n200.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id193
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id194
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl31_lr0.03_n600.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id194
+    lightgbm.nl31_lr0.03_n600.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id194
+    lightgbm.nl31_lr0.1_n200.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id195
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl31_lr0.1_n200.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id195
+    lightgbm.nl31_lr0.1_n200.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id195
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id196
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl31_lr0.1_n600.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id196
+    lightgbm.nl31_lr0.1_n600.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id196
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id197
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d3_lr0.03_n200.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id197
+    xgboost.d3_lr0.03_n200.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id197
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id198
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d3_lr0.03_n600.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id198
+    xgboost.d3_lr0.03_n600.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id198
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id199
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d3_lr0.1_n200.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id199
+    xgboost.d3_lr0.1_n200.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id199
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id200
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d3_lr0.1_n600.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id200
+    xgboost.d3_lr0.1_n600.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id200
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id201
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d6_lr0.03_n200.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id201
+    xgboost.d6_lr0.03_n200.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id201
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id202
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d6_lr0.03_n600.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id202
+    xgboost.d6_lr0.03_n600.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id202
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id203
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d6_lr0.1_n200.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id203
+    xgboost.d6_lr0.1_n200.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id203
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id204
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d6_lr0.1_n600.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id204
+    xgboost.d6_lr0.1_n600.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id204
+    rulefit.r15.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id205
+        max_rules: 15
+    rulefit.r15.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id205
+    rulefit.r15.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id205
+    rulefit.r30.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id206
+        max_rules: 30
+    rulefit.r30.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id206
+    rulefit.r30.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id206
+    rulefit.r60.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: &id207
+        max_rules: 60
+    rulefit.r60.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id207
+    rulefit.r60.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params: *id207
+    symreg.p0.0005.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id208
+        parsimony_coefficient: 0.0005
+    symreg.p0.0005.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id208
+    symreg.p0.0005.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id208
+    symreg.p0.001.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id209
+        parsimony_coefficient: 0.001
+    symreg.p0.001.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id209
+    symreg.p0.001.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id209
+    symreg.p0.003.raw:
+      transforms.default: *id175
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: &id210
+        parsimony_coefficient: 0.003
+    symreg.p0.003.raw_diff:
+      transforms.default: *id176
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id210
+    symreg.p0.003.raw_mean:
+      transforms.default: *id178
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params: *id210
+- id: crop
+  data:
+    source: crop
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    linear.C0.1.raw:
+      transforms.default: &id212
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id211
+        C: 0.1
+    linear.C0.1.raw_log:
+      transforms.default: &id213
+      - raw
+      - log
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id211
+    linear.C1.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id214
+        C: 1.0
+    linear.C1.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id214
+    linear.C10.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: &id215
+        C: 10.0
+    linear.C10.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params: *id215
+    lasso.C0.01.raw:
+      transforms.default: *id212
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id216
+        lasso_C: 0.01
+    lasso.C0.01.raw_log:
+      transforms.default: *id213
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id216
+    lasso.C0.05.raw:
+      transforms.default: *id212
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id217
+        lasso_C: 0.05
+    lasso.C0.05.raw_log:
+      transforms.default: *id213
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id217
+    lasso.C0.2.raw:
+      transforms.default: *id212
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: &id218
+        lasso_C: 0.2
+    lasso.C0.2.raw_log:
+      transforms.default: *id213
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params: *id218
+    tree.d3_leaf20.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id219
+        max_depth: 3
+        min_samples_leaf: 20
+    tree.d3_leaf20.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id219
+    tree.d3_leaf100.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id220
+        max_depth: 3
+        min_samples_leaf: 100
+    tree.d3_leaf100.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id220
+    tree.d4_leaf20.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id221
+        max_depth: 4
+        min_samples_leaf: 20
+    tree.d4_leaf20.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id221
+    tree.d4_leaf100.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id222
+        max_depth: 4
+        min_samples_leaf: 100
+    tree.d4_leaf100.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id222
+    tree.d6_leaf20.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id223
+        max_depth: 6
+        min_samples_leaf: 20
+    tree.d6_leaf20.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id223
+    tree.d6_leaf100.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: &id224
+        max_depth: 6
+        min_samples_leaf: 100
+    tree.d6_leaf100.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params: *id224
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id225
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl7_lr0.03_n200.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id225
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id226
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl7_lr0.03_n600.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id226
+    lightgbm.nl7_lr0.1_n200.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id227
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl7_lr0.1_n200.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id227
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id228
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl7_lr0.1_n600.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id228
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id229
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl31_lr0.03_n200.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id229
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id230
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl31_lr0.03_n600.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id230
+    lightgbm.nl31_lr0.1_n200.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id231
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl31_lr0.1_n200.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id231
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id232
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl31_lr0.1_n600.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id232
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id233
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d3_lr0.03_n200.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id233
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id234
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d3_lr0.03_n600.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id234
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id235
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d3_lr0.1_n200.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id235
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id236
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d3_lr0.1_n600.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id236
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id237
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d6_lr0.03_n200.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id237
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id238
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d6_lr0.03_n600.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id238
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id239
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d6_lr0.1_n200.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id239
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id212
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: &id240
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d6_lr0.1_n600.raw_log:
+      transforms.default: *id213
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params: *id240
+- id: skippd
+  data:
+    source: skippd
+  task:
+    kind: regression
+  variants:
+    linear.default.raw:
+      transforms.default: &id241
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+    lasso.default.raw:
+      transforms.default: *id241
+      iba.representation: lasso
+      estimator.name: linear
+    tree.d3_leaf20.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    tree.d3_leaf100.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 100
+    tree.d4_leaf20.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    tree.d4_leaf100.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 100
+    tree.d6_leaf20.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    tree.d6_leaf100.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl7_lr0.1_n200.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl31_lr0.1_n200.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+    rulefit.r15.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    rulefit.r30.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    rulefit.r60.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    symreg.p0.0005.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params:
+        parsimony_coefficient: 0.0005
+    symreg.p0.001.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params:
+        parsimony_coefficient: 0.001
+    symreg.p0.003.raw:
+      transforms.default: *id241
+      iba.representation: raw
+      estimator.name: symreg
+      estimator.params:
+        parsimony_coefficient: 0.003
+- id: dsads
+  data:
+    source: dsads
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    linear.C0.1.raw:
+      transforms.default: &id242
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    linear.C1.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 1.0
+    linear.C10.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    lasso.C0.01.raw:
+      transforms.default: *id242
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lasso.C0.05.raw:
+      transforms.default: *id242
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lasso.C0.2.raw:
+      transforms.default: *id242
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    tree.d3_leaf20.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    tree.d3_leaf100.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 100
+    tree.d4_leaf20.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    tree.d4_leaf100.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 100
+    tree.d6_leaf20.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    tree.d6_leaf100.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl7_lr0.1_n200.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    lightgbm.nl31_lr0.1_n200.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id242
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600

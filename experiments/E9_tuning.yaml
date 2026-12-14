@@ -1,7 +1,8 @@
 name: E9_tuning
 question: >
   Round 2, stage A: which IBA set-up is best for each task when the design choices are tuned jointly rather than
-  one at a time? Every combination of predicate scaling, grouping, transformations, literal limit (fixed 2 or 3,
+  one at a time? Every combination of predicate scaling, grouping (expert, one variable per group, or clustered by one of four
+  methods), transformations, literal limit (fixed 2 or 3,
   or growing with the group's size) and the model on top (linear, LightGBM, XGBoost), without formula search, on the development splits only.
   The best few per task go on to stage B (E10: formula search, several seeds).
 datasets:
@@ -52,5 +53,7 @@ grid:
     singletons: {groups.mode: none}
     hier: {groups.mode: auto, groups.method: hierarchical}
     varclus: {groups.mode: auto, groups.method: varclus}
+    spectral: {groups.mode: auto, groups.method: spectral}
+    kmeans: {groups.mode: auto, groups.method: kmeans}
   lit: {L2: {iba.max_literals: 2}, L3: {iba.max_literals: 3}, sqrt: {iba.max_literals: sqrt}}
   est: {linear: {estimator.name: linear}, lgbm: {estimator.name: lightgbm}, xgb: {estimator.name: xgboost}}
