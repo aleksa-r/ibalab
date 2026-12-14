@@ -9,15 +9,15 @@ model. The statements are graded rather than true/false, and they are combined w
 Boolean Algebra (IBA)**. Each one is a number between 0 and 1, so a linear model on top stays readable:
 one coefficient per statement.
 
-It works for time series and ordinary tables, for regression, binary and multiclass classification and
-anomaly detection. It can also use multimodal data, where an image or motion embedding becomes a few
+It works for time series and ordinary tables, for regression, binary, multiclass and multilabel
+classification and anomaly detection. It can also use multimodal data, where an image or motion embedding becomes a few
 readable predicates such as "looks like sky type 2".
 
 ```
 variables ──► groups ──► predicates "x is high" ∈ [0,1] ──► one formula per group ──► model ──► prediction
- (raw or      (expert or   (rank or min-max scaling,          (≤ 2 literals, chosen     (linear,
- transformed)  clustering)  fitted on training rows)           from correlations and     LightGBM,
-                                                               optionally searched)      XGBoost)
+ (raw or      (expert or   (rank or min-max scaling, or       (a few literals, chosen   (linear,
+ transformed)  clustering)  "x about v" per class; fitted on   from correlations and     LightGBM,
+                            training rows)                     optionally searched)      XGBoost)
 ```
 
 ## Why
@@ -69,23 +69,59 @@ streamlit run app/streamlit_app.py               # the configurable app
 quality (forecasting high PM2.5 six hours ahead), with screenshots: upload, groups, transformations, formulas,
 benchmarks, explanations and exporting the set-up to YAML.
 
-## Datasets
+## Tasks and datasets
 
-All are public and download on first use (cached in `~/.cache/ibalab`).
+Twenty-one tasks on fifteen public datasets. Each domain has a first dataset, used to develop and tune the method
+(E0–E14), and where one was available a second dataset that played no part in choosing anything (E15): ETTh1 ↔
+ETTh2, Jena ↔ Beijing, SKAB ↔ SMD, occupancy ↔ appliances, crop ↔ Dry Bean. DSADS, SKIPP'D and StockNet have no
+second dataset; the two multilabel datasets (E18) are a pair of their own. The task id is the name used in every
+results table. The table is written by `scripts/task_table.py` from the data.
 
-| source | domain | task(s) | evaluation | licence |
-|---|---|---|---|---|
-| `ett` | energy: ETTh1 electricity transformer, hourly | 6-h oil-temperature change; large rise | walk-forward | CC BY-ND 4.0 |
-| `jena` | weather: Jena station (MPI-BGC), hourly 2009–16 | 6-h temperature change; frost within 24 h | walk-forward | free for research |
-| `skab` | industry: Skoltech pump/valve testbed | anomaly | by experiment | GPL-3.0 |
-| `occupancy` | buildings: office sensors (UCI) | room occupied | two fixed test periods | CC BY 4.0 |
-| `crop` | agriculture: soil nutrients and climate | 22 crops (balanced) | stratified CV | not stated by the mirror |
-| `skippd` | energy, **multimodal**: sky images + weather forecast + PV | PV power 15 min ahead | by day | CC BY 4.0 |
-| `dsads` | sport, **multimodal**: 5 body-worn IMUs (UCI) | 19 activities | unseen people | CC BY 4.0 |
-| `stocknet` | finance, **text**: 88 US stocks, prices + tweets (Xu and Cohen, ACL 2018) | next-day up/down; size of the move | walk-forward, paper's test period | MIT |
-| `csv` | your own file | any | by type | yours |
+<!-- tasks:start -->
+| task | domain | dataset | predicts | metric | development / hold-out rows | inputs (groups) | held out by | experiments |
+|---|---|---|---|---|---|---|---|---|
+| ett_change | energy | ETTh1 transformer | oil temperature change over 6 h | RMSE ↓ | 14,795 / 2,613 | 11 (5) | last period | E9–E14, E17 |
+| ett_rise | energy | ETTh1 transformer | large oil-temperature rise (top 20%) | log loss ↓ | 14,795 / 2,613 | 11 (5) | last period | E9–E14, E17 |
+| ett2_change | energy | ETTh2 transformer | oil temperature change over 6 h | RMSE ↓ | 14,795 / 2,613 | 11 (5) | last period | E13, E15, E17 |
+| ett2_rise | energy | ETTh2 transformer | large oil-temperature rise (top 20%) | log loss ↓ | 14,795 / 2,613 | 11 (5) | last period | E13, E15, E17 |
+| jena_change | weather | Jena station | temperature change over 6 h | RMSE ↓ | 59,505 / 10,506 | 19 (5) | last period | E9–E14, E17 |
+| jena_frost | weather | Jena station | frost within 24 h | log loss ↓ | 59,505 / 10,506 | 19 (5) | last period | E9–E14, E17 |
+| beijing_change | weather | Beijing Aotizhongxin | temperature change over 6 h | RMSE ↓ | 29,760 / 5,256 | 17 (6) | last period | E13, E15, E17 |
+| beijing_frost | weather | Beijing Aotizhongxin | frost within 24 h | log loss ↓ | 29,760 / 5,256 | 17 (6) | last period | E13, E15, E17 |
+| skab | industrial anomalies | SKAB pump and valve testbed | anomalous reading | PR-AUC ↑ | 6,751 / 1,178 | 8 (4) | unseen experiments | E9–E14, E17 |
+| smd | industrial anomalies | SMD server machine-1-1 | anomalous reading | PR-AUC ↑ | 24,207 / 4,272 | 32 (1) | last period | E13, E15, E17 |
+| occupancy | buildings | Office occupancy (UCI) | room occupied | log loss ↓ | 8,143 / 12,417 | 8 (4) | two fixed test periods | E9–E14, E17 |
+| appliances_change | buildings | Appliances energy (UCI) | change in appliance energy next hour | RMSE ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
+| appliances_spike | buildings | Appliances energy (UCI) | large rise in appliance energy (top 20%) | log loss ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
+| crop | agriculture | Crop recommendation | which of 22 crops suits the field | log loss ↓ | 1,870 / 330 | 7 (2) | stratified sample | E9–E14, E17 |
+| drybean | agriculture | Dry Bean (UCI) | which of 7 bean varieties | log loss ↓ | 11,569 / 2,042 | 16 (3) | stratified sample | E13, E15, E17 |
+| dsads | human activity, multimodal | DSADS, 5 body-worn IMUs + motion embedding | which of 19 activities | log loss ↓ | 6,840 / 2,280 | 90 + 16 embedding (15 + emb) | unseen people | E9–E14, E17 |
+| skippd | solar energy, multimodal | SKIPP'D sky images + weather | PV power 15 min ahead | RMSE ↓ | 10,616 / 1,773 | 18 + 64 embedding (4 + emb) | unseen days | E9–E14, E17 |
+| stocknet_up | finance, text | StockNet: 88 US stocks + tweets | stock closes up next day | log loss ↓ | 22,883 / 3,720 | 14 + 32 embedding (7 + emb) | the paper's test period | E11, E17 |
+| stocknet_size | finance, text | StockNet: 88 US stocks + tweets | size of next day's move | RMSE ↓ | 37,834 / 5,568 | 14 + 32 embedding (7 + emb) | the paper's test period | E11, E17 |
+| emotions | multilabel | Emotions in music (MULAN) | which of 6 emotions a song carries (several) | log loss ↓ | 504 / 89 | 72 (9) | stratified sample | E17, E18 |
+| yeast | multilabel | Yeast genes (MULAN) | which of 14 gene functions (several) | log loss ↓ | 2,054 / 363 | 103 (1) | stratified sample | E17, E18 |
+<!-- tasks:end -->
 
-The two multimodal frames ship with the package. Their embeddings come from models trained in sister
+| source | dataset | licence |
+|---|---|---|
+| `ett`, `ett2` | [ETDataset](https://github.com/zhouhaoyi/ETDataset) electricity transformers, hourly | CC BY-ND 4.0 |
+| `jena` | Jena climate station (MPI-BGC), hourly 2009–16 | free for research |
+| `beijing` | [Beijing multi-site air quality](https://archive.ics.uci.edu/dataset/501) (UCI), Aotizhongxin site | CC BY 4.0 |
+| `skab` | [SKAB](https://github.com/waico/SKAB) Skoltech pump and valve testbed | GPL-3.0 |
+| `smd` | [Server Machine Dataset](https://github.com/NetManAIOps/OmniAnomaly) (OmniAnomaly), machine-1-1 | MIT |
+| `occupancy` | [Occupancy detection](https://archive.ics.uci.edu/dataset/357) (UCI) | CC BY 4.0 |
+| `appliances` | [Appliances energy prediction](https://archive.ics.uci.edu/dataset/374) (UCI) | CC BY 4.0 |
+| `crop` | Crop recommendation (soil nutrients and climate) | not stated by the mirror |
+| `drybean` | [Dry Bean](https://archive.ics.uci.edu/dataset/602) (UCI) | CC BY 4.0 |
+| `dsads` | [Daily and sports activities](https://archive.ics.uci.edu/dataset/256) (UCI) + motion embedding | CC BY 4.0 |
+| `skippd` | SKIPP'D (Stanford) sky images + PV + weather forecast, via [skycast](https://github.com/aleksa-r/skycast) | CC BY 4.0 |
+| `stocknet` | [StockNet](https://github.com/yumoxu/stocknet-dataset) prices and tweets (Xu and Cohen, ACL 2018) + FinBERT / BGE embeddings | MIT |
+| `emotions`, `yeast` | [MULAN multilabel benchmarks](https://mulan.sourceforge.net/datasets-mlc.html) | research use |
+| `csv` | your own file | yours |
+
+All download on first use (cached in `~/.cache/ibalab`) except the multimodal and StockNet frames, which ship with
+the package. The multimodal embeddings come from models trained in sister
 projects: [skycast](https://github.com/aleksa-r/skycast) (a sky-image CNN) and
 [motionprint](https://github.com/aleksa-r/motionprint) (a motion VAE). Both were trained only on data
 outside the rows used here; see [`scripts/build_multimodal.py`](scripts/build_multimodal.py).
@@ -97,11 +133,15 @@ outside the rows used here; see [`scripts/build_multimodal.py`](scripts/build_mu
 | `transforms` | raw, causal z-score, difference, lag, rolling mean / std, log; per group, or chosen per group automatically (`select: auto`) |
 | `groups` | source (expert), manual, **auto** (hierarchical, spectral, k-means on correlations, VARCLUS; k fixed or estimated by silhouette / eigengap / Kaiser), single, none; include / exclude |
 | `embeddings` | prototype similarity (default), supervised probe, PCA, raw dimensions (1 − x as negation), exclude |
-| `iba` | scaler rank / min-max; t-norm product / minimum; max literals (a number, or `sqrt` / `log2` of each group's size); init correlation / random / empty / manual / LLM; search none / ABC / random; per-class formulas for multiclass |
+| `task` | regression, binary (or a numeric target above a training quantile), multiclass, anomaly, multilabel (one formula set and one sigmoid per label); forecast horizon, predict the change |
+| `iba` | scaler rank / min-max; t-norm product / minimum; max literals (a number, or `sqrt` / `log2` of each group's size); init correlation / random / empty / manual / LLM; search none / ABC / random; per-class formulas for multiclass, with "x about v" predicates and a log link |
 | `estimator` | linear (ridge / logistic), LightGBM, XGBoost, isolation forest (anomaly) |
-| `evaluation` | walk-forward, grouped or stratified CV; a confirmation hold-out kept aside |
+| `evaluation` | walk-forward, grouped or stratified CV; a confirmation hold-out kept aside, as one window or several rolling windows |
 
-Benchmarks that use the same pipeline: raw variables, PCA, one PCA component per group, lasso.
+Benchmarks that use the same pipeline and splits (`iba.representation` / `estimator.name`): raw variables under
+linear, LightGBM or XGBoost; PCA; one PCA component per group; lasso; a depth-4 decision tree; RuleFit; symbolic
+regression (gplearn); Explainable Boosting Machines (light settings and interpret's defaults); and, for multiclass,
+a linear model on the same "about" inputs the formulas use. Install them with `pip install -e ".[baselines]"`.
 
 ### Embeddings: why not just 1 − x per dimension?
 
@@ -135,12 +175,14 @@ python -m ibalab.experiments report experiments/E1_init.yaml   # -> docs/results
 | E8 | Confirmation of the frozen variants on held-out data |
 | E9 | Round 2: 1,692 set-ups per task (scaling × grouping × literal limit × model on top × transformations) |
 | E10 | Round 2: search, seeds, automatic transformations and LLM starts on the best set-ups |
-| E11 | Finance with text: StockNet stocks and tweets, FinBERT and BGE embeddings |
+| E11 | Finance with text: StockNet stocks and tweets, FinBERT and BGE embeddings; the interpretable baselines on its test period |
 | E12 | Round 2: the chosen set-ups on the held-out data, against lasso, a decision tree, RuleFit, symbolic regression and EBM |
 | E13 | The confirmation set-ups over three rolling held-out windows |
 | E14 | Ten seeds of the search on two machines |
 | E15 | A second dataset per domain (ETTh2, Beijing air, SMD servers, Appliances energy, Dry Bean), one recipe fixed in advance |
 | E16 | Multiclass tuning: "x about v" predicates and the log link |
+| E17 | Interpretability measured: size, stability across splits and seeds, faithfulness |
+| E18 | Multilabel tasks (Emotions, Yeast) by binary relevance |
 
 ### Results at a glance
 
@@ -159,7 +201,7 @@ Held-out data only, never used while choosing the set-ups: the first nine tasks 
 | ett_rise | log loss ↓ | 0.359 | 0.376 | 0.365 | 0.374 ± 0.003 | **0.322** (SR) | 0.396 | 0.545 (LightGBM) |
 | jena_change | RMSE ↓ | 2.635 | 2.404 | 1.753 | 2.396 ± 0.118 | 1.995 (EBM) | 2.340 | **1.739** (LightGBM) |
 | jena_frost | log loss ↓ | 0.204 | 0.203 | 0.201 | 0.204 ± 0.130 | 0.197 (lasso) | **0.197** | 0.207 (LightGBM) |
-| occupancy | log loss ↓ | 0.134 | 0.059 | 0.104 | 0.078 ± 0.023 | **0.054** (lasso) | 0.070 | 0.096 (LightGBM) |
+| occupancy | log loss ↓ | 0.134 | 0.05942 | 0.104 | 0.078 ± 0.023 | **0.05389** (lasso) | 0.06962 | 0.09568 (LightGBM) |
 | skab | PR-AUC ↑ | 0.361 | 0.364 | 0.398 | 0.337 ± 0.145 | **0.629** (RuleFit) | 0.367 | 0.420 (LightGBM) |
 | skippd | RMSE ↓ | 3.919 | 3.629 | 3.629 | 3.213 ± 1.836 | **3.560** (lasso) | 3.657 | 3.663 (LightGBM) |
 | appliances_change ² | RMSE ↓ | 0.366 | 0.357 | 0.350 | 0.350 ± 0.053 | **0.318** (RuleFit) | 0.334 | 0.376 (LightGBM) |
@@ -169,7 +211,9 @@ Held-out data only, never used while choosing the set-ups: the first nine tasks 
 | drybean ² | log loss ↓ | 0.197 | 0.189 | 0.186 | 0.189 ± 0.001 | 0.169 (EBM) | 0.195 | **0.164** (XGBoost) |
 | ett2_change ² | RMSE ↓ | 4.094 | 4.023 | 3.949 | 4.000 ± 0.436 | 3.451 (tree) | 4.011 | **2.973** (XGBoost) |
 | ett2_rise ² | log loss ↓ | 0.243 | 0.230 | 0.235 | 0.229 ± 0.011 | 0.207 (SR) | 0.217 | **0.190** (XGBoost) |
-| smd ² | PR-AUC ↑ | 0.001 | **0.092** | 0.057 | 0.183 ± 0.236 | 0.011 (tree) | 0.007 | 0.008 (LightGBM) |
+| smd ² | PR-AUC ↑ | 0.001355 | **0.09162** | 0.0572 | 0.183 ± 0.236 | 0.01108 (tree) | 0.007099 | 0.007901 (LightGBM) |
+| stocknet_size ³ | RMSE ↓ | 0.01108 | 0.01094 | 0.01094 |  |  | 0.01095 | **0.01093** (LightGBM) |
+| stocknet_up ³ | log loss ↓ | 0.691 | 0.694 | 0.694 |  |  | **0.690** | 0.765 (LightGBM) |
 <!-- glance:end -->
 
 ¹ The best of several models picked on the hold-out itself (lasso, tree, RuleFit, symbolic regression, EBM;

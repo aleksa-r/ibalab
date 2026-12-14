@@ -55,7 +55,7 @@ def fetch(url: str, name: str | None = None) -> Path:
     target = cache_dir() / (name or url.rsplit("/", 1)[-1])
     if not target.exists():
         target.parent.mkdir(parents=True, exist_ok=True)
-        tmp = target.with_suffix(target.suffix + ".part")
+        tmp = target.with_suffix(target.suffix + f".{os.getpid()}.part")  # parallel runs may fetch at once
         with urllib.request.urlopen(url, timeout=300) as r, open(tmp, "wb") as fh:  # noqa: S310
             fh.write(r.read())
         if tmp.read_bytes()[:40].startswith(b"version https://git-lfs"):

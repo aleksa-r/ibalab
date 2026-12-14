@@ -1,8 +1,9 @@
 """Write the README's "Results at a glance" table from the result files, so the README cannot drift from them.
 
-Held-out (confirmation) numbers of E12 (tuned set-ups, first datasets) and E15 (fixed recipe, second datasets),
-with the spread over three rolling windows (E13) for the readable IBA model. Search set-ups are the mean over
-their three seeds. Replaces the text between the markers <!-- glance:start --> and <!-- glance:end -->.
+Held-out (confirmation) numbers of E12 (tuned set-ups, first datasets), E15 (fixed recipe, second datasets),
+E11 (StockNet, with its baselines) and E18 (multilabel), with the spread over three rolling windows (E13) for the
+readable IBA model. Search set-ups are the mean over their three seeds. Replaces the text between the markers
+<!-- glance:start --> and <!-- glance:end -->.
 
     python scripts/results_glance.py
 """
@@ -18,20 +19,49 @@ ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "docs" / "results"
 HIGHER = {"pr_auc", "roc_auc", "accuracy", "balanced_accuracy", "macro_f1", "f1", "skill", "r2"}
 METRIC = {"log_loss": "log loss ↓", "rmse": "RMSE ↓", "pr_auc": "PR-AUC ↑"}
-INTERP = {"raw_lasso": "lasso", "raw_ebm": "EBM", "raw_tree": "tree", "raw_rulefit": "RuleFit", "raw_symreg": "SR"}
+INTERP = {
+    "raw_lasso": "lasso",
+    "raw_ebm": "EBM",
+    "raw_ebm_full": "EBM full",
+    "raw_tree": "tree",
+    "raw_rulefit": "RuleFit",
+    "raw_symreg": "SR",
+}
+# confirmation result files; StockNet's IBA set-ups come from E11 (search on both embeddings = the readable set-up
+# chosen in development, no search = its default) and its baselines from the E11 baselines run
+SOURCES = [
+    ("E12", ["E12_confirmation_confirmation.csv"], {}),
+    ("E15", ["E15_second_datasets_confirmation_confirmation.csv"], {}),
+    (
+        "E11",
+        ["E11_stocknet_confirmation.csv", "E11_stocknet_baselines_confirmation.csv"],
+        {
+            "both_prototypes_abc": "tuned_readable",
+            "both_prototypes": "default_iba",
+            "raw_linear_all": "raw_linear",
+            "raw_lightgbm_all": "raw_lightgbm",
+        },
+    ),
+    ("E18", ["E18_multilabel_confirmation_confirmation.csv"], {}),
+]
+TAG = {"E12": "", "E15": " ²", "E11": " ³", "E18": " ⁴"}
+
+
+def results() -> pd.DataFrame:
+    """One row per (source, task, set-up family): search set-ups are averaged over their seeds."""
+    parts = []
+    for source, files, rename in SOURCES:
+        for f in files:
+            if (RES / f).exists():
+                d = pd.read_csv(RES / f).assign(source=source)
+                d["family"] = d["variant"].str.replace(r"_s\d+$", "", regex=True).replace(rename)
+                parts.append(d)
+    df = pd.concat(parts, ignore_index=True)
+    return df.groupby(["source", "dataset", "family", "primary"], as_index=False, sort=False)["value"].mean()
 
 
 def table() -> str:
-    parts = []
-    for f, source in (
-        ("E12_confirmation_confirmation.csv", "E12"),
-        ("E15_second_datasets_confirmation_confirmation.csv", "E15"),
-    ):
-        if (RES / f).exists():
-            parts.append(pd.read_csv(RES / f).assign(source=source))
-    df = pd.concat(parts, ignore_index=True)
-    df["family"] = df["variant"].str.replace(r"_s\d+$", "", regex=True)
-    res = df.groupby(["source", "dataset", "family", "primary"], as_index=False, sort=False)["value"].mean()
+    res = results()
     roll = pd.read_csv(RES / "E13_rolling_summary.csv") if (RES / "E13_rolling_summary.csv").exists() else None
     head = (
         "| task | metric | IBA default | IBA readable | IBA overall | readable, 3 windows "
@@ -44,7 +74,8 @@ def table() -> str:
         hi = prim in HIGHER
         pick = max if hi else min
         readable = "tuned_readable" if "tuned_readable" in v else "recipe"
-        overall = "tuned_overall" if "tuned_overall" in v else "recipe_abc"  # both chosen before the hold-out
+        # both chosen before the hold-out; StockNet's readable set-up is also its best development set-up
+        overall = next((k for k in ("tuned_overall", "recipe_abc", "tuned_readable") if k in v), None)
         ints = {k: v[k] for k in INTERP if k in v}
         bi = pick(ints, key=ints.get) if ints else None
         boosted = {k: v[k] for k in ("raw_lightgbm", "raw_xgboost") if k in v}
@@ -62,7 +93,7 @@ def table() -> str:
         def fmt(x, best=best):
             if x is None:
                 return ""
-            s = f"{x:.3f}"
+            s = f"{x:.3f}" if abs(x) >= 0.1 else f"{x:.4g}"
             return f"**{s}**" if x == best else s
 
         spread = ""
@@ -70,7 +101,7 @@ def table() -> str:
             r = roll[(roll.dataset == ds) & (roll.variant == readable)]
             if len(r):
                 spread = f"{r['mean'].iloc[0]:.3f} ± {r['sd'].iloc[0]:.3f}"
-        tag = "" if source == "E12" else " ²"
+        tag = TAG[source]
         lines.append(
             f"| {ds}{tag} | {METRIC.get(prim, prim)} | {fmt(cells['default'])} | {fmt(cells['readable'])} | "
             f"{fmt(cells['best'])} | {spread} | {fmt(cells['interp'])}{f' ({INTERP[bi]})' if bi else ''} | "
@@ -81,13 +112,7 @@ def table() -> str:
 
 def head_to_head() -> str:
     """Readable IBA against each other model on every confirmation task: tasks won, lost, and the median gap."""
-    parts = []
-    for f in ("E12_confirmation_confirmation.csv", "E15_second_datasets_confirmation_confirmation.csv"):
-        if (RES / f).exists():
-            parts.append(pd.read_csv(RES / f))
-    df = pd.concat(parts, ignore_index=True)
-    df["family"] = df["variant"].str.replace(r"_s\d+$", "", regex=True)
-    res = df.groupby(["dataset", "family", "primary"], as_index=False, sort=False)["value"].mean()
+    res = results()
     others = {
         "default_iba": "IBA default",
         "raw_linear": "raw linear",
@@ -95,7 +120,8 @@ def head_to_head() -> str:
         "raw_tree": "decision tree (depth 4)",
         "raw_rulefit": "RuleFit",
         "raw_symreg": "symbolic regression",
-        "raw_ebm": "EBM",
+        "raw_ebm": "EBM (light settings)",
+        "raw_ebm_full": "EBM (interpret defaults)",
         "raw_lightgbm": "raw LightGBM",
         "raw_xgboost": "raw XGBoost",
         "raw_about_linear": "linear on 'about' inputs",
@@ -130,9 +156,10 @@ def main() -> None:
     readme.write_text(text[:i] + "\n" + table() + "\n" + text[j:])
     h2h = head_to_head()
     (RES / "HEAD_TO_HEAD.md").write_text(
-        "# Readable IBA, head to head (held-out data, E12 and E15)\n\n"
-        "Each row compares the readable IBA model (tuned in E9-E10 for the first datasets, the fixed recipe for the "
-        "second) with one other model on every confirmation task where both ran. Gap = relative difference in the "
+        "# Readable IBA, head to head (held-out data: E12, E15, E11, E18)\n\n"
+        "Each row compares the readable IBA model (tuned in E9-E10 for the first datasets, chosen in E11 development "
+        "for StockNet, the fixed recipe for the second datasets and the multilabel tasks) with one other model on "
+        "every confirmation task where both ran. Gap = relative difference in the "
         "task's primary metric; search set-ups are the mean over three seeds.\n\n" + h2h + "\n"
     )
     summary = RES / "SUMMARY.md"

@@ -120,14 +120,14 @@ recipe fixed before seeing them (E15).
 <!-- h2h:start -->
 | readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |
 |---|---|---|---|---|
-| IBA default | 17 | 16 | 1 | +2.6 % |
-| raw linear | 17 | 9 | 8 | +0.2 % |
+| IBA default | 19 | 17 | 2 | +2.2 % |
+| raw linear | 19 | 10 | 9 | +0.1 % |
 | lasso | 17 | 7 | 10 | -1.9 % |
 | decision tree (depth 4) | 17 | 9 | 8 | +3.1 % |
 | RuleFit | 14 | 6 | 8 | -1.0 % |
 | symbolic regression | 14 | 9 | 5 | +1.0 % |
-| EBM | 17 | 9 | 8 | +18.5 % |
-| raw LightGBM | 17 | 10 | 7 | +1.8 % |
+| EBM (light settings) | 17 | 9 | 8 | +18.5 % |
+| raw LightGBM | 19 | 11 | 8 | +1.8 % |
 | raw XGBoost | 8 | 3 | 5 | -10.9 % |
 | linear on 'about' inputs | 3 | 1 | 2 | -3.5 % |
 <!-- h2h:end -->
