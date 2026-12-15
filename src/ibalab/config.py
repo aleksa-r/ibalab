@@ -110,6 +110,17 @@ class IBAConfig:
     # how formula values enter the model: as degrees of truth, or as their logarithm ("log": a product of literals
     # becomes a sum of log-degrees, which a linear model can weigh like a naive-Bayes score)
     link: str = "identity"
+    # the log link's floor: a statement's degree is raised to at least this before the logarithm, so that one
+    # statement can add at most log(link_floor) of evidence (1e-6 = practically unbounded; 0.01 bounds it at -4.6)
+    link_floor: float = 1e-6
+    # consensus formulas: the formula is chosen on ``consensus`` parts of the training rows (each leaving one part
+    # out; with a search, each part on its own seed), and a literal is kept when it is chosen on at least
+    # ``consensus_share`` of them (stability selection). 0 = one formula from all training rows
+    consensus: int = 0
+    consensus_share: float = 0.5
+    # multilabel: one formula set per label (False) or one formula set shared by all labels, each label with its own
+    # weights on the shared statements (True), so the explanation does not grow with the number of labels
+    shared_labels: bool = False
     # "fit": the model on top learns its weights on the training rows; "manual": the statements' weights and the
     # intercept are given (``manual_weights`` = {statement's group: weight}, on the statements' values as the linear
     # model sees them), so that statements and weights learned elsewhere can be scored as they are (rule transfer)
@@ -123,6 +134,9 @@ class IBAConfig:
 class EstimatorConfig:
     name: str = "linear"
     params: dict[str, Any] = field(default_factory=dict)
+    # classification only: "temperature" rescales the predicted probabilities by one temperature fitted on
+    # out-of-fold predictions inside the training rows (inner folds, blocks kept whole), against overconfidence
+    calibration: str = "none"
 
 
 @dataclass
@@ -186,6 +200,18 @@ class StudyConfig:
             raise ValueError("iba.statements must be 1, 2 or 3")
         if self.iba.link not in ("identity", "log"):
             raise ValueError("iba.link must be 'identity' or 'log'")
+        if not 0 < float(self.iba.link_floor) < 0.5:
+            raise ValueError("iba.link_floor must lie between 0 and 0.5")
+        if self.iba.consensus == 1 or self.iba.consensus < 0:
+            raise ValueError("iba.consensus must be 0 (off) or at least 2 parts")
+        if not 0 < float(self.iba.consensus_share) <= 1:
+            raise ValueError("iba.consensus_share must lie in (0, 1]")
+        if self.iba.shared_labels and self.task.kind != "multilabel":
+            raise ValueError("iba.shared_labels needs a multilabel task")
+        if self.estimator.calibration not in ("none", "temperature"):
+            raise ValueError("estimator.calibration must be 'none' or 'temperature'")
+        if self.estimator.calibration != "none" and self.task.kind == "regression":
+            raise ValueError("estimator.calibration needs a classification task")
         if self.iba.weights not in ("fit", "manual"):
             raise ValueError("iba.weights must be 'fit' or 'manual'")
         if self.iba.weights == "manual" and (self.iba.representation != "iba" or self.task.kind == "multiclass"):
@@ -217,6 +243,12 @@ class StudyConfig:
             d["iba"].pop("link")
         if d["iba"]["statements"] == 1:
             d["iba"].pop("statements")
+        defaults = {"link_floor": 1e-6, "consensus": 0, "consensus_share": 0.5, "shared_labels": False}
+        for k, v in defaults.items():
+            if d["iba"][k] == v:
+                d["iba"].pop(k)
+        if d["estimator"]["calibration"] == "none":
+            d["estimator"].pop("calibration")
         if d["iba"]["weights"] == "fit":
             for k in ("weights", "manual_weights", "manual_intercept"):
                 d["iba"].pop(k)

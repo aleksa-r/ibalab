@@ -199,6 +199,50 @@ def correlation_init(
     return tuple(sol)
 
 
+def correlation_init_shared(
+    space: PredicateSpace, Y: np.ndarray, max_literals: int = 2, tnorm: str = "product", min_gain: float = 0.02
+) -> Solution:
+    """:func:`correlation_init` for several labels at once (columns of ``Y``): a literal's strength is its mean
+    absolute association over the labels, and its direction the one the strongest associations agree on (each
+    label's weight on the statement can still take either sign)."""
+
+    def strength(z: np.ndarray) -> tuple[float, float]:
+        r = np.array([association(z, Y[:, k], "binary") for k in range(Y.shape[1])])
+        return float(np.mean(np.abs(r))), float(np.sum(r * np.abs(r)))
+
+    sol: list[GroupSol] = []
+    for g in range(len(space.groups)):
+        if space.is_extra(g):
+            sol.append(None)
+            continue
+        idx = space.members[g]
+        best_lits, best = None, 0.0
+        for j in range(len(idx)):
+            m, d = strength(space.P[:, idx[j]])
+            if m > best:
+                best, best_lits = m, frozenset([(j, d >= 0)])
+        if best_lits is None:
+            sol.append(None)
+            continue
+        while len(best_lits) < limit(max_literals, g):
+            used = {j for j, _ in best_lits}
+            cand = None
+            for j in range(len(idx)):
+                if j in used:
+                    continue
+                for pos in (True, False):
+                    lits = best_lits | {(j, pos)}
+                    z = space.features(tuple(lits if k == g else None for k in range(len(space.groups))), tnorm)[:, 0]
+                    m = strength(z)[0]
+                    if m > best * (1 + min_gain) and (cand is None or m > cand[0]):
+                        cand = (m, lits)
+            if cand is None:
+                break
+            best, best_lits = cand
+        sol.append(best_lits)
+    return tuple(sol)
+
+
 def random_solution(
     space: PredicateSpace, rng: np.random.Generator, max_literals: int = 2, p_on: float = 0.8
 ) -> Solution:

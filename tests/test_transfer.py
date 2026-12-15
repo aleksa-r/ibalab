@@ -79,6 +79,9 @@ def test_default_weights_keep_old_fingerprints():
     d = a.to_dict()
     for k in ("weights", "manual_weights", "manual_intercept"):
         d["iba"].pop(k)
+    for k in ("link_floor", "consensus", "consensus_share", "shared_labels"):  # later options (E24-E26)
+        d["iba"].pop(k)
+    d["estimator"].pop("calibration")
     # the fingerprint of a study without the new options is the fingerprint of the same study before they existed
     import hashlib
     import json

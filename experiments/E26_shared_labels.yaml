@@ -1,0 +1,118 @@
+name: E26_shared_labels
+stage: development
+question: 'Can one formula set serve every label? Multilabel with the E18 recipe, with and without the bee-colony search:
+  one formula set per label (binary relevance) or one shared by all labels, each label with its own weights on the shared
+  statements; size, stability and accuracy.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: emotions
+  data:
+    source: emotions
+  task:
+    kind: multilabel
+  variants:
+    recipe.per_label:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+    recipe.shared:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.shared_labels: true
+    recipe_abc.per_label_s0:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.search: abc
+      iba.seed: 0
+    recipe_abc.shared_s0:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.search: abc
+      iba.seed: 0
+      iba.shared_labels: true
+    recipe_abc.per_label_s1:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.search: abc
+      iba.seed: 1
+    recipe_abc.shared_s1:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.search: abc
+      iba.seed: 1
+      iba.shared_labels: true
+    recipe_abc.per_label_s2:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.search: abc
+      iba.seed: 2
+    recipe_abc.shared_s2:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.search: abc
+      iba.seed: 2
+      iba.shared_labels: true
+- id: yeast
+  data:
+    source: yeast
+  task:
+    kind: multilabel
+  variants:
+    recipe.per_label:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+    recipe.shared:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      iba.shared_labels: true
+    recipe_abc.per_label_s0:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      iba.search: abc
+      iba.seed: 0
+    recipe_abc.shared_s0:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      iba.search: abc
+      iba.seed: 0
+      iba.shared_labels: true
+    recipe_abc.per_label_s1:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      iba.search: abc
+      iba.seed: 1
+    recipe_abc.shared_s1:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      iba.search: abc
+      iba.seed: 1
+      iba.shared_labels: true
+    recipe_abc.per_label_s2:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      iba.search: abc
+      iba.seed: 2
+    recipe_abc.shared_s2:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      groups.mode: auto
+      groups.method: varclus
+      iba.search: abc
+      iba.seed: 2
+      iba.shared_labels: true

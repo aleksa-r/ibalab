@@ -273,3 +273,14 @@ def quick_loss(task: str):
         return float(np.mean(np.sum((Yva - P) ** 2, axis=1)))
 
     return {"regression": ridge, "binary": logistic, "anomaly": logistic, "multiclass": multiclass_brier}[task]
+
+
+def shared_quick_loss():
+    """Search loss for a formula shared by several labels (columns of ``y``): the mean over labels of the
+    binary search loss, each label with its own logistic regression on the shared statements."""
+    binary = quick_loss("binary")
+
+    def loss(Ztr, ytr, Zva, yva):
+        return float(np.mean([binary(Ztr, ytr[:, j], Zva, yva[:, j]) for j in range(ytr.shape[1])]))
+
+    return loss

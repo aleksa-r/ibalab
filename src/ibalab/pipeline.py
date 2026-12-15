@@ -20,10 +20,29 @@ from .config import StudyConfig, TransformConfig, override
 from .data.frame import Frame
 from .data.sources import load
 from .embeddings import EmbeddingPredicates
-from .estimators import Estimator, quick_loss
-from .evaluation import PRIMARY, holdout_mask, inner_folds, metrics, multilabel_metrics, pointwise_loss, splits
+from .estimators import Estimator, quick_loss, shared_quick_loss
+from .evaluation import (
+    PRIMARY,
+    grouped,
+    holdout_mask,
+    inner_folds,
+    metrics,
+    multilabel_metrics,
+    pointwise_loss,
+    splits,
+    stratified,
+)
 from .features import TIME_TRANSFORMS, build_design, transform_of
-from .formula import PredicateSpace, correlation_init, empty_solution, literal_limits, n_literals, random_solution
+from .formula import (
+    PredicateSpace,
+    correlation_init,
+    correlation_init_shared,
+    empty_solution,
+    limit,
+    literal_limits,
+    n_literals,
+    random_solution,
+)
 from .grouping import auto_groups
 from .search import Fitness, abc, differential_evolution, pso, random_search
 
@@ -257,14 +276,26 @@ def group_limits(prep: Prepared, space: PredicateSpace):
     return literal_limits(rule, sizes)
 
 
-def choose_formula(
-    prep: Prepared, space: PredicateSpace, train: np.ndarray, y_train: np.ndarray, task: str, blocks_train
+def _choose_one(
+    prep: Prepared,
+    space: PredicateSpace,
+    train: np.ndarray,
+    y_train: np.ndarray,
+    task: str,
+    blocks_train,
+    seed: int | None = None,
 ) -> tuple[tuple, dict]:
+    """One formula from the training rows ``train``: the start (``iba.init``), then the search (``iba.search``).
+    ``y_train`` may hold several labels (columns): the formula is then shared by all of them."""
     cfg = prep.cfg.iba
+    seed = cfg.seed if seed is None else seed
+    multi = np.ndim(y_train) == 2
     tr_space = PredicateSpace(space.P[train], space.names, space.groups, space.members, space.extra)
-    rng = np.random.default_rng(cfg.seed)
+    rng = np.random.default_rng(seed)
     max_lit = group_limits(prep, space)
-    if cfg.init == "correlation":
+    if cfg.init == "correlation" and multi:
+        start = correlation_init_shared(tr_space, y_train, max_lit, cfg.tnorm)
+    elif cfg.init == "correlation":
         start = correlation_init(tr_space, y_train, task, max_lit, cfg.tnorm)
     elif cfg.init == "random":
         start = random_solution(tr_space, rng, max_lit)
@@ -282,16 +313,18 @@ def choose_formula(
     info = {"start": tr_space.describe(start), "evaluations": 0}
     if cfg.search == "none":
         return start, info
+    strat = (y_train.sum(1) if multi else y_train) if task != "regression" else None
     folds = inner_folds(
         len(train),
         time_series=prep.frame.time_series and blocks_train is None,
         blocks=blocks_train,
-        y=y_train if task != "regression" else None,
+        y=strat,
         n_splits=prep.cfg.evaluation.inner_splits,
         purge=prep.purge,
-        seed=cfg.seed,
+        seed=seed,
     )
-    fit = Fitness(tr_space, y_train, folds, quick_loss(task), cfg.tnorm, cfg.literal_penalty)
+    loss = shared_quick_loss() if multi else quick_loss(task)
+    fit = Fitness(tr_space, y_train, folds, loss, cfg.tnorm, cfg.literal_penalty)
     mode = "spread" if cfg.init == "random" else "anchored"
     if cfg.search == "abc":
         best = abc(fit, start, cfg.budget, rng, max_lit, cfg.colony, start_mode=mode)
@@ -309,6 +342,75 @@ def choose_formula(
         _history=list(fit.history),
     )
     return best, info
+
+
+def consensus_parts(prep: Prepared, n: int, y_train, task: str, blocks_train, k: int) -> list[np.ndarray]:
+    """``k`` parts of the training positions 0..n-1, each leaving one k-th out: whole blocks (people, experiments),
+    contiguous periods for time series, stratified folds otherwise."""
+    rows = np.arange(n)
+    if blocks_train is not None and len(np.unique(blocks_train)) >= 2:
+        return [tr for tr, _ in grouped(rows, blocks_train, k)]
+    if prep.frame.time_series:
+        return [np.concatenate([c for j, c in enumerate(np.array_split(rows, k)) if j != i]) for i in range(k)]
+    y = None if task == "regression" else (y_train.sum(1) if np.ndim(y_train) == 2 else y_train)
+    return [tr for tr, _ in stratified(rows, y, k, 1, prep.cfg.evaluation.seed)]
+
+
+def vote(sols: list[tuple], space: PredicateSpace, max_lit, share: float) -> tuple:
+    """Consensus of several formulas: a group's statement is kept when it is chosen in at least ``share`` of them,
+    with the literals chosen at least that often (the most frequent one when none is), up to the literal limit."""
+    need = share * len(sols)
+    out = []
+    for g in range(len(space.groups)):
+        chosen = [s[g] for s in sols if s[g] is not None]
+        if len(chosen) < need or not chosen:
+            out.append(None)
+            continue
+        counts: dict = {}
+        for lits in chosen:
+            for lit in lits:
+                counts[lit] = counts.get(lit, 0) + 1
+        ranked = sorted(counts, key=lambda lit: (-counts[lit], lit[0], not lit[1]))
+        keep, used = [], set()
+        for lit in ranked:
+            if counts[lit] >= need and lit[0] not in used:  # never "x" and "NOT x" together
+                keep.append(lit)
+                used.add(lit[0])
+        out.append(frozenset(keep[: limit(max_lit, g)] or ranked[:1]))
+    return tuple(out)
+
+
+def choose_formula(
+    prep: Prepared, space: PredicateSpace, train: np.ndarray, y_train: np.ndarray, task: str, blocks_train
+) -> tuple[tuple, dict]:
+    """The formula for one training set: :func:`_choose_one` on all rows, or with ``iba.consensus`` the vote of
+    formulas chosen on parts of the rows (stability selection)."""
+    cfg = prep.cfg.iba
+    if cfg.consensus < 2:
+        return _choose_one(prep, space, train, y_train, task, blocks_train)
+    parts = consensus_parts(prep, len(train), y_train, task, blocks_train, cfg.consensus)
+    sols, evals = [], 0
+    for b, keep in enumerate(parts):
+        blocks_b = None if blocks_train is None else blocks_train[keep]
+        sol_b, info_b = _choose_one(prep, space, train[keep], y_train[keep], task, blocks_b, cfg.seed * 1000 + b)
+        sols.append(sol_b)
+        evals += info_b.get("evaluations", 0)
+    sol = vote(sols, space, group_limits(prep, space), cfg.consensus_share)
+    agree = [_jaccard(_lits(s), _lits(sol)) for s in sols]
+    info = {
+        "start": space.describe(sol),
+        "evaluations": evals,
+        "consensus": {"parts": len(parts), "share": cfg.consensus_share, "agreement": round(float(np.mean(agree)), 3)},
+    }
+    return sol, info
+
+
+def _lits(sol: tuple) -> set:
+    return {(g, lit) for g, lits in enumerate(sol) if lits for lit in lits}
+
+
+def _jaccard(a: set, b: set) -> float:
+    return len(a & b) / len(a | b) if a | b else 1.0
 
 
 def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train) -> tuple[np.ndarray, dict]:
@@ -468,7 +570,7 @@ def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.nd
     blocks_train = None if prep.frame.blocks is None else prep.frame.blocks[train]
     Z, info = represent(prep, groups, X_full, train, y_train, task, blocks_train)
     if prep.cfg.iba.representation == "iba" and prep.cfg.iba.link == "log":
-        Z = np.log(np.clip(Z, 1e-6, 1.0))
+        Z = np.log(np.clip(Z, prep.cfg.iba.link_floor, 1.0))
     name, params = prep.cfg.estimator.name, prep.cfg.estimator.params
     if prep.cfg.iba.weights == "manual":  # statements and weights frozen: only the attributes' scaling was fitted
         names = list(info.get("feature_names", []))
@@ -479,6 +581,10 @@ def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.nd
         info["unused_weights"] = [n for n in given if n not in names]  # source statements the target lost
     est = Estimator(name, task, params, prep.cfg.iba.seed).fit(Z[train], y_train)
     pred = est.predict(Z[test])
+    if prep.cfg.estimator.calibration == "temperature" and name != "frozen" and not est.constant_:
+        temp = fit_temperature(prep, est, Z, train, y_train, task, blocks_train)
+        pred = apply_temperature(pred, temp, task)
+        info["temperature"] = round(temp, 4)
     info["seconds"] = round(time.time() - t0, 2)
     info["_train"] = train
     if est.name == "linear" and not est.constant_ and task != "multiclass" and "feature_names" in info:
@@ -497,6 +603,52 @@ def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.nd
 
 
 # ----------------------------------------------------------------------------- a study
+def apply_temperature(pred: np.ndarray, temp: float, task: str) -> np.ndarray:
+    """Probabilities with their log-odds divided by ``temp`` (> 1 softens, < 1 sharpens)."""
+    eps = 1e-12
+    if task == "multiclass":
+        logp = np.log(np.clip(pred, eps, 1.0)) / temp
+        logp -= logp.max(axis=1, keepdims=True)
+        e = np.exp(logp)
+        return e / e.sum(axis=1, keepdims=True)
+    p = np.clip(np.asarray(pred, dtype=np.float64), eps, 1 - eps)
+    return 1.0 / (1.0 + np.exp(-np.log(p / (1 - p)) / temp))
+
+
+def fit_temperature(prep: Prepared, est: Estimator, Z, train, y_train, task: str, blocks_train) -> float:
+    """One temperature for the model's probabilities, fitted on out-of-fold predictions inside the training rows:
+    the model on top is refitted on each inner fold (blocks kept whole, time order kept) and the temperature that
+    minimises the log loss of the held-out parts is chosen (searched on log scale between 1/20 and 20)."""
+    from scipy.optimize import minimize_scalar
+
+    folds = _inner(prep, train, y_train, task, blocks_train)
+    ps, ys = [], []
+    for tr, va in folds:
+        if task != "multiclass" and len(np.unique(y_train[tr])) < 2:
+            continue
+        e = Estimator(est.name, task, est.params, est.seed).fit(Z[train[tr]], y_train[tr])
+        p = e.predict(Z[train[va]])
+        if task == "multiclass":
+            full = np.full((len(va), len(est.classes_)), 1e-12)
+            idx = {c: i for i, c in enumerate(est.classes_)}
+            for j, c in enumerate(e.classes_):
+                full[:, idx[c]] = p[:, j]
+            p = full / full.sum(axis=1, keepdims=True)
+        ps.append(p)
+        ys.append(y_train[va])
+    if not ps:
+        return 1.0
+    P, Y = np.concatenate(ps), np.concatenate(ys)
+    classes = list(est.classes_) if task == "multiclass" else None
+
+    def loss(log_t: float) -> float:
+        q = apply_temperature(P, float(np.exp(log_t)), task)
+        return float(np.mean(pointwise_loss(task, Y, q, *([classes] if classes else []))))
+
+    r = minimize_scalar(loss, bounds=(-3.0, 3.0), method="bounded", options={"xatol": 1e-3})
+    return float(np.exp(r.x)) if loss(r.x) < loss(0.0) else 1.0
+
+
 @dataclass
 class StudyResult:
     cfg: StudyConfig
@@ -595,7 +747,9 @@ def run_multilabel(cfg: StudyConfig, frame: Frame | None = None, progress=None) 
     labels = list(cfg.task.labels or frame.meta.get("labels") or [])
     if not labels:
         raise KeyError("a multilabel task needs task.labels or a source that lists its labels")
-    cfgs = [override(cfg, **{"task.kind": "binary", "task.target": lab, "task.labels": None}) for lab in labels]
+    shared = cfg.iba.shared_labels and cfg.iba.representation == "iba"
+    per_label = {"task.kind": "binary", "task.labels": None, "iba.shared_labels": False}
+    cfgs = [override(cfg, **{**per_label, "task.target": lab}) for lab in labels]
     base = prepare(cfgs[0], frame)
     Y = np.column_stack([frame.df[lab].to_numpy(float) for lab in labels])
     card = np.minimum(Y.sum(1), 4).astype(int).astype(str)  # labels per row, capped, for stratification
@@ -610,6 +764,22 @@ def run_multilabel(cfg: StudyConfig, frame: Frame | None = None, progress=None) 
     for i, (name, tr, te) in enumerate(plan):
         if progress:
             progress(i, len(plan), name)
+        if shared:
+            per, shared_info = _shared_split(preps, tr, te, Y)
+            P = np.column_stack([r.pred for r in per])
+            info = {
+                "split": name,
+                "seconds": shared_info.pop("seconds"),
+                **shared_info,
+                "_per_label": per,
+            }
+            r = SplitResult(te, P, Y[te], info)
+            results.append(r)
+            split_metrics.append({"split": name, "n_test": len(te), **multilabel_metrics(Y[te], P)})
+            Pc = np.clip(P, 1e-12, 1 - 1e-12)
+            loss = -(Y[te] * np.log(Pc) + (1 - Y[te]) * np.log(1 - Pc)).mean(1)
+            rows.append(pd.DataFrame({"row": te, "split": name, "loss": loss}))
+            continue
         per = []
         for p in preps:
             X_full = _impute(base.X, tr) if X_full is None else X_full
@@ -633,6 +803,42 @@ def run_multilabel(cfg: StudyConfig, frame: Frame | None = None, progress=None) 
     P_all = np.vstack([r.pred for r in results])
     Y_all = np.vstack([r.y for r in results])
     return StudyResult(cfg, results, multilabel_metrics(Y_all, P_all), split_metrics, pred, round(time.time() - t0, 1))
+
+
+def _shared_split(preps: list[Prepared], tr: np.ndarray, te: np.ndarray, Y: np.ndarray):
+    """Multilabel with one formula set for all labels: the statements are chosen once, on every label together
+    (mean association for the start, mean inner-fold log loss for the search), and each label gets its own
+    weights on them."""
+    t0 = time.time()
+    p0 = preps[0]
+    X_full = _impute(p0.X, tr)
+    groups = resolve_groups(p0, tr)
+    blocks_train = None if p0.frame.blocks is None else p0.frame.blocks[tr]
+    space = build_space(p0, groups, X_full, tr, Y[tr, 0], "binary").with_statements(p0.cfg.iba.statements)
+    sol, sinfo = choose_formula(p0, space, tr, Y[tr], "binary", blocks_train)
+    Z = space.features(sol, p0.cfg.iba.tnorm)
+    if p0.cfg.iba.link == "log":
+        Z = np.log(np.clip(Z, p0.cfg.iba.link_floor, 1.0))
+    active = [space.groups[g] for g, x in enumerate(sol) if x is not None]
+    per = []
+    for j, p in enumerate(preps):
+        est = Estimator(p.cfg.estimator.name, "binary", p.cfg.estimator.params, p.cfg.iba.seed).fit(Z[tr], Y[tr, j])
+        pred = est.predict(Z[te])
+        info = {"feature_names": active, "_train": tr, "formula": space.describe(sol)}
+        if est.name == "linear" and not est.constant_:
+            info["coefficients"] = dict(zip(active, np.atleast_2d(est._final().coef_)[0].round(4).tolist()))
+        r = SplitResult(te, pred, Y[te, j], info)
+        r.model = (est, Z)
+        per.append(r)
+    out = {
+        "seconds": round(time.time() - t0, 2),
+        "n_literals": int(n_literals(sol)),
+        "formula": space.describe(sol),
+        "formula_dict": space.to_dict(sol),
+        "weights_per_label": {q.cfg.task.target: r.info.get("coefficients") for q, r in zip(preps, per)},
+        "search": {k: v for k, v in sinfo.items() if not k.startswith("_")},
+    }
+    return per, out
 
 
 def run_study(cfg: StudyConfig, frame: Frame | None = None, prep: Prepared | None = None, progress=None) -> StudyResult:

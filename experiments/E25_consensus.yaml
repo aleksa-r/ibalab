@@ -1,0 +1,429 @@
+name: E25_consensus
+stage: development
+question: Do consensus formulas make the explanation more stable? Each readable set-up with its formula chosen once on all
+  training rows, or as the vote of formulas chosen on five parts of the training rows (each leaving a fifth out, whole blocks
+  and periods kept), keeping literals chosen on at least three; literal stability across development splits and seeds, and
+  accuracy.
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: ett_change
+  data:
+    source: ett
+  task:
+    kind: regression
+  variants:
+    readable.single:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: &id001
+      - raw
+      - diff
+      - zscore
+      transforms.select: auto
+    readable.consensus:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+      transforms.select: auto
+      iba.consensus: 5
+- id: ett_rise
+  data:
+    source: ett
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    readable.single:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id002
+      - raw
+      - diff
+      - zscore
+      iba.search: none
+    readable.consensus:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+      iba.search: none
+      iba.consensus: 5
+- id: jena_change
+  data:
+    source: jena
+  task:
+    kind: regression
+  variants:
+    readable.single_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: &id003
+      - raw
+      - diff
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+    readable.consensus_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.consensus: 5
+    readable.single_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+    readable.consensus_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.consensus: 5
+    readable.single_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+    readable.consensus_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.consensus: 5
+- id: jena_frost
+  data:
+    source: jena
+  task:
+    kind: binary
+  variants:
+    readable.single_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: &id004
+      - raw
+      - diff
+      - zscore
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+    readable.consensus_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.consensus: 5
+    readable.single_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+    readable.consensus_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.consensus: 5
+    readable.single_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+    readable.consensus_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.consensus: 5
+- id: skab
+  data:
+    source: skab
+  task:
+    kind: anomaly
+  variants:
+    readable.single:
+      iba.scaler: rank
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id005
+      - raw
+      iba.search: none
+    readable.consensus:
+      iba.scaler: rank
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id005
+      iba.search: none
+      iba.consensus: 5
+- id: occupancy
+  data:
+    source: occupancy
+  task:
+    kind: binary
+  variants:
+    readable.single:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id006
+      - raw
+      - diff
+      iba.search: none
+    readable.consensus:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id006
+      iba.search: none
+      iba.consensus: 5
+- id: crop
+  data:
+    source: crop
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    readable.single:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: &id007
+      - raw
+      iba.search: none
+    readable.consensus:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: *id007
+      iba.search: none
+      iba.consensus: 5
+- id: skippd
+  data:
+    source: skippd
+  task:
+    kind: regression
+  variants:
+    readable.single_s0:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+    readable.consensus_s0:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.consensus: 5
+    readable.single_s1:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+    readable.consensus_s1:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.consensus: 5
+    readable.single_s2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+    readable.consensus_s2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.consensus: 5
+- id: dsads
+  data:
+    source: dsads
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    readable.single:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+    readable.consensus:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      iba.consensus: 5
+- id: psm
+  data:
+    source: psm
+  task:
+    kind: anomaly
+  variants:
+    readable.single:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id008
+      - raw
+      - rolling_std
+    readable.consensus:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id008
+      iba.consensus: 5
