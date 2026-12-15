@@ -119,6 +119,34 @@ training rows, each leaving one part out (whole blocks, contiguous periods for t
 otherwise; `consensus_parts`), and `vote` keeps a group whose statement appears in at least `consensus_share` of
 them, with the literals chosen that often (never a literal and its negation), up to the literal limit.
 
+**Grown statements** (`sparse.grow`, `iba.add_statements: k`; E27). After the formula is chosen, up to k more
+statements are added one at a time. Candidates (`sparse.candidates`): per group every single attribute (and its
+negation with the log link), all pairs of the group's eight strongest attributes in every polarity, and longer
+conjunctions grown by a beam of 16 up to the group's literal limit, at most 40 per group; with `iba.cross_groups: m`
+also pairs of literals from two groups (each group's m strongest literals), the only statements that can express an
+interaction between groups. Each step fits the fast search model on the current statements, ranks the candidates by
+their correlation with its residual, scores the eight best on the inner folds with the statements already there, and
+keeps the best if it lowers the score (inner-fold loss × (1 + λ · literals)) by at least `add_min_gain` (0.5 %).
+The chosen formula's own statements are never changed. `iba.selection: sparse` instead reads up to
+`max_statements` statements off a lasso path over the candidates (RuleFit's recipe with IBA statements as the
+rules; `sparse.select`), the path point chosen on the inner folds.
+
+**Threshold attributes** (`pipeline.with_thresholds`, `iba.thresholds: add | replace`; E29). For every variable, the
+cut point t that most reduces the squared error of the target on the training rows (as a decision stump would choose
+it, among the 5 %–95 % quantiles; per class for per-class formulas), rounded to three significant digits, and the
+attribute "x above t" = a logistic step at t that rises from 0.1 to 0.9 across the 10 % of training rows around t.
+`add` puts it next to "x high", `replace` instead of it. "x about v" can also take a heavier-tailed shape
+(`iba.about_shape: cauchy`, 1 / (1 + z²)).
+
+**Copula products** (`algebra.CopulaProduct`, `iba.tnorm: copula | gumbel`; E28). The generalized product fitted to
+the training rows of each split. With rank attributes every attribute is uniform, and a generalized product that is a
+copula gives each statement a probability reading: "x high AND y high" = the share of training rows at or below the
+row in both attributes, "x high AND NOT y high" = the share below in x and above in y. `copula`: the empirical copula
+of the statement's attributes on a grid (at most 2¹⁸ cells, read by multilinear interpolation, so the
+inclusion-exclusion of negations stays in [0, 1]); `gumbel`: a Gumbel copula per statement with θ = 1 / (1 − τ),
+τ the mean pairwise Kendall tau of its attributes (the product at τ ≤ 0, close to the minimum as τ → 1). A space
+carries its fitted product (`PredicateSpace.gp`) through the search and the growth.
+
 **Log link and calibration.** With `iba.link: log` the model on top sees log(max(φ, `link_floor`)), so one statement
 adds at most log(`link_floor`). With `estimator.calibration: temperature` the model on top is refitted on the inner
 folds of the training rows, and one temperature T (searched on log scale in [1/20, 20]) minimises the log loss of the
