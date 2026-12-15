@@ -233,7 +233,7 @@ evaluation: {stage: development, n_splits: 4}
 | `embeddings.mode` | `prototype`, `probe`, `pca`, `raw`, `exclude` | kako vektorska reprezentacija postaje atributi |
 | `embeddings.n_components` | 4 | broj prototipova / komponenti |
 | `iba.scaler` | `rank`, `minmax` | kako se meri "x je visoko" |
-| `iba.tnorm` | `product`, `minimum` | generalizovani proizvod ⊗ |
+| `iba.tnorm` | `product`, `minimum`; `copula`, `gumbel` | generalizovani proizvod ⊗; `copula` i `gumbel` se uče na redovima za učenje, pa se iskaz čita kao udeo tih redova (E28) |
 | `iba.max_literals` | 2; broj, `sqrt`, `log2` | granica broja literala L po iskazu |
 | `iba.init` | `correlation`, `random`, `empty`, `manual`, `llm` | početna formula (`manual_formula`, `llm_formula_file`) |
 | `iba.search` | `none`, `abc`, `pso`, `de`, `random` | pretraga formula: kolonija pčela, roj čestica, diferencijalna evolucija, slučajna |
@@ -245,6 +245,10 @@ evaluation: {stage: development, n_splits: 4}
 | `iba.link_floor` | 1e-6 | donja granica log veze: jedan iskaz dodaje najviše log(granica) (0.01 ga ograničava na −4,6) |
 | `iba.consensus`, `consensus_share` | 0, 0.5 | formula konsenzusa: bira se na ovoliko delova redova za učenje (svaki izostavlja jedan deo) i zadržava literale izabrane na bar ovom udelu delova (E25) |
 | `iba.shared_labels` | false | više oznaka: jedan skup formula zajednički za sve oznake, svaka oznaka sa sopstvenim težinama (E26) |
+| `iba.add_statements`, `cross_groups`, `add_min_gain` | 0, 0, 0.005 | izabrana formula se dopunjuje sa najviše ovoliko iskaza, svaki je kandidat koji najbolje objašnjava ono što formula ne objašnjava, i ostaje samo ako popravi rezultat na unutrašnjim podelama bar za ovaj udeo; sa `cross_groups` = k iskaz može da spoji literale dve grupe (k najjačih iz svake) (E27) |
+| `iba.thresholds` | `off`; `add`, `replace` | "x je iznad t", blagi prag na najboljoj tački preseka svake promenljive na redovima za učenje, pored "x je visoko" ili umesto njega (E29) |
+| `iba.about_shape` | `gaussian`; `cauchy` | oblik atributa "x je oko v" (E29) |
+| `iba.selection`, `max_statements`, `sparse_choice` | `search`, 0, `1se`; `sparse` | `sparse`: iskazi se biraju sa lasso putanje preko mnogo kandidata umesto jedne formule po grupi (E27) |
 | `iba.seed` | 0 | seme (seed) početka, pretrage i klasterovanja |
 | `iba.representation` | `iba`; `raw`, `lasso`, `pca`, `group_pca`, `raw_about` | IBA formule ili reprezentacija za poređenje (ispod) |
 | `estimator.name` | `linear`; `lightgbm`, `xgboost`, `isolation_forest`, `ebm`, `ebm_full`, `tree`, `rulefit`, `symreg` | model iznad formula; `params` prenosi njegova podešavanja |
@@ -409,6 +413,10 @@ Konačni rezultati počivaju na ovim eksperimentima:
 | E17 | razvoj | Merenje interpretabilnosti: veličina, stabilnost kroz podele i semena, vernost | [E17](docs/results/E17_interpretability.md) |
 | E25 | razvoj, potvrda | Formule konsenzusa: glasanje formula izabranih na pet delova redova za učenje, radi stabilnosti | [E25](docs/results/EXTENSIONS.md#e25-consensus-formulas) |
 | E26 | razvoj, potvrda | Više oznaka sa jednim skupom formula zajedničkim za sve oznake, svaka oznaka sa sopstvenim težinama | [E26](docs/results/EXTENSIONS.md#e26-formulas-shared-across-labels) |
+| E27 | razvoj | Više iskaza od jedne konjunkcije po grupi: dopunjeni na ostatku (unutar grupa ili preko njih), ili izabrani sa lasso putanje | [E27](docs/results/E27_statement_growth_development.md), [pregled](docs/results/METHOD_PILOTS.md) |
+| E28 | razvoj | Kopula naučena na redovima za učenje kao generalizovani proizvod | [E28](docs/results/E28_copula_development.md) |
+| E29 | razvoj | "x je iznad t", blagi pragovi na naučenim tačkama preseka; "oko" sa težim repovima | [E29](docs/results/E29_attribute_shapes_development.md) |
+| E30 | razvoj, potvrda | Atributi sa pragom × dopunjeni iskazi, najbolja kombinacija po zadatku pokrenuta jednom na test skupu | [E30](docs/results/METHOD_PILOTS.md#on-the-hold-out-e30-run-once) |
 
 Eksperimenti E0–E8 odredili su prvi dizajn, jedan izbor za drugim, i opisani su sa svojim rezultatima u
 [docs/HISTORY.md](docs/HISTORY.md).
@@ -771,6 +779,43 @@ koriste njihova podešavanja; E25 i E26 su opcije, opisane ovde, a nisu usvojene
   sopstvenim težinama, ima 18–40 literala umesto 120–606, uz log-gubitak u granici od 3 % od posebnog skupa za svaku
   oznaku (bolji na Yeast bez pretrage, 0,449 prema 0,450). Ulazi koje koristi više se menjaju od podele do podele
   (0,80 → 0,34), jer jedan skup mora da služi svim oznakama. Dostupno kao `iba.shared_labels`.
+### 5.10 Promene samog metoda: dopunjeni iskazi, atributi sa pragom, kopule (E27–E30)
+
+Tri promene samog metoda, svaka isprobana na razvojnim podelama prvih devet zadataka naspram potvrđene čitljive
+konfiguracije, a najbolja kombinacija po zadatku pokrenuta jednom na test skupu
+([METHOD_PILOTS.md](docs/results/METHOD_PILOTS.md), [istorija](docs/HISTORY.md#changes-to-the-method-itself-e27e30)).
+Potvrđene konfiguracije iznad su nepromenjene; ovo su opcije.
+
+| zadatak | izabrano u razvoju | čitljivi model | sa promenom | promena na test skupu |
+|---|---|---|---|---|
+| DSADS (log-gubitak) | dopunjeni iskazi | 0,379 | 0,284 | −25,0 % |
+| crop (log-gubitak) | dodat "x je iznad t" | 0,128 | 0,111 | −13,3 % |
+| promena u Jeni (RMSE) | dopunjeni, preko grupa | 2,328 | 2,135 | −8,3 % |
+| occupancy (log-gubitak) | dodat "x je iznad t" | 0,0596 | 0,0553 | −7,1 % |
+| promena u ETT (RMSE) | dopunjeni, preko grupa | 1,466 | 1,447 | −1,3 % |
+| rast u ETT, mraz u Jeni | dopunjeni iskazi | 0,376, 0,2007 | 0,376, 0,2006 | ±0 |
+| SKAB (PR-AUC) | oba | 0,364 | 0,361 | −0,6 % |
+
+* **Dopunjeni iskazi nose ono što jedna konjunkcija po grupi ne može.** Kada je formula izabrana, dodaju se još
+  najviše tri iskaza, svaki je kandidat koji je najjače povezan sa onim što formula ne objašnjava, i ostaje samo ako
+  popravi rezultat na unutrašnjim podelama bar za 0,5 %. Iskaz preko grupa (na promeni u ETT "LUFL__z24 high AND OT
+  NOT high": korisno opterećenje niskog napona visoko u odnosu na poslednja 24 sata, dok ulje nije toplo) izražava
+  interakciju koju linearni model nad jednim iskazom po grupi ne može da izrazi. Dopunjavanje je pomoglo na pet od
+  devet zadataka u razvoju; od pet zadataka za koje je izabrano, na test skupu je popravilo tri, do 25 % (DSADS), a
+  dva ostavilo nepromenjena, uz nekoliko literala više. Sa njim čitljivi IBA model pobeđuje lasso i na promeni u Jeni
+  i na DSADS (na četiri od ovih devet zadataka umesto na dva), a na DSADS i EBM sa podrazumevanim podešavanjima
+  biblioteke interpret.
+* **"x je iznad t" pomaže tamo gde je prag bitan.** Blagi prag na tački preseka koju bi izabralo stablo dubine jedan,
+  pored "x je visoko", smanjio je log-gubitak na test skupu za 13 % na crop i za 7 % na occupancy; umesto "x je
+  visoko" pogoršao je sedam od devet zadataka u razvoju. Tačke preseka se pomeraju od podele do podele, pa su literali
+  manje stabilni.
+* **Kopula se lepo čita, a ne predviđa bolje.** Sa atributima ranga kopula kao generalizovani proizvod čini da je "x je
+  visoko I y je visoko" udeo redova za učenje koji su ispod datog reda po oba atributa. Gumbelova kopula po iskazu
+  ostala je u granici od 2 % od proizvoda na sedam zadataka, a na dva je bila lošija; empirijska kopula bila je lošija
+  na osam. Dostupna je, ali se ne preporučuje radi tačnosti.
+* **Izbor mnogo iskaza lasso putanjom nije uspeo.** Do deset iskaza sa lasso putanje preko kandidata (recept metoda
+  RuleFit, sa IBA iskazima kao pravilima) bilo je lošije na osam od devet zadataka: na vremenski uređenim unutrašnjim
+  podelama izbor tačke na putanji je nestabilan.
 <!-- results:end -->
 
 ## 6. Korišćenje
@@ -844,8 +889,8 @@ ruff check . && pytest -q
 | [`src/ibalab/`](src/ibalab) | biblioteka: `algebra.py` (atributi, GBP), `formula.py`, `search.py` (ABC, PSO, DE), `grouping.py`, `features.py` (transformacije), `embeddings.py`, `estimators.py`, `evaluation.py` (podele, metrike, testovi), `pipeline.py`, `experiments.py`, `data/sources.py` |
 | [`app/`](app) | Streamlit aplikacija i njeni tekstovi na engleskom i srpskom |
 | [`experiments/`](experiments) | specifikacije eksperimenata |
-| [`docs/results/`](docs/results) | izveštaj svakog eksperimenta, [poređenja jedan na jedan](docs/results/HEAD_TO_HEAD.md), [E23–E26](docs/results/EXTENSIONS.md) |
-| [`docs/HISTORY.md`](docs/HISTORY.md) | kako je metod razvijan (E0–E26, Studija 2; na engleskom) |
+| [`docs/results/`](docs/results) | izveštaj svakog eksperimenta, [poređenja jedan na jedan](docs/results/HEAD_TO_HEAD.md), [E23–E26](docs/results/EXTENSIONS.md), [E27–E30](docs/results/METHOD_PILOTS.md) |
+| [`docs/HISTORY.md`](docs/HISTORY.md) | kako je metod razvijan (E0–E30, Studija 2; na engleskom) |
 | [`docs/STUDY2_TRANSFER.sr.md`](docs/STUDY2_TRANSFER.sr.md) | Studija 2: da li se iskazi prenose? Preregistracija, protokol i rezultati na uparenim skupovima ([EN](docs/STUDY2_TRANSFER.md)) |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | softverski dizajn |
 | [`docs/DEMO.sr.md`](docs/DEMO.sr.md) | aplikacija na vašem CSV fajlu, korak po korak |

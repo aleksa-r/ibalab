@@ -121,6 +121,11 @@ vrednost za red je generalizovani Bulov polinom (GBP) te logičke funkcije, ovde
 * **Formula konsenzusa (stabilnija)**: formula se bira na pet delova redova za učenje i zadržava literale izabrane na
   bar tri; stabilnija, uz pet puta dužu pretragu. Za podatke sa više oznaka, **Jedan skup formula za sve oznake** bira
   iskaze jednom i svakoj oznaci daje sopstvene težine.
+* **Atributi 'x je iznad t'** (npr. `Light above 341`): blagi prag na tački preseka koja najbolje razdvaja cilj na
+  redovima za učenje, *pored 'x je visoko'* ili *umesto njega*; pomaže tamo gde je prag bitan (crop, occupancy).
+  **Iskazi dodati formuli** (0–6) dodaje iskaze koji objašnjavaju ono što formula ne objašnjava, a svaki ostaje samo
+  ako popravi gubitak na unutrašnjim podelama; **I preko grupa** dozvoljava iskaz koji spaja literale dve grupe, npr.
+  `LUFL__z24 high AND OT NOT high` (E27–E30).
 
 Dugme **ℹ️ Objašnjenje** svakog koraka otvara puno objašnjenje:
 

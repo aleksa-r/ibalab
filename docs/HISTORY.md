@@ -363,13 +363,13 @@ the hold-out; specs by [`scripts/make_extensions.py`](../scripts/make_extensions
 Asked for after the follow-ups: can the method itself do better? Each change was built on its own branch
 (`method/sparse-statements`, `method/copula-product`, `method/attribute-shapes`, together in `method/combined`), tried
 on the development splits of the first nine tasks against the confirmed readable set-up of each task, and the best
-combination per task was run once on the hold-out. Specs by [`make_statement_growth.py`](../scripts/make_statement_growth.py),
-[`make_copula.py`](../scripts/make_copula.py), [`make_attribute_shapes.py`](../scripts/make_attribute_shapes.py) and
-[`make_combined.py`](../scripts/make_combined.py); overview by
-[`method_pilots_report.py`](../scripts/method_pilots_report.py) in [METHOD_PILOTS.md](results/METHOD_PILOTS.md).
-Every variant and its readable reference ran in the same environment: two library versions (scikit-learn 1.7 and
-1.10) moved one ETT rise split's formula through a near-tie of the correlation start, and with it that task's
-development log loss from 0.341 to 0.346, more than some of the effects measured here.
+combination per task was run once on the hold-out. Specs by
+[`make_statement_growth.py`](../scripts/make_statement_growth.py), [`make_copula.py`](../scripts/make_copula.py),
+[`make_attribute_shapes.py`](../scripts/make_attribute_shapes.py) and [`make_combined.py`](../scripts/make_combined.py);
+overview by [`method_pilots_report.py`](../scripts/method_pilots_report.py) in
+[METHOD_PILOTS.md](results/METHOD_PILOTS.md). Every variant and its readable reference ran in the same environment: two
+library versions (scikit-learn 1.7 and 1.10) moved one ETT rise split's formula through a near-tie of the correlation
+start, and with it that task's development log loss from 0.341 to 0.346, more than some of the effects measured here.
 
 - **E27, more statements.** One conjunction per group compresses a group into one statement, and a linear model on
   top cannot combine two groups. *Growth* keeps the chosen formula and adds up to three statements, each the candidate
@@ -414,11 +414,11 @@ development log loss from 0.341 to 0.346, more than some of the effects measured
 | Jena frost (log loss) | grown statements | 0.2007 | 0.2006 | ±0 |
 | SKAB (PR-AUC) | thresholds added, grown across groups | 0.364 | 0.361 | −0.6 % |
 
-  Five of eight improved, two were unchanged, and on SKAB the +21.8 % of development did not carry over. Against the comparison models tuned in E19, the
-  chosen set-ups now beat lasso on Jena change (2.135 against 2.200) and DSADS (0.284 against 0.330), and on DSADS
-  also EBM with interpret's defaults (0.293): of the nine tasks, readable IBA beats lasso on four instead of two. The
-  confirmed set-ups of the README are not changed; adopting E30's choices would mean rerunning E13 and E17 for the
-  changed set-ups, as was done for E23 and E24.
+  Five of eight improved, two were unchanged, and on SKAB the +21.8 % of development did not carry over. Against the
+  comparison models tuned in E19, the chosen set-ups now beat lasso on Jena change (2.135 against 2.200) and DSADS
+  (0.284 against 0.330), and on DSADS also EBM with interpret's defaults (0.293): of the nine tasks, readable IBA beats
+  lasso on four instead of two. The confirmed set-ups of the README are not changed; adopting E30's choices would mean
+  rerunning E13 and E17 for the changed set-ups, as was done for E23 and E24.
 
 ## Should cointegration join correlation? (checked, not added)
 
