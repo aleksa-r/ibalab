@@ -28,6 +28,20 @@ SEARCHES = ("none", "abc", "pso", "de", "random")
 ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest", "ebm", "ebm_full", "tree", "rulefit", "symreg")
 LITERAL_RULES = ("sqrt", "log2")
 REPRESENTATIONS = ("iba", "raw", "raw_about", "pca", "group_pca", "lasso")
+# IBA options added after the first results: at these values they are left out of the fingerprint, so that studies
+# recorded before an option existed keep their fingerprint
+LATER_IBA_DEFAULTS = {
+    "link_floor": 1e-6,
+    "consensus": 0,
+    "consensus_share": 0.5,
+    "shared_labels": False,
+    "selection": "search",
+    "max_statements": 0,
+    "cross_groups": 0,
+    "sparse_choice": "1se",
+    "add_statements": 0,
+    "add_min_gain": 0.005,
+}
 
 
 @dataclass
@@ -272,19 +286,7 @@ class StudyConfig:
             d["iba"].pop("link")
         if d["iba"]["statements"] == 1:
             d["iba"].pop("statements")
-        defaults = {
-            "link_floor": 1e-6,
-            "consensus": 0,
-            "consensus_share": 0.5,
-            "shared_labels": False,
-            "selection": "search",
-            "max_statements": 0,
-            "cross_groups": 0,
-            "sparse_choice": "1se",
-            "add_statements": 0,
-            "add_min_gain": 0.005,
-        }
-        for k, v in defaults.items():
+        for k, v in LATER_IBA_DEFAULTS.items():
             if d["iba"][k] == v:
                 d["iba"].pop(k)
         if d["estimator"]["calibration"] == "none":
