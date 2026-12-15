@@ -41,6 +41,8 @@ LATER_IBA_DEFAULTS = {
     "sparse_choice": "1se",
     "add_statements": 0,
     "add_min_gain": 0.005,
+    "about_shape": "gaussian",
+    "thresholds": "off",
 }
 
 
@@ -121,6 +123,10 @@ class IBAConfig:
     # "x about v": closeness to the class's typical value v (training rows only); per-class formulas use the class,
     # a binary task its event class
     about: bool = False
+    about_shape: str = "gaussian"  # "x about v" as exp(-z^2 / 2) or, with heavier tails, "cauchy": 1 / (1 + z^2)
+    # "x above t": a soft step at each variable's best cut point t on the training rows (see pipeline.with_thresholds);
+    # "add" next to "x high", "replace" instead of it, "off" not at all
+    thresholds: str = "off"
     # how formula values enter the model: as degrees of truth, or as their logarithm ("log": a product of literals
     # becomes a sum of log-degrees, which a linear model can weigh like a naive-Bayes score)
     link: str = "identity"
@@ -251,6 +257,14 @@ class StudyConfig:
             raise ValueError("iba.max_statements, iba.cross_groups and iba.add_statements must be >= 0")
         if self.iba.add_statements and (self.iba.shared_labels or self.iba.consensus):
             raise ValueError("iba.add_statements does not combine with shared_labels or consensus")
+        if self.iba.about_shape not in ("gaussian", "cauchy"):
+            raise ValueError("iba.about_shape must be 'gaussian' or 'cauchy'")
+        if self.iba.thresholds not in ("off", "add", "replace"):
+            raise ValueError("iba.thresholds must be 'off', 'add' or 'replace'")
+        if self.iba.thresholds != "off" and self.task.kind == "multiclass" and not self.iba.per_class:
+            raise ValueError("iba.thresholds for multiclass needs iba.per_class (a cut point per class)")
+        if self.iba.thresholds != "off" and self.task.kind == "multilabel" and self.iba.shared_labels:
+            raise ValueError("iba.thresholds does not combine with shared_labels")
         if self.estimator.calibration not in ("none", "temperature"):
             raise ValueError("estimator.calibration must be 'none' or 'temperature'")
         if self.estimator.calibration != "none" and self.task.kind == "regression":

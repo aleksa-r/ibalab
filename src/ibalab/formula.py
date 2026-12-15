@@ -19,9 +19,11 @@ Solution = tuple[GroupSol, ...]
 
 
 def _literal_text(name: str, asserted: bool) -> str:
-    """'x high' / 'x NOT high'; an 'about' predicate reads 'x about 100' / 'x NOT about 100'."""
-    if " about " in name:
-        return name if asserted else name.replace(" about ", " NOT about ", 1)
+    """'x high' / 'x NOT high'; an 'about' predicate reads 'x about 100' / 'x NOT about 100', a threshold
+    'x above 3.8' / 'x NOT above 3.8'."""
+    for word in (" about ", " above "):
+        if word in name:
+            return name if asserted else name.replace(word, f" NOT{word}", 1)
     return f"{name} {'high' if asserted else 'NOT high'}"
 
 
