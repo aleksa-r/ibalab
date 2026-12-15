@@ -1,0 +1,23 @@
+task,dataset,domain,problem,target,size,inputs,source,licence
+ett_change,ETTh1 electricity transformer,energy (power transformer),time series regression,oil-temperature change over the next 6 hours,"17,414 hours",11,Zhou et al. (AAAI 2021),CC BY-ND 4.0
+ett_rise,ETTh1 electricity transformer,energy (power transformer),time series binary classification,6-hour oil-temperature change above its 80 % training quantile,"17,414 hours",11,Zhou et al. (AAAI 2021),CC BY-ND 4.0
+ett2_change,ETTh2 electricity transformer,energy (power transformer),time series regression,oil-temperature change over the next 6 hours,"17,414 hours",11,Zhou et al. (AAAI 2021),CC BY-ND 4.0
+ett2_rise,ETTh2 electricity transformer,energy (power transformer),time series binary classification,6-hour oil-temperature change above its 80 % training quantile,"17,414 hours",11,Zhou et al. (AAAI 2021),CC BY-ND 4.0
+jena_change,Jena Climate,weather,time series regression,temperature change over the next 6 hours,"70,035 hours",19,Max Planck Institute for Biogeochemistry,free for research (MPI-BGC)
+jena_frost,Jena Climate,weather,time series binary classification,frost within the next 24 hours,"70,035 hours",19,Max Planck Institute for Biogeochemistry,free for research (MPI-BGC)
+beijing_change,Beijing multi-site air quality (Aotizhongxin),weather and air quality,time series regression,temperature change over the next 6 hours,"35,040 hours",17,Zhang et al. (2017); UCI,CC BY 4.0
+beijing_frost,Beijing multi-site air quality (Aotizhongxin),weather and air quality,time series binary classification,frost within the next 24 hours,"35,040 hours",17,Zhang et al. (2017); UCI,CC BY 4.0
+appliances_change,Appliances energy,energy (household),time series regression,"appliance energy, next hour vs last hour (log change)","19,724 ten-minute steps",30,Candanedo et al. (2017); UCI,CC BY 4.0
+appliances_spike,Appliances energy,energy (household),time series binary classification,log change above its 80 % training quantile,"19,724 ten-minute steps",30,Candanedo et al. (2017); UCI,CC BY 4.0
+occupancy,Occupancy detection,buildings,time series binary classification,room occupied,"20,560 minutes",8,Candanedo & Feldheim (2016); UCI,CC BY 4.0
+skab,SKAB water-pump testbed,industrial,time series anomaly detection,anomaly label,"7,929 rows (5-second steps)",8,Katser & Kozitsin (2020),GPL-3.0
+smd,Server Machine Dataset (machine-1-1),IT operations (servers),time series anomaly detection,anomaly label,"28,479 minutes",32,Su et al. (KDD 2019),MIT
+psm,Pooled Server Metrics (eBay),IT operations (servers),time series anomaly detection,anomaly label,"87,841 minutes",25,Abdulaal et al. (KDD 2021),BSD-3-Clause
+crop,Crop recommendation,agriculture,tabular multiclass classification,crop (22 classes),"2,200 rows",7,Kaggle (A. Ingle); Hugging Face mirror,unspecified on the mirror; research use
+drybean,Dry Bean,agriculture,tabular multiclass classification,bean variety (7 classes),"13,611 rows",16,Koklu & Ozkan (2020); UCI,CC BY 4.0
+dsads,Daily and Sports Activities + motionprint codes,human activity (wearable sensors),tabular multiclass classification (with embeddings),activity (19 classes),"9,120 segments",90 + 16-number motion code,Altun & Barshan; UCI; aleksa-r/motionprint,CC BY 4.0
+skippd,SKIPP'D solar + sky-image embeddings,energy (solar),time series regression (with embeddings),15-minute PV power,"12,389 steps",18 + 64-number sky-image embedding,Nie et al. (2023); aleksa-r/skycast,CC BY 4.0
+stocknet_up,StockNet (88 US stocks),finance (prices and tweets),time series binary classification (with text embeddings),next-day move up,"43,402 stock-days",14 + 2 tweet embeddings (16 each),Xu & Cohen (ACL 2018),MIT
+stocknet_size,StockNet (88 US stocks),finance (prices and tweets),time series regression (with text embeddings),size of the next-day move,"43,402 stock-days",14 + 2 tweet embeddings (16 each),Xu & Cohen (ACL 2018),MIT
+emotions,Emotions in music (MULAN),music,tabular multilabel classification,6 emotion labels,593 songs,72,Trohidis et al. (ISMIR 2008),research use (MULAN)
+yeast,Yeast gene functions (MULAN),biology,tabular multilabel classification,14 functional classes,"2,417 genes",103,Elisseeff & Weston (NIPS 2001),research use (MULAN)

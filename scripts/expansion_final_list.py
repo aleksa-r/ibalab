@@ -156,6 +156,24 @@ def main() -> None:
                     replaces="",
                 )
             )
+    # the 22 tasks (16 datasets) used in E0-E35 stay in development and never enter confirmation
+    for r in pd.read_csv(ROOT / "expansion" / "development_existing.csv").to_dict("records"):
+        rows.append(
+            dict(
+                pool="development",
+                group="existing (used in E0-E35)",
+                dataset=f"{r['dataset']} [{r['task']}]",
+                domain=r["domain"],
+                problem=r["problem"],
+                target=r["target"],
+                source=r["source"],
+                size=r["size"],
+                inputs=r["inputs"],
+                licence=r["licence"],
+                status="used in E0-E35; development only",
+                replaces="",
+            )
+        )
     out = pd.DataFrame(rows)
     order = {"development": 0, "confirmation": 1}
     out = out.sort_values(
