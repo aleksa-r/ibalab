@@ -567,7 +567,9 @@ def select_statements(
     if cfg.selection != "sparse":
         space = base.with_statements(cfg.statements)
         sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
-        if cfg.add_statements:
+        if cfg.add_statements and not np.issubdtype(np.asarray(y_train).dtype, np.number):
+            info["grown"] = {"skipped": "growth needs a number or 0/1 to fit: use iba.per_class for multiclass"}
+        elif cfg.add_statements:
             from .sparse import grow, statement_pairs
 
             folds = _inner(prep, train, y_train, task, blocks_train)

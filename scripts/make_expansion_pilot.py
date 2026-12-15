@@ -49,6 +49,8 @@ def main() -> None:
             else {"groups.mode": "auto", "groups.method": "hierarchical"}
         )
         ov = {**READABLE, **groups, **FIXES}
+        if m["kind"] == "multiclass":  # one formula per class, as the tuned multiclass tasks (crop, DSADS)
+            ov["iba.per_class"] = True
         datasets.append(
             {
                 "id": name,

@@ -257,6 +257,7 @@ datasets:
       iba.search_link: true
       iba.unique_statements: true
       iba.stable_ties: true
+      iba.per_class: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -268,6 +269,7 @@ datasets:
       iba.search_link: true
       iba.unique_statements: true
       iba.stable_ties: true
+      iba.per_class: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
