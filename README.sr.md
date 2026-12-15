@@ -40,6 +40,10 @@ eksperiment, zapisano je posebno u [docs/HISTORY.md](docs/HISTORY.md) (na engles
   anomalija, njegovi iskazi nisu preneli ono što su naučili na ranijim anomalijama na kasnije; a formule mu se menjaju
   od podele do podele više nego promenljive koje koristi. Šira pretraga (roj čestica, diferencijalna evolucija, dva
   iskaza po grupi; E20) pomogla je samo tamo gde je pretraga već pomagala.
+* **Iskazi se prenose, težine ne** (Studija 2, [§5.8](#58-studija-2-da-li-se-iskazi-prenose)). Na 52 uparena prenosa
+  (druge SMD mašine, druge pekinške stanice, ETTh2 i ETTm2, drugi SKAB eksperimenti) iskazi izvora sa ponovo
+  naučenim težinama su u granici od 10 % od sopstvenog recepta cilja na 42 i tuku podrazumevani IBA model na 38; sa
+  zamrznutim težinama na 27.
 
 **Sadržaj:** [1 Metod](#1-metod) · [2 Konfiguracija](#2-konfiguracija) · [3 Podaci i zadaci](#3-podaci-i-zadaci) ·
 [4 Eksperimenti](#4-eksperimenti) · [5 Rezultati](#5-rezultati) · [6 Korišćenje](#6-korišćenje) ·
@@ -389,6 +393,7 @@ Konačni rezultati počivaju na ovim eksperimentima:
 | E11 | razvoj, potvrda | StockNet: cene i tvitovi (broj tvitova, FinBERT sentiment, FinBERT i BGE reprezentacije kao prototipovi) | [E11](docs/results/E11_stocknet_confirmation.md), [modeli za poređenje](docs/results/E11_stocknet_baselines_confirmation.md) |
 | E21 | razvoj, potvrda | PSM podešen (dodato posle neuspeha recepta zadatog unapred): IBA mreža i modeli za poređenje podešeni na razvojnim podelama PSM-a, pa jednom test skup | [E21](docs/results/E21_psm_tuning_confirmation_confirmation.md) |
 | E22 | potvrda | Potvrđeni iskazi sa ETTh1 primenjeni bez izmena na ETTh2 (iste promenljive); ponovo se uče samo skaliranje i težine | [E22](docs/results/E22_rule_transfer_confirmation.md) |
+| T0–T4 | razvoj, potvrda, uzastopni prozori | Studija 2, preregistrovana: iskazi zadatog recepta preneti sa jednog skupa podataka na drugi sa istim promenljivama (SMD machine-1-1 → 27 mašina, Peking Aotizhongxin → 11 stanica, ETTh1 → ETTh2, ETTm1 → ETTm2, SKAB valve1 → valve2 → other), sa zamrznutim ili ponovo naučenim težinama, prema sopstvenom receptu cilja, mreži podešenoj na cilju, podrazumevanom IBA modelu i linearnom modelu | [Studija 2](docs/STUDY2_TRANSFER.sr.md), [sažetak](docs/results/STUDY2_summary.md) |
 | E18 | razvoj, potvrda | Zadaci sa više oznaka (Emotions, Yeast), binarnom relevantnošću (poseban model za svaku oznaku) | [E18](docs/results/E18_multilabel_confirmation_confirmation.md) |
 | E13 | uzastopni prozori | Potvrđene konfiguracije na tri uzastopna prozora test skupa umesto jednog | [E13](docs/results/E13_rolling_summary.md) |
 | E14 | potvrda | Deset semena pretrage, na dve mašine | [E14](docs/results/E14_seeds_confirmation.md) |
@@ -619,7 +624,8 @@ modelom iznad). Svaki model za poređenje meren je sa podešavanjima sa kojima j
    recepta ETTh2 (4,02), a dva najjača iskaza oba modela su ista (*"temperatura ulja NIJE visoka u odnosu na poslednja
    24 sata"*, *"sinus sata, pre sat vremena, je visok"*); za veliki rast lošiji su od podrazumevanog modela (0,249 prema
    0,243). Ostali drugi skupovi podataka ne dele promenljive sa svojim prvim skupom, pa proveravaju recept, a ne iskaze
-   (tabela ispod).
+   (tabela ispod). Studija 2 ([§5.8](#58-studija-2-da-li-se-iskazi-prenose)) postavlja to pitanje na 52 uparena
+   prenosa.
 9. **Tekst i više oznaka.** Na StockNet-u je smer sledeće promene cene akcije blizu slučajnog za svaki model (tačnost
    47–55 %). Jedini izuzetak, stablo odlučivanja sa 60 %, deli samo po prinosu i volatilnosti tržišta prethodnog dana,
    koje svih 88 akcija dele u istom danu, pa njegov test skup ima samo 64 nezavisna dana. Veličina promene predviđa se
@@ -655,8 +661,9 @@ modelom iznad). Svaki model za poređenje meren je sa podešavanjima sa kojima j
   test redova, pa su njihovi brojevi nepouzdani. Detekcija anomalija je ovde postavljena kao nadgledano predviđanje
   označenih anomalija; nenadgledana izolaciona šuma (isolation forest) nad istim promenljivama dostiže PR-AUC 0,54 na
   PSM-u, 0,03 na SMD-u i 0,48 na SKAB-u (nije deo tabela).
-* **Drugi skupovi podataka proveravaju recept.** Samo ETTh1 → ETTh2 deli promenljive, pa se samo tu sami iskazi mogu
-  isprobati na drugom skupu podataka (nalaz 8).
+* **Drugi skupovi podataka proveravaju recept.** Samo ETTh1 → ETTh2 deli promenljive sa svojim prvim skupom, pa se
+  među njima samo tu sami iskazi mogu isprobati (nalaz 8); Studija 2 ([§5.8](#58-studija-2-da-li-se-iskazi-prenose))
+  to radi na uparenim skupovima sastavljenim za tu svrhu.
 * **Kolone "najbolji od" ulepšavaju modele za poređenje** (fusnota ¹); tabela u §5.2 poredi uvek jedan model sa jednim
   modelom.
 * **Budžeti podešavanja se razlikuju.** IBA konfiguracije imale su veću razvojnu mrežu od modela za poređenje (§5,
@@ -675,6 +682,43 @@ modelom iznad). Svaki model za poređenje meren je sa podešavanjima sa kojima j
 * **Podaci.** Zapis iz Jene ima dve praznine; u 12 od 70.035 redova (0,02 %) promena za 6 sati računata je preko
   praznine ([DESIGN.md](docs/DESIGN.md)). Ponovljivost preko semena i mašina (E14) merena je na konfiguracijama
   ranijeg kruga izbora.
+
+### 5.8 Studija 2: da li se iskazi prenose?
+
+Studija 1 je pokazala da se *recept* prenosi na nove skupove podataka. Studija 2
+([docs/STUDY2_TRANSFER.sr.md](docs/STUDY2_TRANSFER.sr.md); protokol preregistrovan i commit-ovan pre nego što je
+iskorišćen ijedan test skup cilja) pita da li se prenose *iskazi*: na 52 uparena prenosa između skupova podataka sa
+istim promenljivama i istim ciljem (SMD machine-1-1 → 23 druge mašine sa anomalijama u test skupu, Peking Aotizhongxin
+→ 11 stanica × 2 zadatka, ETTh1 → ETTh2 i ETTm1 → ETTm2 × 2 zadatka, SKAB valve1 → valve2, valve1 → other, valve2 →
+other) iskazi izvora ocenjeni su jednom na test skupu cilja sa zamrznutim (L1) ili na cilju ponovo naučenim (L2)
+težinama, prema zadatom receptu naučenom na cilju (L0), najboljoj iz male mreže na razvojnim podelama cilja (L3),
+podrazumevanom IBA modelu i linearnom modelu ([sažetak](docs/results/STUDY2_summary.md),
+[po cilju](docs/results/STUDY2_transfer.md), [prozori](docs/results/STUDY2_rolling.md); izveštaji su na engleskom).
+
+| | u granici od 10 % od L0 | nije značajno lošije od L0 | tuče podrazumevani IBA model | tuče linearni model | medijana gubitka prema L0 |
+|---|---|---|---|---|---|
+| L2: preneti iskazi, ponovo naučene težine | 42 od 52 | 44 od 52 | 38 od 52 | 18 od 52 | +0,0 % |
+| L1: preneti iskazi i težine | 27 od 52 | 17 od 52 | 27 od 52 | 10 od 52 | +6,6 % |
+| L3: konfiguracija podešena na cilju (referenca) | 41 od 51 | – | – | – | +0,0 % |
+
+* **Iskazi se prenose.** Sa novim težinama u granici su od 10 % od sopstvenog recepta cilja na sva 22 prenosa u
+  domenu vremena (medijana +0,0 %; za mraz to *jesu* sopstveni iskazi cilja na 7 od 11 stanica), na 17 od 23 serverske
+  mašine (bolji od iskaza same mašine na 14; medijana PR-AUC 0,43 prema 0,40) i na zadatku *promene* temperature ulja
+  (+1,3 % i +1,1 %, kao što je našao E22), a tuku iskaze naučene na cilju podrazumevanom konfiguracijom na 38 od 52
+  prenosa. Ne prenose se tamo gde su iskazi bili svojstveni izvoru: zadatak velikog *rasta* temperature ulja (+32 %),
+  kvarovi ventila → drugi kvarovi na SKAB-u (+22 % do +34 %) i 6 serverskih mašina.
+* **Težine se ne prenose.** Zamrznute koštaju medijanu od 6,6 %; na zadacima anomalija logističke težine izvora daju
+  ekstremne verovatnoće na drugoj mašini (L1 u granici od 10 % na 5 od 23 servera, medijana PR-AUC 0,10 prema 0,40), na
+  energetskim zadacima 38–57 %. Na zadacima vremena prenose se i težine (21 od 22 u granici od 10 %), a sa SKAB
+  valve1 na valve2 zamrznuti model je bolji od sopstvenog modela cilja (PR-AUC 0,957 prema 0,937).
+* **Drugačiji iskazi, ista tačnost.** Preneti iskazi dele malo literala sa sopstvenim iskazima cilja (Jaccard 0,11 na
+  serverima, 0,07–0,15 u energetici, 0,64 u domenu vremena), a predviđaju otprilike jednako dobro: na ovim podacima više
+  skupova iskaza opisuje cilj podjednako dobro, pa formulu treba čitati kao jedan dobar opis (§5.4).
+* **Konfiguracija podešena na cilju malo dobija** u odnosu na zadati recept (medijana +0,0 %; −2,7 % u energetici), a
+  na serverima je lošija od recepta na 16 od 23 mašine: kod anomalija su razvojne podele slab vodič za test skup.
+* **Drugi skup podataka o usevima ne postoji.** Svaki dostupan kandidat je kopija ili roditelj Kaggle fajla, pa je
+  višeklasni par izostavljen; provera je usput pokazala da je crop fajl koji se ovde koristi (kopija sa Hugging Face-a)
+  regenerisana izvedenica Kaggle podataka, a ne original ([detalji](docs/STUDY2_TRANSFER.sr.md#2-parovi)).
 <!-- results:end -->
 
 ## 6. Korišćenje
@@ -749,7 +793,8 @@ ruff check . && pytest -q
 | [`app/`](app) | Streamlit aplikacija i njeni tekstovi na engleskom i srpskom |
 | [`experiments/`](experiments) | specifikacije eksperimenata |
 | [`docs/results/`](docs/results) | izveštaj svakog eksperimenta, [poređenja jedan na jedan](docs/results/HEAD_TO_HEAD.md) |
-| [`docs/HISTORY.md`](docs/HISTORY.md) | kako je metod razvijan (E0–E22) |
+| [`docs/HISTORY.md`](docs/HISTORY.md) | kako je metod razvijan (E0–E22, Studija 2; na engleskom) |
+| [`docs/STUDY2_TRANSFER.sr.md`](docs/STUDY2_TRANSFER.sr.md) | Studija 2: da li se iskazi prenose? Preregistracija, protokol i rezultati na uparenim skupovima ([EN](docs/STUDY2_TRANSFER.md)) |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | softverski dizajn |
 | [`docs/DEMO.sr.md`](docs/DEMO.sr.md) | aplikacija na vašem CSV fajlu, korak po korak |
 | [`docs/PREDICTION_WALKTHROUGH.sr.md`](docs/PREDICTION_WALKTHROUGH.sr.md) | jedno predviđanje izračunato ručno, od sirovih ulaza do prijavljenog rezultata |

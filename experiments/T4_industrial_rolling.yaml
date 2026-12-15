@@ -1,0 +1,240 @@
+name: T4_industrial_rolling
+stage: rolling
+question: 'Study 2: do the statements transfer? the statements of the SKAB valve1 experiments on valve2 and on the other experiments,
+  and of valve2 on the others. L0: the fixed recipe on the target; L1: the source''s statements and weights frozen (only the
+  attributes'' scaling refitted); L2: the source''s statements with the weights refitted; L3: the best of a small grid on
+  the target''s development splits; plus the default IBA model and the linear model. Each scored on three consecutive hold-out
+  windows.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+  evaluation:
+    windows: 3
+datasets:
+- id: skab_valve2
+  data:
+    source: skab
+    params:
+      subset: valve2
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id004
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id001
+      - raw
+      - diff
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id002
+        vibration:
+        - vibration_1
+        - vibration_2
+        electrical:
+        - current
+        - voltage
+        thermal:
+        - temperature
+        - thermocouple
+        hydraulic:
+        - pressure
+        - flow_rate
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id003
+        vibration:
+          asserted: []
+          negated:
+          - vibration_1__std24
+        electrical:
+          asserted: []
+          negated:
+          - voltage
+        thermal:
+          asserted:
+          - temperature__diff1
+          negated:
+          - temperature
+        hydraulic:
+          asserted: []
+          negated:
+          - flow_rate
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        vibration: 2.4661852750148388
+        electrical: 0.3782760905563971
+        thermal: -0.8342002095465832
+        hydraulic: 43.37428916343705
+      iba.manual_intercept: -8.20333571140426
+    L2_refit:
+      transforms.default: *id001
+      groups.mode: manual
+      groups.manual: *id002
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id003
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id004
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: skab_other
+  data:
+    source: skab
+    params:
+      subset: other
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id011
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen_valve1:
+      transforms.default: &id005
+      - raw
+      - diff
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id006
+        vibration:
+        - vibration_1
+        - vibration_2
+        electrical:
+        - current
+        - voltage
+        thermal:
+        - temperature
+        - thermocouple
+        hydraulic:
+        - pressure
+        - flow_rate
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id007
+        vibration:
+          asserted: []
+          negated:
+          - vibration_1__std24
+        electrical:
+          asserted: []
+          negated:
+          - voltage
+        thermal:
+          asserted:
+          - temperature__diff1
+          negated:
+          - temperature
+        hydraulic:
+          asserted: []
+          negated:
+          - flow_rate
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        vibration: 2.4661852750148388
+        electrical: 0.3782760905563971
+        thermal: -0.8342002095465832
+        hydraulic: 43.37428916343705
+      iba.manual_intercept: -8.20333571140426
+    L1_frozen_valve2:
+      transforms.default: &id008
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id009
+        vibration:
+        - vibration_1
+        - vibration_2
+        electrical:
+        - current
+        - voltage
+        thermal:
+        - temperature
+        - thermocouple
+        hydraulic:
+        - pressure
+        - flow_rate
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id010
+        vibration:
+          asserted:
+          - vibration_1__std24
+          - vibration_2__std24
+          negated: []
+        electrical:
+          asserted:
+          - current
+          negated:
+          - voltage
+        thermal:
+          asserted: []
+          negated:
+          - temperature
+          - thermocouple
+        hydraulic:
+          asserted: []
+          negated:
+          - flow_rate
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        vibration: 6.6607226429720905
+        electrical: 1.858364864583978
+        thermal: -1.1843260174530454
+        hydraulic: 26.258091209322277
+      iba.manual_intercept: -8.994776435759347
+    L2_refit_valve1:
+      transforms.default: *id005
+      groups.mode: manual
+      groups.manual: *id006
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id007
+      iba.search: none
+    L2_refit_valve2:
+      transforms.default: *id008
+      groups.mode: manual
+      groups.manual: *id009
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id010
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id011
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id011
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id011
+      iba.representation: raw
+reference: L0_recipe
+l3_from_grid:
+  skab_valve2: minmax.L2.fixed
+  skab_other: minmax.L2.auto
+show_formulas:
+- L0_recipe
+- L2_refit
+- L2_refit_valve1
+- L2_refit_valve2

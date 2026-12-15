@@ -3,8 +3,8 @@
 The [README](../README.md) reports the final method and its final results. This document records how the project
 got there: the first round of development experiments (E0–E7) and their confirmation (E8), the second round that
 tuned the set-up per task (E9, E10, E16), the development of the StockNet task (E11), the larger anomaly test on
-PSM and its tuning (E15, E21), the wider search space (E20) and the test of whether the statements themselves transfer
-(E22). Numbers here describe
+PSM and its tuning (E15, E21), the wider search space (E20), the first test of whether the statements themselves
+transfer (E22) and Study 2, which tests it on matched pairs (T0–T4). Numbers here describe
 earlier set-ups and are kept for the record; the README's tables supersede them. Every experiment has a spec in
 [`experiments/`](../experiments) and a report in [`docs/results/`](results).
 
@@ -35,6 +35,9 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E20 | development | A wider search space: PSO and DE next to ABC, two statements per group, "about" attributes for binary tasks | [E20](results/E20_search_space_development.md) |
 | E21 | development, confirmation | PSM tuned, after the fixed recipe failed there | [E21](results/E21_psm_tuning_confirmation_confirmation.md) |
 | E22 | confirmation | Do the statements travel? ETTh1's statements on ETTh2 | [E22](results/E22_rule_transfer_confirmation.md) |
+| T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
+| T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
+| T1–T4 | confirmation, rolling | Study 2: the source's statements with frozen (L1) or refitted (L2) weights on each target's hold-out, against L0, L3, the default and the linear model | [Study 2](STUDY2_TRANSFER.md), [summary](results/STUDY2_summary.md), [per target](results/STUDY2_transfer.md), [windows](results/STUDY2_rolling.md) |
 
 ## Round 1 (E0–E8): the first design
 
@@ -277,7 +280,29 @@ For the change task the transferred statements land between the default model an
 statements of each are the same (*"oil temperature is NOT high compared with the last 24 hours"* and *"the sine of
 the hour, an hour ago, is high"*); the statements about the loads differ. For the rise task they do worse than the
 default model. The other second datasets share no variables with their first dataset, so they test the recipe only;
-a study on matched pairs (other SMD machines, other Beijing stations, other SKAB experiments) is the next step.
+the study on matched pairs that this called for is Study 2, below.
+
+## Study 2: do the statements transfer? (T0–T4)
+
+Pre-registered in [STUDY2_TRANSFER.md](STUDY2_TRANSFER.md) (pairs, protocol, decision rules, committed before any
+target hold-out was used), then run once. Matched pairs: SMD machine-1-1 → the other 27 machines, Beijing Aotizhongxin
+→ the other 11 stations (two tasks), ETTh1 → ETTh2 and ETTm1 → ETTm2 (two tasks each), SKAB valve1 → valve2 → other;
+the crop task has no genuine second dataset (every candidate is a copy or the parent of the Kaggle file) and was
+dropped. The source model is the fixed recipe of Study 1 fitted on the source (T0); on each target, scored once on
+its hold-out: the source's statements and weights frozen (L1), the statements with the weights refitted (L2), the
+recipe on the target (L0), the best of an 8-set-up grid on the target's development splits (L3), the default IBA
+model and the linear model; three hold-out windows for all; paired tests on identical rows; Jaccard overlap between
+the carried statements and the target's own.
+
+The statements transfer (L2 within 10 % of L0 on 42 of 52 transfers, better than the default IBA model on 38), the
+weights mostly do not (L1 within 10 % on 27 of 52; on the anomaly tasks the frozen logistic weights give extreme
+probabilities). What does not transfer: the energy *rise* statements (+32 %), SKAB's valve statements on rotor and
+cavitation faults (+22 % to +34 %), and the frozen weights on one frost station (+117 %). The carried statements share
+few literals with the target's own (median Jaccard 0.11 on servers, 0.64 on weather) and predict about as well: on
+these data several statement sets describe a target equally well. A target-tuned set-up gains little over the fixed
+recipe and, on the servers, is worse than it on 16 of 23 machines. Results and the per-target tables:
+[STUDY2_TRANSFER.md §8](STUDY2_TRANSFER.md#8-results), [STUDY2_summary.md](results/STUDY2_summary.md),
+[STUDY2_transfer.md](results/STUDY2_transfer.md), [STUDY2_rolling.md](results/STUDY2_rolling.md).
 
 ## Should cointegration join correlation? (checked, not added)
 

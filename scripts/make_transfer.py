@@ -257,15 +257,15 @@ def tuned_variant(group: str, target: dict) -> dict:
 def write_targets(root: Path) -> None:
     for group, pairs in PAIRS.items():
         datasets: dict[str, dict] = {}
+        chosen: dict[str, str] = {}  # target -> the grid set-up confirmed as L3 (documentation; not a config key)
         for src, targets in pairs:
             for t in targets:
                 d = datasets.setdefault(t["id"], {**entry(t), "variants": {}})
                 if not d["variants"]:
                     l3 = tuned_variant(group, t)
-                    chosen = l3.pop("_from")
+                    chosen[t["id"]] = l3.pop("_from")
                     d["variants"]["L0_recipe"] = recipe(t)
                     d["variants"]["L3_tuned"] = l3
-                    d["l3_from_grid"] = chosen
                 sources_of_t = [s["id"] for s, ts in pairs if any(x["id"] == t["id"] for x in ts)]
                 suffix = f"_{src['id'].split('_', 1)[1]}" if len(sources_of_t) > 1 else ""
                 d["variants"].update(transfer_variants(src, root, suffix))
@@ -291,6 +291,7 @@ def write_targets(root: Path) -> None:
                 "base": {**BASE, **extra},
                 "datasets": list(datasets.values()),
                 "reference": "L0_recipe",
+                "l3_from_grid": chosen,
                 "show_formulas": ["L0_recipe"]
                 + sorted({v for d in datasets.values() for v in d["variants"] if v.startswith("L2")}),
             }

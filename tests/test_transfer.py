@@ -40,6 +40,7 @@ def test_frozen_weights_reproduce_the_fitted_model(toy_frame, kind):
     np.testing.assert_allclose(frozen.splits[-1].pred, fitted.splits[-1].pred, atol=1e-8)
     assert frozen.splits[-1].info["coefficients"].keys() == last["coefficients"].keys()
     assert frozen.splits[-1].info["unweighted"] == []
+    assert frozen.splits[-1].info["unused_weights"] == []
     # on the earlier splits the statements are kept but the weights were fitted on more rows: not identical
     assert not np.allclose(frozen.splits[0].pred, fitted.splits[0].pred)
 
@@ -95,3 +96,31 @@ def test_default_weights_keep_old_fingerprints():
     manual = {"weights": "manual", "manual_weights": {"x": 1.0}}
     b = StudyConfig.from_dict({"data": {"source": "occupancy"}, "iba": manual})
     assert b.fingerprint() != a.fingerprint()
+
+
+def test_frozen_weights_record_what_the_target_lacks(toy_frame):
+    """A literal on a variable the target lacks is dropped; a statement that loses every literal disappears and its
+    weight is unused; a statement the source had no weight for gets weight 0. All three are recorded."""
+    fitted = run_study(_cfg("regression"), frame=toy_frame)
+    last = fitted.splits[-1].info
+    formula = {
+        g: {"asserted": list(f["asserted"]), "negated": list(f["negated"])} for g, f in last["formula_dict"].items()
+    }
+    groups = list(formula)
+    gone, kept = groups[0], groups[1]
+    formula[gone] = {"asserted": ["no_such_column"], "negated": []}  # every literal unavailable: no statement
+    weights = {g: w for g, w in last["linear_model"]["weights"].items() if g != kept}  # no weight for one statement
+    frozen = run_study(
+        _cfg(
+            "regression",
+            init="manual",
+            manual_formula=formula,
+            weights="manual",
+            manual_weights=weights,
+            manual_intercept=last["linear_model"]["intercept"],
+        ),
+        frame=toy_frame,
+    )
+    info = frozen.splits[-1].info
+    assert gone not in info["formula"] and info["unused_weights"] == [gone]
+    assert info["unweighted"] == [kept] and info["coefficients"][kept] == 0.0

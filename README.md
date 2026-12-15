@@ -42,6 +42,10 @@ experiment, is recorded separately in [docs/HISTORY.md](docs/HISTORY.md).
   on PSM, the larger anomaly test, its statements did not carry over from the earlier anomalies to the later ones;
   and its formulas change from one split to the next more than the variables they use. A wider search (particle
   swarm, differential evolution, two statements per group; E20) helped only where a search already helped.
+* **The statements transfer, the weights do not** (Study 2, [§5.8](#58-study-2-do-the-statements-transfer)). On 52
+  matched transfers (other SMD machines, other Beijing stations, ETTh2 and ETTm2, other SKAB experiments) the source's
+  statements with refitted weights are within 10 % of the target's own recipe on 42 and beat the default IBA model on
+  38; with the weights frozen too, on 27.
 
 **Contents:** [1 Method](#1-method) · [2 Configuration](#2-configuration) · [3 Data and tasks](#3-data-and-tasks) ·
 [4 Experiments](#4-experiments) · [5 Results](#5-results) · [6 Using ibalab](#6-using-ibalab) ·
@@ -390,6 +394,7 @@ The final results rest on these experiments:
 | E11 | development, confirmation | StockNet: prices and tweets (counts, FinBERT sentiment, FinBERT and BGE embeddings as prototypes) | [E11](docs/results/E11_stocknet_confirmation.md), [baselines](docs/results/E11_stocknet_baselines_confirmation.md) |
 | E21 | development, confirmation | PSM tuned (added after the fixed recipe failed there): IBA grid and comparison models tuned on PSM's development splits, then the hold-out once | [E21](docs/results/E21_psm_tuning_confirmation_confirmation.md) |
 | E22 | confirmation | ETTh1's confirmed statements used unchanged on ETTh2 (same variables), only the scaling and the weights refitted | [E22](docs/results/E22_rule_transfer_confirmation.md) |
+| T0–T4 | development, confirmation, rolling | Study 2, pre-registered: the fixed recipe's statements carried from one dataset to another with the same variables (SMD machine-1-1 → 27 machines, Beijing Aotizhongxin → 11 stations, ETTh1 → ETTh2, ETTm1 → ETTm2, SKAB valve1 → valve2 → other), with frozen or refitted weights, against the target's own recipe, a target-tuned grid, the default IBA model and the linear model | [Study 2](docs/STUDY2_TRANSFER.md), [summary](docs/results/STUDY2_summary.md) |
 | E18 | development, confirmation | Multilabel tasks (Emotions, Yeast) by binary relevance | [E18](docs/results/E18_multilabel_confirmation_confirmation.md) |
 | E13 | rolling | The confirmed set-ups over three consecutive hold-out windows instead of one | [E13](docs/results/E13_rolling_summary.md) |
 | E14 | confirmation | Ten seeds of the search, on two machines | [E14](docs/results/E14_seeds_confirmation.md) |
@@ -619,7 +624,8 @@ with. Medians over the tasks:
    recipe (4.02), and the two strongest statements of each model are the same (*"oil temperature is NOT high compared
    with the last 24 hours"*, *"the sine of the hour, an hour ago, is high"*); for the large rise they are worse than the default model
    (0.249 against 0.243). The other second datasets share no variables with their first dataset, so they test the
-   recipe, not the statements (table below).
+   recipe, not the statements (table below). Study 2 ([§5.8](#58-study-2-do-the-statements-transfer)) asks the question
+   on 52 matched transfers.
 9. **Text and several labels.** On StockNet the direction of a stock's next move is close to chance for every model
    (accuracy 47–55 %). The one exception, a decision tree at 60 %, splits only on the previous day's market return and
    market volatility, which all 88 stocks share on a day, so its hold-out holds just 64 independent days. The size of
@@ -654,8 +660,9 @@ with. Medians over the tasks:
   test rows, so their numbers are noisy. Anomaly detection is framed here as supervised prediction of labelled
   anomalies; an unsupervised isolation forest on the same variables reaches PR-AUC 0.54 on PSM, 0.03 on SMD and 0.48
   on SKAB (not part of the tables).
-* **Second datasets test the recipe.** Only ETTh1 → ETTh2 shares its variables, so only there can the statements
-  themselves be tried on a second dataset (finding 8).
+* **Second datasets test the recipe.** Only ETTh1 → ETTh2 shares its variables with its first dataset, so among them
+  only there can the statements themselves be tried (finding 8); Study 2 ([§5.8](#58-study-2-do-the-statements-transfer))
+  does it on matched pairs built for the purpose.
 * **The best-of columns flatter the comparison models** (footnote ¹); the head-to-head table ([§5.2](#52-readable-iba-against-each-model)) compares one model
   with one model.
 * **Tuning budgets differ.** The IBA set-ups had a larger development grid than the comparison models ([§5](#5-results), fairness);
@@ -672,6 +679,44 @@ with. Medians over the tasks:
 * **Data.** The Jena record has two gaps; 12 of its 70,035 rows (0.02 %) have a 6-hour change computed across a gap
   ([DESIGN.md](docs/DESIGN.md)). Seed and cross-machine reproducibility (E14) was measured on the set-ups of an earlier
   selection round.
+
+### 5.8 Study 2: do the statements transfer?
+
+Study 1 showed that the *recipe* carries over to new datasets. Study 2 ([docs/STUDY2_TRANSFER.md](docs/STUDY2_TRANSFER.md);
+protocol pre-registered and committed before any target hold-out was used) asks whether the *statements* do: on
+52 matched transfers between datasets with the same variables and the same target (SMD machine-1-1 → the 23 other
+machines with anomalies in their hold-out, Beijing Aotizhongxin → 11 stations × 2 tasks, ETTh1 → ETTh2 and
+ETTm1 → ETTm2 × 2 tasks, SKAB valve1 → valve2, valve1 → other, valve2 → other) the source's statements were scored
+once on the target's hold-out with the weights frozen (L1) or refitted on the target (L2), against the fixed recipe
+fitted on the target (L0), the best of a small grid on the target's development splits (L3), the default IBA model
+and the linear model ([summary](docs/results/STUDY2_summary.md), [per target](docs/results/STUDY2_transfer.md),
+[windows](docs/results/STUDY2_rolling.md)).
+
+| | within 10 % of L0 | not significantly worse than L0 | beats the default IBA model | beats the linear model | median loss against L0 |
+|---|---|---|---|---|---|
+| L2: statements carried, weights refitted | 42 of 52 | 44 of 52 | 38 of 52 | 18 of 52 | +0.0 % |
+| L1: statements and weights carried | 27 of 52 | 17 of 52 | 27 of 52 | 10 of 52 | +6.6 % |
+| L3: target-tuned set-up (reference) | 41 of 51 | – | – | – | +0.0 % |
+
+* **The statements transfer.** With new weights they are within 10 % of the target's own recipe on all 22 weather
+  transfers (median +0.0 %; for frost they *are* the target's own statements on 7 of 11 stations), on 17 of 23 server
+  machines (better than the machine's own on 14; median PR-AUC 0.43 against 0.40) and on the energy *change* task
+  (+1.3 % and +1.1 %, as E22 found), and they beat statements learned on the target with the default set-up on 38 of
+  52 transfers. They do not transfer where the statements were specific to the source: the energy *rise* task (+32 %),
+  valve faults → other faults on SKAB (+22 % to +34 %), and 6 server machines.
+* **The weights do not.** Frozen, they cost a median of 6.6 %; on the anomaly tasks the source's logistic weights
+  give extreme probabilities on another machine (L1 within 10 % on 5 of 23 servers, median PR-AUC 0.10 against 0.40),
+  on the energy tasks 38–57 %. On the weather tasks even the weights carry (21 of 22 within 10 %), and from SKAB
+  valve1 to valve2 the frozen model is better than the target's own (PR-AUC 0.957 against 0.937).
+* **Different statements, the same accuracy.** The carried statements share few literals with the target's own
+  (Jaccard 0.11 on the servers, 0.07–0.15 on energy, 0.64 on weather), yet predict about as well: on these data several
+  statement sets describe the target equally well, so a formula should be read as one good description
+  ([§5.4](#54-interpretability-measured)).
+* **A target-tuned set-up gains little** over the fixed recipe (median +0.0 %; −2.7 % on energy) and on the servers is
+  worse than the recipe on 16 of 23 machines: on anomaly data the development splits are a poor guide to the hold-out.
+* **No second crop dataset exists.** Every reachable candidate is a copy or the parent of the Kaggle file, so the
+  multiclass pair was dropped; the check also found that the crop file used here (a Hugging Face mirror) is a
+  regenerated derivative of the Kaggle data, not the original ([details](docs/STUDY2_TRANSFER.md#2-the-pairs)).
 <!-- results:end -->
 
 ## 6. Using ibalab
@@ -746,7 +791,8 @@ ruff check . && pytest -q
 | [`app/`](app) | the Streamlit app and its English / Serbian texts |
 | [`experiments/`](experiments) | the experiment specs |
 | [`docs/results/`](docs/results) | one report per experiment, [head to head](docs/results/HEAD_TO_HEAD.md) |
-| [`docs/HISTORY.md`](docs/HISTORY.md) | how the method was developed (E0–E22) |
+| [`docs/HISTORY.md`](docs/HISTORY.md) | how the method was developed (E0–E22, Study 2) |
+| [`docs/STUDY2_TRANSFER.md`](docs/STUDY2_TRANSFER.md) | Study 2: do the statements transfer? Pre-registration, protocol and results on matched pairs |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | software design |
 | [`docs/DEMO.md`](docs/DEMO.md) | the app on your own CSV, step by step |
 | [`docs/PREDICTION_WALKTHROUGH.md`](docs/PREDICTION_WALKTHROUGH.md) | one prediction computed by hand, from raw inputs to the reported result |

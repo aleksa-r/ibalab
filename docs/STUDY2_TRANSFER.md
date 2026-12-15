@@ -187,10 +187,147 @@ k-of-n counts, the overlap measures and the window counts (`docs/results/STUDY2_
 
 ## 7. Deviations
 
-None at pre-registration.
+Recorded after the runs; none changes a decision rule or a number's meaning.
+
+* The target specs keep the grid set-up chosen for L3 in a spec-level note (`l3_from_grid`) instead of a key in each
+  dataset entry, which the config loader rejected. The configurations are unchanged.
+* The runner's summary and paired tests were made to tolerate a hold-out without a single event (the PR-AUC is then
+  absent); the records gained `unused_weights` (the source statements a target lost). Numbers are unaffected.
+* **Statement Jaccard** compares statements as sets of literals, without the group's name: SMD's groups are found by
+  clustering, so the source's and the target's groups carry different names even when their statements coincide. For
+  the datasets with expert groups the two readings are the same.
+* **k of n** counts transfers (source → target-task); SKAB *other* has two sources, so the industrial group has 3
+  transfers on 2 targets, and the L3, default and linear columns are per target. n = 52 transfers (51 targets) after
+  the pre-registered exclusion of the four SMD targets without an anomalous hold-out row.
+* **Rolling windows** are cut by experiment on SKAB, so valve2's hold-out (one experiment) gives one window and
+  *other*'s two; the other targets have three.
 
 ---
 
 ## 8. Results
 
-*To be filled in after the runs.*
+Reports: [STUDY2_summary.md](results/STUDY2_summary.md) (the counts and medians below),
+[STUDY2_transfer.md](results/STUDY2_transfer.md) (every set-up on every target, paired tests, statement overlap),
+[STUDY2_rolling.md](results/STUDY2_rolling.md) (the hold-out windows), the sources'
+[T0 report](results/T0_transfer_sources_confirmation.md), the grid reports (`T1_servers_grid_development.md` …) and
+the runner's own reports per spec (`T1_servers_confirmation_confirmation.md` …) in `docs/results/`. All written by
+[`scripts/transfer_report.py`](../scripts/transfer_report.py) and `python -m ibalab.experiments report` from
+`results/`.
+
+### 8.1 In short
+
+**The statements transfer; the weights mostly do not.** With the source's statements and the weights refitted (L2),
+42 of the 52 transfers are within 10 % of the target's own recipe (L0), and 44 are not significantly worse. With
+the weights frozen too (L1), 27 of 52 are within 10 % and 17 are not significantly worse. The carried statements beat
+the default IBA model learned on the target on 38 of 52 transfers (L2) and the linear model on all the target's
+variables on 18. Over the hold-out windows the picture is the same: L2 within 10 % of L0 in 85 of 114 windows, L1 in
+67.
+
+| group | n (targets) | L1 within 10 % | L2 within 10 % | L3 within 10 % | L1 not sig. worse | L2 not sig. worse | L2 beats default | L2 beats linear | L1 windows | L2 windows |
+|---|---|---|---|---|---|---|---|---|---|---|
+| servers | 23 (23) | 5 | 17 | 13 | 3 | 21 | 17 | 14 | 13/42 | 24/42 |
+| weather | 22 (22) | 21 | 22 | 22 | 14 | 20 | 19 | 3 | 53/55 | 54/55 |
+| energy | 4 (4) | 0 | 2 | 4 | 0 | 0 | 2 | 0 | 0/12 | 6/12 |
+| industrial | 3 (2) | 1 | 1 | 2 | 0 | 3 | 0 | 1 | 1/5 | 1/5 |
+| **all** | **52 (51)** | **27** | **42** | **41** | **17** | **44** | **38** | **18** | **67/114** | **85/114** |
+
+*n* counts transfers with a defined primary metric; the four SMD targets without an anomalous hold-out row are
+excluded, as pre-registered. *Windows* = hold-out windows in which the level is within 10 % of L0 in that window, of
+the windows with a defined metric.
+
+**Loss at each level**, as the median over transfers of how much worse than L0 (in % of L0; negative = better):
+
+| group | L1 frozen | L2 refit | L3 tuned | default IBA | linear |
+|---|---|---|---|---|---|
+| servers (PR-AUC) | +59.6 | −3.5 | +0.5 | +55.5 | +10.5 |
+| weather (RMSE, log loss) | +1.4 | +0.0 | −1.6 | +2.0 | −10.9 |
+| energy (RMSE, log loss) | +47.1 | +16.5 | −2.7 | +3.7 | −3.3 |
+| industrial (PR-AUC) | +34.1 | +22.0 | +0.9 | +2.3 | −9.6 |
+| all | +6.6 | +0.0 | +0.0 | +2.2 | −5.7 |
+
+So the statements carry what the recipe learns: on the target, the source's statements with new weights are as good
+as statements learned there (median +0.0 %), and better than the default model's own statements (+2.2 %). The weights
+are what does not travel: frozen, they cost a median of 6.6 % and, on the anomaly tasks, most of the ranking. The
+target-tuned set-up (L3) gains little over the fixed recipe except on the energy tasks (−2.7 %), and on the servers
+it is within 10 % of L0 on only 13 of 23 targets: on anomaly data the development splits are a poor guide to the
+hold-out, as Study 1 found on PSM.
+
+### 8.2 Per group
+
+**Weather (Beijing, 11 stations × 2 tasks).** The statements transfer everywhere. For the 6-hour temperature change
+L2 is within 0.4 % of L0 on all 11 stations (RMSE 2.62–3.03 against 2.62–3.04), and L1, with Aotizhongxin's weights
+frozen, within 5.8 % on all 11 (median +2.5 %; significantly worse on 7, better on Huairou). For frost L2 equals L0 on
+7 of 11 stations because the carried statements *are* the target's own (Jaccard 1.00: *"temperature is NOT high AND
+dew point is NOT high"*, *"the cosine of the season is high"* and the rest come out the same at those stations); L1 is
+better than L0 on 6 stations (Changping and Dingling −24 % and −26 %, significantly) and fails on Huairou (+117 %),
+where Aotizhongxin's frozen weights are off (L2, the same statements with refitted weights, is within 1.1 % there). The change statements share 7 of 9 literals
+with the target's own (Jaccard 0.64; 1.00 at Guanyuan and Wanshouxigong). The linear model on all 17 variables is
+9–14 % better than any IBA set-up for the change task (as in Study 1) and level for frost.
+
+**Energy (ETTh1 → ETTh2, ETTm1 → ETTm2).** The change statements transfer, the rise statements do not. For the 6-hour
+oil-temperature change L2 reaches RMSE 4.076 on ETTh2 (L0 4.023, +1.3 %) and 4.085 on ETTm2 (L0 4.040, +1.1 %): within
+10 %, though significantly worse by the paired test (interval [+0.03, +0.82], p = 0.03), and between the default model
+(4.094, 4.095) and the target's own recipe, as E22 found with the tuned statements (4.076). For the large rise L2 is
+32 % worse (0.305 against 0.230 on both), worse than the default model (0.243): the rise statements learned on
+transformer 1 (*"the high-voltage useless load is high compared with the last 24 hours AND the change in the useful
+load is NOT high"*, *"the sine of the hour is high AND its cosine is NOT high"*) do not describe transformer 2, whose
+own recipe leans on *"the sine of the hour, an hour ago, is high"* and the loads' one-hour changes; the one statement
+the two share, *"oil temperature is NOT high compared with the last 24 hours"*, carries opposite signs. For the
+change task, by contrast, the two strongest statements are the same on both transformers (the oil temperature and the
+calendar statement, as E22 found) and the load statements that differ matter little. The frozen weights add another 25–40 points (L1: +39 % and +38 % for the change, +57 % and
++55 % for the rise; RMSE 5.60). The 15-minute pair repeats the hourly pair almost number for number, and the source
+statements are the same at both resolutions (with `z96` and `diff4` for `z24` and `diff1`). The carried statements
+share only 1–2 of 7 literals with the target's own (Jaccard 0.07–0.15), yet for the change task they predict nearly
+as well: different statements, the same accuracy. L3 is the one set-up that beats the fixed recipe here, on three of the four tasks (−2.0 % to −5.4 %,
+significantly; two literals per statement instead of √n); for the ETTh2 rise the grid chose the recipe itself.
+
+**Servers (SMD machine-1-1 → 27 machines).** With the weights refitted, machine-1-1's statements are at least as
+good as statements learned on the target: L2 is within 10 % of L0 on 17 of the 23 scorable machines and *better* on
+14 (median PR-AUC 0.430 against 0.403; significantly better by log loss on 6, worse on 2), beats the default IBA model
+on 17 and the linear model on 14. The frozen weights fail: L1 is within 10 % on 5 machines (median PR-AUC 0.101) and
+significantly worse by log loss on 20 of 23; the logistic weights of machine-1-1, fitted to statements that are
+nearly constant there, are huge (up to 3,642 on the raw scale) and the probabilities on another machine are
+extreme. The carried statements share almost nothing with the target's own (Jaccard of literals 0.11, median; of
+statements 0.05): the machines' clustered groups and the statements the recipe finds differ from machine to machine,
+and yet machine-1-1's statements rank the anomalies of other machines as well as their own. Near and far machines do
+not differ (L2 median −0.4 % on machine-1-x against −8.7 % on 2-x/3-x, Mann–Whitney p = 0.47; L1 +74 % against +46 %,
+p = 0.20). The numbers are noisy: five of the 23 scorable machines have fewer than ten anomalous hold-out rows, and the
+relative differences there run into thousands of per cent (machine-3-7: L0 0.001, L2 0.430); the window counts (L2 within 10 %
+in 24 of 42 windows, L1 in 13) and the medians are the better summary. L3, chosen on each machine's development
+splits, is within 10 % of L0 on 13 machines and worse than L0 on 16.
+
+**Industrial (SKAB).** From valve1 to valve2 the statements and even the weights transfer: L1 PR-AUC 0.957 against
+L0 0.937 (better; the paired log-loss test says significantly worse, since the frozen calibration is off), L2 0.922
+(+1.6 %). To the *other* experiments (rotor imbalance, cavitation …) nothing transfers: L1 0.21 and L2 0.24–0.25
+against L0 0.32 (+22 % to +34 %), from either valve subset. There the linear model on the eight raw variables (0.39)
+beats every IBA set-up, and L0 itself is weak; valve statements (*"flow rate is NOT high"*, weight +6.9) describe a
+closing valve, not an unbalanced rotor. The valve1 and valve2 statements share 3 of 5–7 literals (Jaccard 0.33).
+
+### 8.3 What is lost, level by level
+
+| level | what travels | median loss | where it fails |
+|---|---|---|---|
+| L2: statements | the statements and groups; weights refitted | +0.0 % (within 10 % on 42 of 52) | the energy *rise* task (+32 %), SKAB valve → other (+22–26 %), 6 server machines |
+| L1: statements and weights | everything but the attributes' scaling | +6.6 % (within 10 % on 27 of 52) | the anomaly tasks (frozen logistic weights: median PR-AUC 0.10 against 0.40 on servers), energy (+38–57 %), one frost station |
+| L3 against L0 | a target-tuned set-up instead of the fixed recipe | −0.0 % overall; −2.7 % on energy | servers: worse than L0 on 16 of 23 |
+
+### 8.4 The sources
+
+The recipe on the sources' own hold-outs ([T0](results/T0_transfer_sources_confirmation.md)): Aotizhongxin RMSE 2.689
+(default 2.690, linear 2.443) and frost log loss 0.125 (0.128, 0.120); ETTh1 RMSE 1.466 (1.471, 1.622) and rise 0.329
+(0.359, 0.396); ETTm1 1.471 (1.487, 1.647) and 0.325 (0.361, 0.392); SKAB valve1 PR-AUC 0.940 (0.940, 0.969) and valve2
+0.937 (0.938, 0.917); SMD machine-1-1 0.092 (0.001, 0.007), the same number as E15. The carried statements are the
+formulas listed in that report.
+
+### 8.5 What this does and does not show
+
+* It shows that an IBA model's *statements* are portable across datasets with the same variables, far more than its
+  weights: a statement like *"oil temperature is NOT high compared with the last 24 hours"* means the same thing on
+  another transformer, while a weight fitted to the first transformer's scale of truth values does not. Refitting a
+  handful of weights on the target (L2) is cheap and gives the target's own accuracy on 42 of 52 transfers.
+* It shows where statements stop meaning the same thing: a different kind of event (valve faults → rotor faults), a
+  task whose statements were specific to the source (the energy rise), a station with a different climate (Huairou).
+* Every target-task was scored once on its hold-out with set-ups fixed in advance; only L3 was chosen on the target's
+  development splits. One seed; the differences on the anomaly tasks rest on few events ([§2](#2-the-pairs)).
+* The crop pair was not run, because no second dataset exists that is not a copy of the first
+  ([§2](#2-the-pairs)); the multiclass rule stays untested.

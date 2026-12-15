@@ -476,6 +476,7 @@ def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.nd
         weights = [float(given.get(n, 0.0)) for n in names]
         name, params = "frozen", {"weights": weights, "intercept": prep.cfg.iba.manual_intercept}
         info["unweighted"] = [n for n in names if n not in given]  # statements the source had no weight for
+        info["unused_weights"] = [n for n in given if n not in names]  # source statements the target lost
     est = Estimator(name, task, params, prep.cfg.iba.seed).fit(Z[train], y_train)
     pred = est.predict(Z[test])
     info["seconds"] = round(time.time() - t0, 2)
