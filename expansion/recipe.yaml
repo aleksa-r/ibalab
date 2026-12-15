@@ -9,7 +9,8 @@ fixed:
     numbers: as published; constant columns dropped                      # amendment 5
     categories: 10 most frequent levels + "other" as 0/1 attributes "x is c"; one variable, one group
     images: DINOv2-small embedding (384 numbers), 32 components on the training rows
-    config: {embeddings.n_components: 32}
+    config: {embeddings.n_components: 32}     # the expansion's image datasets; SKIPP'D, DSADS and StockNet keep
+                                              # the 4 prototypes they were developed with (E5, E11)
   groups:
     with_own_groups: {groups.mode: source}                               # IBA-DR panel, the 16 existing datasets
     otherwise: {groups.mode: auto, groups.method: hierarchical, groups.k_range: [2, 12], groups.max_group_size: 8,
