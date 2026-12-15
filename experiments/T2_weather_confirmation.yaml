@@ -1,0 +1,2267 @@
+name: T2_weather_confirmation
+stage: confirmation
+question: 'Study 2: do the statements transfer? the statements of the Aotizhongxin station on the other 11 Beijing stations
+  (same variables, both tasks). L0: the fixed recipe on the target; L1: the source''s statements and weights frozen (only
+  the attributes'' scaling refitted); L2: the source''s statements with the weights refitted; L3: the best of a small grid
+  on the target''s development splits; plus the default IBA model and the linear model.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: beijing_change_Changping
+  data:
+    source: beijing
+    params:
+      site: Changping
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: &id004
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id001
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id002
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id003
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id001
+      groups.mode: manual
+      groups.manual: *id002
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id003
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_change_Dingling
+  data:
+    source: beijing
+    params:
+      site: Dingling
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: *id004
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id005
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id006
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id007
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id005
+      groups.mode: manual
+      groups.manual: *id006
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id007
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_change_Dongsi
+  data:
+    source: beijing
+    params:
+      site: Dongsi
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: *id004
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id008
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id009
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id010
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id008
+      groups.mode: manual
+      groups.manual: *id009
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id010
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_change_Guanyuan
+  data:
+    source: beijing
+    params:
+      site: Guanyuan
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: *id004
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id011
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id012
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id013
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id011
+      groups.mode: manual
+      groups.manual: *id012
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id013
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_change_Gucheng
+  data:
+    source: beijing
+    params:
+      site: Gucheng
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: *id004
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id014
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id015
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id016
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id014
+      groups.mode: manual
+      groups.manual: *id015
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id016
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_change_Huairou
+  data:
+    source: beijing
+    params:
+      site: Huairou
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: *id004
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id017
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id018
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id019
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id017
+      groups.mode: manual
+      groups.manual: *id018
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id019
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_change_Nongzhanguan
+  data:
+    source: beijing
+    params:
+      site: Nongzhanguan
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: *id004
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id020
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id021
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id022
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id020
+      groups.mode: manual
+      groups.manual: *id021
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id022
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_change_Shunyi
+  data:
+    source: beijing
+    params:
+      site: Shunyi
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: *id004
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id023
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id024
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id025
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id023
+      groups.mode: manual
+      groups.manual: *id024
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id025
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_change_Tiantan
+  data:
+    source: beijing
+    params:
+      site: Tiantan
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: *id004
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id026
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id027
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id028
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id026
+      groups.mode: manual
+      groups.manual: *id027
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id028
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_change_Wanliu
+  data:
+    source: beijing
+    params:
+      site: Wanliu
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: *id004
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id029
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id030
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id031
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id029
+      groups.mode: manual
+      groups.manual: *id030
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id031
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_change_Wanshouxigong
+  data:
+    source: beijing
+    params:
+      site: Wanshouxigong
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: *id004
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id032
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id033
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id034
+        temperature:
+          asserted:
+          - TEMP__diff1
+          negated:
+          - TEMP__z24
+        pressure:
+          asserted:
+          - PRES__z24
+          negated: []
+        wind:
+          asserted:
+          - wind_v__z24
+          negated:
+          - WSPM
+        rain:
+          asserted:
+          - RAIN
+          negated: []
+        air_quality:
+          asserted:
+          - O3__diff1
+          negated:
+          - O3__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 16.299072878134695
+        pressure: -1.073935541854948
+        wind: 2.2794889909238725
+        rain: 1.3379284078922458
+        air_quality: 6.912142015990763
+        calendar: 9.176491121497786
+      iba.manual_intercept: -11.197333540998743
+    L2_refit:
+      transforms.default: *id032
+      groups.mode: manual
+      groups.manual: *id033
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id034
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: beijing_frost_Changping
+  data:
+    source: beijing
+    params:
+      site: Changping
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: &id038
+      - raw
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id035
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id036
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id037
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id035
+      groups.mode: manual
+      groups.manual: *id036
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id037
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id038
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+- id: beijing_frost_Dingling
+  data:
+    source: beijing
+    params:
+      site: Dingling
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: *id038
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id039
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id040
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id041
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id039
+      groups.mode: manual
+      groups.manual: *id040
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id041
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id038
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+- id: beijing_frost_Dongsi
+  data:
+    source: beijing
+    params:
+      site: Dongsi
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: *id038
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id042
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id043
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id044
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id042
+      groups.mode: manual
+      groups.manual: *id043
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id044
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id038
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+- id: beijing_frost_Guanyuan
+  data:
+    source: beijing
+    params:
+      site: Guanyuan
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: *id038
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id045
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id046
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id047
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id045
+      groups.mode: manual
+      groups.manual: *id046
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id047
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id038
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+- id: beijing_frost_Gucheng
+  data:
+    source: beijing
+    params:
+      site: Gucheng
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: *id038
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id048
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id049
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id050
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id048
+      groups.mode: manual
+      groups.manual: *id049
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id050
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id038
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+- id: beijing_frost_Huairou
+  data:
+    source: beijing
+    params:
+      site: Huairou
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: *id038
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id051
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id052
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id053
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id051
+      groups.mode: manual
+      groups.manual: *id052
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id053
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id038
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+- id: beijing_frost_Nongzhanguan
+  data:
+    source: beijing
+    params:
+      site: Nongzhanguan
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: *id038
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id054
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id055
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id056
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id054
+      groups.mode: manual
+      groups.manual: *id055
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id056
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id038
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+- id: beijing_frost_Shunyi
+  data:
+    source: beijing
+    params:
+      site: Shunyi
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: *id038
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id057
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id058
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id059
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id057
+      groups.mode: manual
+      groups.manual: *id058
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id059
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id038
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+- id: beijing_frost_Tiantan
+  data:
+    source: beijing
+    params:
+      site: Tiantan
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: *id038
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id060
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id061
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id062
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id060
+      groups.mode: manual
+      groups.manual: *id061
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id062
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id038
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+- id: beijing_frost_Wanliu
+  data:
+    source: beijing
+    params:
+      site: Wanliu
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: *id038
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id063
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id064
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id065
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id063
+      groups.mode: manual
+      groups.manual: *id064
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id065
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id038
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+- id: beijing_frost_Wanshouxigong
+  data:
+    source: beijing
+    params:
+      site: Wanshouxigong
+  task:
+    kind: binary
+  variants:
+    L0_recipe:
+      transforms.default: *id038
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id066
+      - raw
+      - rolling_std
+      - zscore
+      groups.mode: manual
+      groups.manual: &id067
+        temperature:
+        - TEMP
+        - DEWP
+        pressure:
+        - PRES
+        wind:
+        - WSPM
+        - wind_u
+        - wind_v
+        rain:
+        - RAIN
+        air_quality:
+        - PM25
+        - PM10
+        - SO2
+        - NO2
+        - CO
+        - O3
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id068
+        temperature:
+          asserted: []
+          negated:
+          - TEMP
+          - DEWP
+        pressure:
+          asserted:
+          - PRES
+          negated: []
+        wind:
+          asserted:
+          - wind_v
+          negated:
+          - wind_v__z24
+        rain:
+          asserted: []
+          negated:
+          - RAIN__std24
+        air_quality:
+          asserted: []
+          negated:
+          - O3__std24
+        calendar:
+          asserted:
+          - season_cos
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        temperature: 27.264877213022448
+        pressure: -0.11932882404551687
+        wind: -1.8128483218603446
+        rain: -11.249469438129932
+        air_quality: 1.6763846073814583
+        calendar: 8.233537875832539
+      iba.manual_intercept: -5.186996022911182
+    L2_refit:
+      transforms.default: *id066
+      groups.mode: manual
+      groups.manual: *id067
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id068
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id038
+    default_iba:
+      transforms.default: *id038
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id038
+      iba.representation: raw
+reference: L0_recipe
+l3_from_grid:
+  beijing_change_Changping: rank.L2.auto
+  beijing_change_Dingling: rank.L2.auto
+  beijing_change_Dongsi: rank.L2.auto
+  beijing_change_Guanyuan: rank.L2.auto
+  beijing_change_Gucheng: rank.L2.auto
+  beijing_change_Huairou: minmax.L2.auto
+  beijing_change_Nongzhanguan: rank.L2.auto
+  beijing_change_Shunyi: rank.L2.auto
+  beijing_change_Tiantan: rank.L2.auto
+  beijing_change_Wanliu: minmax.L2.auto
+  beijing_change_Wanshouxigong: rank.L2.auto
+  beijing_frost_Changping: minmax.sqrt.auto
+  beijing_frost_Dingling: minmax.L2.auto
+  beijing_frost_Dongsi: minmax.sqrt.fixed
+  beijing_frost_Guanyuan: minmax.L2.fixed
+  beijing_frost_Gucheng: minmax.L2.auto
+  beijing_frost_Huairou: minmax.L2.auto
+  beijing_frost_Nongzhanguan: minmax.L2.fixed
+  beijing_frost_Shunyi: minmax.L2.fixed
+  beijing_frost_Tiantan: minmax.L2.fixed
+  beijing_frost_Wanliu: minmax.L2.fixed
+  beijing_frost_Wanshouxigong: minmax.L2.fixed
+show_formulas:
+- L0_recipe
+- L2_refit

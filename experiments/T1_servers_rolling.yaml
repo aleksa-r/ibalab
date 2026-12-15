@@ -1,0 +1,4457 @@
+name: T1_servers_rolling
+stage: rolling
+question: 'Study 2: do the statements transfer? the statements of server machine-1-1 on the other 27 SMD machines (same 38
+  metrics). L0: the fixed recipe on the target; L1: the source''s statements and weights frozen (only the attributes'' scaling
+  refitted); L2: the source''s statements with the weights refitted; L3: the best of a small grid on the target''s development
+  splits; plus the default IBA model and the linear model. Each scored on three consecutive hold-out windows.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+  evaluation:
+    windows: 3
+datasets:
+- id: smd_machine-1-2
+  data:
+    source: smd
+    params:
+      machine: machine-1-2
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id004
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id001
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id002
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id003
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id001
+      groups.mode: manual
+      groups.manual: *id002
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id003
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id004
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: smd_machine-1-3
+  data:
+    source: smd
+    params:
+      machine: machine-1-3
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id008
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id005
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id006
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id007
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id005
+      groups.mode: manual
+      groups.manual: *id006
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id007
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id008
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id008
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id008
+      iba.representation: raw
+- id: smd_machine-1-4
+  data:
+    source: smd
+    params:
+      machine: machine-1-4
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id012
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id009
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id010
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id011
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id009
+      groups.mode: manual
+      groups.manual: *id010
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id011
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id012
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id012
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id012
+      iba.representation: raw
+- id: smd_machine-1-5
+  data:
+    source: smd
+    params:
+      machine: machine-1-5
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id016
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id013
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id014
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id015
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id013
+      groups.mode: manual
+      groups.manual: *id014
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id015
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id016
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id016
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id016
+      iba.representation: raw
+- id: smd_machine-1-6
+  data:
+    source: smd
+    params:
+      machine: machine-1-6
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id020
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id017
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id018
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id019
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id017
+      groups.mode: manual
+      groups.manual: *id018
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id019
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id020
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id020
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id020
+      iba.representation: raw
+- id: smd_machine-1-7
+  data:
+    source: smd
+    params:
+      machine: machine-1-7
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id024
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id021
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id022
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id023
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id021
+      groups.mode: manual
+      groups.manual: *id022
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id023
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id024
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id024
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id024
+      iba.representation: raw
+- id: smd_machine-1-8
+  data:
+    source: smd
+    params:
+      machine: machine-1-8
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id028
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id025
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id026
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id027
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id025
+      groups.mode: manual
+      groups.manual: *id026
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id027
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id028
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id028
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id028
+      iba.representation: raw
+- id: smd_machine-2-1
+  data:
+    source: smd
+    params:
+      machine: machine-2-1
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id032
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id029
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id030
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id031
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id029
+      groups.mode: manual
+      groups.manual: *id030
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id031
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id032
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id032
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id032
+      iba.representation: raw
+- id: smd_machine-2-2
+  data:
+    source: smd
+    params:
+      machine: machine-2-2
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id036
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id033
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id034
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id035
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id033
+      groups.mode: manual
+      groups.manual: *id034
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id035
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      transforms.default: *id036
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id036
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id036
+      iba.representation: raw
+- id: smd_machine-2-3
+  data:
+    source: smd
+    params:
+      machine: machine-2-3
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id040
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id037
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id038
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id039
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id037
+      groups.mode: manual
+      groups.manual: *id038
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id039
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id040
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id040
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id040
+      iba.representation: raw
+- id: smd_machine-2-4
+  data:
+    source: smd
+    params:
+      machine: machine-2-4
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id044
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id041
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id042
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id043
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id041
+      groups.mode: manual
+      groups.manual: *id042
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id043
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id044
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id044
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id044
+      iba.representation: raw
+- id: smd_machine-2-5
+  data:
+    source: smd
+    params:
+      machine: machine-2-5
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id048
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id045
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id046
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id047
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id045
+      groups.mode: manual
+      groups.manual: *id046
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id047
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id048
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id048
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id048
+      iba.representation: raw
+- id: smd_machine-2-6
+  data:
+    source: smd
+    params:
+      machine: machine-2-6
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id052
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id049
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id050
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id051
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id049
+      groups.mode: manual
+      groups.manual: *id050
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id051
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id052
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id052
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id052
+      iba.representation: raw
+- id: smd_machine-2-7
+  data:
+    source: smd
+    params:
+      machine: machine-2-7
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id056
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id053
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id054
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id055
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id053
+      groups.mode: manual
+      groups.manual: *id054
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id055
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id056
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id056
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id056
+      iba.representation: raw
+- id: smd_machine-2-8
+  data:
+    source: smd
+    params:
+      machine: machine-2-8
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id060
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id057
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id058
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id059
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id057
+      groups.mode: manual
+      groups.manual: *id058
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id059
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id060
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id060
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id060
+      iba.representation: raw
+- id: smd_machine-2-9
+  data:
+    source: smd
+    params:
+      machine: machine-2-9
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id064
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id061
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id062
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id063
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id061
+      groups.mode: manual
+      groups.manual: *id062
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id063
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      transforms.default: *id064
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id064
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id064
+      iba.representation: raw
+- id: smd_machine-3-1
+  data:
+    source: smd
+    params:
+      machine: machine-3-1
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id068
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id065
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id066
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id067
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id065
+      groups.mode: manual
+      groups.manual: *id066
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id067
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id068
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id068
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id068
+      iba.representation: raw
+- id: smd_machine-3-2
+  data:
+    source: smd
+    params:
+      machine: machine-3-2
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id072
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id069
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id070
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id071
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id069
+      groups.mode: manual
+      groups.manual: *id070
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id071
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id072
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id072
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id072
+      iba.representation: raw
+- id: smd_machine-3-3
+  data:
+    source: smd
+    params:
+      machine: machine-3-3
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id076
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id073
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id074
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id075
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id073
+      groups.mode: manual
+      groups.manual: *id074
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id075
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id076
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id076
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id076
+      iba.representation: raw
+- id: smd_machine-3-4
+  data:
+    source: smd
+    params:
+      machine: machine-3-4
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id080
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id077
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id078
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id079
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id077
+      groups.mode: manual
+      groups.manual: *id078
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id079
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id080
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id080
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id080
+      iba.representation: raw
+- id: smd_machine-3-5
+  data:
+    source: smd
+    params:
+      machine: machine-3-5
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id084
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id081
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id082
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id083
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id081
+      groups.mode: manual
+      groups.manual: *id082
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id083
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id084
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id084
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id084
+      iba.representation: raw
+- id: smd_machine-3-6
+  data:
+    source: smd
+    params:
+      machine: machine-3-6
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id088
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id085
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id086
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id087
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id085
+      groups.mode: manual
+      groups.manual: *id086
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id087
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id088
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id088
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id088
+      iba.representation: raw
+- id: smd_machine-3-7
+  data:
+    source: smd
+    params:
+      machine: machine-3-7
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id092
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id089
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id090
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id091
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id089
+      groups.mode: manual
+      groups.manual: *id090
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id091
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id092
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id092
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id092
+      iba.representation: raw
+- id: smd_machine-3-8
+  data:
+    source: smd
+    params:
+      machine: machine-3-8
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id096
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id093
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id094
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id095
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id093
+      groups.mode: manual
+      groups.manual: *id094
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id095
+      iba.search: none
+    L3_tuned:
+      iba.scaler: rank
+      iba.max_literals: 2
+      transforms.default: *id096
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id096
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id096
+      iba.representation: raw
+- id: smd_machine-3-9
+  data:
+    source: smd
+    params:
+      machine: machine-3-9
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id100
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id097
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id098
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id099
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id097
+      groups.mode: manual
+      groups.manual: *id098
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id099
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id100
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id100
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id100
+      iba.representation: raw
+- id: smd_machine-3-10
+  data:
+    source: smd
+    params:
+      machine: machine-3-10
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id104
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id101
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id102
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id103
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id101
+      groups.mode: manual
+      groups.manual: *id102
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id103
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id104
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id104
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id104
+      iba.representation: raw
+- id: smd_machine-3-11
+  data:
+    source: smd
+    params:
+      machine: machine-3-11
+  task:
+    kind: anomaly
+  variants:
+    L0_recipe:
+      transforms.default: &id108
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    L1_frozen:
+      transforms.default: &id105
+      - raw
+      - rolling_std
+      groups.mode: manual
+      groups.manual: &id106
+        around_m27:
+        - m18
+        - m19
+        - m20
+        - m21
+        - m27
+        - m30
+        - m34
+        - m35
+        around_m08:
+        - m08
+        - m11
+        - m12
+        - m13
+        - m14
+        around_m28:
+        - m06
+        - m26
+        - m28
+        around_m02:
+        - m02
+        - m03
+        around_m09:
+        - m09
+        - m29
+        around_m10:
+        - m10
+        - m15
+        around_m23:
+        - m23
+        - m25
+        around_m24:
+        - m24
+        - m31
+        around_m32:
+        - m32
+        - m33
+        around_m00:
+        - m00
+        around_m01:
+        - m01
+        around_m05:
+        - m05
+        around_m22:
+        - m22
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id107
+        around_m27:
+          asserted:
+          - m34
+          negated: []
+        around_m08:
+          asserted:
+          - m08__std24
+          - m12__std24
+          negated: []
+        around_m28:
+          asserted:
+          - m06
+          negated: []
+        around_m02:
+          asserted:
+          - m02
+          negated: []
+        around_m09:
+          asserted:
+          - m09__std24
+          - m29
+          negated: []
+        around_m10:
+          asserted:
+          - m10
+          negated: []
+        around_m23:
+          asserted:
+          - m25
+          negated: []
+        around_m24:
+          asserted:
+          - m31
+          negated: []
+        around_m32:
+          asserted:
+          - m33
+          negated:
+          - m32
+        around_m00:
+          asserted:
+          - m00
+          negated: []
+        around_m01:
+          asserted:
+          - m01
+          negated: []
+        around_m05:
+          asserted:
+          - m05
+          negated: []
+        around_m22:
+          asserted: []
+          negated:
+          - m22
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        around_m27: -3.0536876759088414
+        around_m08: 104.92423754742568
+        around_m28: 20.85932208933396
+        around_m02: -15.346954783708526
+        around_m09: 3641.9312473780087
+        around_m10: 1.2563510973092162
+        around_m23: -62.53674116314307
+        around_m24: 13.929205757398714
+        around_m32: 271.87127181033435
+        around_m00: 17.916658230439594
+        around_m01: 2.140778389168599
+        around_m05: 3.3937034469295733
+        around_m22: -1.397730938102533
+      iba.manual_intercept: -17.33295727296368
+    L2_refit:
+      transforms.default: *id105
+      groups.mode: manual
+      groups.manual: *id106
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id107
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id108
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id108
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id108
+      iba.representation: raw
+reference: L0_recipe
+l3_from_grid:
+  smd_machine-1-2: minmax.sqrt.fixed
+  smd_machine-1-3: minmax.L2.fixed
+  smd_machine-1-4: minmax.L2.fixed
+  smd_machine-1-5: minmax.L2.auto
+  smd_machine-1-6: minmax.L2.fixed
+  smd_machine-1-7: minmax.sqrt.fixed
+  smd_machine-1-8: minmax.sqrt.fixed
+  smd_machine-2-1: rank.L2.fixed
+  smd_machine-2-2: rank.sqrt.fixed
+  smd_machine-2-3: minmax.L2.fixed
+  smd_machine-2-4: minmax.sqrt.auto
+  smd_machine-2-5: minmax.sqrt.auto
+  smd_machine-2-6: minmax.L2.fixed
+  smd_machine-2-7: minmax.L2.auto
+  smd_machine-2-8: minmax.L2.auto
+  smd_machine-2-9: rank.sqrt.fixed
+  smd_machine-3-1: minmax.sqrt.fixed
+  smd_machine-3-2: minmax.L2.auto
+  smd_machine-3-3: minmax.sqrt.fixed
+  smd_machine-3-4: minmax.sqrt.fixed
+  smd_machine-3-5: minmax.sqrt.auto
+  smd_machine-3-6: minmax.sqrt.fixed
+  smd_machine-3-7: rank.L2.auto
+  smd_machine-3-8: rank.L2.auto
+  smd_machine-3-9: minmax.L2.auto
+  smd_machine-3-10: minmax.L2.fixed
+  smd_machine-3-11: minmax.L2.auto
+show_formulas:
+- L0_recipe
+- L2_refit

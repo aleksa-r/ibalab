@@ -1,0 +1,213 @@
+name: T0_transfer_sources
+stage: confirmation
+question: 'Study 2, the sources: the fixed recipe of Study 1 fitted on each source dataset''s development rows (its statements
+  and weights are then carried to the matched targets), next to the default IBA model and the linear model on the source''s
+  own hold-out.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: smd_machine-1-1
+  data:
+    source: smd
+    params:
+      machine: machine-1-1
+  task:
+    kind: anomaly
+  variants:
+    recipe:
+      transforms.default: &id001
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+      groups.mode: auto
+      groups.method: varclus
+    default_iba:
+      transforms.default: *id001
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id001
+      iba.representation: raw
+- id: beijing_change_Aotizhongxin
+  data:
+    source: beijing
+    params:
+      site: Aotizhongxin
+  task:
+    kind: regression
+  variants:
+    recipe:
+      transforms.default: &id002
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id002
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id002
+      iba.representation: raw
+- id: beijing_frost_Aotizhongxin
+  data:
+    source: beijing
+    params:
+      site: Aotizhongxin
+  task:
+    kind: binary
+  variants:
+    recipe:
+      transforms.default: &id003
+      - raw
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id003
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id003
+      iba.representation: raw
+- id: etth1_change
+  data:
+    source: ett
+    params: {}
+  task:
+    kind: regression
+  variants:
+    recipe:
+      transforms.default: &id004
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: etth1_rise
+  data:
+    source: ett
+    params: {}
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    recipe:
+      transforms.default: &id005
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id005
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id005
+      iba.representation: raw
+- id: ettm1_change
+  data:
+    source: ettm
+    params:
+      station: ETTm1
+  task:
+    kind: regression
+  transforms:
+    windows:
+    - 96
+    lags:
+    - 4
+  variants:
+    recipe:
+      transforms.default: &id006
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id006
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id006
+      iba.representation: raw
+- id: ettm1_rise
+  data:
+    source: ettm
+    params:
+      station: ETTm1
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  transforms:
+    windows:
+    - 96
+    lags:
+    - 4
+  variants:
+    recipe:
+      transforms.default: &id007
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id007
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id007
+      iba.representation: raw
+- id: skab_valve1
+  data:
+    source: skab
+    params:
+      subset: valve1
+  task:
+    kind: anomaly
+  variants:
+    recipe:
+      transforms.default: &id008
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id008
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id008
+      iba.representation: raw
+- id: skab_valve2
+  data:
+    source: skab
+    params:
+      subset: valve2
+  task:
+    kind: anomaly
+  variants:
+    recipe:
+      transforms.default: &id009
+      - raw
+      - rolling_std
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id009
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id009
+      iba.representation: raw
+reference: recipe
+show_formulas:
+- recipe

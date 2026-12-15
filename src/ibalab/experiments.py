@@ -144,6 +144,9 @@ def _run_one(sid: str, cfg_dict: dict, out: str) -> tuple[str, str, float]:
         "n_literals",
         "groups",
         "coefficients",
+        "linear_model",
+        "unweighted",
+        "unused_weights",
         "search",
         "components",
         "explained",
@@ -208,6 +211,19 @@ def run(
         return 0
     t0 = time.time()
     done = 0
+    if jobs <= 1:  # one job runs in this process (no pool), so that debugging and tests see the same interpreter
+        for sid, d in todo:
+            if max_seconds is not None and time.time() - t0 > max_seconds:
+                break
+            sid, status, sec = _run_one(sid, d, str(out))
+            done += 1
+            print(
+                f"[{done}/{len(todo)}] {status:5s} {sec:7.1f}s  {sid}   (elapsed {time.time() - t0:.0f}s)", flush=True
+            )
+        left = len(todo) - done
+        if left:
+            print(f"{spec['name']}: stopped after {max_seconds:.0f}s, {left} studies left", flush=True)
+        return left
     with ProcessPoolExecutor(max_workers=jobs) as ex:
         queue = list(todo)
         running = {}
@@ -280,7 +296,7 @@ def summarise(spec: dict, root: str | Path = "results") -> pd.DataFrame:
                 "seed": s,
                 "task": kind,
                 "primary": PRIMARY[kind],
-                "value": m[PRIMARY[kind]],
+                "value": m.get(PRIMARY[kind], np.nan),  # absent when a hold-out has no event (PR-AUC)
                 "seconds": r["seconds"],
                 "literals": np.mean([x.get("n_literals", np.nan) for x in r["splits"]]),
                 **{f"m_{k}": val for k, val in m.items()},
@@ -332,7 +348,10 @@ def paired(df: pd.DataFrame, reference: str, block: int = 24) -> pd.DataFrame:
 
 def _fold_metric(g: pd.DataFrame, prim: str) -> pd.Series:
     """Primary metric per split, averaged over seeds."""
-    rows = [pd.DataFrame(sm).set_index("split")[prim] for sm in g["_split_metrics"]]
+    rows = []
+    for sm in g["_split_metrics"]:
+        d = pd.DataFrame(sm).set_index("split")
+        rows.append(d[prim] if prim in d else pd.Series(np.nan, index=d.index))
     return pd.concat(rows, axis=1).mean(axis=1)
 
 

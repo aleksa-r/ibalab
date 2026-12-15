@@ -1,0 +1,124 @@
+name: T3_energy_grid
+stage: development
+question: 'Study 2, L3 on energy: a small grid of IBA set-ups (rank or min-max attributes x two or sqrt(n) literals x the
+  fixed or automatically chosen transformations) on each target''s development splits; the best set-up per target is confirmed
+  as L3_tuned.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: etth2_change
+  data:
+    source: ett2
+    params: {}
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id001
+        - raw
+        - diff
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: etth2_rise
+  data:
+    source: ett2
+    params: {}
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id002
+        - raw
+        - diff
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: ettm2_change
+  data:
+    source: ettm
+    params:
+      station: ETTm2
+  task:
+    kind: regression
+  transforms:
+    windows:
+    - 96
+    lags:
+    - 4
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id003
+        - raw
+        - diff
+      auto:
+        transforms.default: *id003
+        transforms.select: auto
+- id: ettm2_rise
+  data:
+    source: ettm
+    params:
+      station: ETTm2
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  transforms:
+    windows:
+    - 96
+    lags:
+    - 4
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id004
+        - raw
+        - diff
+      auto:
+        transforms.default: *id004
+        transforms.select: auto

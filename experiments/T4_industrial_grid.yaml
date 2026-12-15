@@ -1,0 +1,62 @@
+name: T4_industrial_grid
+stage: development
+question: 'Study 2, L3 on industrial: a small grid of IBA set-ups (rank or min-max attributes x two or sqrt(n) literals x
+  the fixed or automatically chosen transformations) on each target''s development splits; the best set-up per target is confirmed
+  as L3_tuned.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: skab_valve2
+  data:
+    source: skab
+    params:
+      subset: valve2
+  task:
+    kind: anomaly
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id001
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: skab_other
+  data:
+    source: skab
+    params:
+      subset: other
+  task:
+    kind: anomaly
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id002
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id002
+        transforms.select: auto

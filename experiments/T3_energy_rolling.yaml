@@ -1,0 +1,398 @@
+name: T3_energy_rolling
+stage: rolling
+question: 'Study 2: do the statements transfer? the statements of ETTh1 on ETTh2 and of ETTm1 on ETTm2 (same variables, both
+  tasks). L0: the fixed recipe on the target; L1: the source''s statements and weights frozen (only the attributes'' scaling
+  refitted); L2: the source''s statements with the weights refitted; L3: the best of a small grid on the target''s development
+  splits; plus the default IBA model and the linear model. Each scored on three consecutive hold-out windows.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+  evaluation:
+    windows: 3
+datasets:
+- id: etth2_change
+  data:
+    source: ett2
+    params: {}
+  task:
+    kind: regression
+  variants:
+    L0_recipe:
+      transforms.default: &id004
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id001
+      - raw
+      - diff
+      - lag
+      - zscore
+      groups.mode: manual
+      groups.manual: &id002
+        high_voltage_load:
+        - HUFL
+        - HULL
+        middle_voltage_load:
+        - MUFL
+        - MULL
+        low_voltage_load:
+        - LUFL
+        - LULL
+        oil_temperature:
+        - OT
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id003
+        high_voltage_load:
+          asserted:
+          - HULL__z24
+          negated:
+          - HUFL__diff1
+        middle_voltage_load:
+          asserted:
+          - MULL__z24
+          negated:
+          - MUFL__diff1
+        low_voltage_load:
+          asserted:
+          - LULL__z24
+          negated: []
+        oil_temperature:
+          asserted: []
+          negated:
+          - OT__z24
+        calendar:
+          asserted:
+          - hour_sin__lag1
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        high_voltage_load: 3.429937803825563
+        middle_voltage_load: 0.8732359981953447
+        low_voltage_load: 1.2985323959035564
+        oil_temperature: 3.652698542238067
+        calendar: 2.298266615803463
+      iba.manual_intercept: -4.607748224744252
+    L2_refit:
+      transforms.default: *id001
+      groups.mode: manual
+      groups.manual: *id002
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id003
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id004
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id004
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id004
+      iba.representation: raw
+- id: etth2_rise
+  data:
+    source: ett2
+    params: {}
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    L0_recipe:
+      transforms.default: &id008
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id005
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id006
+        high_voltage_load:
+        - HUFL
+        - HULL
+        middle_voltage_load:
+        - MUFL
+        - MULL
+        low_voltage_load:
+        - LUFL
+        - LULL
+        oil_temperature:
+        - OT
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id007
+        high_voltage_load:
+          asserted:
+          - HULL__z24
+          negated:
+          - HUFL__diff1
+        middle_voltage_load:
+          asserted: []
+          negated:
+          - MUFL__diff1
+        low_voltage_load:
+          asserted:
+          - LULL__z24
+          negated: []
+        oil_temperature:
+          asserted: []
+          negated:
+          - OT__z24
+        calendar:
+          asserted:
+          - hour_sin
+          negated:
+          - hour_cos
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        high_voltage_load: 5.819446128063219
+        middle_voltage_load: -1.0123297150988797
+        low_voltage_load: 0.25861525937336083
+        oil_temperature: 4.522776552378439
+        calendar: 3.6431033301615052
+      iba.manual_intercept: -5.9764816719064005
+    L2_refit:
+      transforms.default: *id005
+      groups.mode: manual
+      groups.manual: *id006
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id007
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.default: *id008
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id008
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id008
+      iba.representation: raw
+- id: ettm2_change
+  data:
+    source: ettm
+    params:
+      station: ETTm2
+  task:
+    kind: regression
+  transforms:
+    windows:
+    - 96
+    lags:
+    - 4
+  variants:
+    L0_recipe:
+      transforms.default: &id012
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id009
+      - raw
+      - diff
+      - lag
+      - zscore
+      groups.mode: manual
+      groups.manual: &id010
+        high_voltage_load:
+        - HUFL
+        - HULL
+        middle_voltage_load:
+        - MUFL
+        - MULL
+        low_voltage_load:
+        - LUFL
+        - LULL
+        oil_temperature:
+        - OT
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id011
+        high_voltage_load:
+          asserted:
+          - HULL__z96
+          negated:
+          - HUFL__diff4
+        middle_voltage_load:
+          asserted:
+          - MULL__z96
+          negated:
+          - MUFL__diff4
+        low_voltage_load:
+          asserted:
+          - LULL__z96
+          negated: []
+        oil_temperature:
+          asserted: []
+          negated:
+          - OT__z96
+        calendar:
+          asserted:
+          - hour_sin__lag4
+          negated: []
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        high_voltage_load: 5.6864906576167105
+        middle_voltage_load: 0.8525284891873011
+        low_voltage_load: 2.60016131119006
+        oil_temperature: 7.065746266011459
+        calendar: 2.3113501170924895
+      iba.manual_intercept: -7.545898082625172
+    L2_refit:
+      transforms.default: *id009
+      groups.mode: manual
+      groups.manual: *id010
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id011
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id012
+      transforms.select: auto
+    default_iba:
+      transforms.default: *id012
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id012
+      iba.representation: raw
+- id: ettm2_rise
+  data:
+    source: ettm
+    params:
+      station: ETTm2
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  transforms:
+    windows:
+    - 96
+    lags:
+    - 4
+  variants:
+    L0_recipe:
+      transforms.default: &id016
+      - raw
+      - diff
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      transforms.select: auto
+    L1_frozen:
+      transforms.default: &id013
+      - raw
+      - diff
+      - zscore
+      groups.mode: manual
+      groups.manual: &id014
+        high_voltage_load:
+        - HUFL
+        - HULL
+        middle_voltage_load:
+        - MUFL
+        - MULL
+        low_voltage_load:
+        - LUFL
+        - LULL
+        oil_temperature:
+        - OT
+        calendar:
+        - hour_sin
+        - hour_cos
+        - season_sin
+        - season_cos
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: &id015
+        high_voltage_load:
+          asserted:
+          - HULL__z96
+          negated:
+          - HUFL__diff4
+        middle_voltage_load:
+          asserted:
+          - MULL__z96
+          negated:
+          - MUFL__diff4
+        low_voltage_load:
+          asserted:
+          - LULL__z96
+          negated: []
+        oil_temperature:
+          asserted: []
+          negated:
+          - OT__z96
+        calendar:
+          asserted:
+          - hour_sin
+          negated:
+          - hour_cos
+      iba.search: none
+      iba.weights: manual
+      iba.manual_weights:
+        high_voltage_load: 1.7744672986323013
+        middle_voltage_load: 4.875073198016023
+        low_voltage_load: 1.2628725477731801
+        oil_temperature: 8.892295134140147
+        calendar: 3.6036180394129924
+      iba.manual_intercept: -9.37816264414204
+    L2_refit:
+      transforms.default: *id013
+      groups.mode: manual
+      groups.manual: *id014
+      iba.scaler: minmax
+      iba.init: manual
+      iba.manual_formula: *id015
+      iba.search: none
+    L3_tuned:
+      iba.scaler: minmax
+      iba.max_literals: 2
+      transforms.default: *id016
+    default_iba:
+      transforms.default: *id016
+      iba.per_class: false
+    raw_linear:
+      transforms.default: *id016
+      iba.representation: raw
+reference: L0_recipe
+l3_from_grid:
+  etth2_change: minmax.L2.auto
+  etth2_rise: minmax.sqrt.auto
+  ettm2_change: minmax.L2.auto
+  ettm2_rise: minmax.L2.fixed
+show_formulas:
+- L0_recipe
+- L2_refit

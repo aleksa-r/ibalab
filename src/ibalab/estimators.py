@@ -143,6 +143,13 @@ class Estimator:
         raise ValueError(f"unknown estimator {self.name!r}")
 
     def fit(self, Z: np.ndarray, y: np.ndarray) -> Estimator:
+        if self.name == "frozen":  # weights given, nothing learned: prediction = intercept + Z @ weights
+            self.constant_ = False
+            self.w_ = np.asarray(self.params.get("weights", []), dtype=float)
+            self.b_ = float(self.params.get("intercept", 0.0))
+            if len(self.w_) != Z.shape[1]:
+                raise ValueError(f"frozen model has {len(self.w_)} weights for {Z.shape[1]} inputs")
+            return self
         self.constant_ = Z.shape[1] == 0
         if self.task == "multiclass":
             self.classes_, y_enc = np.unique(y, return_inverse=True)
@@ -176,6 +183,11 @@ class Estimator:
 
     def predict(self, Z: np.ndarray) -> np.ndarray:
         n = len(Z)
+        if self.name == "frozen":
+            score = self.b_ + Z @ self.w_
+            if self.task == "regression":
+                return score
+            return 1.0 / (1.0 + np.exp(-np.clip(score, -500, 500)))
         if self.constant_:
             if self.task == "multiclass":
                 return np.tile(self.prior_, (n, 1))
@@ -193,6 +205,18 @@ class Estimator:
             out[:, self.model_classes_] = proba
             return out
         return proba[:, 1]
+
+    def raw_linear(self) -> tuple[np.ndarray, float] | None:
+        """Weights and intercept of a fitted linear model on its unstandardised inputs (regression, binary, anomaly):
+        the standardisation folded into the coefficients, so that ``intercept + Z @ weights`` is the model's linear
+        score (through the logistic function for classes). These are the weights a frozen model takes."""
+        if self.name != "linear" or self.constant_ or self.task == "multiclass":
+            return None
+        scaler, model = self.model_[0], self.model_[-1]
+        coef = np.atleast_2d(model.coef_)[0]
+        w = coef / scaler.scale_
+        b = float(np.atleast_1d(model.intercept_)[0] - np.sum(w * scaler.mean_))
+        return w, b
 
     def contributions(self, Z: np.ndarray) -> np.ndarray | None:
         """Linear models: per-feature contribution ``coef * standardised value`` (rows x features

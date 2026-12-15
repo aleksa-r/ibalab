@@ -10,6 +10,10 @@
 | ``skippd`` | energy, multimodal: sky images + weather + PV | regression (PV 15 min ahead) | by day |
 | ``dsads`` | sport, multimodal: 5 body-worn IMUs | multiclass (19 activities, balanced) | unseen people |
 
+Second datasets per domain (``ett2``, ``beijing``, ``smd``, ``psm``, ``appliances``, ``drybean``), finance with text
+(``stocknet``), the multilabel benchmarks (``emotions``, ``yeast``) and the matched pairs of the transfer study
+(``ettm``, ``beijing`` with ``site``, ``smd`` with ``machine``, ``skab`` with ``subset``) follow below.
+
 Raw files are downloaded on first use and cached in ``~/.cache/ibalab`` (``IBALAB_CACHE``).
 The two multimodal frames are pre-computed (see ``scripts/build_multimodal.py``) and ship with
 the package, because their embeddings come from models trained in sister projects.
@@ -91,17 +95,24 @@ CAL_DESC = {
 
 # --------------------------------------------------------------------------- A. ETTh1
 @register("ett")
-def ett(horizon_hours: int = 6, station: str = "ETTh1") -> Frame:
-    """ETTh1 electricity transformer, hourly: oil-temperature change over the next hours."""
+def ett(horizon_hours: int = 6, station: str = "ETTh1", steps_per_hour: int = 1) -> Frame:
+    """ETTh1 electricity transformer, hourly: oil-temperature change over the next hours.
+
+    ``steps_per_hour`` is 1 for the hourly files (ETTh1, ETTh2) and 4 for the 15-minute files (ETTm1, ETTm2)."""
     path = fetch(
         f"https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/{station}.csv", f"{station}.csv"
     )
     raw = pd.read_csv(path, parse_dates=["date"]).set_index("date")
+    return _ett_frame(raw, horizon_hours, station, steps_per_hour)
+
+
+def _ett_frame(raw: pd.DataFrame, horizon_hours: int, station: str, steps_per_hour: int = 1) -> Frame:
+    steps = horizon_hours * steps_per_hour
     df = pd.concat([raw, calendar(raw.index)], axis=1)
-    future = df["OT"].shift(-horizon_hours)
+    future = df["OT"].shift(-steps)
     df["OT_change"] = future - df["OT"]
     df["no_change"] = 0.0
-    df = df.iloc[:-horizon_hours].reset_index()
+    df = df.iloc[:-steps].reset_index()
     loads = ["HUFL", "HULL", "MUFL", "MULL", "LUFL", "LULL"]
     return Frame(
         df=df,
@@ -114,7 +125,7 @@ def ett(horizon_hours: int = 6, station: str = "ETTh1") -> Frame:
             "oil_temperature": ["OT"],
             "calendar": CAL,
         },
-        label_span=horizon_hours,
+        label_span=steps,
         descriptions={
             "HUFL": "high-voltage useful load",
             "HULL": "high-voltage useless load",
@@ -132,6 +143,7 @@ def ett(horizon_hours: int = 6, station: str = "ETTh1") -> Frame:
             "naive_regression": "no_change",
             "url": "https://github.com/zhouhaoyi/ETDataset",
             "horizon": f"{horizon_hours} hours",
+            "steps_per_hour": str(steps_per_hour),
         },
     )
 
@@ -223,13 +235,32 @@ SKAB_FILES = (
     + [f"valve2/{i}.csv" for i in range(4)]
     + [f"other/{i}.csv" for i in range(1, 15)]
 )
+# the three series of experiments on the testbed, each with its own fault types (the SKAB documentation)
+SKAB_SUBSETS = {
+    "valve1": "16 experiments: the valve at the outlet of the pump is partly closed",
+    "valve2": "4 experiments: the valve at the inlet of the pump is partly closed",
+    "other": "14 experiments: rotor imbalance, cavitation, a heated or drained tank, water hammer and others",
+}
+
+
+def skab_files(subset: str = "all") -> list[str]:
+    """The SKAB experiment files of one series (``valve1``, ``valve2``, ``other``) or of ``all`` 34 experiments."""
+    if subset != "all" and subset not in SKAB_SUBSETS:
+        raise ValueError(f"skab subset {subset!r}; choose from {sorted(SKAB_SUBSETS)} or 'all'")
+    return [f for f in SKAB_FILES if subset == "all" or f.startswith(subset + "/")]
 
 
 @register("skab")
-def skab(resample_seconds: int = 5) -> Frame:
-    """SKAB water-pump testbed: anomaly labels from valve and rotor experiments."""
+def skab(resample_seconds: int = 5, subset: str = "all") -> Frame:
+    """SKAB water-pump testbed: anomaly labels from valve and rotor experiments.
+
+    ``subset`` keeps one series of experiments (``valve1``, ``valve2`` or ``other``); the experiment ids stay those
+    of the full dataset, so a hold-out is the last experiments of the series."""
     parts = []
+    wanted = set(skab_files(subset))
     for k, f in enumerate(SKAB_FILES):
+        if f not in wanted:
+            continue
         path = fetch(f"https://raw.githubusercontent.com/waico/SKAB/master/data/{f}", "skab_" + f.replace("/", "_"))
         d = pd.read_csv(path, sep=";", parse_dates=["datetime"]).set_index("datetime").sort_index()
         if resample_seconds > 1:
@@ -274,9 +305,11 @@ def skab(resample_seconds: int = 5) -> Frame:
             "anomaly": "fault present",
         },
         meta={
-            "title": "SKAB: Skoltech Anomaly Benchmark (Katser & Kozitsin, 2020)",
+            "title": "SKAB: Skoltech Anomaly Benchmark (Katser & Kozitsin, 2020)"
+            + ("" if subset == "all" else f", {subset} experiments"),
             "licence": "GPL-3.0",
             "url": "https://github.com/waico/SKAB",
+            "subset": subset,
         },
     )
 
@@ -588,6 +621,28 @@ def ett2(horizon_hours: int = 6) -> Frame:
     return ett(horizon_hours, station="ETTh2")
 
 
+@register("ettm")
+def ettm(horizon_hours: int = 6, station: str = "ETTm1") -> Frame:
+    """ETTm1 / ETTm2: the same two transformers every 15 minutes; the same variables and tasks as the hourly data,
+    with the horizon in hours (``horizon_hours`` x 4 rows)."""
+    return ett(horizon_hours, station=station, steps_per_hour=4)
+
+
+# the twelve stations of the Beijing multi-site data; Aotizhongxin is the first dataset of the weather domain
+BEIJING_SITES = [
+    "Aotizhongxin",
+    "Changping",
+    "Dingling",
+    "Dongsi",
+    "Guanyuan",
+    "Gucheng",
+    "Huairou",
+    "Nongzhanguan",
+    "Shunyi",
+    "Tiantan",
+    "Wanliu",
+    "Wanshouxigong",
+]
 BEIJING = (
     "https://media.githubusercontent.com/media/hfzdzakii/Dicoding-AirQualityAnalysisData/main/dataset/"
     "PRSA_Data_{site}_20130301-20170228.csv"
@@ -660,6 +715,9 @@ def beijing(site: str = "Aotizhongxin", horizon_hours: int = 24, change_hours: i
 
 
 SMD = "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/{part}/{machine}.txt"
+# the 28 machines in three groups; machine-1-1 is the first dataset of the server-anomaly domain
+SMD_MACHINES = [f"machine-1-{i}" for i in range(1, 9)] + [f"machine-2-{i}" for i in range(1, 10)]
+SMD_MACHINES += [f"machine-3-{i}" for i in range(1, 12)]
 
 
 @register("smd")
@@ -681,6 +739,7 @@ def smd(machine: str = "machine-1-1") -> Frame:
             "title": f"Server Machine Dataset {machine} (Su et al., KDD 2019)",
             "licence": "MIT",
             "url": "https://github.com/NetManAIOps/OmniAnomaly",
+            "n_metrics": str(x.shape[1]),  # the same 38 metrics on every machine; constant ones are left out
         },
     )
 
