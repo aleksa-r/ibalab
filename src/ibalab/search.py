@@ -65,6 +65,20 @@ def neighbour(space: PredicateSpace, sol: Solution, rng: np.random.Generator, ma
     return tuple(out)
 
 
+def unique_statements(space: PredicateSpace, sol: Solution) -> Solution:
+    """``sol`` with every slot that repeats an earlier slot of the same group (same members and literals) emptied."""
+    seen, out = set(), []
+    for g, lits in enumerate(sol):
+        k = None if lits is None else (tuple(space.members[g]), lits)
+        if k is not None and k in seen:
+            out.append(None)
+            continue
+        if k is not None:
+            seen.add(k)
+        out.append(lits)
+    return tuple(out)
+
+
 @dataclass
 class Fitness:
     """Cached fitness of formulas on fixed inner folds."""
@@ -78,12 +92,17 @@ class Fitness:
     cache: dict = field(default_factory=dict)
     history: list = field(default_factory=list)
     fold_P: list | None = None  # one predicate matrix (training rows) per inner fold, cut on that fold's rows
+    link: str = "identity"  # "log": score log degrees of truth, as a model with the log link sees them
+    floor: float = 1e-6
+    unique: bool = False  # a slot that repeats an earlier slot of its group counts as empty
 
     def __call__(self, sol: Solution) -> float:
+        if self.unique:
+            sol = unique_statements(self.space, sol)
         k = key(sol)
         if k not in self.cache:
             if self.fold_P is None:
-                Z = self.space.features(sol, self.tnorm)
+                Z = self._link(self.space.features(sol, self.tnorm))
                 losses = [self.loss_fn(Z[tr], self.y[tr], Z[va], self.y[va]) for tr, va in self.folds]
             else:
                 losses = []
@@ -99,6 +118,9 @@ class Fitness:
             best = min(self.cache.values())
             self.history.append((len(self.cache), self.cache[k], best))
         return self.cache[k]
+
+    def _link(self, Z: np.ndarray) -> np.ndarray:
+        return np.log(np.clip(Z, self.floor, 1.0)) if self.link == "log" else Z
 
     @property
     def n_evals(self) -> int:

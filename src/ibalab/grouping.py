@@ -29,7 +29,7 @@ def correlation(X: pd.DataFrame, max_rows: int = 20000, seed: int = 0) -> np.nda
     return np.nan_to_num(R, nan=0.0)
 
 
-def _silhouette_k(D: np.ndarray, labels_for_k, k_range) -> tuple[int, np.ndarray]:
+def _silhouette_k(D: np.ndarray, labels_for_k, k_range, stable: bool = False) -> tuple[int, np.ndarray]:
     from sklearn.metrics import silhouette_score
 
     best = (-np.inf, None, None)
@@ -40,6 +40,8 @@ def _silhouette_k(D: np.ndarray, labels_for_k, k_range) -> tuple[int, np.ndarray
         if len(np.unique(labels)) < 2:
             continue
         s = silhouette_score(D, labels, metric="precomputed")
+        if stable:  # library versions differ in the last bits: a near-tie goes to the smaller k everywhere
+            s = round(float(s), 6)
         if s > best[0]:
             best = (s, k, labels)
     if best[1] is None:
@@ -47,7 +49,7 @@ def _silhouette_k(D: np.ndarray, labels_for_k, k_range) -> tuple[int, np.ndarray
     return best[1], best[2]
 
 
-def _hierarchical(A: np.ndarray, k, k_range):
+def _hierarchical(A: np.ndarray, k, k_range, stable: bool = False):
     from scipy.cluster.hierarchy import fcluster, linkage
     from scipy.spatial.distance import squareform
 
@@ -59,7 +61,7 @@ def _hierarchical(A: np.ndarray, k, k_range):
         return fcluster(Z, t=kk, criterion="maxclust") - 1
 
     if k == "auto":
-        return _silhouette_k(D, cut, k_range)[1]
+        return _silhouette_k(D, cut, k_range, stable)[1]
     return cut(int(k))
 
 
@@ -149,16 +151,20 @@ def auto_groups(
     k_range=(2, 12),
     max_group_size: int = 8,
     seed: int = 0,
+    stable: bool = False,
 ) -> dict[str, list[str]]:
-    """Cluster the columns of ``X`` (training rows only) into named groups."""
+    """Cluster the columns of ``X`` (training rows only) into named groups. ``stable`` rounds the correlations to
+    9 decimals and the silhouette to 6, so near-ties resolve the same way with any library version."""
     cols = list(X.columns)
     if len(cols) == 1:
         return {cols[0]: cols}
     R = correlation(X, seed=seed)
     A = np.abs(R)
+    if stable:
+        A = np.round(A, 9)
     np.fill_diagonal(A, 1.0)
     if method == "hierarchical":
-        labels = _hierarchical(A, k, k_range)
+        labels = _hierarchical(A, k, k_range, stable)
     elif method == "kmeans":
         labels = _kmeans(A, k, k_range, seed)
     elif method == "spectral":

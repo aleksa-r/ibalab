@@ -45,6 +45,9 @@ LATER_IBA_DEFAULTS = {
     "add_fold_slack": 0,
     "statement_pairs": False,
     "fold_safe": False,
+    "search_link": False,
+    "unique_statements": False,
+    "stable_ties": False,
     "about_shape": "gaussian",
     "thresholds": "off",
 }
@@ -173,6 +176,13 @@ class IBAConfig:
     # E33: "x above t" cut again inside each inner fold, so the folds that score formulas never saw the labels
     # that chose the cut (the final formula still uses the cut chosen on all training rows)
     fold_safe: bool = False
+    # fixes before the expansion (off by default so earlier results keep their fingerprints):
+    # the search scores formulas through the model's link (log link: log degrees of truth, as the model sees them)
+    search_link: bool = False
+    # a group's second statement slot may not repeat its first statement (a repeat counts as an empty slot)
+    unique_statements: bool = False
+    # near-ties in the automatic grouping resolve the same way with any library version
+    stable_ties: bool = False
     # "fit": the model on top learns its weights on the training rows; "manual": the statements' weights and the
     # intercept are given (``manual_weights`` = {statement's group: weight}, on the statements' values as the linear
     # model sees them), so that statements and weights learned elsewhere can be scored as they are (rule transfer)

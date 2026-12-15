@@ -122,7 +122,9 @@ def resolve_groups(prep: Prepared, train: np.ndarray) -> dict[str, list[str]]:
     else:
         base = prep.frame.df[feats].iloc[train]
         base = base.loc[:, base.std() > 0]
-        groups = auto_groups(base, g.method, g.k, tuple(g.k_range), g.max_group_size, prep.cfg.iba.seed)
+        groups = auto_groups(
+            base, g.method, g.k, tuple(g.k_range), g.max_group_size, prep.cfg.iba.seed, prep.cfg.iba.stable_ties
+        )
     if g.include:
         groups = {k: v for k, v in groups.items() if k in g.include}
     groups = {k: v for k, v in groups.items() if k not in g.exclude and v}
@@ -315,6 +317,8 @@ def select_transforms(prep: Prepared, groups, X_full, train, y_train, task, bloc
             lim = group_limits(prep, space)
             sol = correlation_init(space, y_train, task, lim, prep.cfg.iba.tnorm)
             fit = Fitness(space, y_train, folds, loss, prep.cfg.iba.tnorm, prep.cfg.iba.literal_penalty)
+            if prep.cfg.iba.search_link:
+                fit.link, fit.floor = prep.cfg.iba.link, prep.cfg.iba.link_floor
             value = fit(sol)
             if best is None or value < best[0] * (1 - 0.005):
                 best = (value, recipe, idx)
@@ -418,6 +422,9 @@ def _choose_one(
     )
     loss = shared_quick_loss() if multi else quick_loss(task)
     fit = Fitness(tr_space, y_train, folds, loss, cfg.tnorm, cfg.literal_penalty)
+    if cfg.search_link:
+        fit.link, fit.floor = cfg.link, cfg.link_floor
+    fit.unique = bool(cfg.unique_statements)
     if cfg.fold_safe and not multi:
         fit.fold_P = fold_matrices(space, train, y_train, folds)
     mode = "spread" if cfg.init == "random" else "anchored"
@@ -429,6 +436,10 @@ def _choose_one(
         best = differential_evolution(fit, start, cfg.budget, rng, max_lit, cfg.colony, start_mode=mode)
     else:
         best = random_search(fit, start, cfg.budget, rng, max_lit)
+    if cfg.unique_statements:
+        from .search import unique_statements
+
+        best = unique_statements(tr_space, best)
     info.update(
         evaluations=fit.n_evals,
         start_fitness=fit(start),
