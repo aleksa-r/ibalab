@@ -343,6 +343,13 @@ with step("s4", "s4_cap", "s4", expanded=True):
             T("penalty"), 0.0, 0.1, 0.002, 0.001, format="%.3f", help=T("penalty_help"), key="w_penalty"
         )
     link = st.radio(T("link"), ["identity", "log"], horizontal=True, format_func=lambda v: T(f"link_{v}"), key="w_link")
+    link_floor = 1e-6
+    if link == "log":
+        link_floor = st.selectbox(
+            T("link_floor"), [1e-6, 1e-3, 0.01, 0.05], help=T("link_floor_help"), format_func=str, key="w_floor"
+        )
+    consensus = st.checkbox(T("consensus"), value=False, help=T("consensus_help"), key="w_consensus")
+    shared = kind == "multilabel" and st.checkbox(T("shared"), value=False, help=T("shared_help"), key="w_shared")
     seed = st.number_input(T("seed"), 0, 10_000, 0, key="w_seed")
 
 # step 5 ------------------------------------------------------------------------------------------------
@@ -351,6 +358,25 @@ with step("s5", "s5_cap", "s5"):
     estimator = st.selectbox(
         T("estimator"), est_options, format_func=lambda e: T("est_linear") if e == "linear" else e, key="w_est"
     )
+    est_params: dict = {}
+    if estimator == "linear" and kind != "regression":
+        c_value = st.select_slider(
+            T("est_C"), [0.01, 0.1, 1.0, 10.0, 100.0], value=1.0, help=T("est_C_help"), key="w_C"
+        )
+        if c_value != 1.0:
+            est_params["C"] = float(c_value)
+    elif estimator in ("lightgbm", "xgboost"):
+        c1, c2, c3 = st.columns(3)
+        n_est = c1.select_slider(T("est_trees"), [100, 200, 300, 600, 1000], value=300, key="w_trees")
+        lr = c2.select_slider(T("est_lr"), [0.01, 0.03, 0.05, 0.1, 0.2], value=0.05, key="w_lr")
+        if estimator == "lightgbm":
+            est_params["num_leaves"] = int(c3.select_slider(T("est_leaves"), [7, 15, 31, 63], value=15, key="w_leaves"))
+        else:
+            est_params["max_depth"] = int(c3.select_slider(T("est_depth"), [2, 3, 4, 6, 8], value=4, key="w_depth"))
+        est_params.update({"n_estimators": int(n_est), "learning_rate": float(lr)})
+    calibration = "none"
+    if kind not in ("regression", "multilabel") and estimator != "isolation_forest":
+        calibration = "temperature" if st.checkbox(T("calibrate"), help=T("calibrate_help"), key="w_calib") else "none"
     stage = st.radio(
         T("stage"),
         ["development", "confirmation"],
@@ -389,8 +415,11 @@ cfg_dict = {
         "seed": int(seed),
         "about": bool(about),
         "link": link,
+        "link_floor": float(link_floor),
+        "consensus": 5 if consensus else 0,
+        "shared_labels": bool(shared),
     },
-    "estimator": {"name": estimator},
+    "estimator": {"name": estimator, "params": est_params, "calibration": calibration},
     "evaluation": {
         "stage": stage,
         "n_splits": n_splits,

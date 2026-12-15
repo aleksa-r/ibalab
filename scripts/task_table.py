@@ -144,7 +144,12 @@ TASKS_SR = {
     "yeast": ("više oznaka", "Geni kvasca (MULAN)", "koje od 14 funkcija gen ima (više njih)", "stratifikovani uzorak"),
 }
 METRIC_SR = {"rmse": "RMSE ↓", "log_loss": "log-gubitak ↓", "pr_auc": "PR-AUC ↑"}
-EXPERIMENTS = {"E12": "E0–E10, E12–E14, E17, E19, E20", "E15": "E13, E15, E17", "E11": "E11, E17", "E18": "E17, E18"}
+EXPERIMENTS = {
+    "E12": "E0–E10, E12–E14, E17, E19, E20, E23, E25",
+    "E15": "E13, E15, E17",
+    "E11": "E11, E17",
+    "E18": "E17, E18, E26",
+}
 
 
 def table() -> dict[str, str]:
@@ -176,12 +181,14 @@ def table() -> dict[str, str]:
         n_in, n_g = prep.frame.features, prep.frame.groups
         emb = sum(E.shape[1] for E in prep.frame.embeddings.values())
         exps = EXPERIMENTS[tag]
-        if task in ("crop", "dsads"):  # the multiclass tuning grid
-            exps = exps.replace("E14, E17", "E14, E16, E17")
+        if task in ("crop", "dsads"):  # the multiclass tuning grid, and the bounded or calibrated log link
+            exps = exps.replace("E14, E17", "E14, E16, E17").replace("E23, E25", "E23–E25")
+        if task == "drybean":  # the log link checked on the fixed recipe
+            exps += ", E24"
         if task in ("ett2_change", "ett2_rise"):  # ETTh1's statements on ETTh2
             exps += ", E22"
         if task == "psm":  # tuned after the fixed recipe failed there
-            exps = exps.replace("E15, E17", "E15, E17, E21")
+            exps = exps.replace("E15, E17", "E15, E17, E21, E23, E25")
         for lang, names, metric, emb_word in (
             ("en", TASKS, METRIC, "embedding"),
             ("sr", TASKS_SR, METRIC_SR, "embedding"),

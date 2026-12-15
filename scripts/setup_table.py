@@ -42,6 +42,7 @@ WORDS = {
         "llm": "language-model start",
         "nosearch": "no search",
         "log": "log link",
+        "temperature": "temperature-calibrated",
         "per_class": "per class",
         "emb": "embeddings: {m}",
         "untuned": "standard settings",
@@ -63,6 +64,7 @@ WORDS = {
         "llm": "početak iz jezičkog modela",
         "nosearch": "bez pretrage",
         "log": "log-veza",
+        "temperature": "kalibrisano temperaturom",
         "per_class": "po klasi",
         "emb": "reprezentacije: {m}",
         "untuned": "standardna podešavanja",
@@ -134,7 +136,12 @@ def describe(cfg: StudyConfig, lang: str, has_emb: bool) -> str:
     if cfg.iba.init == "llm":
         parts.append(w["llm"])
     est = {"lightgbm": "LightGBM", "xgboost": "XGBoost"}.get(cfg.estimator.name) or _t(cfg.estimator.name, lang)
-    model = est + (f", {w['log']}" if cfg.iba.link == "log" else "")
+    params = ", ".join(f"{_t(SHORT.get(k, k), lang)} {_num(v, lang)}" for k, v in cfg.estimator.params.items())
+    model = est + (f" ({params})" if params else "") + (f", {w['log']}" if cfg.iba.link == "log" else "")
+    if cfg.iba.link == "log" and cfg.iba.link_floor != 1e-6:
+        model += f" ≥ {_num(cfg.iba.link_floor, lang)}"
+    if cfg.estimator.calibration == "temperature":
+        model += f", {w['temperature']}"
     parts.append(model)
     return "; ".join(parts)
 

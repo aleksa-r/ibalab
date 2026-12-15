@@ -209,6 +209,27 @@ UI: dict[str, dict[str, str]] = {
     "link": {"en": "Formula values enter the model as", "sr": "Vrednosti formula ulaze u model kao"},
     "link_identity": {"en": "degrees of truth", "sr": "stepeni istinitosti"},
     "link_log": {"en": "log degrees (naive-Bayes-like)", "sr": "logaritmi stepena (kao naivni Bajesov klasifikator)"},
+    "link_floor": {"en": "Floor of the log link", "sr": "Donja granica log veze"},
+    "link_floor_help": {
+        "en": "Each statement's degree is raised to at least this value before the logarithm, so that one statement "
+        "can add at most log(floor) of evidence: 1e-6 is practically unbounded, 0.01 bounds a statement at -4.6.",
+        "sr": "Stepen svakog iskaza podiže se najmanje na ovu vrednost pre logaritma, pa jedan iskaz može da doda "
+        "najviše log(granica): 1e-6 je praktično bez granice, 0.01 ograničava iskaz na -4.6.",
+    },
+    "consensus": {"en": "Consensus formula (more stable)", "sr": "Formula konsenzusa (stabilnija)"},
+    "consensus_help": {
+        "en": "The formula is chosen on five parts of the training rows, each leaving a fifth out (whole periods or "
+        "blocks), and keeps the literals chosen on at least three of them. Five times the search time.",
+        "sr": "Formula se bira na pet delova redova za učenje, od kojih svaki izostavlja petinu (cele periode ili "
+        "blokove), i zadržava literale izabrane na bar tri. Pet puta duža pretraga.",
+    },
+    "shared": {"en": "One formula set for all labels", "sr": "Jedan skup formula za sve oznake"},
+    "shared_help": {
+        "en": "The statements are chosen once, on all labels together; each label gets its own weights. Much "
+        "shorter to read than one formula set per label.",
+        "sr": "Iskazi se biraju jednom, za sve oznake zajedno; svaka oznaka dobija sopstvene težine. Mnogo kraće "
+        "za čitanje od posebnog skupa formula za svaku oznaku.",
+    },
     "seed": {"en": "Seed", "sr": "Seme (seed)"},
     # ------------------------------------------------------------------ step 5
     "s5": {"en": "5 · Model and evaluation", "sr": "5 · Model i evaluacija"},
@@ -220,6 +241,24 @@ UI: dict[str, dict[str, str]] = {
     "est_linear": {
         "en": "linear: logical aggregation (readable)",
         "sr": "linearni: logička agregacija (čitljivo)",
+    },
+    "est_C": {"en": "Inverse penalty C of the logistic regression", "sr": "Inverzna kazna C logističke regresije"},
+    "est_C_help": {
+        "en": "Smaller C pulls the weights towards zero (more cautious probabilities); the comparison models were "
+        "tuned over 0.1, 1 and 10, and so was IBA (E23).",
+        "sr": "Manje C vuče težine ka nuli (opreznije verovatnoće); modeli za poređenje podešavani su na 0.1, 1 i "
+        "10, kao i IBA (E23).",
+    },
+    "est_trees": {"en": "Trees", "sr": "Broj stabala"},
+    "est_lr": {"en": "Learning rate", "sr": "Stopa učenja"},
+    "est_leaves": {"en": "Leaves per tree", "sr": "Listova po stablu"},
+    "est_depth": {"en": "Tree depth", "sr": "Dubina stabla"},
+    "calibrate": {"en": "Calibrate the probabilities (temperature)", "sr": "Kalibriši verovatnoće (temperatura)"},
+    "calibrate_help": {
+        "en": "One temperature, fitted on out-of-fold predictions inside the training rows, softens (or sharpens) "
+        "all probabilities; the ranking of the rows does not change.",
+        "sr": "Jedna temperatura, procenjena na predviđanjima van podele unutar redova za učenje, ublažava (ili "
+        "zaoštrava) sve verovatnoće; redosled redova se ne menja.",
     },
     "stage": {"en": "Evaluate on", "sr": "Ocenjuje se na"},
     "stage_development": {"en": "development splits", "sr": "razvojnim podelama"},
@@ -448,7 +487,10 @@ DATASETS = {  # source: (name, tasks)
         ["anomaly"],
     ),
     "psm": (
-        {"en": "Pooled server metrics, eBay (third anomaly dataset)", "sr": "Metrike servera, eBay (treći skup anomalija)"},
+        {
+            "en": "Pooled server metrics, eBay (third anomaly dataset)",
+            "sr": "Metrike servera, eBay (treći skup anomalija)",
+        },
         ["anomaly"],
     ),
     "appliances": (
@@ -735,9 +777,13 @@ gubitak za više od 0,5 %.
    formula (negated if the number is negative). *Random search* is the control. *Statements per group* = 2 lets the
    search add a second formula to a group, with its own weight.
 5. **One formula set per class / label.** For several classes, each class gets its own formulas (that class against
-   the rest); for multilabel tasks, each label is a separate binary model on the same splits.
+   the rest); for multilabel tasks, each label is a separate binary model on the same splits, or, with *one formula set
+   for all labels*, the statements are chosen once for every label and each label gets its own weights.
 6. **Log link.** The formula values can enter the model as $\log\varphi^{\otimes}$: a product of literals becomes a sum
-   of log-degrees, which a linear model weighs like a naive-Bayes score.
+   of log-degrees, which a linear model weighs like a naive-Bayes score. Its *floor* bounds what one statement can
+   add: $\log\max(\varphi^{\otimes}, \text{floor})$.
+7. **Consensus formula.** The formula is chosen on five parts of the training rows, each leaving a fifth out, and keeps
+   the literals chosen on at least three: steadier formulas, at five times the search time.
 """,
         "sr": r"""
 **Atributi i formule.**
@@ -762,9 +808,13 @@ gubitak za više od 0,5 %.
    apsolutnoj vrednosti bar 0,5 ulazi u formulu svoje grupe (negiran ako je broj negativan). *Slučajna pretraga* je
    kontrola. *Iskaza po grupi* = 2 dozvoljava pretrazi da grupi doda drugu formulu, sa sopstvenom težinom.
 5. **Skup formula po klasi / oznaci.** Kod više klasa svaka klasa dobija svoje formule (ta klasa protiv ostalih); kod
-   zadataka sa više oznaka svaka oznaka je poseban binarni model na istim podelama.
+   zadataka sa više oznaka svaka oznaka je poseban binarni model na istim podelama, ili se, sa *jednim skupom formula
+   za sve oznake*, iskazi biraju jednom za sve oznake, a svaka oznaka dobija sopstvene težine.
 6. **Logaritamska veza.** Vrednosti formula mogu ući u model kao $\log\varphi^{\otimes}$: proizvod literala postaje
-   zbir logaritama stepena, koji linearni model ponderiše kao naivni Bajesov klasifikator.
+   zbir logaritama stepena, koji linearni model ponderiše kao naivni Bajesov klasifikator. Njena *donja granica*
+   ograničava koliko jedan iskaz može da doda: $\log\max(\varphi^{\otimes}, \text{granica})$.
+7. **Formula konsenzusa.** Formula se bira na pet delova redova za učenje, od kojih svaki izostavlja petinu, i
+   zadržava literale izabrane na bar tri: stabilnije formule, uz pet puta dužu pretragu.
 """,
     },
     "s5": {
@@ -774,7 +824,9 @@ gubitak za više od 0,5 %.
 * **Model on top.** *Linear* is the readable choice: ridge regression for numbers, logistic regression for classes,
   one weight per statement (the logical aggregation above). LightGBM or XGBoost on the same statements usually predict
   a little better but cannot be read as one weight per statement; the isolation forest is an unsupervised anomaly
-  score.
+  score. Their settings (C of the logistic regression; trees, learning rate, leaves or depth) can be set here; in the
+  experiments they were tuned on development splits with the same grids as the comparison models (E23). For classes,
+  *calibration* rescales the probabilities by one temperature fitted inside the training rows.
 * **No leakage, by construction.** Everything that is learned (attribute scaling, groups, transformation choice,
   formulas, search, model) is learned on the training rows of each split only.
 * **Development and confirmation.** The final part of the data (*held-out share*: the last part of a time series, the
@@ -791,6 +843,9 @@ gubitak za više od 0,5 %.
 * **Model iznad formula.** *Linearni* je čitljiv izbor: ridž regresija za brojeve, logistička regresija za klase,
   jedna težina po iskazu (gore opisana logička agregacija). LightGBM ili XGBoost na istim iskazima obično predviđaju
   nešto bolje, ali se ne mogu čitati kao jedna težina po iskazu; izolaciona šuma je nenadgledana ocena anomalije.
+  Njihova podešavanja (C logističke regresije; broj stabala, stopa učenja, listovi ili dubina) zadaju se ovde; u
+  eksperimentima su podešena na razvojnim podelama sa istim mrežama kao modeli za poređenje (E23). Za klase,
+  *kalibracija* preskalira verovatnoće jednom temperaturom procenjenom unutar redova za učenje.
 * **Bez curenja informacija, po konstrukciji.** Sve što se uči (skaliranje atributa, grupe, izbor transformacija,
   formule, pretraga, model) uči se samo na redovima za učenje svake podele.
 * **Razvoj i potvrda.** Završni deo podataka, **test skup** (*udeo test skupa*: kraj vremenske serije, poslednji

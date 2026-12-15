@@ -133,6 +133,7 @@ Do the round-2 lessons carry over to datasets that played no part in choosing th
 |---|---|---|---|---|---|
 | default_iba | 0.5428 |  | 1 | 2.0 | 5 |
 | raw_ebm | 0.4834 |  | 1 |  | 1145 |
+| raw_ebm_full | 0.4912 |  | 1 |  | 6307 |
 | raw_lasso | 0.5621 |  | 1 |  | 56 |
 | raw_lightgbm | 0.5047 |  | 1 |  | 10 |
 | raw_linear | 0.5617 |  | 1 |  | 2 |

@@ -4,7 +4,9 @@ The [README](../README.md) reports the final method and its final results. This 
 got there: the first round of development experiments (E0–E7) and their confirmation (E8), the second round that
 tuned the set-up per task (E9, E10, E16), the development of the StockNet task (E11), the larger anomaly test on
 PSM and its tuning (E15, E21), the wider search space (E20), the first test of whether the statements themselves
-transfer (E22) and Study 2, which tests it on matched pairs (T0–T4). Numbers here describe
+transfer (E22), Study 2, which tests it on matched pairs (T0–T4), and four follow-ups (E23–E26): the model on top
+tuned like the comparison models, the log link bounded and calibrated, consensus formulas and formulas shared across
+labels. Numbers here describe
 earlier set-ups and are kept for the record; the README's tables supersede them. Every experiment has a spec in
 [`experiments/`](../experiments) and a report in [`docs/results/`](results).
 
@@ -35,6 +37,10 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E20 | development | A wider search space: PSO and DE next to ABC, two statements per group, "about" attributes for binary tasks | [E20](results/E20_search_space_development.md) |
 | E21 | development, confirmation | PSM tuned, after the fixed recipe failed there | [E21](results/E21_psm_tuning_confirmation_confirmation.md) |
 | E22 | confirmation | Do the statements travel? ETTh1's statements on ETTh2 | [E22](results/E22_rule_transfer_confirmation.md) |
+| E23 | development, confirmation | The model on top of the chosen IBA set-ups tuned with the comparison models' grids | [E23](results/EXTENSIONS.md#e23-the-model-on-top-tuned), [development](results/E23_estimator_tuning_development.md), [hold-out](results/E23_estimator_tuning_confirmation_confirmation.md) |
+| E24 | development, confirmation | The log link of the per-class "about" models: a floor × a temperature × C | [E24](results/EXTENSIONS.md#e24-bounding-and-calibrating-the-log-link), [development](results/E24_link_calibration_development.md), [hold-out](results/E24_link_calibration_confirmation_confirmation.md) |
+| E25 | development, confirmation | Consensus formulas: the vote of formulas chosen on five parts of the training rows | [E25](results/EXTENSIONS.md#e25-consensus-formulas), [development](results/E25_consensus_development.md), [hold-out](results/E25_consensus_confirmation_confirmation.md) |
+| E26 | development, confirmation | Multilabel with one formula set shared by all labels | [E26](results/EXTENSIONS.md#e26-formulas-shared-across-labels), [development](results/E26_shared_labels_development.md), [hold-out](results/E26_shared_labels_confirmation_confirmation.md) |
 | T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
 | T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
 | T1–T4 | confirmation, rolling | Study 2: the source's statements with frozen (L1) or refitted (L2) weights on each target's hold-out, against L0, L3, the default and the linear model | [Study 2](STUDY2_TRANSFER.md), [summary](results/STUDY2_summary.md), [per target](results/STUDY2_transfer.md), [windows](results/STUDY2_rolling.md) |
@@ -303,6 +309,49 @@ these data several statement sets describe a target equally well. A target-tuned
 recipe and, on the servers, is worse than it on 16 of 23 machines. Results and the per-target tables:
 [STUDY2_TRANSFER.md §8](STUDY2_TRANSFER.md#8-results), [STUDY2_summary.md](results/STUDY2_summary.md),
 [STUDY2_transfer.md](results/STUDY2_transfer.md), [STUDY2_rolling.md](results/STUDY2_rolling.md).
+
+## The model on top, the log link, consensus and shared formulas (E23–E26)
+
+Four follow-ups to the confirmed results, asked for after them, each chosen on the development splits and run once on
+the hold-out; specs by [`scripts/make_extensions.py`](../scripts/make_extensions.py), summary by
+[`scripts/extensions_report.py`](../scripts/extensions_report.py) in [EXTENSIONS.md](results/EXTENSIONS.md).
+
+- **E23, the model on top tuned.** The comparison models' hyperparameters had been tuned on the development splits
+  (E19), the model on top of the IBA statements had not: the logistic regression ran at C = 1 and the boosted models at
+  their defaults (ridge regression picks its own penalty in every fit, for IBA and the raw linear model alike). E23
+  gave the confirmed set-ups (E12, and E21 for PSM) the same grids: C in {0.1, 1, 10}, and the eight LightGBM or
+  XGBoost settings plus the defaults. For the logistic regression the choice moved the hold-out by at most 0.3 % (C
+  stayed 1 on crop, DSADS and ETT rise; C = 10 on occupancy and Jena frost, 0.1 on SKAB and PSM): with a handful of
+  standardised statements and thousands of rows, C = 1 hardly regularises. For the boosted models on top (IBA overall)
+  it helped ETT change (1.531 → 1.478) and Jena change (1.753 → 1.709) and hurt occupancy (0.104 → 0.119), as tuning
+  did for some comparison models in E12.
+- **E24, the log link bounded and calibrated.** For the per-class "about" models with the log link (crop, DSADS, and
+  Dry Bean's fixed recipe as a check): a floor on each statement's degree before the logarithm (1e-6 as before, 1e-3,
+  0.01, 0.05) × a temperature fitted on out-of-fold predictions inside the training rows (whole people held out on
+  DSADS) × C (0.1, 1, 10), 24 combinations. Development chose the temperature with C = 0.1 for DSADS (0.163 against
+  0.171) and the temperature alone for crop; on the hold-out DSADS fell from 0.512 to 0.379 (accuracy 88.2 → 88.8 %)
+  and crop stayed at 0.128. The hold-out runs of each remedy alone, named before the hold-out was used, show where the
+  gain comes from: C = 0.1 alone gives 0.352, a floor of 0.01 0.476, the temperature alone 0.492. The temperature
+  fitted inside the training rows is 1.07: the training people look calibrated to one another, and only new people
+  reveal the overconfidence, so a calibration fitted on them cannot find it; a stronger penalty, which shrinks every
+  weight, can.
+- **The confirmed set-ups take E23's and E24's choices.** [`make_confirmation.py`](../scripts/make_confirmation.py)
+  merges them into E12 (and [`make_psm_tuning.py`](../scripts/make_psm_tuning.py) into E21), E13 and E17 were rerun for
+  the changed set-ups, and the README's tables use them. The readable model's record against each comparison model is
+  unchanged, except that on DSADS it now beats the default IBA model and LightGBM (the default 17 → 18 tasks,
+  LightGBM 7 → 8); the formulas themselves are unchanged, since the search scores formulas with its own fixed model.
+- **E25, consensus formulas.** Against the instability of the literals (E17), each formula was chosen on five parts of
+  the training rows, each leaving a fifth out (whole blocks and periods), and the literals chosen on at least three
+  were kept. Literal stability across splits moved from a median of 0.39 to 0.41: it rose where a search with two
+  statements per group made formulas unstable (Jena change 0.13 → 0.30 across splits and 0.20 → 0.38 across seeds;
+  PSM 0.41 → 0.49) and stayed within a few hundredths on the set-ups without a search, whose formulas come from
+  correlations. Hold-out accuracy was within 1 % on seven of ten tasks, worse on Jena change (2.33 → 2.37) and PSM
+  (0.386 → 0.313), better on DSADS (0.512 → 0.450). Kept as the option `iba.consensus`, not adopted.
+- **E26, formulas shared across labels.** For multilabel, one formula set chosen on all labels together (mean
+  association for the start, mean inner-fold loss for the search), each label with its own weights. It reads as 18 and
+  40 literals instead of 120 and 606 (Emotions, Yeast; with the search 12 and 20 instead of 90 and 338), at a hold-out
+  log loss within 3 % of one formula set per label (Emotions 0.425 → 0.436, Yeast 0.450 → 0.449 without search).
+  Kept as the option `iba.shared_labels`.
 
 ## Should cointegration join correlation? (checked, not added)
 

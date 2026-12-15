@@ -110,11 +110,27 @@ to the literal limit (`search.decode`; `search.encode` maps the start formula in
 `iba.statements: k` each group has k statement slots (`PredicateSpace.with_statements`); the extra slots start empty.
 Random search with the same budget is the control. The fitness is the mean inner-fold loss of a fast model (closed-form
 ridge; L2-logistic regression; least squares on one-hot classes scored by the Brier score for multiclass) times
-(1 + λ · literals); evaluations are cached by formula and the budget counts distinct formula sets.
+(1 + λ · literals); evaluations are cached by formula and the budget counts distinct formula sets. Because the search
+scores formulas with this fixed fast model, the settings of the model on top (`estimator.params`) change the weights,
+not the formulas.
+
+**Consensus formulas** (`pipeline.choose_formula`, `iba.consensus: k`): the start and the search run on k parts of the
+training rows, each leaving one part out (whole blocks, contiguous periods for time series, stratified folds
+otherwise; `consensus_parts`), and `vote` keeps a group whose statement appears in at least `consensus_share` of
+them, with the literals chosen that often (never a literal and its negation), up to the literal limit.
+
+**Log link and calibration.** With `iba.link: log` the model on top sees log(max(φ, `link_floor`)), so one statement
+adds at most log(`link_floor`). With `estimator.calibration: temperature` the model on top is refitted on the inner
+folds of the training rows, and one temperature T (searched on log scale in [1/20, 20]) minimises the log loss of the
+out-of-fold predictions; the test probabilities are rescaled to softmax(log p / T) (`fit_temperature`,
+`apply_temperature`). The ranking of the rows does not change.
 
 **Multiclass and multilabel.** Shared formulas with a multinomial model, or per-class formulas (one class against
 the rest; the default in the app). Multilabel tasks run one binary study per label on shared splits that are
-stratified on the number of labels per row.
+stratified on the number of labels per row, or with `iba.shared_labels` one formula set for all labels
+(`pipeline._shared_split`: `formula.correlation_init_shared` takes a literal's mean absolute association over the
+labels, the search the mean inner-fold loss over the labels, `estimators.shared_quick_loss`), with one logistic
+regression per label on the shared statements.
 
 **Error handling.** A configuration is validated when it is read (unknown sections, options and values raise). In an
 experiment a failing study writes `<variant>.error.txt` next to the results and the run continues.

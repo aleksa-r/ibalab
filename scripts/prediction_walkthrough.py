@@ -167,12 +167,15 @@ def main() -> None:
         row = test[k1]
         used = sorted({space.members[g][j] for g in active for j, _ in sol[g]})
         lines = [f"# {T['title']}", "", T["other"], ""]
+        c_val = cfg.estimator.params.get("C", 1.0)
         setup = (
             "expert groups, min-max attributes, at most three literals per statement, raw values and their changes, "
-            "the start from training correlations without search, logistic regression on top"
+            f"the start from training correlations without search, logistic regression on top (C = {c_val:g}, "
+            "chosen in development, E23)"
             if lang == "en"
             else "ekspertske grupe, min-max atributi, najviše tri literala po iskazu, izvorne vrednosti i njihove "
-            "promene, početak iz korelacija na učenju bez pretrage, logistička regresija iznad formula"
+            f"promene, početak iz korelacija na učenju bez pretrage, logistička regresija iznad formula (C = "
+            f"{num(c_val, lang, 0)}, izabrano u razvoju, E23)"
         )
         lines += [
             T["intro"].format(

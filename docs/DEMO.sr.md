@@ -117,7 +117,10 @@ vrednost za red je generalizovani Bulov polinom (GBP) te logičke funkcije, ovde
   drugi iskaz u grupi. *bez pretrage* zadržava početnu formulu i brzo je.
 * **Atributi 'x je oko v'** (npr. `humidity about 82`, za klasu koja živi u sredini opsega): za višeklasne ciljeve
   uz *Poseban skup formula za svaku klasu*, za binarne oko tipične vrednosti klase događaja. Uz njih ide i
-  **logaritamska veza**.
+  **logaritamska veza**; njena **donja granica** ograničava koliko jedan iskaz može da doda.
+* **Formula konsenzusa (stabilnija)**: formula se bira na pet delova redova za učenje i zadržava literale izabrane na
+  bar tri; stabilnija, uz pet puta dužu pretragu. Za podatke sa više oznaka, **Jedan skup formula za sve oznake** bira
+  iskaze jednom i svakoj oznaci daje sopstvene težine.
 
 Dugme **ℹ️ Objašnjenje** svakog koraka otvara puno objašnjenje:
 
@@ -128,7 +131,11 @@ Dugme **ℹ️ Objašnjenje** svakog koraka otvara puno objašnjenje:
 ![Model i evaluacija](demo/sr/5_model_evaluation.png)
 
 * **Model iznad formula**: *linearni* je logička agregacija iskaza, jedna čitljiva težina po iskazu. *LightGBM* i
-  *XGBoost* mogu kombinovati iskaze nelinearno, ali se ne mogu čitati kao jedna težina po iskazu.
+  *XGBoost* mogu kombinovati iskaze nelinearno, ali se ne mogu čitati kao jedna težina po iskazu. Njihova
+  podešavanja su ispod izbora: **C** logističke regresije (manje = opreznije verovatnoće), ili broj stabala, stopa
+  učenja i listovi ili dubina.
+* **Kalibriši verovatnoće (temperatura)**, za klase: jedna temperatura procenjena unutar redova za učenje ublažava
+  ili zaoštrava sve verovatnoće, bez promene njihovog redosleda.
 * **Ocenjuje se na**: *razvojnim podelama* (kroz vreme ili unakrsnom validacijom) za izbor konfiguracije; na *test
   skup (potvrda)* pređite tek kada se odlučite, jer se on koristi jednom.
 * Mogu se menjati i **udeo test skupa** i **unutrašnje podele** (koristi ih pretraga).

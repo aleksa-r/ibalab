@@ -824,7 +824,13 @@ def _shared_split(preps: list[Prepared], tr: np.ndarray, te: np.ndarray, Y: np.n
     for j, p in enumerate(preps):
         est = Estimator(p.cfg.estimator.name, "binary", p.cfg.estimator.params, p.cfg.iba.seed).fit(Z[tr], Y[tr, j])
         pred = est.predict(Z[te])
-        info = {"feature_names": active, "_train": tr, "formula": space.describe(sol)}
+        info = {
+            "feature_names": active,
+            "_train": tr,
+            "formula": space.describe(sol),
+            "_space": space,
+            "_solution": sol,
+        }
         if est.name == "linear" and not est.constant_:
             info["coefficients"] = dict(zip(active, np.atleast_2d(est._final().coef_)[0].round(4).tolist()))
         r = SplitResult(te, pred, Y[te, j], info)

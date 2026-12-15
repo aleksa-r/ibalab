@@ -29,19 +29,22 @@ experiment, is recorded separately in [docs/HISTORY.md](docs/HISTORY.md).
   polynomial; a linear model weighs the statements ([§1](#1-method)). A prediction is explained by a handful of
   statements and their weights.
 * **Accuracy on 22 held-out tasks** ([§5](#5-results)). The readable model is about as accurate as a linear model on
-  all the variables (better on 12 tasks, worse on 10, median gap +0.1 %) and better than the untuned IBA model on 17.
-  It is level with a tuned decision tree (11 of 22) and ahead of RuleFit, symbolic regression and EBM on half of the
-  tasks or more; lasso and boosted trees are more accurate by a median of 3–5 %, and by much more where the signal
-  lies in thresholds and interactions.
+  all the variables (better on 12 tasks, worse on 10, median gap +0.1 %) and better than the untuned IBA model on 18,
+  with its model on top tuned like the comparison models (E23). It is level with a tuned decision tree (11 of 22) and
+  ahead of RuleFit, symbolic regression and EBM on half of the tasks or more; lasso and boosted trees are more accurate
+  by a median of 1–5 %, and by much more where the signal lies in thresholds and interactions.
 * **Readability, measured** ([§5.4](#54-interpretability-measured)). For one target the readable model reads as a
   median of 9 literals, fewer than the inputs, leaves, rules or nodes of the other interpretable models (15–30), and
   the statement it weighs most is the one it relies on most in 74 % of the splits. With one formula set per class it grows long (130 literals on
   crop).
 * **Weak spots** ([§5.6](#56-findings), [§5.7](#57-limitations)). With "about" attributes and the log link it is
-  overconfident on people it has not seen (DSADS); a recipe fixed in advance trails a linear model on new datasets;
+  overconfident on people it has not seen (DSADS; a stronger penalty chosen in development cuts its log loss from 0.51
+  to 0.38, still behind the linear model's 0.26); a recipe fixed in advance trails a linear model on new datasets;
   on PSM, the larger anomaly test, its statements did not carry over from the earlier anomalies to the later ones;
-  and its formulas change from one split to the next more than the variables they use. A wider search (particle
-  swarm, differential evolution, two statements per group; E20) helped only where a search already helped.
+  and its formulas change from one split to the next more than the variables they use (consensus formulas help only
+  where a search caused it, E25). A wider search (particle swarm, differential evolution, two statements per group;
+  E20) helped only where a search already helped. For several labels, one shared formula set (E26) is 7–15 times
+  shorter at about the same accuracy.
 * **The statements transfer, the weights do not** (Study 2, [§5.8](#58-study-2-do-the-statements-transfer)). On 52
   matched transfers (other SMD machines, other Beijing stations, ETTh2 and ETTm2, other SKAB experiments) the source's
   statements with refitted weights are within 10 % of the target's own recipe on 42 and beat the default IBA model on
@@ -241,10 +244,14 @@ evaluation: {stage: development, n_splits: 4}
 | `iba.per_class` | false | one formula set per class (multiclass) |
 | `iba.about` | false | add "x is about v" attributes (per class; for binary and anomaly tasks around the event class) |
 | `iba.link` | `identity`, `log` | formula values or their logarithms enter the model |
+| `iba.link_floor` | 1e-6 | the log link's floor: one statement adds at most log(floor) (0.01 bounds it at −4.6) |
+| `iba.consensus`, `consensus_share` | 0, 0.5 | consensus formula: chosen on this many parts of the training rows (each leaving one part out), keeping literals chosen on at least this share (E25) |
+| `iba.shared_labels` | false | multilabel: one formula set shared by all labels, each label with its own weights (E26) |
 | `iba.seed` | 0 | seed of the start, the search and the clustering |
 | `iba.representation` | `iba`; `raw`, `lasso`, `pca`, `group_pca`, `raw_about` | IBA formulas, or a comparison representation (below) |
 | `estimator.name` | `linear`; `lightgbm`, `xgboost`, `isolation_forest`, `ebm`, `ebm_full`, `tree`, `rulefit`, `symreg` | model on top; `params` passes its settings |
 | `estimator.params` | `{}` | the model's settings, e.g. `C` (logistic regression), `lasso_C` (penalty of `representation: lasso` for classes), `max_depth`, `min_samples_leaf` (tree), `num_leaves`, `max_depth`, `learning_rate`, `n_estimators` (LightGBM, XGBoost), `max_rules` (RuleFit), `parsimony_coefficient` (SR) |
+| `estimator.calibration` | `none`, `temperature` | classes: one temperature fitted on out-of-fold predictions inside the training rows rescales the probabilities (E24) |
 | `evaluation.stage` | `development`, `confirmation`, `rolling` | splits of the development part, the hold-out, or the hold-out in `windows` windows |
 | `evaluation.n_splits`, `repeats`, `inner_splits` | 4, 1, 3 | development splits, repeats of stratified folds, inner folds |
 | `evaluation.test_fraction`, `seed` | 0.15, 0 | hold-out share (unless the source has its own test set); seed of the splits |
@@ -272,28 +279,28 @@ data by [`scripts/task_table.py`](scripts/task_table.py).
 <!-- tasks:start -->
 | task | domain | dataset | predicts | metric | development / hold-out rows | inputs (groups) | held out by | experiments |
 |---|---|---|---|---|---|---|---|---|
-| ett_change | energy | ETTh1 transformer | oil temperature change over 6 h | RMSE ↓ | 14,795 / 2,613 | 11 (5) | last period | E0–E10, E12–E14, E17, E19, E20 |
-| ett_rise | energy | ETTh1 transformer | large oil-temperature rise (top 20%) | log loss ↓ | 14,795 / 2,613 | 11 (5) | last period | E0–E10, E12–E14, E17, E19, E20 |
+| ett_change | energy | ETTh1 transformer | oil temperature change over 6 h | RMSE ↓ | 14,795 / 2,613 | 11 (5) | last period | E0–E10, E12–E14, E17, E19, E20, E23, E25 |
+| ett_rise | energy | ETTh1 transformer | large oil-temperature rise (top 20%) | log loss ↓ | 14,795 / 2,613 | 11 (5) | last period | E0–E10, E12–E14, E17, E19, E20, E23, E25 |
 | ett2_change | energy | ETTh2 transformer | oil temperature change over 6 h | RMSE ↓ | 14,795 / 2,613 | 11 (5) | last period | E13, E15, E17, E22 |
 | ett2_rise | energy | ETTh2 transformer | large oil-temperature rise (top 20%) | log loss ↓ | 14,795 / 2,613 | 11 (5) | last period | E13, E15, E17, E22 |
-| jena_change | weather | Jena station | temperature change over 6 h | RMSE ↓ | 59,505 / 10,506 | 19 (5) | last period | E0–E10, E12–E14, E17, E19, E20 |
-| jena_frost | weather | Jena station | frost within 24 h | log loss ↓ | 59,505 / 10,506 | 19 (5) | last period | E0–E10, E12–E14, E17, E19, E20 |
+| jena_change | weather | Jena station | temperature change over 6 h | RMSE ↓ | 59,505 / 10,506 | 19 (5) | last period | E0–E10, E12–E14, E17, E19, E20, E23, E25 |
+| jena_frost | weather | Jena station | frost within 24 h | log loss ↓ | 59,505 / 10,506 | 19 (5) | last period | E0–E10, E12–E14, E17, E19, E20, E23, E25 |
 | beijing_change | weather | Beijing Aotizhongxin | temperature change over 6 h | RMSE ↓ | 29,760 / 5,256 | 17 (6) | last period | E13, E15, E17 |
 | beijing_frost | weather | Beijing Aotizhongxin | frost within 24 h | log loss ↓ | 29,760 / 5,256 | 17 (6) | last period | E13, E15, E17 |
-| skab | industrial anomalies | SKAB pump and valve testbed | anomalous reading | PR-AUC ↑ | 6,751 / 1,178 | 8 (4) | unseen experiments | E0–E10, E12–E14, E17, E19, E20 |
+| skab | industrial anomalies | SKAB pump and valve testbed | anomalous reading | PR-AUC ↑ | 6,751 / 1,178 | 8 (4) | unseen experiments | E0–E10, E12–E14, E17, E19, E20, E23, E25 |
 | smd | industrial anomalies | SMD server machine-1-1 | anomalous reading | PR-AUC ↑ | 24,207 / 4,272 | 32 (1) | last period | E13, E15, E17 |
-| psm | industrial anomalies | PSM pooled server metrics (eBay) | anomalous reading | PR-AUC ↑ | 74,664 / 13,177 | 25 (1) | last period | E13, E15, E17, E21 |
-| occupancy | buildings | Office occupancy (UCI) | room occupied | log loss ↓ | 8,143 / 12,417 | 8 (4) | two fixed test periods | E0–E10, E12–E14, E17, E19, E20 |
+| psm | industrial anomalies | PSM pooled server metrics (eBay) | anomalous reading | PR-AUC ↑ | 74,664 / 13,177 | 25 (1) | last period | E13, E15, E17, E21, E23, E25 |
+| occupancy | buildings | Office occupancy (UCI) | room occupied | log loss ↓ | 8,143 / 12,417 | 8 (4) | two fixed test periods | E0–E10, E12–E14, E17, E19, E20, E23, E25 |
 | appliances_change | buildings | Appliances energy (UCI) | change in appliance energy next hour | RMSE ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
 | appliances_spike | buildings | Appliances energy (UCI) | large rise in appliance energy (top 20%) | log loss ↓ | 16,759 / 2,959 | 30 (12) | last period | E13, E15, E17 |
-| crop | agriculture | Crop recommendation | which of 22 crops suits the field | log loss ↓ | 1,870 / 330 | 7 (2) | stratified sample | E0–E10, E12–E14, E16, E17, E19, E20 |
-| drybean | agriculture | Dry Bean (UCI) | which of 7 bean varieties | log loss ↓ | 11,569 / 2,042 | 16 (3) | stratified sample | E13, E15, E17 |
-| dsads | human activity, multimodal | DSADS, 5 body-worn IMUs + motion embedding | which of 19 activities | log loss ↓ | 6,840 / 2,280 | 90 + 16 embedding (15 + emb) | unseen people | E0–E10, E12–E14, E16, E17, E19, E20 |
-| skippd | solar energy, multimodal | SKIPP'D sky images + weather | PV power 15 min ahead | RMSE ↓ | 10,616 / 1,773 | 18 + 64 embedding (4 + emb) | unseen days | E0–E10, E12–E14, E17, E19, E20 |
+| crop | agriculture | Crop recommendation | which of 22 crops suits the field | log loss ↓ | 1,870 / 330 | 7 (2) | stratified sample | E0–E10, E12–E14, E16, E17, E19, E20, E23–E25 |
+| drybean | agriculture | Dry Bean (UCI) | which of 7 bean varieties | log loss ↓ | 11,569 / 2,042 | 16 (3) | stratified sample | E13, E15, E17, E24 |
+| dsads | human activity, multimodal | DSADS, 5 body-worn IMUs + motion embedding | which of 19 activities | log loss ↓ | 6,840 / 2,280 | 90 + 16 embedding (15 + emb) | unseen people | E0–E10, E12–E14, E16, E17, E19, E20, E23–E25 |
+| skippd | solar energy, multimodal | SKIPP'D sky images + weather | PV power 15 min ahead | RMSE ↓ | 10,616 / 1,773 | 18 + 64 embedding (4 + emb) | unseen days | E0–E10, E12–E14, E17, E19, E20, E23, E25 |
 | stocknet_up | finance, text | StockNet: 88 US stocks + tweets | stock closes up next day | log loss ↓ | 22,883 / 3,720 | 14 + 32 embedding (7 + emb) | the paper's test period | E11, E17 |
 | stocknet_size | finance, text | StockNet: 88 US stocks + tweets | size of next day's move | RMSE ↓ | 37,834 / 5,568 | 14 + 32 embedding (7 + emb) | the paper's test period | E11, E17 |
-| emotions | multilabel | Emotions in music (MULAN) | which of 6 emotions a song carries (several) | log loss ↓ | 504 / 89 | 72 (9) | stratified sample | E17, E18 |
-| yeast | multilabel | Yeast genes (MULAN) | which of 14 gene functions (several) | log loss ↓ | 2,054 / 363 | 103 (1) | stratified sample | E17, E18 |
+| emotions | multilabel | Emotions in music (MULAN) | which of 6 emotions a song carries (several) | log loss ↓ | 504 / 89 | 72 (9) | stratified sample | E17, E18, E26 |
+| yeast | multilabel | Yeast genes (MULAN) | which of 14 gene functions (several) | log loss ↓ | 2,054 / 363 | 103 (1) | stratified sample | E17, E18, E26 |
 <!-- tasks:end -->
 
 | source | dataset | licence |
@@ -343,15 +350,15 @@ the experiment specs).
 <!-- setups:start -->
 | task | readable IBA (confirmed) | best IBA overall (confirmed) | comparison models |
 |---|---|---|---|
-| ett_change | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | one variable per group; rank; ≤3 literals; raw+diff+zscore; no search; XGBoost | lasso (raw+diff); LightGBM (raw+diff+zscore; leaves 7, lr 0.03, trees 200); linear (raw); RuleFit (raw+diff+zscore; rules 30); SR (raw; parsimony 0.001); tree (raw+diff+zscore; depth 3, leaf 20); XGBoost (raw+diff+zscore; depth 3, lr 0.03, trees 200) |
-| ett_rise | groups by hierarchical; rank; ≤3 literals; raw+diff+zscore; no search; linear | one variable per group; min-max; ≤3 literals; raw+diff+zscore; no search; linear | lasso (raw+diff+zscore; C 0.01); LightGBM (raw+diff+zscore; leaves 7, lr 0.03, trees 200); linear (raw+diff; C 0.1); RuleFit (raw+diff; rules 60); SR (raw+diff+zscore; parsimony 0.0005); tree (raw+diff+zscore; depth 3, leaf 100); XGBoost (raw+diff+zscore; depth 3, lr 0.03, trees 200) |
-| jena_change | groups by varclus; min-max; ≤√n literals; raw+diff; PSO search (3 seeds); two statements per group; linear | one variable per group; rank; ≤√n literals; raw+diff; no search; LightGBM | lasso (raw+diff+zscore); LightGBM (raw+diff+zscore; leaves 31, lr 0.03, trees 600); linear (raw+diff+zscore); RuleFit (raw+diff+zscore; rules 60); SR (raw; parsimony 0.003); tree (raw+diff; depth 6, leaf 100); XGBoost (raw+diff+zscore; depth 6, lr 0.03, trees 600) |
-| jena_frost | groups by hierarchical; min-max; ≤2 literals; transformations chosen per group; DE search (3 seeds); two statements per group; linear | groups by hierarchical; min-max; ≤2 literals; transformations chosen per group; DE search (3 seeds); two statements per group; linear | lasso (raw+diff+zscore; C 0.2); LightGBM (raw+diff; leaves 7, lr 0.03, trees 200); linear (raw+diff+zscore; C 0.1); RuleFit (raw; rules 60); SR (raw; parsimony 0.0005); tree (raw+diff; depth 4, leaf 20); XGBoost (raw+diff+zscore; depth 3, lr 0.03, trees 200) |
-| skab | expert groups; rank; ≤3 literals; raw; no search; linear | one variable per group; min-max; ≤3 literals; raw+rolling_std+diff; no search; LightGBM | lasso (raw; C 0.01); LightGBM (raw+rolling_std+diff; leaves 7, lr 0.03, trees 200); linear (raw; C 0.1); RuleFit (raw+rolling_std+diff; rules 30); SR (raw; parsimony 0.003); tree (raw+rolling_std+diff; depth 6, leaf 100); XGBoost (raw+rolling_std+diff; depth 3, lr 0.03, trees 200) |
-| occupancy | expert groups; min-max; ≤3 literals; raw+diff; no search; linear | expert groups; min-max; ≤√n literals; raw; no search; XGBoost | lasso (raw; C 0.05); LightGBM (raw; leaves 31, lr 0.03, trees 600); linear (raw; C 10); RuleFit (raw; rules 30); SR (raw; parsimony 0.0005); tree (raw+diff; depth 3, leaf 20); XGBoost (raw+diff; depth 3, lr 0.03, trees 600) |
-| crop | groups by kmeans; min-max + 'about'; ≤4 literals; raw; per class; no search; linear, log link | groups by kmeans; min-max + 'about'; ≤4 literals; raw; per class; no search; linear, log link | lasso (raw+log; C 0.05); LightGBM (raw; leaves 7, lr 0.03, trees 600); linear (raw+log; C 10); tree (raw; depth 6, leaf 20); XGBoost (raw; depth 3, lr 0.1, trees 200) |
+| ett_change | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | one variable per group; rank; ≤3 literals; raw+diff+zscore; no search; XGBoost (depth 3, lr 0.03, trees 200) | lasso (raw+diff); LightGBM (raw+diff+zscore; leaves 7, lr 0.03, trees 200); linear (raw); RuleFit (raw+diff+zscore; rules 30); SR (raw; parsimony 0.001); tree (raw+diff+zscore; depth 3, leaf 20); XGBoost (raw+diff+zscore; depth 3, lr 0.03, trees 200) |
+| ett_rise | groups by hierarchical; rank; ≤3 literals; raw+diff+zscore; no search; linear | one variable per group; min-max; ≤3 literals; raw+diff+zscore; no search; linear (C 10) | lasso (raw+diff+zscore; C 0.01); LightGBM (raw+diff+zscore; leaves 7, lr 0.03, trees 200); linear (raw+diff; C 0.1); RuleFit (raw+diff; rules 60); SR (raw+diff+zscore; parsimony 0.0005); tree (raw+diff+zscore; depth 3, leaf 100); XGBoost (raw+diff+zscore; depth 3, lr 0.03, trees 200) |
+| jena_change | groups by varclus; min-max; ≤√n literals; raw+diff; PSO search (3 seeds); two statements per group; linear | one variable per group; rank; ≤√n literals; raw+diff; no search; LightGBM (leaves 31, lr 0.03, trees 600) | lasso (raw+diff+zscore); LightGBM (raw+diff+zscore; leaves 31, lr 0.03, trees 600); linear (raw+diff+zscore); RuleFit (raw+diff+zscore; rules 60); SR (raw; parsimony 0.003); tree (raw+diff; depth 6, leaf 100); XGBoost (raw+diff+zscore; depth 6, lr 0.03, trees 600) |
+| jena_frost | groups by hierarchical; min-max; ≤2 literals; transformations chosen per group; DE search (3 seeds); two statements per group; linear (C 10) | groups by hierarchical; min-max; ≤2 literals; transformations chosen per group; DE search (3 seeds); two statements per group; linear (C 10) | lasso (raw+diff+zscore; C 0.2); LightGBM (raw+diff; leaves 7, lr 0.03, trees 200); linear (raw+diff+zscore; C 0.1); RuleFit (raw; rules 60); SR (raw; parsimony 0.0005); tree (raw+diff; depth 4, leaf 20); XGBoost (raw+diff+zscore; depth 3, lr 0.03, trees 200) |
+| skab | expert groups; rank; ≤3 literals; raw; no search; linear (C 0.1) | one variable per group; min-max; ≤3 literals; raw+rolling_std+diff; no search; LightGBM (leaves 31, lr 0.1, trees 600) | lasso (raw; C 0.01); LightGBM (raw+rolling_std+diff; leaves 7, lr 0.03, trees 200); linear (raw; C 0.1); RuleFit (raw+rolling_std+diff; rules 30); SR (raw; parsimony 0.003); tree (raw+rolling_std+diff; depth 6, leaf 100); XGBoost (raw+rolling_std+diff; depth 3, lr 0.03, trees 200) |
+| occupancy | expert groups; min-max; ≤3 literals; raw+diff; no search; linear (C 10) | expert groups; min-max; ≤√n literals; raw; no search; XGBoost (depth 3, lr 0.1, trees 200) | lasso (raw; C 0.05); LightGBM (raw; leaves 31, lr 0.03, trees 600); linear (raw; C 10); RuleFit (raw; rules 30); SR (raw; parsimony 0.0005); tree (raw+diff; depth 3, leaf 20); XGBoost (raw+diff; depth 3, lr 0.03, trees 600) |
+| crop | groups by kmeans; min-max + 'about'; ≤4 literals; raw; per class; no search; linear, log link, temperature-calibrated | groups by kmeans; min-max + 'about'; ≤4 literals; raw; per class; no search; linear, log link, temperature-calibrated | lasso (raw+log; C 0.05); LightGBM (raw; leaves 7, lr 0.03, trees 600); linear (raw+log; C 10); tree (raw; depth 6, leaf 20); XGBoost (raw; depth 3, lr 0.1, trees 200) |
 | skippd | expert groups; min-max; ≤2 literals; raw; embeddings: prototype; ABC search (3 seeds); two statements per group; language-model start; linear | expert groups; min-max; ≤2 literals; raw; embeddings: prototype; ABC search (3 seeds); two statements per group; language-model start; linear | lasso (raw); LightGBM (raw; leaves 7, lr 0.03, trees 200); linear (raw); RuleFit (raw; rules 30); SR (raw; parsimony 0.001); tree (raw; depth 6, leaf 100); XGBoost (raw; depth 3, lr 0.03, trees 200) |
-| dsads | groups by kmeans; min-max + 'about'; ≤√n literals; raw; embeddings: prototype; per class; no search; linear, log link | groups by kmeans; min-max + 'about'; ≤√n literals; raw; embeddings: prototype; per class; no search; linear, log link | lasso (raw; C 0.2); LightGBM (raw; leaves 7, lr 0.1, trees 600); linear (raw; C 0.1); tree (raw; depth 6, leaf 100); XGBoost (raw; depth 3, lr 0.03, trees 600) |
+| dsads | groups by kmeans; min-max + 'about'; ≤√n literals; raw; embeddings: prototype; per class; no search; linear (C 0.1), log link, temperature-calibrated | groups by kmeans; min-max + 'about'; ≤√n literals; raw; embeddings: prototype; per class; no search; linear (C 0.1), log link, temperature-calibrated | lasso (raw; C 0.2); LightGBM (raw; leaves 7, lr 0.1, trees 600); linear (raw; C 0.1); tree (raw; depth 6, leaf 100); XGBoost (raw; depth 3, lr 0.03, trees 600) |
 | ett2_change | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | expert groups; min-max; ≤√n literals; transformations chosen per group; ABC search (3 seeds); linear | standard settings |
 | ett2_rise | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | expert groups; min-max; ≤√n literals; transformations chosen per group; ABC search (3 seeds); linear | standard settings |
 | beijing_change | expert groups; min-max; ≤√n literals; transformations chosen per group; no search; linear | expert groups; min-max; ≤√n literals; transformations chosen per group; ABC search (3 seeds); linear | standard settings |
@@ -389,6 +396,8 @@ The final results rest on these experiments:
 | E10 | development | Take the three best readable set-ups and the best overall per task; add the bee-colony search (3 seeds), transformations chosen per group and the language-model start | [E10](docs/results/E10_search_development.md) |
 | E20 | development | A wider search space for the chosen readable set-up: ABC, PSO and DE (3 seeds each), two statements per group with twice the budget, and "about" attributes for binary tasks | [E20](docs/results/E20_search_space_development.md) |
 | E19 | development | Tune the comparison models on the same splits: transformation recipe × main hyperparameters | [E19](docs/results/E19_baseline_tuning_summary.md) |
+| E23 | development, confirmation | Tune the model on top of the chosen IBA set-ups with the comparison models' grids (C of the logistic regression; LightGBM and XGBoost settings) | [E23–E26](docs/results/EXTENSIONS.md#e23-the-model-on-top-tuned) |
+| E24 | development, confirmation | Bound and calibrate the log link of the per-class "about" models: a floor on each statement × a temperature × C | [E24](docs/results/EXTENSIONS.md#e24-bounding-and-calibrating-the-log-link) |
 | E12 | confirmation | The chosen IBA set-ups and the comparison models (tuned and standard) on the hold-out of the first nine tasks | [E12](docs/results/E12_confirmation_confirmation.md) |
 | E15 | development, confirmation | Second datasets (ETTh2, Beijing, SMD, PSM, appliances, Dry Bean): one recipe fixed before they were seen | [E15](docs/results/E15_second_datasets_confirmation_confirmation.md) |
 | E11 | development, confirmation | StockNet: prices and tweets (counts, FinBERT sentiment, FinBERT and BGE embeddings as prototypes) | [E11](docs/results/E11_stocknet_confirmation.md), [baselines](docs/results/E11_stocknet_baselines_confirmation.md) |
@@ -399,6 +408,8 @@ The final results rest on these experiments:
 | E13 | rolling | The confirmed set-ups over three consecutive hold-out windows instead of one | [E13](docs/results/E13_rolling_summary.md) |
 | E14 | confirmation | Ten seeds of the search, on two machines | [E14](docs/results/E14_seeds_confirmation.md) |
 | E17 | development | Interpretability measured: size, stability across splits and seeds, faithfulness | [E17](docs/results/E17_interpretability.md) |
+| E25 | development, confirmation | Consensus formulas: the vote of formulas chosen on five parts of the training rows, for stability | [E25](docs/results/EXTENSIONS.md#e25-consensus-formulas) |
+| E26 | development, confirmation | Multilabel with one formula set shared by all labels, each label with its own weights | [E26](docs/results/EXTENSIONS.md#e26-formulas-shared-across-labels) |
 
 Experiments E0–E8 decided the first design one choice at a time and are described, with their results, in
 [docs/HISTORY.md](docs/HISTORY.md).
@@ -414,10 +425,12 @@ they cannot drift from the reports in [`docs/results/`](docs/results).
 columns of the selected groups with their transformations; embeddings as their raw dimensions). On the first nine
 tasks the IBA set-ups were chosen from a large development grid (E9, E10, E16, E20), so the comparison models were tuned on
 the same development splits too (E19: transformation recipe × main hyperparameters, 702 runs), and the tuned version
-is the one in the tables below. The IBA grid was still larger (about 250 to 1,100 development runs per task,
-against 1 to 24 settings per comparison model; ridge and lasso regression choose their penalty internally), the
-logistic regression on top of the formulas keeps its default penalty while the raw linear
-model's was tuned, and EBM runs at two fixed settings (interpret's defaults and a lighter one), since one fit with the
+is the one in the tables below. The model on top of the IBA statements was then tuned with the same grids (E23: C in
+{0.1, 1, 10} for the logistic regression, the same eight LightGBM or XGBoost settings; ridge regression picks its own
+penalty for IBA and the raw linear model alike), and for the per-class "about" models also its log link (E24), all on
+the development splits; the tables use those settings. The IBA grid was still larger (about 250 to 1,100 development
+runs per task, against 1 to 24 settings per comparison model; ridge and lasso regression choose their penalty
+internally), and EBM runs at two fixed settings (interpret's defaults and a lighter one), since one fit with the
 defaults takes up to 1.5 hours. On the second datasets and the multilabel tasks nothing was tuned: one IBA recipe
 fixed in advance against the comparison models at standard settings.
 
@@ -432,14 +445,14 @@ variables; **raw boosted ¹** the better of LightGBM and XGBoost. The best value
 <!-- glance:start -->
 | task | metric | IBA default | IBA readable | IBA overall | readable, 3 windows | best other interpretable ¹ | raw linear | raw boosted ¹ |
 |---|---|---|---|---|---|---|---|---|
-| crop | log loss ↓ | 0.229 | 0.128 | 0.128 | 0.128 ± 0.041 | **0.121** (EBM full) | 0.168 | 0.148 (LightGBM) |
-| dsads | log loss ↓ | 0.493 | 0.512 | 0.512 | 0.512 ± 0.368 | 0.293 (EBM full) | **0.263** | 0.446 (LightGBM) |
-| ett_change | RMSE ↓ | 1.471 | 1.466 | 1.531 | 1.456 ± 0.145 | **1.403** (RuleFit) | 1.671 | 1.562 (XGBoost) |
+| crop | log loss ↓ | 0.229 | 0.128 | 0.128 | 0.128 ± 0.049 | **0.121** (EBM full) | 0.168 | 0.148 (LightGBM) |
+| dsads | log loss ↓ | 0.493 | 0.379 | 0.379 | 0.379 ± 0.191 | 0.293 (EBM full) | **0.263** | 0.446 (LightGBM) |
+| ett_change | RMSE ↓ | 1.471 | 1.466 | 1.478 | 1.456 ± 0.145 | **1.403** (RuleFit) | 1.671 | 1.562 (XGBoost) |
 | ett_rise | log loss ↓ | 0.359 | 0.376 | 0.365 | 0.374 ± 0.003 | **0.338** (SR) | 0.395 | 0.365 (XGBoost) |
-| jena_change | RMSE ↓ | 2.635 | 2.328 | 1.753 | 2.322 ± 0.121 | 1.832 (EBM full) | 2.199 | **1.610** (XGBoost) |
-| jena_frost | log loss ↓ | 0.204 | 0.201 | 0.201 | 0.198 ± 0.126 | 0.196 (lasso) | 0.195 | **0.185** (XGBoost) |
-| occupancy | log loss ↓ | 0.134 | 0.05942 | 0.104 | 0.07822 ± 0.02267 | **0.05335** (SR) | 0.07697 | 0.102 (LightGBM) |
-| skab | PR-AUC ↑ | 0.361 | 0.364 | 0.398 | 0.337 ± 0.145 | **0.635** (RuleFit) | 0.360 | 0.418 (LightGBM) |
+| jena_change | RMSE ↓ | 2.635 | 2.328 | 1.709 | 2.322 ± 0.121 | 1.832 (EBM full) | 2.199 | **1.610** (XGBoost) |
+| jena_frost | log loss ↓ | 0.204 | 0.201 | 0.201 | 0.198 ± 0.125 | 0.196 (lasso) | 0.195 | **0.185** (XGBoost) |
+| occupancy | log loss ↓ | 0.134 | 0.05955 | 0.119 | 0.07831 ± 0.02226 | **0.05335** (SR) | 0.07697 | 0.102 (LightGBM) |
+| skab | PR-AUC ↑ | 0.361 | 0.364 | 0.396 | 0.337 ± 0.145 | **0.635** (RuleFit) | 0.360 | 0.418 (LightGBM) |
 | skippd | RMSE ↓ | 3.919 | 3.637 | 3.637 | 3.298 ± 1.838 | **3.560** (lasso) | 3.657 | 3.560 (LightGBM) |
 | appliances_change ² | RMSE ↓ | 0.366 | 0.357 | 0.350 | 0.350 ± 0.053 | **0.318** (RuleFit) | 0.334 | 0.376 (LightGBM) |
 | appliances_spike ² | log loss ↓ | 0.392 | 0.383 | 0.386 | 0.390 ± 0.053 | 0.362 (tree) | 0.384 | **0.360** (XGBoost) |
@@ -473,17 +486,17 @@ test rows, the gaps task by task, and the untuned comparison models.
 <!-- h2h:start -->
 | readable IBA against | tasks | IBA better | IBA worse | median gap (+ = IBA better) |
 |---|---|---|---|---|
-| IBA default | 22 | 17 | 5 | +1.9 % |
+| IBA default | 22 | 18 | 4 | +2.2 % |
 | raw linear | 22 | 12 | 10 | +0.1 % |
-| lasso | 22 | 6 | 16 | -2.9 % |
+| lasso | 22 | 6 | 16 | -2.8 % |
 | decision tree | 22 | 11 | 11 | -0.3 % |
 | RuleFit | 19 | 10 | 9 | +2.9 % |
 | symbolic regression | 19 | 11 | 8 | +1.1 % |
-| EBM (light settings) | 22 | 11 | 11 | +3.8 % |
-| EBM (interpret defaults) | 21 | 13 | 8 | +11.3 % |
-| raw LightGBM | 22 | 7 | 15 | -3.6 % |
+| EBM (light settings) | 22 | 11 | 11 | +3.6 % |
+| EBM (interpret defaults) | 22 | 13 | 9 | +9.3 % |
+| raw LightGBM | 22 | 8 | 14 | -1.3 % |
 | raw XGBoost | 22 | 9 | 13 | -4.7 % |
-| linear on 'about' inputs | 3 | 1 | 2 | 0.0 % |
+| linear on 'about' inputs | 3 | 1 | 2 | -0.4 % |
 <!-- h2h:end -->
 
 ### 5.3 What the readable models say
@@ -536,7 +549,7 @@ with. Medians over the tasks:
 <!-- interp:start -->
 | model | tasks | median size | stability of the explanation | stability of the inputs | faithfulness |
 |---|---|---|---|---|---|
-| IBA readable | 22 | 11 literals | 0.41 | 0.65 | 0.62 |
+| IBA readable | 22 | 11 literals | 0.41 | 0.65 | 0.61 |
 | lasso | 22 | 17 inputs | 0.69 | 0.69 | 0.46 |
 | decision tree | 22 | 15 leaves | 0.48 | 0.48 |  |
 | RuleFit | 19 | 30 rules and terms | 0.56 | 0.56 |  |
@@ -548,7 +561,7 @@ with. Medians over the tasks:
   symbolic regression. With one formula set per class or label it grows long: Dry Bean 31 literals, Emotions 120, crop
   130, Yeast 606 and DSADS 725, each set short but many sets to read.
 * **Faithful.** The statement the model weighs most is also the one whose removal hurts most in 74 % of the splits
-  (lasso: 54 %), and the rank correlation between weights and removal losses has a median of 0.62 (lasso 0.46).
+  (lasso: 54 %), and the rank correlation between weights and removal losses has a median of 0.61 (lasso 0.46).
 * **Less stable in its literals than in its variables.** It uses the same variables about as consistently as the
   other models (input stability 0.65, against 0.48–0.69), but recombines them into different literals from one split
   to the next (0.41) and from one search seed to the next (0.20). Two statements per group and PSM's shifting
@@ -563,7 +576,7 @@ with. Medians over the tasks:
   *readable, 3 windows* in [§5.1](#51-held-out-results-per-task) gives the mean and standard deviation. The windows differ a lot: the readable model's
   standard deviation across windows is a median 20 % of its mean, so differences of a few per cent between models lie
   within the variation from one period to the next. Averaged over the windows, the readable model beats the default IBA
-  model on 15 of the 18 tasks with windows, and the linear model on 5 (10 on the single hold-out) ([E13
+  model on 16 of the 18 tasks with windows, and the linear model on 5 (9 on the single hold-out) ([E13
   report](docs/results/E13_rolling_summary.md)).
 * **Seeds and machines (E14).** Ten seeds of the formula search, on the hold-out, on two machines: the standard
   deviation over seeds is 1–2 % of the metric (10 % on occupancy, whose log loss is very small). Since the search
@@ -582,28 +595,30 @@ with. Medians over the tasks:
 
 1. **About as accurate as a linear model on all variables, and readable.** On the 22 held-out tasks the readable
    model is better than a linear model on the same variables on 12 and worse on 10 (median gap +0.1 %), and better
-   than the untuned IBA model on 17. Each of its inputs is a statement a reader can check, and the statement it weighs
+   than the untuned IBA model on 18. Each of its inputs is a statement a reader can check, and the statement it weighs
    most is usually the one it relies on most ([§5.4](#54-interpretability-measured)).
 2. **Against other interpretable models** it is level with the tuned decision tree (better on 11 of 22 tasks) and
-   better than RuleFit on 10 of 19, symbolic regression on 11 of 19 and the two EBM settings on 11 of 22 and 13 of 21,
-   but behind lasso on 16 of 22 (median gap −2.9 %): an L1-selected linear model on the raw variables is a strong,
+   better than RuleFit on 10 of 19, symbolic regression on 11 of 19 and the two EBM settings on 11 of 22 and 13 of 22,
+   but behind lasso on 16 of 22 (median gap −2.8 %): an L1-selected linear model on the raw variables is a strong,
    simple baseline.
-3. **Boosted trees stay more accurate**, by a median of 3.6 % (tuned LightGBM, better on 15 of 22 tasks) and 4.7 %
+3. **Boosted trees stay more accurate**, by a median of 1.3 % (tuned LightGBM, better on 14 of 22 tasks) and 4.7 %
    (XGBoost, 13 of 22), and by much more where the signal lies in thresholds and interactions: the SKAB anomalies
    (PR-AUC 0.36 against 0.64 for RuleFit), temperature change in Jena (RMSE 2.33 against 1.61) and in Beijing and
    ETTh2. On Jena change the best development set-up overall put a boosted model on top of the formulas (IBA overall,
-   1.75), which closes most of that gap.
+   1.71 with its tuned settings), which closes most of that gap.
 4. **Classes that live in bands of a variable (crop).** With "about" attributes and the log link the readable model
    reaches log loss 0.128 and 96 % accuracy on crop, ahead of the tuned linear model (0.168) and LightGBM (0.149) and
    close to EBM (0.121). A linear model on the same "about" attributes without formulas does as well (0.128): the
    accuracy comes from the attributes, the formulas add the reading.
-5. **Overconfidence on new people (DSADS).** The DSADS hold-out consists of people not seen in training. The readable
-   model classifies 88 % of their windows correctly (tuned linear model 92 %), but its log loss is 0.51 against 0.26:
-   4.5 % of the windows carry two thirds of the loss. Under the log link a product of "about" statements behaves like a
-   naive-Bayes score, which becomes very confident when a new person's movement falls outside the training people's
-   ranges. The development splits, which also hold out people, did not show it (0.17), and the set-up chosen before
-   clustered groups entered the grid did better on the hold-out (0.32). Calibrating the log link, or bounding it, is the
-   obvious next step.
+5. **Overconfidence on new people (DSADS).** The DSADS hold-out consists of people not seen in training. Under the log
+   link a product of "about" statements behaves like a naive-Bayes score, which becomes very confident when a new
+   person's movement falls outside the training people's ranges: with the set-up first chosen the readable model
+   classified 88 % of the windows correctly (tuned linear model 92 %) at a log loss of 0.51 against 0.26, and the
+   development splits, which also hold out people, did not show it (0.17). A stronger penalty on the model on top,
+   chosen in development together with a temperature (E24), brings it to 0.38 at 89 % accuracy; the temperature itself
+   comes out near 1, since the people inside the training rows look calibrated to one another, and a floor on the log
+   link helps less ([§5.9](#59-the-model-on-top-tuned-the-log-link-bounded-consensus-and-shared-formulas-e23e26)). The
+   linear model stays ahead on unseen people.
 6. **A recipe fixed in advance (second datasets).** On the nine tasks of the six second datasets the fixed recipe
    improves on the default IBA model on eight (all but PSM), but beats the linear model only on three (Appliances
    spike, Dry Bean, SMD): without tuning, the readable model is a little less accurate than a linear model.
@@ -673,9 +688,11 @@ with. Medians over the tasks:
   cointegrated, each measuring one thing twice, so the correlation start stays. For price-level data a cointegration
   spread would enter as a transformation ([HISTORY.md](docs/HISTORY.md#should-cointegration-join-correlation-checked-not-added)).
 * **Long per-class formulas.** With one formula set per class, a 19-class task has 19 sets of statements; each is
-  short, but together they are long to read.
+  short, but together they are long to read. For several labels one shared formula set (E26) reads as 18–40 literals
+  instead of 120–606; for classes this is not yet tried.
 * **Literal stability.** The variables a readable model uses come back across splits more reliably than the exact
-  literals ([§5.4](#54-interpretability-measured)); a single formula should be read as one good description, not the only one.
+  literals ([§5.4](#54-interpretability-measured)); a single formula should be read as one good description, not the
+  only one. Consensus formulas (E25) raise the stability only where a search made the formulas unstable.
 * **Data.** The Jena record has two gaps; 12 of its 70,035 rows (0.02 %) have a 6-hour change computed across a gap
   ([DESIGN.md](docs/DESIGN.md)). Seed and cross-machine reproducibility (E14) was measured on the set-ups of an earlier
   selection round.
@@ -717,6 +734,40 @@ and the linear model ([summary](docs/results/STUDY2_summary.md), [per target](do
 * **No second crop dataset exists.** Every reachable candidate is a copy or the parent of the Kaggle file, so the
   multiclass pair was dropped; the check also found that the crop file used here (a Hugging Face mirror) is a
   regenerated derivative of the Kaggle data, not the original ([details](docs/STUDY2_TRANSFER.md#2-the-pairs)).
+
+### 5.9 The model on top tuned, the log link bounded, consensus and shared formulas (E23–E26)
+
+Four follow-ups, each chosen on the development splits and run once on the hold-out
+([EXTENSIONS.md](docs/results/EXTENSIONS.md)). E23 and E24 changed the confirmed set-ups, so the tables above already
+use their settings; E25 and E26 are options, reported here and not adopted.
+
+| follow-up | tasks | hold-out |
+|---|---|---|
+| E23: the model on top tuned with the comparison models' grids | first nine, PSM | logistic regression on top: within 0.3 % of C = 1 on every task; boosted model on top: ETT change 1.531 → 1.478, Jena change 1.753 → 1.709, occupancy 0.104 → 0.119 |
+| E24: a floor on the log link × a temperature × C | crop, DSADS | DSADS log loss 0.512 → 0.379 (accuracy 88.2 → 88.8 %); crop unchanged (0.128) |
+| E25: consensus formulas (vote over five parts of the training rows) | first nine, PSM | literal stability across splits, median 0.39 → 0.41 (Jena change 0.13 → 0.30); accuracy within 1 % on seven of ten tasks |
+| E26: one formula set shared by all labels | Emotions, Yeast | literals 120 → 18 and 606 → 40; log loss 0.425 → 0.436 and 0.450 → 0.449 |
+
+* **The fixed penalty was not a handicap.** Tuning C of the logistic regression on top of the statements (the grid the
+  raw linear model had) moved the hold-out by at most 0.3 % on every task: with a handful of standardised statements
+  and thousands of rows, C = 1 hardly regularises. Tuning the boosted model on top helped where it was weakest (ETT
+  change −3.5 %, Jena change −2.5 %) and hurt occupancy (+14 %), as tuning did for some comparison models. With
+  these settings the readable model's record (§5.2) is unchanged, except that on DSADS it now beats the default IBA
+  model and LightGBM.
+* **DSADS: the penalty helps, the calibration does not.** A temperature fitted inside the training rows, with whole
+  people held out, comes out at 1.07: the training people look calibrated to one another, and the new people of the
+  hold-out are what is different. What helps is a stronger penalty: development chose C = 0.1 with the temperature
+  (0.379 on the hold-out); C = 0.1 alone gives 0.352, a floor of 0.01 on each statement 0.476. The readable model is
+  still behind the linear model on unseen people (0.263). On crop and Dry Bean nothing changes by more than 3 %.
+* **Consensus formulas stabilise only what the search made unstable.** Where two statements per group and a search
+  produced different formulas from one split or seed to the next, the vote helps (Jena change: 0.13 → 0.30 across
+  splits, 0.20 → 0.38 across seeds, at RMSE 2.33 → 2.37; PSM 0.41 → 0.49); on the set-ups without a search, whose
+  formulas come from correlations, stability moves by a few hundredths. Hold-out accuracy is within 1 % on seven of
+  ten tasks, worse on PSM (0.386 → 0.313) and better on DSADS (0.512 → 0.450). Available as `iba.consensus`.
+* **Shared formulas make multilabel models short.** One formula set for all labels, each label with its own weights,
+  reads as 18–40 literals instead of 120–606, at a log loss within 3 % of one set per label (better on Yeast without
+  search, 0.449 against 0.450). The inputs it uses vary more between splits (0.80 → 0.34), since one set must serve
+  every label. Available as `iba.shared_labels`.
 <!-- results:end -->
 
 ## 6. Using ibalab
@@ -790,8 +841,8 @@ ruff check . && pytest -q
 | [`src/ibalab/`](src/ibalab) | the library: `algebra.py` (attributes, GBPs), `formula.py`, `search.py` (ABC, PSO, DE), `grouping.py`, `features.py` (transformations), `embeddings.py`, `estimators.py`, `evaluation.py` (splits, metrics, tests), `pipeline.py`, `experiments.py`, `data/sources.py` |
 | [`app/`](app) | the Streamlit app and its English / Serbian texts |
 | [`experiments/`](experiments) | the experiment specs |
-| [`docs/results/`](docs/results) | one report per experiment, [head to head](docs/results/HEAD_TO_HEAD.md) |
-| [`docs/HISTORY.md`](docs/HISTORY.md) | how the method was developed (E0–E22, Study 2) |
+| [`docs/results/`](docs/results) | one report per experiment, [head to head](docs/results/HEAD_TO_HEAD.md), [E23–E26](docs/results/EXTENSIONS.md) |
+| [`docs/HISTORY.md`](docs/HISTORY.md) | how the method was developed (E0–E26, Study 2) |
 | [`docs/STUDY2_TRANSFER.md`](docs/STUDY2_TRANSFER.md) | Study 2: do the statements transfer? Pre-registration, protocol and results on matched pairs |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | software design |
 | [`docs/DEMO.md`](docs/DEMO.md) | the app on your own CSV, step by step |

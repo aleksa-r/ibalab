@@ -115,7 +115,10 @@ value for a row is the generalized Boolean polynomial (GBP) of that logical func
   second statement in a group. *no search* keeps the starting formula and is fast.
 * **"x about v" attributes** (e.g. `humidity about 82`, for a class that lives in the middle of a range): for
   multiclass targets together with *One formula set per class*, for binary ones around the event class's typical
-  value. The **log link** comes with them.
+  value. The **log link** comes with them; its **floor** bounds what one statement can add.
+* **Consensus formula (more stable)**: the formula is chosen on five parts of the training rows and keeps the literals
+  chosen on at least three; steadier, at five times the search time. For multilabel data, **One formula set for all
+  labels** chooses the statements once and gives each label its own weights.
 
 The **ℹ️ Explain** button of each step opens the full explanation:
 
@@ -127,6 +130,10 @@ The **ℹ️ Explain** button of each step opens the full explanation:
 
 * **Model on top of the formulas**: *linear* is the logical aggregation of the statements, one readable weight per
   statement. *LightGBM* and *XGBoost* may combine statements non-linearly, but cannot be read as one weight each.
+  Their settings appear under the choice: **C** of the logistic regression (smaller = more cautious probabilities),
+  or trees, learning rate and leaves or depth.
+* **Calibrate the probabilities (temperature)**, for classes: one temperature fitted inside the training rows softens
+  or sharpens all probabilities without changing their order.
 * **Evaluate on**: *development splits* (walk-forward or cross-validated) for choosing a set-up; switch to *held-out
   confirmation* only once you have settled it, because it scores the final part once.
 * **Held-out share** and **inner folds** (used by the search) can be changed too.

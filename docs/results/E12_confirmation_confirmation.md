@@ -1,6 +1,6 @@
 # E12_confirmation (confirmation)
 
-Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, run once on the hold-out next to the default IBA model, the raw-variable benchmarks and established interpretable models.
+Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits (with the model on top and the log link tuned in E23 and E24), run once on the hold-out next to the default IBA model, the raw-variable benchmarks and established interpretable models.
 
 ## crop — multiclass, log_loss (lower is better)
 
@@ -19,8 +19,8 @@ Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, ru
 | raw_tree | 1.4205 |  | 1 |  | 0 |
 | raw_tree_tuned | 0.6243 |  | 1 |  | 0 |
 | raw_xgboost_tuned | 0.1826 |  | 1 |  | 1 |
-| tuned_overall | 0.1278 |  | 1 |  | 1 |
-| tuned_readable | 0.1278 |  | 1 |  | 2 |
+| tuned_overall | 0.1283 |  | 1 |  | 1 |
+| tuned_readable | 0.1283 |  | 1 |  | 1 |
 
 ## dsads — multiclass, log_loss (lower is better)
 
@@ -39,8 +39,8 @@ Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, ru
 | raw_tree | 2.0661 |  | 1 |  | 0 |
 | raw_tree_tuned | 1.6002 |  | 1 |  | 1 |
 | raw_xgboost_tuned | 0.5361 |  | 1 |  | 18 |
-| tuned_overall | 0.5121 |  | 1 |  | 23 |
-| tuned_readable | 0.5121 |  | 1 |  | 24 |
+| tuned_overall | 0.3789 |  | 1 |  | 16 |
+| tuned_readable | 0.3789 |  | 1 |  | 16 |
 
 ## ett_change — regression, rmse (lower is better)
 
@@ -62,7 +62,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, ru
 | raw_tree | 1.8665 |  | 1 |  | 0 |
 | raw_tree_tuned | 1.5030 |  | 1 |  | 0 |
 | raw_xgboost_tuned | 1.5615 |  | 1 |  | 1 |
-| tuned_overall | 1.5312 |  | 1 | 14.0 | 1 |
+| tuned_overall | 1.4781 |  | 1 | 14.0 | 1 |
 | tuned_readable | 1.4663 |  | 1 | 7.0 | 1 |
 
 ## ett_rise — binary, log_loss (lower is better)
@@ -108,7 +108,7 @@ Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, ru
 | raw_tree | 2.2472 |  | 1 |  | 2 |
 | raw_tree_tuned | 2.0608 |  | 1 |  | 3 |
 | raw_xgboost_tuned | 1.6102 |  | 1 |  | 11 |
-| tuned_overall | 1.7528 |  | 1 | 19.0 | 3 |
+| tuned_overall | 1.7086 |  | 1 | 19.0 | 6 |
 | tuned_readable | 2.3281 | 0.0293 | 3 | 19.7 | 27 |
 
 ## jena_frost — binary, log_loss (lower is better)
@@ -131,8 +131,8 @@ Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, ru
 | raw_tree | 0.2096 |  | 1 |  | 2 |
 | raw_tree_tuned | 0.2081 |  | 1 |  | 3 |
 | raw_xgboost_tuned | 0.1852 |  | 1 |  | 4 |
-| tuned_overall | 0.2008 | 0.0012 | 3 | 17.3 | 132 |
-| tuned_readable | 0.2008 | 0.0012 | 3 | 17.3 | 132 |
+| tuned_overall | 0.2007 | 0.0013 | 3 |  | 85 |
+| tuned_readable | 0.2007 | 0.0013 | 3 |  | 85 |
 
 ## occupancy — binary, log_loss (lower is better)
 
@@ -154,8 +154,8 @@ Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, ru
 | raw_tree | 0.0826 |  | 1 |  | 0 |
 | raw_tree_tuned | 0.0536 |  | 1 |  | 0 |
 | raw_xgboost_tuned | 0.1114 |  | 1 |  | 1 |
-| tuned_overall | 0.1039 |  | 1 | 5.0 | 0 |
-| tuned_readable | 0.0594 |  | 1 | 5.0 | 1 |
+| tuned_overall | 0.1185 |  | 1 | 5.0 | 0 |
+| tuned_readable | 0.0596 |  | 1 | 5.0 | 0 |
 
 ## skab — anomaly, pr_auc (higher is better)
 
@@ -177,8 +177,8 @@ Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, ru
 | raw_tree | 0.3836 |  | 1 |  | 0 |
 | raw_tree_tuned | 0.3881 |  | 1 |  | 0 |
 | raw_xgboost_tuned | 0.4059 |  | 1 |  | 0 |
-| tuned_overall | 0.3982 |  | 1 | 12.0 | 0 |
-| tuned_readable | 0.3637 |  | 1 | 6.0 | 1 |
+| tuned_overall | 0.3956 |  | 1 | 12.0 | 1 |
+| tuned_readable | 0.3637 |  | 1 | 6.0 | 0 |
 
 ## skippd — regression, rmse (lower is better)
 
@@ -221,8 +221,8 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | crop | raw_tree | 330 | +1.19138 | +519.96 | [+1.09294, +1.29063] | 0.000 | – |
 | crop | raw_tree_tuned | 330 | +0.39521 | +172.49 | [+0.31099, +0.47685] | 0.000 | – |
 | crop | raw_xgboost_tuned | 330 | -0.04654 | -20.31 | [-0.09699, +0.00226] | 0.059 | – |
-| crop | tuned_overall | 330 | -0.10135 | -44.23 | [-0.13096, -0.07654] | 0.000 | – |
-| crop | tuned_readable | 330 | -0.10135 | -44.23 | [-0.13096, -0.07654] | 0.000 | – |
+| crop | tuned_overall | 330 | -0.10086 | -44.02 | [-0.13435, -0.06755] | 0.000 | – |
+| crop | tuned_readable | 330 | -0.10086 | -44.02 | [-0.13435, -0.06755] | 0.000 | – |
 | dsads | raw_about_linear | 2280 | +0.05951 | +12.07 | [-0.18079, +0.34665] | 0.660 | – |
 | dsads | raw_ebm | 2280 | -0.18917 | -38.37 | [-0.43085, +0.04431] | 0.121 | – |
 | dsads | raw_lasso | 2280 | -0.11835 | -24.00 | [-0.43370, +0.15706] | 0.430 | – |
@@ -234,8 +234,8 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | dsads | raw_tree | 2280 | +1.57302 | +319.04 | [+1.08206, +2.05877] | 0.000 | – |
 | dsads | raw_tree_tuned | 2280 | +1.10710 | +224.54 | [+0.66634, +1.59841] | 0.000 | – |
 | dsads | raw_xgboost_tuned | 2280 | +0.04307 | +8.74 | [-0.20797, +0.26737] | 0.722 | – |
-| dsads | tuned_overall | 2280 | +0.01905 | +3.86 | [-0.29408, +0.38757] | 0.913 | – |
-| dsads | tuned_readable | 2280 | +0.01905 | +3.86 | [-0.29408, +0.38757] | 0.913 | – |
+| dsads | tuned_overall | 2280 | -0.11418 | -23.16 | [-0.36138, +0.13205] | 0.378 | – |
+| dsads | tuned_readable | 2280 | -0.11418 | -23.16 | [-0.36138, +0.13205] | 0.378 | – |
 | ett_change | raw_ebm | 2613 | +3.14997 | +145.51 | [+2.57901, +3.74088] | 0.000 | – |
 | ett_change | raw_ebm_full | 2613 | +14.10918 | +651.74 | [+10.94954, +16.98398] | 0.000 | – |
 | ett_change | raw_lasso | 2613 | +0.29758 | +13.75 | [+0.17690, +0.41909] | 0.000 | – |
@@ -251,7 +251,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | ett_change | raw_tree | 2613 | +1.31902 | +60.93 | [+1.04731, +1.61288] | 0.000 | – |
 | ett_change | raw_tree_tuned | 2613 | +0.09404 | +4.34 | [-0.00570, +0.18703] | 0.053 | – |
 | ett_change | raw_xgboost_tuned | 2613 | +0.27353 | +12.64 | [+0.07049, +0.47168] | 0.009 | – |
-| ett_change | tuned_overall | 2613 | +0.17967 | +8.30 | [+0.03322, +0.32078] | 0.015 | – |
+| ett_change | tuned_overall | 2613 | +0.01988 | +0.92 | [-0.09483, +0.12746] | 0.727 | – |
 | ett_change | tuned_readable | 2613 | -0.01492 | -0.69 | [-0.11290, +0.07183] | 0.757 | – |
 | ett_rise | raw_ebm | 2613 | +0.76227 | +212.42 | [+0.56782, +0.95319] | 0.000 | – |
 | ett_rise | raw_ebm_full | 2613 | +0.48568 | +135.34 | [+0.37790, +0.59141] | 0.000 | – |
@@ -268,7 +268,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | ett_rise | raw_tree | 2613 | +0.01609 | +4.48 | [+0.00244, +0.02843] | 0.020 | – |
 | ett_rise | raw_tree_tuned | 2613 | -0.00265 | -0.74 | [-0.01544, +0.00932] | 0.676 | – |
 | ett_rise | raw_xgboost_tuned | 2613 | +0.00595 | +1.66 | [-0.01116, +0.02285] | 0.487 | – |
-| ett_rise | tuned_overall | 2613 | +0.00656 | +1.83 | [-0.00742, +0.02124] | 0.371 | – |
+| ett_rise | tuned_overall | 2613 | +0.00656 | +1.83 | [-0.00733, +0.02136] | 0.369 | – |
 | ett_rise | tuned_readable | 2613 | +0.01722 | +4.80 | [+0.00278, +0.03267] | 0.025 | – |
 | jena_change | raw_ebm | 10506 | -2.96407 | -42.69 | [-3.37546, -2.59421] | 0.000 | – |
 | jena_change | raw_lasso | 10506 | -1.48948 | -21.45 | [-1.67938, -1.28860] | 0.000 | – |
@@ -282,7 +282,7 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | jena_change | raw_tree | 10506 | -1.89300 | -27.26 | [-2.23765, -1.56815] | 0.000 | – |
 | jena_change | raw_tree_tuned | 10506 | -2.69625 | -38.83 | [-3.08578, -2.32804] | 0.000 | – |
 | jena_change | raw_xgboost_tuned | 10506 | -4.35014 | -62.65 | [-4.83868, -3.90874] | 0.000 | – |
-| jena_change | tuned_overall | 10506 | -3.87082 | -55.75 | [-4.31821, -3.45870] | 0.000 | – |
+| jena_change | tuned_overall | 10506 | -4.02355 | -57.95 | [-4.47870, -3.59510] | 0.000 | – |
 | jena_change | tuned_readable | 10506 | -1.52256 | -21.93 | [-1.73340, -1.31522] | 0.000 | – |
 | jena_frost | raw_ebm | 10506 | +0.13055 | +64.11 | [+0.07333, +0.19140] | 0.000 | – |
 | jena_frost | raw_lasso | 10506 | -0.00629 | -3.09 | [-0.01460, +0.00164] | 0.123 | – |
@@ -298,8 +298,6 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | jena_frost | raw_tree | 10506 | +0.00592 | +2.91 | [-0.01135, +0.02136] | 0.469 | – |
 | jena_frost | raw_tree_tuned | 10506 | +0.00449 | +2.21 | [-0.01255, +0.02001] | 0.584 | – |
 | jena_frost | raw_xgboost_tuned | 10506 | -0.01844 | -9.05 | [-0.03334, -0.00421] | 0.013 | – |
-| jena_frost | tuned_overall | 10506 | -0.00286 | -1.40 | [-0.01191, +0.00656] | 0.535 | – |
-| jena_frost | tuned_readable | 10506 | -0.00286 | -1.40 | [-0.01191, +0.00656] | 0.535 | – |
 | occupancy | raw_ebm | 12417 | -0.03181 | -23.66 | [-0.06674, +0.00759] | 0.091 | 0.954 |
 | occupancy | raw_ebm_full | 12417 | -0.00538 | -4.00 | [-0.04968, +0.04413] | 0.820 | 0.820 |
 | occupancy | raw_lasso | 12417 | -0.08055 | -59.91 | [-0.10190, -0.05942] | 0.000 | 0.656 |
@@ -315,8 +313,8 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | occupancy | raw_tree | 12417 | -0.05184 | -38.56 | [-0.08025, -0.02139] | 0.001 | 0.963 |
 | occupancy | raw_tree_tuned | 12417 | -0.08080 | -60.10 | [-0.10345, -0.05840] | 0.000 | 0.788 |
 | occupancy | raw_xgboost_tuned | 12417 | -0.02305 | -17.14 | [-0.06095, +0.01760] | 0.242 | 0.979 |
-| occupancy | tuned_overall | 12417 | -0.03056 | -22.73 | [-0.06630, +0.00695] | 0.106 | 0.959 |
-| occupancy | tuned_readable | 12417 | -0.07502 | -55.80 | [-0.09566, -0.05451] | 0.000 | 0.642 |
+| occupancy | tuned_overall | 12417 | -0.01594 | -11.86 | [-0.05499, +0.02544] | 0.447 | 0.876 |
+| occupancy | tuned_readable | 12417 | -0.07489 | -55.70 | [-0.09541, -0.05437] | 0.000 | 0.642 |
 | skab | raw_ebm | 1178 | +1.66741 | +196.70 | [+0.56028, +3.08696] | 0.011 | – |
 | skab | raw_ebm_full | 1178 | +1.81126 | +213.67 | [+0.63333, +3.26961] | 0.009 | – |
 | skab | raw_lasso | 1178 | +2.52841 | +298.27 | [+0.82540, +4.70186] | 0.012 | – |
@@ -332,8 +330,8 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | skab | raw_tree | 1178 | +0.26182 | +30.89 | [-0.10701, +0.65930] | 0.183 | – |
 | skab | raw_tree_tuned | 1178 | +0.52773 | +62.26 | [+0.02847, +1.09099] | 0.050 | – |
 | skab | raw_xgboost_tuned | 1178 | +0.02047 | +2.42 | [-0.23058, +0.26098] | 0.869 | – |
-| skab | tuned_overall | 1178 | +0.92557 | +109.19 | [+0.60232, +1.33859] | 0.000 | – |
-| skab | tuned_readable | 1178 | +0.08202 | +9.68 | [-0.04639, +0.25383] | 0.285 | – |
+| skab | tuned_overall | 1178 | +1.91127 | +225.47 | [+1.34098, +2.62819] | 0.000 | – |
+| skab | tuned_readable | 1178 | +0.06691 | +7.89 | [-0.05588, +0.22677] | 0.352 | – |
 | skippd | raw_ebm | 1773 | +4.44921 | +28.96 | [+1.41489, +7.98381] | 0.010 | – |
 | skippd | raw_ebm_full | 1773 | +6.25978 | +40.75 | [+2.63299, +10.54497] | 0.002 | – |
 | skippd | raw_lasso | 1773 | -2.68834 | -17.50 | [-3.81458, -1.73672] | 0.000 | – |
@@ -405,40 +403,23 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 | around_hour_sin (2) | hour_sin NOT high | +1.917 |
 | around_season_cos (2) | season_cos NOT high | +1.212 |
 
-**jena_frost**
-
-| group | formula | coefficient |
-|---|---|---|
-| around_h2o_conc | T NOT high AND T_potential NOT high | +4.242 |
-| around_h2o_conc (2) | T_potential high AND specific_humidity high | -2.132 |
-| around_rel_humidity | vp_deficit NOT high | -4.241 |
-| around_rel_humidity (2) | vp_deficit high AND vp_deficit__std24 high | -4.129 |
-| around_wind_speed | wind_gust__std24 NOT high | -0.342 |
-| around_wind_speed (2) | wind_gust NOT high AND wind_gust__std24 NOT high | +0.629 |
-| around_wind_x | wind_x high | +0.341 |
-| around_pressure | pressure__lag1 NOT high | +1.770 |
-| around_pressure (2) | pressure high AND pressure__lag1 high | +1.574 |
-| around_hour_sin | hour_sin high | -0.298 |
-| around_hour_cos | hour_cos high | -0.273 |
-| around_season_cos | season_cos__z24 NOT high | +0.082 |
-
 **occupancy**
 
 | group | formula | coefficient |
 |---|---|---|
-| thermal | Temperature high | -0.943 |
-| light | Light high | +3.247 |
-| air | CO2 high | +1.335 |
-| calendar | weekday high AND hour_cos NOT high | +0.801 |
+| thermal | Temperature high | -1.027 |
+| light | Light high | +3.360 |
+| air | CO2 high | +1.410 |
+| calendar | weekday high AND hour_cos NOT high | +0.742 |
 
 **skab**
 
 | group | formula | coefficient |
 |---|---|---|
-| vibration | vibration_2 high | +1.261 |
-| electrical | current high AND voltage NOT high | +0.486 |
-| thermal | temperature NOT high AND thermocouple NOT high | -0.151 |
-| hydraulic | flow_rate NOT high | +2.071 |
+| vibration | vibration_2 high | +1.202 |
+| electrical | current high AND voltage NOT high | +0.469 |
+| thermal | temperature NOT high AND thermocouple NOT high | -0.145 |
+| hydraulic | flow_rate NOT high | +1.995 |
 
 **skippd**
 

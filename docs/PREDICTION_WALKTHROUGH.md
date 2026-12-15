@@ -2,7 +2,7 @@
 
 [Srpski](PREDICTION_WALKTHROUGH.sr.md)
 
-Every number below comes from the fitted readable model of the **occupancy** task (is the office occupied?), the configuration confirmed in E12: expert groups, min-max attributes, at most three literals per statement, raw values and their changes, the start from training correlations without search, logistic regression on top. It was fitted on the 8,143 development rows and is applied to one row of the hold-out (Monday 2015-02-16 12:04; 12,417 hold-out rows in all). The script that writes this page is [`scripts/prediction_walkthrough.py`](../scripts/prediction_walkthrough.py).
+Every number below comes from the fitted readable model of the **occupancy** task (is the office occupied?), the configuration confirmed in E12: expert groups, min-max attributes, at most three literals per statement, raw values and their changes, the start from training correlations without search, logistic regression on top (C = 10, chosen in development, E23). It was fitted on the 8,143 development rows and is applied to one row of the hold-out (Monday 2015-02-16 12:04; 12,417 hold-out rows in all). The script that writes this page is [`scripts/prediction_walkthrough.py`](../scripts/prediction_walkthrough.py).
 
 ## 1. Raw inputs
 
@@ -45,20 +45,20 @@ The logistic regression sees each statement standardised on the development rows
 
 | group | φ⊗ | training mean | training sd | z | weight w | contribution w·z |
 |---|---|---|---|---|---|---|
-| thermal | 0.596 | 0.390 | 0.238 | 0.87 | −0.94 | −0.82 |
-| light | 0.298 | 0.086 | 0.123 | 1.72 | 3.25 | 5.58 |
-| air | 0.335 | 0.128 | 0.191 | 1.09 | 1.33 | 1.46 |
-| calendar | 0.980 | 0.300 | 0.348 | 1.95 | 0.80 | 1.57 |
-| intercept w₀ |  |  |  |  |  | −4.17 |
-| **logit** |  |  |  |  |  | **3.61** |
+| thermal | 0.596 | 0.390 | 0.238 | 0.87 | −1.03 | −0.89 |
+| light | 0.298 | 0.086 | 0.123 | 1.72 | 3.36 | 5.77 |
+| air | 0.335 | 0.128 | 0.191 | 1.09 | 1.41 | 1.54 |
+| calendar | 0.980 | 0.300 | 0.348 | 1.95 | 0.74 | 1.45 |
+| intercept w₀ |  |  |  |  |  | −4.23 |
+| **logit** |  |  |  |  |  | **3.64** |
 
 ## 5. The prediction
 
-p = 1 / (1 + e^(−logit)) = 1 / (1 + e^(−3.612)) = **0.974**. The room was occupied.
+p = 1 / (1 + e^(−logit)) = 1 / (1 + e^(−3.641)) = **0.974**. The room was occupied.
 
 ## 6. From predictions to the reported result
 
-The same steps give a probability pᵢ for every hold-out row, and the log loss reported in the README is their mean penalty, −(1/n) Σ [yᵢ log pᵢ + (1 − yᵢ) log(1 − pᵢ)] = **0.0594** over the 12,417 rows (ROC-AUC 0.9955). A second row, Monday 2015-02-16 03:00: the statements give thermal 0.336, light 0.010, air 0.284, calendar 0.152, logit −5.19, p = 0.006 (the room was empty).
+The same steps give a probability pᵢ for every hold-out row, and the log loss reported in the README is their mean penalty, −(1/n) Σ [yᵢ log pᵢ + (1 − yᵢ) log(1 − pᵢ)] = **0.0596** over the 12,417 rows (ROC-AUC 0.9954). A second row, Monday 2015-02-16 03:00: the statements give thermal 0.336, light 0.010, air 0.284, calendar 0.152, logit −5.21, p = 0.005 (the room was empty).
 
 ## How to read it
 

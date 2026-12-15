@@ -9,7 +9,7 @@ Measured on the development splits only; the hold-out is not touched. Medians ov
 
 | model | tasks | median size | stability, explanation | stability, inputs | faithfulness | top term agrees |
 |---|---|---|---|---|---|---|
-| IBA readable | 22 | 11 literals | 0.41 | 0.65 | 0.62 | 74% of splits |
+| IBA readable | 22 | 11 literals | 0.41 | 0.65 | 0.61 | 74% of splits |
 | lasso | 22 | 17 inputs | 0.69 | 0.69 | 0.46 | 54% of splits |
 | decision tree | 22 | 15 leaves | 0.48 | 0.48 |  |  |
 | RuleFit | 19 | 30 terms | 0.56 | 0.56 |  |  |
@@ -41,7 +41,7 @@ Across the three search seeds on the same split, readable IBA's literals overlap
 | beijing_frost | RuleFit | 29.5 terms | 17.0 | 0.65 | 0.65 |  |  |
 | beijing_frost | symbolic regression | 37.5 nodes | 17.0 | 0.78 | 0.78 |  |  |
 | beijing_frost | decision tree | 15.0 leaves | 17.0 | 0.60 | 0.60 |  |  |
-| crop | IBA readable | 130.2 literals | 71.5 | 0.70 | 1.00 |  | 0.63 |
+| crop | IBA readable | 130.2 literals | 71.5 | 0.70 | 1.00 |  | 0.64 |
 | crop | lasso | 7.0 inputs | 7.0 | 1.00 | 1.00 |  | 0.95 |
 | crop | lasso, tuned | 14.0 inputs | 14.0 | 1.00 | 1.00 |  | 0.77 |
 | crop | decision tree | 6.5 leaves | 7.0 | 1.00 | 1.00 |  |  |
@@ -49,7 +49,7 @@ Across the three search seeds on the same split, readable IBA's literals overlap
 | drybean | IBA readable | 31.2 literals | 21.0 | 0.88 | 1.00 |  | 0.84 |
 | drybean | lasso | 12.0 inputs | 12.0 | 1.00 | 1.00 |  | 0.33 |
 | drybean | decision tree | 15.2 leaves | 16.0 | 0.66 | 0.66 |  |  |
-| dsads | IBA readable | 725.2 literals | 418.0 | 0.20 | 0.98 |  | 0.05 |
+| dsads | IBA readable | 725.2 literals | 418.0 | 0.20 | 0.98 |  | 0.12 |
 | dsads | lasso | 82.2 inputs | 82.2 | 0.85 | 0.85 |  | 0.13 |
 | dsads | lasso, tuned | 96.2 inputs | 96.2 | 0.92 | 0.92 |  | 0.14 |
 | dsads | decision tree | 9.8 leaves | 106.0 | 0.29 | 0.29 |  |  |
@@ -96,7 +96,7 @@ Across the three search seeds on the same split, readable IBA's literals overlap
 | jena_change | symbolic regression, tuned | 21.0 nodes | 19.0 | 0.62 | 0.62 |  |  |
 | jena_change | decision tree | 16.0 leaves | 38.0 | 0.92 | 0.92 |  |  |
 | jena_change | decision tree, tuned | 62.2 leaves | 38.0 | 0.68 | 0.68 |  |  |
-| jena_frost | IBA readable | 19.0 literals | 13.0 | 0.16 | 0.47 | 0.17 | 0.63 |
+| jena_frost | IBA readable | 19.0 literals | 13.0 | 0.16 | 0.47 | 0.17 | 0.61 |
 | jena_frost | lasso | 11.2 inputs | 11.2 | 0.82 | 0.82 |  | 0.65 |
 | jena_frost | lasso, tuned | 48.2 inputs | 48.2 | 0.78 | 0.78 |  | 0.50 |
 | jena_frost | RuleFit | 27.0 terms | 19.0 | 0.81 | 0.81 |  |  |
@@ -105,7 +105,7 @@ Across the three search seeds on the same split, readable IBA's literals overlap
 | jena_frost | symbolic regression, tuned | 24.5 nodes | 19.0 | 0.67 | 0.67 |  |  |
 | jena_frost | decision tree | 16.0 leaves | 19.0 | 0.64 | 0.64 |  |  |
 | jena_frost | decision tree, tuned | 16.0 leaves | 38.0 | 0.52 | 0.52 |  |  |
-| occupancy | IBA readable | 5.0 literals | 4.0 | 0.83 | 0.83 |  | 0.90 |
+| occupancy | IBA readable | 5.0 literals | 4.0 | 0.83 | 0.83 |  | 0.85 |
 | occupancy | lasso | 4.5 inputs | 4.5 | 0.60 | 0.60 |  | 0.52 |
 | occupancy | lasso, tuned | 4.5 inputs | 4.5 | 0.60 | 0.60 |  | 0.52 |
 | occupancy | RuleFit | 28.2 terms | 8.0 | 0.65 | 0.65 |  |  |

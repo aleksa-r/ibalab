@@ -14,7 +14,7 @@ PSM tuned: the set-ups chosen on PSM's development splits, run once on the hold-
 | raw_tree_tuned | 0.4358 |  | 1 |  | 2 |
 | raw_xgboost_tuned | 0.5019 |  | 1 |  | 8 |
 | tuned_overall | 0.4502 |  | 1 | 13.0 | 5 |
-| tuned_readable | 0.3861 |  | 1 | 17.0 | 2 |
+| tuned_readable | 0.3864 |  | 1 | 17.0 | 2 |
 
 ## Paired comparison against `tuned_readable` (pointwise loss on identical test rows)
 
@@ -22,14 +22,14 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 
 | dataset | variant | n | mean loss diff | rel. % | 95% CI | DM p | fold t p |
 |---|---|---|---|---|---|---|---|
-| psm | raw_lasso_tuned | 13177 | +0.27805 | +27.31 | [+0.19586, +0.35679] | 0.000 | – |
-| psm | raw_lightgbm_tuned | 13177 | +1.61100 | +158.25 | [+1.39955, +1.81634] | 0.000 | – |
-| psm | raw_linear_tuned | 13177 | +0.29226 | +28.71 | [+0.21245, +0.36810] | 0.000 | – |
-| psm | raw_rulefit_tuned | 13177 | +1.31649 | +129.32 | [+1.14423, +1.48409] | 0.000 | – |
-| psm | raw_symreg_tuned | 13177 | +0.17026 | +16.72 | [+0.12774, +0.21285] | 0.000 | – |
-| psm | raw_tree_tuned | 13177 | +0.12660 | +12.44 | [+0.07934, +0.17329] | 0.000 | – |
-| psm | raw_xgboost_tuned | 13177 | +1.29599 | +127.30 | [+1.12377, +1.46540] | 0.000 | – |
-| psm | tuned_overall | 13177 | +0.10522 | +10.34 | [+0.06208, +0.14917] | 0.000 | – |
+| psm | raw_lasso_tuned | 13177 | +0.27928 | +27.47 | [+0.19697, +0.35808] | 0.000 | – |
+| psm | raw_lightgbm_tuned | 13177 | +1.61224 | +158.56 | [+1.40058, +1.81759] | 0.000 | – |
+| psm | raw_linear_tuned | 13177 | +0.29349 | +28.86 | [+0.21368, +0.36942] | 0.000 | – |
+| psm | raw_rulefit_tuned | 13177 | +1.31772 | +129.60 | [+1.14534, +1.48542] | 0.000 | – |
+| psm | raw_symreg_tuned | 13177 | +0.17149 | +16.87 | [+0.12895, +0.21400] | 0.000 | – |
+| psm | raw_tree_tuned | 13177 | +0.12783 | +12.57 | [+0.08070, +0.17455] | 0.000 | – |
+| psm | raw_xgboost_tuned | 13177 | +1.29722 | +127.58 | [+1.12492, +1.46664] | 0.000 | – |
+| psm | tuned_overall | 13177 | +0.10645 | +10.47 | [+0.06328, +0.15047] | 0.000 | – |
 
 ## Formulas of `tuned_readable` (final split)
 
@@ -37,15 +37,15 @@ Negative = the variant has lower loss than the reference. CI: moving-block boots
 
 | group | formula | coefficient |
 |---|---|---|
-| around_f09 | f10 high | -0.741 |
+| around_f09 | f10 high | -0.734 |
 | around_f12 | f13__std24 high AND f19 NOT high | +0.025 |
-| around_f00 | f01 high | +0.155 |
-| around_f03 | f03__std24 NOT high | -0.151 |
-| around_f06 | f06 high AND f06__std24 high | +0.656 |
-| around_f11 | f11__std24 NOT high | +0.397 |
-| around_f15 | f15__std24 high | +1.659 |
-| around_f18 | f18 high | +1.205 |
+| around_f00 | f01 high | +0.156 |
+| around_f03 | f03__std24 NOT high | -0.150 |
+| around_f06 | f06 high AND f06__std24 high | +0.653 |
+| around_f11 | f11__std24 NOT high | +0.394 |
+| around_f15 | f15__std24 high | +1.650 |
+| around_f18 | f18 high | +1.196 |
 | around_f20 | f20__std24 NOT high | +0.048 |
-| around_f21 | f21 high AND f21__std24 NOT high | +0.317 |
-| around_f22 | f22 high AND f22__std24 high | +0.248 |
-| around_f24 | f24 high AND f24__std24 high | +0.203 |
+| around_f21 | f21 high AND f21__std24 NOT high | +0.316 |
+| around_f22 | f22 high AND f22__std24 high | +0.250 |
+| around_f24 | f24 high AND f24__std24 high | +0.202 |
