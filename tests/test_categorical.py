@@ -115,3 +115,24 @@ def test_csv_source_categorical(tmp_path):
     cat = csv(path=str(p), target="y", categorical="auto")
     assert cat.units == {"colour": ["colour is red"]} or cat.units == {"colour": ["colour is other"]}
     assert set(cat.features) == {"a"} | set(cat.units["colour"])
+
+
+def test_cross_pairs_scored_in_blocks_match():
+    from ibalab import sparse
+    from ibalab.formula import PredicateSpace
+
+    rng = np.random.default_rng(3)
+    P = rng.uniform(0.01, 0.99, size=(300, 12))
+    y = (P[:, 0] * P[:, 5] + 0.1 * rng.normal(size=300) > 0.3).astype(float)
+    space = PredicateSpace(
+        P, [f"x{i}" for i in range(12)], [f"g{i}" for i in range(6)], [[2 * i, 2 * i + 1] for i in range(6)]
+    )
+    rows = np.arange(300)
+    whole = sparse.candidates(space, rows, y, 2, "product", "identity", 1e-6, 2)
+    old = sparse.CHUNK_CELLS
+    try:
+        sparse.CHUNK_CELLS = 300 * 7  # seven pairs a block
+        blocks = sparse.candidates(space, rows, y, 2, "product", "identity", 1e-6, 2)
+    finally:
+        sparse.CHUNK_CELLS = old
+    assert [(m, c, n) for m, c, n in whole] == [(m, c, n) for m, c, n in blocks]

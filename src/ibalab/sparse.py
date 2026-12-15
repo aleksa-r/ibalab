@@ -29,6 +29,7 @@ TOP = 8  # strongest attributes per group that build pairs and longer conjunctio
 BEAM = 16  # conjunctions of one length extended to the next
 PER_GROUP = 40  # candidates kept per group (singles always kept)
 CROSS_KEEP = 60  # cross-group candidates kept
+CHUNK_CELLS = 20_000_000  # cross-group pairs are scored in blocks of at most this many cells (rows x pairs)
 N_ALPHAS = 30
 
 
@@ -118,8 +119,23 @@ def candidates(
                         m1, m2 = space.members[g1], space.members[g2]
                         pairs.append((m1 + m2, frozenset([(j1, p1), (len(m1) + j2, p2)]), g1, g2))
         if pairs:
-            Zc = np.column_stack([_conj(P_tr, m, c, tnorm, space.gp) for m, c, _, _ in pairs])
-            sc = _corr(_link(Zc, link, floor), y)
+            # With many groups (hundreds of inputs) the pairs number tens of thousands: score them a block at a time
+            # so their columns are never all in memory. Blocks are used only when one would be too large, and each
+            # column's score is the same either way.
+            step = max(1, CHUNK_CELLS // max(len(P_tr), 1))
+            sc = np.concatenate(
+                [
+                    _corr(
+                        _link(
+                            np.column_stack([_conj(P_tr, m, c, tnorm, space.gp) for m, c, _, _ in pairs[a : a + step]]),
+                            link,
+                            floor,
+                        ),
+                        y,
+                    )
+                    for a in range(0, len(pairs), step)
+                ]
+            )
             for i in np.argsort(-sc)[:CROSS_KEEP]:
                 m, c, g1, g2 = pairs[i]
                 out.append((m, c, f"{space.groups[g1]} & {space.groups[g2]}"))
