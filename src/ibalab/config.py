@@ -110,6 +110,12 @@ class IBAConfig:
     # how formula values enter the model: as degrees of truth, or as their logarithm ("log": a product of literals
     # becomes a sum of log-degrees, which a linear model can weigh like a naive-Bayes score)
     link: str = "identity"
+    # "fit": the model on top learns its weights on the training rows; "manual": the statements' weights and the
+    # intercept are given (``manual_weights`` = {statement's group: weight}, on the statements' values as the linear
+    # model sees them), so that statements and weights learned elsewhere can be scored as they are (rule transfer)
+    weights: str = "fit"
+    manual_weights: dict[str, float] = field(default_factory=dict)
+    manual_intercept: float = 0.0
     seed: int = 0
 
 
@@ -180,6 +186,12 @@ class StudyConfig:
             raise ValueError("iba.statements must be 1, 2 or 3")
         if self.iba.link not in ("identity", "log"):
             raise ValueError("iba.link must be 'identity' or 'log'")
+        if self.iba.weights not in ("fit", "manual"):
+            raise ValueError("iba.weights must be 'fit' or 'manual'")
+        if self.iba.weights == "manual" and (self.iba.representation != "iba" or self.task.kind == "multiclass"):
+            raise ValueError(
+                "iba.weights 'manual' needs the IBA representation and a regression, binary or anomaly task"
+            )
         ml = self.iba.max_literals
         if isinstance(ml, str) and ml not in LITERAL_RULES or not isinstance(ml, str) and int(ml) < 1:
             raise ValueError(f"iba.max_literals must be a whole number >= 1 or one of {LITERAL_RULES}")
@@ -205,6 +217,9 @@ class StudyConfig:
             d["iba"].pop("link")
         if d["iba"]["statements"] == 1:
             d["iba"].pop("statements")
+        if d["iba"]["weights"] == "fit":
+            for k in ("weights", "manual_weights", "manual_intercept"):
+                d["iba"].pop(k)
         return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
     @classmethod

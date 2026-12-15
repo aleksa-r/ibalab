@@ -1,0 +1,541 @@
+name: T2_weather_grid
+stage: development
+question: 'Study 2, L3 on weather: a small grid of IBA set-ups (rank or min-max attributes x two or sqrt(n) literals x the
+  fixed or automatically chosen transformations) on each target''s development splits; the best set-up per target is confirmed
+  as L3_tuned.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: beijing_change_Changping
+  data:
+    source: beijing
+    params:
+      site: Changping
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id001
+        - raw
+        - diff
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_change_Dingling
+  data:
+    source: beijing
+    params:
+      site: Dingling
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id001
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_change_Dongsi
+  data:
+    source: beijing
+    params:
+      site: Dongsi
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id001
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_change_Guanyuan
+  data:
+    source: beijing
+    params:
+      site: Guanyuan
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id001
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_change_Gucheng
+  data:
+    source: beijing
+    params:
+      site: Gucheng
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id001
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_change_Huairou
+  data:
+    source: beijing
+    params:
+      site: Huairou
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id001
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_change_Nongzhanguan
+  data:
+    source: beijing
+    params:
+      site: Nongzhanguan
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id001
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_change_Shunyi
+  data:
+    source: beijing
+    params:
+      site: Shunyi
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id001
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_change_Tiantan
+  data:
+    source: beijing
+    params:
+      site: Tiantan
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id001
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_change_Wanliu
+  data:
+    source: beijing
+    params:
+      site: Wanliu
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id001
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_change_Wanshouxigong
+  data:
+    source: beijing
+    params:
+      site: Wanshouxigong
+  task:
+    kind: regression
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id001
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: beijing_frost_Changping
+  data:
+    source: beijing
+    params:
+      site: Changping
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id002
+        - raw
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: beijing_frost_Dingling
+  data:
+    source: beijing
+    params:
+      site: Dingling
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id002
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: beijing_frost_Dongsi
+  data:
+    source: beijing
+    params:
+      site: Dongsi
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id002
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: beijing_frost_Guanyuan
+  data:
+    source: beijing
+    params:
+      site: Guanyuan
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id002
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: beijing_frost_Gucheng
+  data:
+    source: beijing
+    params:
+      site: Gucheng
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id002
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: beijing_frost_Huairou
+  data:
+    source: beijing
+    params:
+      site: Huairou
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id002
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: beijing_frost_Nongzhanguan
+  data:
+    source: beijing
+    params:
+      site: Nongzhanguan
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id002
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: beijing_frost_Shunyi
+  data:
+    source: beijing
+    params:
+      site: Shunyi
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id002
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: beijing_frost_Tiantan
+  data:
+    source: beijing
+    params:
+      site: Tiantan
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id002
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: beijing_frost_Wanliu
+  data:
+    source: beijing
+    params:
+      site: Wanliu
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id002
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: beijing_frost_Wanshouxigong
+  data:
+    source: beijing
+    params:
+      site: Wanshouxigong
+  task:
+    kind: binary
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: *id002
+      auto:
+        transforms.default: *id002
+        transforms.select: auto

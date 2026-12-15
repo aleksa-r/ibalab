@@ -1,0 +1,793 @@
+name: T1_servers_grid
+stage: development
+question: 'Study 2, L3 on servers: a small grid of IBA set-ups (rank or min-max attributes x two or sqrt(n) literals x the
+  fixed or automatically chosen transformations) on each target''s development splits; the best set-up per target is confirmed
+  as L3_tuned.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: smd_machine-1-2
+  data:
+    source: smd
+    params:
+      machine: machine-1-2
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id001
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id001
+        transforms.select: auto
+- id: smd_machine-1-3
+  data:
+    source: smd
+    params:
+      machine: machine-1-3
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id002
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id002
+        transforms.select: auto
+- id: smd_machine-1-4
+  data:
+    source: smd
+    params:
+      machine: machine-1-4
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id003
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id003
+        transforms.select: auto
+- id: smd_machine-1-5
+  data:
+    source: smd
+    params:
+      machine: machine-1-5
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id004
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id004
+        transforms.select: auto
+- id: smd_machine-1-6
+  data:
+    source: smd
+    params:
+      machine: machine-1-6
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id005
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id005
+        transforms.select: auto
+- id: smd_machine-1-7
+  data:
+    source: smd
+    params:
+      machine: machine-1-7
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id006
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id006
+        transforms.select: auto
+- id: smd_machine-1-8
+  data:
+    source: smd
+    params:
+      machine: machine-1-8
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id007
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id007
+        transforms.select: auto
+- id: smd_machine-2-1
+  data:
+    source: smd
+    params:
+      machine: machine-2-1
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id008
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id008
+        transforms.select: auto
+- id: smd_machine-2-2
+  data:
+    source: smd
+    params:
+      machine: machine-2-2
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id009
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id009
+        transforms.select: auto
+- id: smd_machine-2-3
+  data:
+    source: smd
+    params:
+      machine: machine-2-3
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id010
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id010
+        transforms.select: auto
+- id: smd_machine-2-4
+  data:
+    source: smd
+    params:
+      machine: machine-2-4
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id011
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id011
+        transforms.select: auto
+- id: smd_machine-2-5
+  data:
+    source: smd
+    params:
+      machine: machine-2-5
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id012
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id012
+        transforms.select: auto
+- id: smd_machine-2-6
+  data:
+    source: smd
+    params:
+      machine: machine-2-6
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id013
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id013
+        transforms.select: auto
+- id: smd_machine-2-7
+  data:
+    source: smd
+    params:
+      machine: machine-2-7
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id014
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id014
+        transforms.select: auto
+- id: smd_machine-2-8
+  data:
+    source: smd
+    params:
+      machine: machine-2-8
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id015
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id015
+        transforms.select: auto
+- id: smd_machine-2-9
+  data:
+    source: smd
+    params:
+      machine: machine-2-9
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id016
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id016
+        transforms.select: auto
+- id: smd_machine-3-1
+  data:
+    source: smd
+    params:
+      machine: machine-3-1
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id017
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id017
+        transforms.select: auto
+- id: smd_machine-3-2
+  data:
+    source: smd
+    params:
+      machine: machine-3-2
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id018
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id018
+        transforms.select: auto
+- id: smd_machine-3-3
+  data:
+    source: smd
+    params:
+      machine: machine-3-3
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id019
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id019
+        transforms.select: auto
+- id: smd_machine-3-4
+  data:
+    source: smd
+    params:
+      machine: machine-3-4
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id020
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id020
+        transforms.select: auto
+- id: smd_machine-3-5
+  data:
+    source: smd
+    params:
+      machine: machine-3-5
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id021
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id021
+        transforms.select: auto
+- id: smd_machine-3-6
+  data:
+    source: smd
+    params:
+      machine: machine-3-6
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id022
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id022
+        transforms.select: auto
+- id: smd_machine-3-7
+  data:
+    source: smd
+    params:
+      machine: machine-3-7
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id023
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id023
+        transforms.select: auto
+- id: smd_machine-3-8
+  data:
+    source: smd
+    params:
+      machine: machine-3-8
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id024
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id024
+        transforms.select: auto
+- id: smd_machine-3-9
+  data:
+    source: smd
+    params:
+      machine: machine-3-9
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id025
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id025
+        transforms.select: auto
+- id: smd_machine-3-10
+  data:
+    source: smd
+    params:
+      machine: machine-3-10
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id026
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id026
+        transforms.select: auto
+- id: smd_machine-3-11
+  data:
+    source: smd
+    params:
+      machine: machine-3-11
+  task:
+    kind: anomaly
+  groups:
+    mode: auto
+    method: varclus
+  grid:
+    scaler:
+      rank:
+        iba.scaler: rank
+      minmax:
+        iba.scaler: minmax
+    lit:
+      L2:
+        iba.max_literals: 2
+      sqrt:
+        iba.max_literals: sqrt
+    tf:
+      fixed:
+        transforms.default: &id027
+        - raw
+        - rolling_std
+      auto:
+        transforms.default: *id027
+        transforms.select: auto

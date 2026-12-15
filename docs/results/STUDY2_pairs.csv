@@ -1,0 +1,44 @@
+pair,source,target,tasks,same_schema,same_features,shared_features,source_features,target_features,missing_in_target,extra_in_target,same_groups,target_rows,development_rows,holdout_rows,development_splits,anomalous_rows,development_events,holdout_anomalous_rows,holdout_events,blocks,holdout_blocks,licence,url
+servers,machine-1-1,machine-1-2,anomaly,True,False,30,32,33,m26 m28,m04 m16 m17,False,23694,20139,3555,4,542,7,130,3,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-1-3,anomaly,True,False,31,32,34,m26,m04 m16 m17,False,23703,20147,3556,4,817,11,97,1,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-1-4,anomaly,True,False,31,32,34,m26,m04 m16 m17,False,23707,20150,3557,4,720,9,89,3,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-1-5,anomaly,True,False,30,32,30,m26 m28,,False,23706,20150,3556,4,100,5,16,2,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-1-6,anomaly,True,False,30,32,34,m26 m28,m04 m16 m17 m36,False,23689,20135,3554,4,3708,28,1637,3,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-1-7,anomaly,True,False,31,32,34,m26,m04 m16 m17,False,23697,20142,3555,4,2398,13,0,0,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-1-8,anomaly,True,False,30,32,30,m26 m28,,False,23699,20144,3555,4,763,19,3,1,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-2-1,anomaly,True,False,30,32,33,m26 m28,m04 m16 m17,False,23694,20139,3555,4,1170,10,421,3,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-2-2,anomaly,True,False,30,32,31,m26 m28,m17,False,23700,20145,3555,4,2833,5,247,6,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-2-3,anomaly,True,True,32,32,32,,,True,23689,20135,3554,4,269,9,5,1,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-2-4,anomaly,True,False,30,32,30,m26 m28,,False,23689,20135,3554,4,1694,18,20,2,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-2-5,anomaly,True,False,31,32,31,m26,,False,23689,20135,3554,4,980,18,40,3,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-2-6,anomaly,True,False,30,32,30,m26 m28,,False,28743,24431,4312,4,424,7,97,1,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-2-7,anomaly,True,False,31,32,31,m26,,False,23696,20141,3555,4,417,17,12,3,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-2-8,anomaly,True,False,31,32,34,m26,m04 m16 m17,False,23703,20147,3556,4,161,1,0,0,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-2-9,anomaly,True,False,30,32,30,m26 m28,,False,28722,24413,4309,4,1755,7,7,3,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-1,anomaly,True,False,31,32,31,m28,,False,28700,24395,4305,4,308,3,125,1,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-2,anomaly,True,False,30,32,32,m26 m28,m16 m17,False,23703,20147,3556,4,1109,8,9,2,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-3,anomaly,True,False,31,32,35,m28,m16 m17 m36 m37,False,23703,20147,3556,4,632,22,45,4,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-4,anomaly,True,False,30,32,30,m26 m28,,False,23687,20133,3554,4,977,8,0,0,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-5,anomaly,True,False,28,32,30,m26 m28 m34 m35,m16 m17,False,23691,20137,3554,4,426,11,0,0,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-6,anomaly,True,False,31,32,31,m26,,False,28726,24417,4309,4,1194,8,95,3,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-7,anomaly,True,False,30,32,33,m26 m28,m04 m16 m17,False,28705,24399,4306,4,434,4,7,1,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-8,anomaly,True,False,31,32,31,m26,,False,28704,24398,4306,4,1371,5,17,1,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-9,anomaly,True,False,31,32,31,m28,,False,28713,24406,4307,4,303,3,101,1,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-10,anomaly,True,False,29,32,29,m26 m28 m31,,False,23693,20139,3554,4,1047,11,529,2,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+servers,machine-1-1,machine-3-11,anomaly,True,False,28,32,30,m12 m24 m26 m28,m04 m36,False,28696,24391,4305,4,198,1,132,2,,,MIT,https://github.com/NetManAIOps/OmniAnomaly
+weather,Aotizhongxin,Changping,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+weather,Aotizhongxin,Dingling,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+weather,Aotizhongxin,Dongsi,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+weather,Aotizhongxin,Guanyuan,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+weather,Aotizhongxin,Gucheng,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+weather,Aotizhongxin,Huairou,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+weather,Aotizhongxin,Nongzhanguan,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+weather,Aotizhongxin,Shunyi,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+weather,Aotizhongxin,Tiantan,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+weather,Aotizhongxin,Wanliu,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+weather,Aotizhongxin,Wanshouxigong,regression+binary,True,True,17,17,17,,,True,35040,29760,5256,4,,,,,,,CC BY 4.0,https://archive.ics.uci.edu/dataset/501
+energy (hourly),ETTh1,ETTh2,regression+binary,True,True,11,11,11,,,True,17414,14795,2613,4,,,,,,,CC BY-ND 4.0,https://github.com/zhouhaoyi/ETDataset
+energy (15 min),ETTm1,ETTm2,regression+binary,True,True,11,11,11,,,True,69656,59183,10449,4,,,,,,,CC BY-ND 4.0,https://github.com/zhouhaoyi/ETDataset
+industrial,valve1,valve2,anomaly,True,True,8,8,8,,,True,922,710,212,3,324,3,84,1,4,1,GPL-3.0,https://github.com/waico/SKAB
+industrial,valve1,other,anomaly,True,True,8,8,8,,,True,3187,2783,404,4,1124,12,121,2,14,2,GPL-3.0,https://github.com/waico/SKAB
+industrial,valve2,other,anomaly,True,True,8,8,8,,,True,3187,2783,404,4,1124,12,121,2,14,2,GPL-3.0,https://github.com/waico/SKAB

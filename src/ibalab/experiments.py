@@ -144,6 +144,8 @@ def _run_one(sid: str, cfg_dict: dict, out: str) -> tuple[str, str, float]:
         "n_literals",
         "groups",
         "coefficients",
+        "linear_model",
+        "unweighted",
         "search",
         "components",
         "explained",
@@ -208,6 +210,19 @@ def run(
         return 0
     t0 = time.time()
     done = 0
+    if jobs <= 1:  # one job runs in this process (no pool), so that debugging and tests see the same interpreter
+        for sid, d in todo:
+            if max_seconds is not None and time.time() - t0 > max_seconds:
+                break
+            sid, status, sec = _run_one(sid, d, str(out))
+            done += 1
+            print(
+                f"[{done}/{len(todo)}] {status:5s} {sec:7.1f}s  {sid}   (elapsed {time.time() - t0:.0f}s)", flush=True
+            )
+        left = len(todo) - done
+        if left:
+            print(f"{spec['name']}: stopped after {max_seconds:.0f}s, {left} studies left", flush=True)
+        return left
     with ProcessPoolExecutor(max_workers=jobs) as ex:
         queue = list(todo)
         running = {}

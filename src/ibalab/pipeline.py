@@ -469,7 +469,14 @@ def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.nd
     Z, info = represent(prep, groups, X_full, train, y_train, task, blocks_train)
     if prep.cfg.iba.representation == "iba" and prep.cfg.iba.link == "log":
         Z = np.log(np.clip(Z, 1e-6, 1.0))
-    est = Estimator(prep.cfg.estimator.name, task, prep.cfg.estimator.params, prep.cfg.iba.seed).fit(Z[train], y_train)
+    name, params = prep.cfg.estimator.name, prep.cfg.estimator.params
+    if prep.cfg.iba.weights == "manual":  # statements and weights frozen: only the attributes' scaling was fitted
+        names = list(info.get("feature_names", []))
+        given = prep.cfg.iba.manual_weights
+        weights = [float(given.get(n, 0.0)) for n in names]
+        name, params = "frozen", {"weights": weights, "intercept": prep.cfg.iba.manual_intercept}
+        info["unweighted"] = [n for n in names if n not in given]  # statements the source had no weight for
+    est = Estimator(name, task, params, prep.cfg.iba.seed).fit(Z[train], y_train)
     pred = est.predict(Z[test])
     info["seconds"] = round(time.time() - t0, 2)
     info["_train"] = train
@@ -477,6 +484,11 @@ def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.nd
         info["coefficients"] = dict(
             zip(info.get("feature_names", []), np.atleast_2d(est._final().coef_)[0].round(4).tolist())
         )
+        raw = est.raw_linear()
+        if raw is not None:  # the same model on the statements' values: what a frozen model (iba.weights: manual) takes
+            info["linear_model"] = {"weights": dict(zip(info["feature_names"], raw[0].tolist())), "intercept": raw[1]}
+    if est.name == "frozen":
+        info["coefficients"] = dict(zip(info.get("feature_names", []), [round(w, 4) for w in est.w_.tolist()]))
     info["classes"] = list(est.classes_) if task == "multiclass" else None
     res = SplitResult(test, pred, y_all[test], info)
     res.model = (est, Z)  # kept in memory for explanations (not serialised)
