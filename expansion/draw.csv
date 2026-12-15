@@ -1,0 +1,187 @@
+stratum,domain,spare,rank,family,assign,name,source,source_ref
+tab_multiclass,medical,0,1,hcv,development,hepatitis_c_prediction,BeyondArena,TabArena/BeyondArena:hepatitis_c_prediction/019d736b-9eba-79b8-8c5a-78d95163e286/dataset.parquet
+tab_multiclass,medical,0,2,ctg,confirmation,cardiotocography,BeyondArena,TabArena/BeyondArena:cardiotocography/019d7392-12c2-7a87-991c-13a7246555d4/dataset.parquet
+tab_multiclass,medical,0,3,contraceptive_method_choice,confirmation,Contraceptive Method Choice,UCI,uci:30
+tab_multiclass,medical,0,4,national_poll_on_healthy_aging_(npha),confirmation,National Poll on Healthy Aging (NPHA),UCI,uci:936
+tab_regression,medical,0,1,parkinsons_telemonitoring,development,telemonitoring_parkinsons_biomedical_voice_measurements,BeyondArena,TabArena/BeyondArena:telemonitoring_parkinsons_biomedical_voice_measurements/019d7391-4b65-7d0e-a950-684a098c3df9/dataset.parquet
+tab_regression,medical,0,2,support2,confirmation,SUPPORT2,UCI,uci:880
+tab_regression,medical,0,3,healthcare_insurance_expenses,confirmation,healthcare_insurance_expenses,BeyondArena,TabArena/BeyondArena:healthcare_insurance_expenses/019d7367-f8cf-77a8-86e8-cabed951a9f6/dataset.parquet
+ts_anomaly,medical,0,1,daphnet,development,Daphnet,mTSBench,PLAN-Lab/mTSBench:Daphnet
+ts_anomaly,medical,0,2,svdb,confirmation,SVDB,mTSBench,PLAN-Lab/mTSBench:SVDB
+ts_anomaly,medical,0,3,mitdb,confirmation,MITDB,mTSBench,PLAN-Lab/mTSBench:MITDB
+ts_events,medical,0,1,sepsis_prediction,confirmation,sepsis_prediction,BeyondArena,TabArena/BeyondArena:sepsis_prediction/versions/019d7391-f36e-72f8-89d7-f7ca71725034/dataset.parquet
+ts_events,medical,0,2,eeg_eye_state,confirmation,EEG Eye State,UCI,uci:264
+multilabel,medical,1,1,ptb_xl,confirmation,"PTB-XL+ (12SL features, 5 diagnostic superclasses)",PhysioNet,physionet:ptb-xl-plus/1.0.1 + ptb-xl/1.0.3
+multilabel,medical,1,2,mi_complications,confirmation,Myocardial infarction complications,UCI,uci:579
+multilabel,medical,1,3,chd_49,reserve,chd_49,MLC port,imodels/multitask-tabular-datasets:chd_49.csv
+multimodal,medical,1,1,breast_ultrasound,development,BreastMNIST,MedMNIST v2,zenodo:10519652/breastmnist.npz
+multimodal,medical,1,2,pneumonia_cxr,confirmation,PneumoniaMNIST,MedMNIST v2,zenodo:10519652/pneumoniamnist.npz
+multimodal,medical,1,3,ham10000,confirmation,HAM10000,Harvard Dataverse,doi:10.7910/DVN/DBW86T
+multimodal,medical,1,4,pad_ufes_20,reserve,PAD-UFES-20,Mendeley Data,doi:10.17632/zr7vgbcyr2.1
+tab_anomaly,medical,2,1,ctg,taken elsewhere,cardio,ADBench,ADBench/datasets/Classical:cardio
+tab_anomaly,medical,2,2,wisconsin_breast,development,breastw,ADBench,ADBench/datasets/Classical:breastw
+tab_anomaly,medical,2,3,pima,confirmation,Pima,ADBench,ADBench/datasets/Classical:Pima
+tab_anomaly,medical,2,4,thyroid,confirmation,annthyroid,ADBench,ADBench/datasets/Classical:annthyroid
+tab_anomaly,medical,2,5,mammography,reserve,mammography,ADBench,ADBench/datasets/Classical:mammography
+ts_events,other,3,1,electricityloaddiagrams20112014,confirmation,ElectricityLoadDiagrams20112014,UCI,uci:321
+ts_events,other,3,2,individual_household_electric_power_consumption,confirmation,Individual Household Electric Power Consumption,UCI,uci:235
+ts_events,other,3,3,air_quality,confirmation,Air Quality,UCI,uci:360
+ts_events,other,3,4,seoul_bike_sharing_demand,confirmation,Seoul Bike Sharing Demand,UCI,uci:560
+ts_events,other,3,5,ozone_level_detection,confirmation,Ozone Level Detection,UCI,uci:172
+ts_events,other,3,6,metro_traffic,confirmation,Metro Interstate Traffic Volume,UCI,uci:492
+ts_events,other,3,7,steel_industry_energy_consumption,reserve,Steel Industry Energy Consumption,UCI,uci:851
+ts_events,other,3,8,gas_turbine_co_and_nox_emission,reserve,Gas Turbine CO and NOx Emission,UCI,uci:551
+ts_events,other,3,9,power_consumption_of_tetouan_city,reserve,Power Consumption of Tetouan City,UCI,uci:849
+multilabel,other,4,1,water_quality,confirmation,water-quality,MLC port,imodels/multitask-tabular-datasets:water-quality.csv
+multilabel,other,4,2,image,confirmation,image,MLC port,imodels/multitask-tabular-datasets:image.csv
+multilabel,other,4,3,mediamill,reserve,mediamill,MLC port,imodels/multitask-tabular-datasets:mediamill.csv
+multilabel,other,4,4,cal500,reserve,cal500,MLC port,imodels/multitask-tabular-datasets:cal500.csv
+multilabel,other,4,5,birds,reserve,birds,MLC port,imodels/multitask-tabular-datasets:birds.csv
+multilabel,other,4,6,scene,reserve,scene,MLC port,imodels/multitask-tabular-datasets:scene.csv
+tab_multiclass,other,4,1,sdss_17,confirmation,sdss_17,BeyondArena,TabArena/BeyondArena:sdss_17/019d7369-942d-72c0-b327-e812c4b56b7e/dataset.parquet
+tab_multiclass,other,4,2,splice,confirmation,splice,BeyondArena,TabArena/BeyondArena:splice/019d7369-b922-718a-adbf-099484b95908/dataset.parquet
+tab_multiclass,other,4,3,consumer_complaints,confirmation,consumer_complaints,BeyondArena,TabArena/BeyondArena:consumer_complaints/versions/019d738b-4c6e-751f-972a-5f63b1508f70/dataset.parquet
+tab_multiclass,other,4,4,ghanas_indigenous_intel,confirmation,ghanas_indigenous_intel,BeyondArena,TabArena/BeyondArena:ghanas_indigenous_intel/019dd375-4259-77c1-a177-5acc1f4d0134/dataset.parquet
+tab_multiclass,other,4,5,covertype,confirmation,covertype,BeyondArena,TabArena/BeyondArena:covertype/019d7391-8e33-757b-b38a-79ec188fa001/dataset.parquet
+tab_multiclass,other,4,6,asp_potassco_classification,reserve,asp_potassco_classification,BeyondArena,TabArena/BeyondArena:asp_potassco_classification/019d73ec-935f-7f88-8a82-af3ad2f44e9f/dataset.parquet
+tab_multiclass,other,4,7,mice_protein_trisomy_discriminant,reserve,mice_protein_trisomy_discriminant,BeyondArena,TabArena/BeyondArena:mice_protein_trisomy_discriminant/019d738d-99a8-7850-b911-f244ac4ad485/dataset.parquet
+tab_multiclass,other,4,8,predict_students_dropout_and_academic_success,reserve,predict_students_dropout_and_academic_success,BeyondArena,TabArena/BeyondArena:predict_students_dropout_and_academic_success/019d7369-3ffd-7889-91d3-46e5b502f4ec/dataset.parquet
+tab_multiclass,other,4,9,website_phishing,reserve,website_phishing,BeyondArena,TabArena/BeyondArena:website_phishing/019d7369-f10c-78e6-bd19-b8b0a72399fe/dataset.parquet
+tab_binary,medical,7,1,diabetic_retinopathy_debrecen,development,Diabetic Retinopathy Debrecen,UCI,uci:329
+tab_binary,medical,7,2,appendicitis_regensburg,confirmation,regensburg_pediatric_appendicitis,BeyondArena,TabArena/BeyondArena:regensburg_pediatric_appendicitis/019d7370-1dc6-7c1e-8ff1-80ddeb4c4207/dataset.parquet
+tab_binary,medical,7,3,glioma_grading_clinical_and_mutation_features,confirmation,Glioma Grading Clinical and Mutation Features,UCI,uci:759
+tab_binary,medical,7,4,cervical_cancer_(risk_factors),confirmation,Cervical Cancer (Risk Factors),UCI,uci:383
+tab_binary,medical,7,5,thyroid,taken elsewhere,thyroid_discordant,BeyondArena,TabArena/BeyondArena:thyroid_discordant/019d7374-1c19-79e6-986d-2afd2c16101e/dataset.parquet
+tab_binary,medical,7,6,mammographic_mass,confirmation,Mammographic Mass,UCI,uci:161
+tab_binary,medical,7,7,blood_transfusion,confirmation,blood_transfusion,BeyondArena,TabArena/BeyondArena:blood_transfusion/019d7366-d9d0-777d-b0ae-e7a5175f7f09/dataset.parquet
+tab_binary,medical,7,8,cdc_diabetes_health_indicators,reserve,CDC Diabetes Health Indicators,UCI,uci:891
+tab_binary,medical,7,9,diabetes_130_us,reserve,diabetes_130_us,BeyondArena,TabArena/BeyondArena:diabetes_130_us/019d7367-64e4-7883-956d-9ba2fc8db41b/dataset.parquet
+tab_binary,medical,7,10,aids_clinical_trials_group_study_175,reserve,AIDS Clinical Trials Group Study 175,UCI,uci:890
+tab_binary,medical,7,11,wisconsin_breast,taken elsewhere,Breast Cancer Wisconsin (Diagnostic),UCI,uci:17
+tab_binary,medical,7,12,ilpd,reserve,indian_liver_patient_dataset,BeyondArena,TabArena/BeyondArena:indian_liver_patient_dataset/019d736d-ec03-75de-b8e9-075fcdde7993/dataset.parquet
+tab_binary,medical,7,13,sepsis_survival,reserve,sepsis_survival_minimal_clinical_records,BeyondArena,TabArena/BeyondArena:sepsis_survival_minimal_clinical_records/019d7373-e475-7208-bd58-accca4615b01/dataset.parquet
+ts_anomaly,other,9,1,room_occupancy,confirmation,room-occupancy,mTSBench,PLAN-Lab/mTSBench:room-occupancy
+ts_anomaly,other,9,2,calit2,confirmation,CalIt2,mTSBench,PLAN-Lab/mTSBench:CalIt2
+ts_anomaly,other,9,3,genesis,confirmation,Genesis,mTSBench,PLAN-Lab/mTSBench:Genesis
+ts_anomaly,other,9,4,ghl,confirmation,GHL,mTSBench,PLAN-Lab/mTSBench:GHL
+ts_anomaly,other,9,5,swan,reserve,swan,mTSBench,PLAN-Lab/mTSBench:swan
+ts_anomaly,other,9,6,opportunity,reserve,OPPORTUNITY,mTSBench,PLAN-Lab/mTSBench:OPPORTUNITY
+ts_anomaly,other,9,7,msl,reserve,MSL,mTSBench,PLAN-Lab/mTSBench:MSL
+ts_anomaly,other,9,8,creditcard_fraud,reserve,creditcard,mTSBench,PLAN-Lab/mTSBench:creditcard
+ts_anomaly,other,9,9,smap,reserve,SMAP,mTSBench,PLAN-Lab/mTSBench:SMAP
+ts_anomaly,other,9,10,metro_traffic,taken elsewhere,metro,mTSBench,PLAN-Lab/mTSBench:metro
+ts_anomaly,other,9,11,cicids,reserve,cicids,mTSBench,PLAN-Lab/mTSBench:cicids
+ts_anomaly,other,9,12,gecco,reserve,GECCO,mTSBench,PLAN-Lab/mTSBench:GECCO
+ts_anomaly,other,9,13,exathlon,reserve,Exathlon,mTSBench,PLAN-Lab/mTSBench:Exathlon
+tab_anomaly,other,15,1,covertype,taken elsewhere,cover,ADBench,ADBench/datasets/Classical:cover
+tab_anomaly,other,15,2,backdoor,development,backdoor,ADBench,ADBench/datasets/Classical:backdoor
+tab_anomaly,other,15,3,spambase,development,SpamBase,ADBench,ADBench/datasets/Classical:SpamBase
+tab_anomaly,other,15,4,skin,confirmation,skin,ADBench,ADBench/datasets/Classical:skin
+tab_anomaly,other,15,5,wilt,confirmation,Wilt,ADBench,ADBench/datasets/Classical:Wilt
+tab_anomaly,other,15,6,statlog_landsat,confirmation,landsat,ADBench,ADBench/datasets/Classical:landsat
+tab_anomaly,other,15,7,waveform,confirmation,Waveform,ADBench,ADBench/datasets/Classical:Waveform
+tab_anomaly,other,15,8,pendigits,confirmation,pendigits,ADBench,ADBench/datasets/Classical:pendigits
+tab_anomaly,other,15,9,optdigits,confirmation,optdigits,ADBench,ADBench/datasets/Classical:optdigits
+tab_anomaly,other,15,10,aloi,reserve,ALOI,ADBench,ADBench/datasets/Classical:ALOI
+tab_anomaly,other,15,11,mnist,reserve,mnist,ADBench,ADBench/datasets/Classical:mnist
+tab_anomaly,other,15,12,donors,reserve,donors,ADBench,ADBench/datasets/Classical:donors
+tab_anomaly,other,15,13,kddcup99,reserve,http,ADBench,ADBench/datasets/Classical:http
+tab_anomaly,other,15,14,shuttle,reserve,shuttle,ADBench,ADBench/datasets/Classical:shuttle
+tab_anomaly,other,15,15,fault,reserve,fault,ADBench,ADBench/datasets/Classical:fault
+tab_anomaly,other,15,16,magic_gamma,reserve,magic.gamma,ADBench,ADBench/datasets/Classical:magic.gamma
+tab_anomaly,other,15,17,letter,reserve,letter,ADBench,ADBench/datasets/Classical:letter
+tab_anomaly,other,15,18,creditcard_fraud,reserve,fraud,ADBench,ADBench/datasets/Classical:fraud
+tab_anomaly,other,15,19,bank_marketing,reserve,campaign,ADBench,ADBench/datasets/Classical:campaign
+tab_anomaly,other,15,20,pageblocks,reserve,PageBlocks,ADBench,ADBench/datasets/Classical:PageBlocks
+tab_anomaly,other,15,21,celeba,reserve,celeba,ADBench,ADBench/datasets/Classical:celeba
+tab_anomaly,other,15,22,vowels,reserve,vowels,ADBench,ADBench/datasets/Classical:vowels
+tab_anomaly,other,15,23,musk,reserve,musk,ADBench,ADBench/datasets/Classical:musk
+tab_regression,other,32,1,visualizing_soil,development,visualizing_soil,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/visualizing_soil.csv
+tab_regression,other,32,2,delays_zurich_transport,development,delays_zurich_transport,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/delays_zurich_transport.csv
+tab_regression,other,32,3,sat11_hand_algo_runtime,development,sat11_hand_algo_runtime,BeyondArena,TabArena/BeyondArena:sat11_hand_algo_runtime/019d7392-268a-7998-a20d-29e9a2236dcd/dataset.parquet
+tab_regression,other,32,4,cooking_time,confirmation,cooking_time,BeyondArena,TabArena/BeyondArena:cooking_time/versions/019d737d-b4b1-7c24-8930-70a2c242b3f9/dataset.parquet
+tab_regression,other,32,5,mutual_funds_india,confirmation,mutual_funds_india,BeyondArena,TabArena/BeyondArena:mutual_funds_india/019d736f-4e6b-7953-9a01-a5476b6708ef/dataset.parquet
+tab_regression,other,32,6,brazilian_houses,confirmation,Brazilian_houses,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/Brazilian_houses.csv
+tab_regression,other,32,7,nyc_taxi_green_dec_2016,confirmation,nyc-taxi-green-dec-2016,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/nyc-taxi-green-dec-2016.csv
+tab_regression,other,32,8,sulfur,confirmation,sulfur,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_num/sulfur.csv
+tab_regression,other,32,9,seattlecrime6,confirmation,seattlecrime6,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/seattlecrime6.csv
+tab_regression,other,32,10,houses,confirmation,houses,BeyondArena,TabArena/BeyondArena:houses/019d7368-4493-7f1a-a1e6-d784558ee09a/dataset.parquet
+tab_regression,other,32,11,rossmann_store_sales,confirmation,rossmann_store_sales,BeyondArena,TabArena/BeyondArena:rossmann_store_sales/019db4fb-6d9e-7c15-b8cb-1bf97ea88782/dataset.parquet
+tab_regression,other,32,12,airfoil_self_noise,confirmation,airfoil_self_noise,BeyondArena,TabArena/BeyondArena:airfoil_self_noise/019d7366-4673-7d9a-9821-35604af616f6/dataset.parquet
+tab_regression,other,32,13,video_game_fps_prediction,confirmation,video_game_fps_prediction,BeyondArena,TabArena/BeyondArena:video_game_fps_prediction/019d7392-6ce5-72bc-b598-193597825a66/dataset.parquet
+tab_regression,other,32,14,concrete_compressive_strength,reserve,concrete_compressive_strength,BeyondArena,TabArena/BeyondArena:concrete_compressive_strength/019d7367-0f12-7c25-b411-de9c711bd4ec/dataset.parquet
+tab_regression,other,32,15,topo_2_1,reserve,topo_2_1,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/topo_2_1.csv
+tab_regression,other,32,16,fiat_500,reserve,fiat_500,BeyondArena,TabArena/BeyondArena:fiat_500/019d7367-9b82-78a9-a53a-570038a28d0a/dataset.parquet
+tab_regression,other,32,17,miami_housing,reserve,miami_housing,BeyondArena,TabArena/BeyondArena:miami_housing/019d7368-cda5-7177-b500-4986a5e77a82/dataset.parquet
+tab_regression,other,32,18,ailerons,reserve,Ailerons,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_num/Ailerons.csv
+tab_regression,other,32,19,elevators,reserve,elevators,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_num/elevators.csv
+tab_regression,other,32,20,abalone,reserve,abalone,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/abalone.csv
+tab_regression,other,32,21,house_sales,reserve,house_sales,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/house_sales.csv
+tab_regression,other,32,22,medical_charges,reserve,medical_charges,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/medical_charges.csv
+tab_regression,other,32,23,cpu_act,reserve,cpu_act,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_num/cpu_act.csv
+tab_regression,other,32,24,climate_model_weather_forecasting,reserve,climate_model_weather_forecasting,BeyondArena,TabArena/BeyondArena:climate_model_weather_forecasting/versions/019d7379-7906-707e-95e9-f479afb2e2c1/dataset.parquet
+tab_regression,other,32,25,superconductivity,reserve,superconductivity,BeyondArena,TabArena/BeyondArena:superconductivity/019d7369-cca6-7baa-b958-4ec60c44e1c1/dataset.parquet
+tab_regression,other,32,26,garments_worker_productivity,reserve,garments_worker_productivity,BeyondArena,TabArena/BeyondArena:garments_worker_productivity/019db501-f4c4-7de2-b626-fcb769c7d82e/dataset.parquet
+tab_regression,other,32,27,qsar_aquatic_toxicity,reserve,qsar_aquatic_toxicity,BeyondArena,TabArena/BeyondArena:qsar_aquatic_toxicity/019d7370-0517-71a1-9e18-dc2a826fa01a/dataset.parquet
+tab_regression,other,32,28,airlines_depdelay_1m,reserve,Airlines_DepDelay_1M,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/Airlines_DepDelay_1M.csv
+tab_regression,other,32,29,delivery_eta,reserve,delivery_eta,BeyondArena,TabArena/BeyondArena:delivery_eta/versions/019d7382-df54-7dd3-8198-0567d7499858/dataset.parquet
+tab_regression,other,32,30,diamonds,reserve,diamonds,BeyondArena,TabArena/BeyondArena:diamonds/019d7367-779c-707e-b777-849180166b74/dataset.parquet
+tab_regression,other,32,31,bike_sharing_dc,reserve,Bike_Sharing_Demand,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/Bike_Sharing_Demand.csv
+tab_regression,other,32,32,immoscout_german_house_prices,reserve,immoscout_german_house_prices,BeyondArena,TabArena/BeyondArena:immoscout_german_house_prices/019d7374-a0e4-7646-b11b-f762fe9b693b/dataset.parquet
+tab_regression,other,32,33,analcatdata_supreme,reserve,analcatdata_supreme,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/analcatdata_supreme.csv
+tab_regression,other,32,34,particulate_matter_ukair_2017,reserve,particulate-matter-ukair-2017,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/particulate-matter-ukair-2017.csv
+tab_regression,other,32,35,forest_fires,reserve,forest_fires,BeyondArena,TabArena/BeyondArena:forest_fires/019d736b-2610-7f4f-ae46-3f6a4c98962e/dataset.parquet
+tab_regression,other,32,36,electric_motor_temperature_prediction,reserve,electric_motor_temperature_prediction,BeyondArena,TabArena/BeyondArena:electric_motor_temperature_prediction/019d7392-e21f-7e60-9efb-2141c3513fd9/dataset.parquet
+tab_regression,other,32,37,student_portuguese_performance,reserve,student_portuguese_performance,BeyondArena,TabArena/BeyondArena:student_portuguese_performance/019d7374-09f4-79ea-a27f-1ad571967f90/dataset.parquet
+tab_regression,other,32,38,5g_energy_consumption,reserve,5g_energy_consumption,BeyondArena,TabArena/BeyondArena:5g_energy_consumption/019db4c5-d45f-7c07-80c9-bdd75ea01338/dataset.parquet
+tab_regression,other,32,39,sgemm_gpu_kernel_performance,reserve,SGEMM_GPU_kernel_performance,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_cat/SGEMM_GPU_kernel_performance.csv
+tab_regression,other,32,40,wine_quality,reserve,wine_quality,BeyondArena,TabArena/BeyondArena:wine_quality/019d736a-03ee-7297-95da-6bfa50c97f79/dataset.parquet
+tab_regression,other,32,41,video_transcoding_time_prediction,reserve,video_transcoding_time_prediction,BeyondArena,TabArena/BeyondArena:video_transcoding_time_prediction/019d7392-553f-7bb2-b0f4-0d80ea446f63/dataset.parquet
+tab_regression,other,32,42,yprop_4_1,reserve,yprop_4_1,Grinsztajn et al.,inria-soda/tabular-benchmark:reg_num/yprop_4_1.csv
+tab_regression,other,32,43,qsar_fish_toxicity,reserve,qsar_fish_toxicity,BeyondArena,TabArena/BeyondArena:qsar_fish_toxicity/019d7369-62fc-7ea1-9c58-8ac89144f820/dataset.parquet
+tab_regression,other,32,44,food_delivery_time,reserve,food_delivery_time,BeyondArena,TabArena/BeyondArena:food_delivery_time/019d7367-beff-7ca7-9033-8f346962f7a1/dataset.parquet
+tab_regression,other,32,45,physiochemical_protein,reserve,physiochemical_protein,BeyondArena,TabArena/BeyondArena:physiochemical_protein/019d7369-1810-7d24-8e20-84da94babb3e/dataset.parquet
+tab_binary,other,34,1,amazon_employee_access,development,amazon_employee_access,BeyondArena,TabArena/BeyondArena:amazon_employee_access/019d7366-58b8-7e97-bf34-83c96a915561/dataset.parquet
+tab_binary,other,34,2,road_safety,development,road-safety,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_cat/road-safety.csv
+tab_binary,other,34,3,bad_customer_detection,development,bad_customer_detection,BeyondArena,TabArena/BeyondArena:bad_customer_detection/019d7366-8875-7ee1-8f3b-5ad96bdd2324/dataset.parquet
+tab_binary,other,34,4,albert,confirmation,albert,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_cat/albert.csv
+tab_binary,other,34,5,california,confirmation,california,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_num/california.csv
+tab_binary,other,34,6,electricity,confirmation,electricity,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_cat/electricity.csv
+tab_binary,other,34,7,polish_companies_bankruptcy,confirmation,polish_companies_bankruptcy,BeyondArena,TabArena/BeyondArena:polish_companies_bankruptcy/019d7369-2c20-709c-83cd-e27fab38e009/dataset.parquet
+tab_binary,other,34,8,aps_failure,confirmation,aps_failure,BeyondArena,TabArena/BeyondArena:aps_failure/019d7366-7373-7942-9438-aa122a6ca492/dataset.parquet
+tab_binary,other,34,9,seismic_bumps,confirmation,seismic_bumps,BeyondArena,TabArena/BeyondArena:seismic_bumps/019d7369-a6b4-7060-a145-dc996b59cf1b/dataset.parquet
+tab_binary,other,34,10,bank_customer_churn,confirmation,bank_customer_churn,BeyondArena,TabArena/BeyondArena:bank_customer_churn/019d7366-99cc-77cc-8d41-5c3ccc8eff96/dataset.parquet
+tab_binary,other,34,11,in_vehicle_coupon_recommendation,reserve,in_vehicle_coupon_recommendation,BeyondArena,TabArena/BeyondArena:in_vehicle_coupon_recommendation/019d7368-68cc-754c-99e4-7e145a96e287/dataset.parquet
+tab_binary,other,34,12,naticusdroid_android_permissions_dataset,reserve,naticusdroid_android_permissions_dataset,BeyondArena,TabArena/BeyondArena:naticusdroid_android_permissions_dataset/019d7368-f37d-77e2-be2e-0d8d94e9c27d/dataset.parquet
+tab_binary,other,34,13,hr_analytics,reserve,hr_analytics,BeyondArena,TabArena/BeyondArena:hr_analytics/019d7368-56c6-75a9-b489-eb6faf376ce5/dataset.parquet
+tab_binary,other,34,14,taiwanese_bankruptcy_prediction,reserve,taiwanese_bankruptcy_prediction,BeyondArena,TabArena/BeyondArena:taiwanese_bankruptcy_prediction/019d7369-df9e-716f-974e-19cc910078ee/dataset.parquet
+tab_binary,other,34,15,fitness_club,reserve,fitness_club,BeyondArena,TabArena/BeyondArena:fitness_club/019d7367-aced-7960-94c9-b19b393cb0ad/dataset.parquet
+tab_binary,other,34,16,pol,reserve,pol,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_num/pol.csv
+tab_binary,other,34,17,covertype,taken elsewhere,covertype,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_cat/covertype.csv
+tab_binary,other,34,18,credit_approval,reserve,credit_approval,BeyondArena,TabArena/BeyondArena:credit_approval/019d736a-a27c-7c85-90c5-ca1d5dc849bd/dataset.parquet
+tab_binary,other,34,19,jm1,reserve,jm1,BeyondArena,TabArena/BeyondArena:jm1/019d7368-7f0b-74da-a01f-3c5e7dd31dab/dataset.parquet
+tab_binary,other,34,20,miniboone,reserve,MiniBooNE,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_num/MiniBooNE.csv
+tab_binary,other,34,21,coil_2000,reserve,coil_2000,BeyondArena,TabArena/BeyondArena:coil_2000/019d7366-fdc2-7225-a22c-314c624711f6/dataset.parquet
+tab_binary,other,34,22,customer_satisfaction_in_airline,reserve,customer_satisfaction_in_airline,BeyondArena,TabArena/BeyondArena:customer_satisfaction_in_airline/019d7367-4d56-7274-a470-1609f3a3d6fe/dataset.parquet
+tab_binary,other,34,23,online_shoppers_purchasing_intention_dataset,reserve,online_shoppers_purchasing_intention_dataset,BeyondArena,TabArena/BeyondArena:online_shoppers_purchasing_intention_dataset/019d7445-801c-7a91-831e-5f6725779505/dataset.parquet
+tab_binary,other,34,24,give_me_some_credit,reserve,give_me_some_credit,BeyondArena,TabArena/BeyondArena:give_me_some_credit/019d7367-d331-7295-991e-7eab46ea49ba/dataset.parquet
+tab_binary,other,34,25,lending_club,reserve,lending_club,BeyondArena,TabArena/BeyondArena:lending_club/versions/019d738c-5edd-7437-9116-e3bc87a8b0c5/dataset.parquet
+tab_binary,other,34,26,bank_marketing,reserve,bank_marketing,BeyondArena,TabArena/BeyondArena:bank_marketing/019d7366-abe0-7dcc-a9fb-069bfb233c78/dataset.parquet
+tab_binary,other,34,27,credit_card_clients_default,reserve,credit_card_clients_default,BeyondArena,TabArena/BeyondArena:credit_card_clients_default/019d7367-23b0-7125-9a7b-9ad1a90dc75d/dataset.parquet
+tab_binary,other,34,28,hazelnut_spread_contaminant_detection,reserve,hazelnut_spread_contaminant_detection,BeyondArena,TabArena/BeyondArena:hazelnut_spread_contaminant_detection/019d7367-e731-79fc-9677-4c5d1bab73ff/dataset.parquet
+tab_binary,other,34,29,ecommerce_shipping,reserve,ecommerce_shipping,BeyondArena,TabArena/BeyondArena:ecommerce_shipping/019d7367-8a04-7bf2-8ab2-68d1726cf31e/dataset.parquet
+tab_binary,other,34,30,jannis,reserve,jannis,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_num/jannis.csv
+tab_binary,other,34,31,compas_two_years,reserve,compas-two-years,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_cat/compas-two-years.csv
+tab_binary,other,34,32,iranian_churn,reserve,iranian_churn,BeyondArena,TabArena/BeyondArena:iranian_churn/019d7374-7b3c-7eed-940f-e8ac3c68e2f4/dataset.parquet
+tab_binary,other,34,33,higgs,reserve,Higgs,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_num/Higgs.csv
+tab_binary,other,34,34,hotel_booking_demand,reserve,hotel_booking_demand,BeyondArena,TabArena/BeyondArena:hotel_booking_demand/019db498-7402-74ea-a334-69938355ae2c/dataset.parquet
+tab_binary,other,34,35,eye_movements,reserve,eye_movements,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_cat/eye_movements.csv
+tab_binary,other,34,36,qsar_biodeg,reserve,qsar_biodeg,BeyondArena,TabArena/BeyondArena:qsar_biodeg/019d7369-5170-7d75-8932-e2a5778ee70b/dataset.parquet
+tab_binary,other,34,37,marketing_campaign,reserve,marketing_campaign,BeyondArena,TabArena/BeyondArena:marketing_campaign/019d7441-e83d-7bb2-bed5-7eb8a1ad36f6/dataset.parquet
+tab_binary,other,34,38,kick,reserve,kick,BeyondArena,TabArena/BeyondArena:kick/019d744f-147d-721e-affc-94b58645c0ad/dataset.parquet
+tab_binary,other,34,39,magic_gamma,reserve,MagicTelescope,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_num/MagicTelescope.csv
+tab_binary,other,34,40,heloc,reserve,heloc,BeyondArena,TabArena/BeyondArena:heloc/019d7368-0a52-7460-abf5-b78381cf69f0/dataset.parquet
+tab_binary,other,34,41,credit_g,reserve,credit_g,BeyondArena,TabArena/BeyondArena:credit_g/019d7367-39a7-7335-8448-2dc9b2872361/dataset.parquet
+tab_binary,other,34,42,musk,reserve,musk,BeyondArena,TabArena/BeyondArena:musk/019d738d-ae72-7a0a-a2e4-6b797ab153fd/dataset.parquet
+tab_binary,other,34,43,house_16h,reserve,house_16H,Grinsztajn et al.,inria-soda/tabular-benchmark:clf_num/house_16H.csv
+tab_binary,other,34,44,churn,reserve,churn,BeyondArena,TabArena/BeyondArena:churn/019d7366-eb2d-72f9-9998-72dfc5b6cc79/dataset.parquet

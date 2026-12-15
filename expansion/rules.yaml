@@ -1,0 +1,94 @@
+# Dataset expansion: strata, counts, eligibility, families and the seed.
+# Committed together with expansion/candidates.csv BEFORE the draw (scripts/expansion_draw.py).
+# Proposal: "ibalab: next method experiments and dataset expansion (proposal)", 2026-12-15.
+
+seed_string: "ibalab expansion draw 2026-12-15"
+seed: 712279371          # int(sha256(seed_string)[:8], 16)
+
+# Datasets to draw per stratum, pool and domain. "medical" = labelled medical by its source:
+# BeyondArena domain "medical & healthcare", UCI area "Health and Medicine", ADBench "Healthcare",
+# TSB-AD "Medical", the multi-label port's "Medicine", MedMNIST, PhysioNet. A family that any source
+# labels medical counts as medical everywhere.
+strata:
+  tab_regression: {development: {medical: 1, other: 3}, confirmation: {medical: 2, other: 10}}
+  tab_binary:     {development: {medical: 1, other: 3}, confirmation: {medical: 5, other: 7}}
+  tab_multiclass: {development: {medical: 1, other: 0}, confirmation: {medical: 3, other: 5}}
+  tab_anomaly:    {development: {medical: 1, other: 2}, confirmation: {medical: 2, other: 6}}
+  ts_events:      {development: {medical: 0, other: 0}, confirmation: {medical: 2, other: 6}}
+  ts_anomaly:     {development: {medical: 1, other: 0}, confirmation: {medical: 2, other: 4}}
+  multilabel:     {development: {medical: 0, other: 0}, confirmation: {medical: 2, other: 2}}
+  multimodal:     {development: {medical: 1, other: 0}, confirmation: {medical: 2, other: 0}}
+# totals: development 14 (6 medical), confirmation 60 (20 medical)
+
+eligibility:
+  licence: allows research use; no credentialed access (MIMIC, eICU); no competition-only terms; stated
+  rows: at least 500 after exact duplicate rows are removed (tabular and multi-label)
+  smallest_class: at least 20 rows (classification); at least 20 events in each hold-out (anomaly, events)
+  inputs: at most 300 after encoding (categoricals capped at 10 levels); images and text as 32 embedding components
+  rows_cap: 50000 (the last rows of a time series, a stratified sample otherwise)
+  no_free_text: tabular strata exclude datasets whose inputs include free text
+  not_synthetic: true
+  used_before: never (families used in ibalab E0-E30 and Study 2)
+
+families: >
+  All versions of one source are one family (e.g. thyroid: annthyroid, thyroid, thyroid discordant;
+  ctg: cardio, Cardiotocography, cardiotocography; wisconsin_breast: breastw, WBC, WDBC, WPBC, UCI 17).
+  A family is drawn at most once across both pools. Within one stratum the curated version is kept
+  (BeyondArena > Grinsztajn > UCI > others).
+
+draw: >
+  Cells (stratum x domain) are drawn in order of fewest spare families (eligible families minus
+  families needed), ties by name. In each cell the eligible families, sorted by name, are permuted with
+  numpy's default_rng(seed); walking that order and skipping families already taken, the first
+  `development` go to development, the next `confirmation` to confirmation, and the rest form the
+  cell's reserve order. A drawn dataset that fails a check at download is replaced by the next untaken
+  family of its reserve order; every replacement is logged in expansion/registry.csv.
+
+# A named block, outside the random draw and reported separately: the weekly panel of the IBA-DR paper
+# (github.com/aleksa-r/iba-interpretable at 9d8a0aafdb277656eda83f940ca847fe2f76fe3e). Inputs: 31 weekly
+# factors in 8 groups (rates, credit, volatility, equity styles, commodities, FX, stress, macro) plus the
+# series' own HAR terms (log RV last week, mean of 4 weeks, mean of 13 weeks) as a ninth group.
+# 956 weeks, 2008-06-06 to 2026-09-25. The paper's own development/confirmation split is kept.
+named:
+  iba_dr_weekly:
+    commit: 9d8a0aafdb277656eda83f940ca847fe2f76fe3e
+    files:
+      data/panels/weekly_2026-11-11/factors.csv: 9fbee0db47cb34c071d8a5885eb734402492180a33f9b99a18b1b405306aff50
+      data/panels/weekly_dev_2026-11-13/rv.csv: 56f76ba04a46c9d5aa1d48137f776c23b6d875bba0039d58221834479eeb0d28
+      data/panels/weekly_dev_2026-11-13/returns.csv: f15dd88e2b759c327bf29683322226682facdbcdb15393dcad5d0488d5a14776
+      data/panels/weekly_confirmation/rv.csv: 0485731f0f06acb3ed350b0502a04a6f5bf4beaed94787d50ac7122b486aaae3
+      data/panels/weekly_confirmation/returns.csv: 50f3b819f6c571768cca8d800cce45728d2769329ac1f3cd5021fd4425926df2
+    tasks:
+      vol_1w: "regression: log realised variance of the next week (sum of squared daily log returns)"
+      loss_4w: "binary: 4-week compounded return below the 20 % quantile of the training returns"
+    development:          # the paper's forced-development headline series, one per asset class
+      - {series: SPY, asset_class: equity_us_broad, tasks: [vol_1w, loss_4w]}
+      - {series: TLT, asset_class: bonds_gov_ig, tasks: [vol_1w]}
+      - {series: GLD, asset_class: commodities, tasks: [vol_1w]}
+    confirmation:         # one series per asset class, drawn with the seed from the paper's confirmation lists
+      equity_us_broad: {candidates: [MDY, QQQ], tasks: [vol_1w, loss_4w]}
+      bonds_gov_ig: {candidates: [LQD, MUB, SHY], tasks: [vol_1w]}
+      commodities: {candidates: [DBP, USO, "^SPGSCI"], tasks: [vol_1w]}
+
+# Amendments, made after the draw and before any model was run on a drawn dataset.
+amendments:
+  - date: 2026-12-15
+    rule: >
+      When a cell's reserve is exhausted, the slot is filled from the reserve order of the same stratum's other
+      domain (next untaken family), and the registry says so.
+    reason: >
+      ts_anomaly/medical had exactly three eligible families for three slots; Daphnet then failed the hold-out check
+      (19 anomaly events in the hold-out, under 20), leaving no medical reserve.
+  - date: 2026-12-15
+    rule: >
+      When the other domain's reserve is exhausted too, the slot goes to the nearest stratum (ts_anomaly ->
+      tab_anomaly, ts_events -> tab_regression, multilabel -> tab_binary, multimodal -> tab_multiclass), same domain
+      first, in its reserve order; the registry records the original slot.
+    reason: >
+      Most mTSBench datasets have fewer than 20 anomaly events in the last 15 % of their series (the hold-out), so
+      ts_anomaly cannot fill its confirmation slots. The check uses only labels, before any model is run.
+  - date: 2026-12-15
+    rule: >
+      A dataset whose host is not reachable from the cloud session stays in its slot with status "pending" and is
+      checked when downloaded; a failure then is replaced by the rules above.
+    reason: PhysioNet serves open files from physionet-open.s3.amazonaws.com; HAM10000 needs its terms accepted by hand.
