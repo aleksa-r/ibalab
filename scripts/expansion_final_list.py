@@ -5,6 +5,7 @@ Usage: python scripts/expansion_final_list.py
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -175,6 +176,22 @@ def main() -> None:
             )
         )
     out = pd.DataFrame(rows)
+
+    def at_confirmation(r) -> str:
+        """Which model a confirmation study uses (the protocol, and amendment 7 for the IBA-DR pairs)."""
+        m = re.search(r"weekly panel: (\S+) \(paired with (\S+)\)", r["dataset"])
+        if r["pool"] == "development":
+            if m:
+                return f"tunes the recipe; its statements are carried over to {m.group(2)}"
+            return "tunes the recipe (development only)"
+        if m:
+            return (
+                f"frozen recipe refitted on its own weeks, and {m.group(2)}'s development statements carried over "
+                "(weights refitted)"
+            )
+        return "frozen recipe; grid setting picked on its own development splits, refitted on its training rows"
+
+    out["at_confirmation"] = out.apply(at_confirmation, axis=1)
     order = {"development": 0, "confirmation": 1}
     out = out.sort_values(
         ["pool", "group", "problem", "dataset"], key=lambda c: c.map(order) if c.name == "pool" else c
