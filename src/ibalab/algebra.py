@@ -112,12 +112,13 @@ class CopulaProduct:
                 mean pairwise Kendall tau of the statement's attributes on the training rows (tau <= 0 gives the
                 product); one theta per statement, so that all terms of its inclusion-exclusion share one copula.
 
-    A statement of one attribute is the attribute itself (as with every generalized product).
+    A statement of one attribute is the attribute itself (as with every generalized product). The grids of the last
+    ``max_cached`` statements are kept (a few MB each; per-class formulas hold one product per class).
     """
 
     MAX_CELLS = 2**18
 
-    def __init__(self, P_train: np.ndarray, kind: str = "copula", max_cached: int = 256):
+    def __init__(self, P_train: np.ndarray, kind: str = "copula", max_cached: int = 24):
         from scipy.stats import rankdata
 
         if kind not in ("copula", "gumbel"):
