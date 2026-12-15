@@ -46,12 +46,12 @@ def _corr(F: np.ndarray, y: np.ndarray) -> np.ndarray:
     return np.nan_to_num(r)
 
 
-def _conj(P: np.ndarray, members: list[int], lits, tnorm: str) -> np.ndarray:
+def _conj(P: np.ndarray, members: list[int], lits, tnorm: str, gp=None) -> np.ndarray:
     from .algebra import conjunction
 
     a = [members[j] for j, pos in lits if pos]
     n = [members[j] for j, pos in lits if not pos]
-    return conjunction(P, a, n, tnorm)
+    return conjunction(P, a, n, tnorm, gp)
 
 
 def candidates(
@@ -68,7 +68,7 @@ def candidates(
         lits = [(j, True) for j in range(len(idx))]
         if link == "log":
             lits += [(j, False) for j in range(len(idx))]
-        Zs = np.column_stack([_conj(P_tr, idx, [lit], tnorm) for lit in lits])
+        Zs = np.column_stack([_conj(P_tr, idx, [lit], tnorm, space.gp) for lit in lits])
         s = _corr(_link(Zs, link, floor), y)
         if link != "log":  # NOT x = 1 - x: as strong as x under a linear model; its sign tells the polarity
             yc = y - y.mean()
@@ -99,7 +99,7 @@ def candidates(
             if not new:
                 break
             new = list(new)
-            Zn = np.column_stack([_conj(P_tr, idx, c, tnorm) for c in new])
+            Zn = np.column_stack([_conj(P_tr, idx, c, tnorm, space.gp) for c in new])
             sn = _corr(_link(Zn, link, floor), y)
             order = np.argsort(-sn)
             group += [(new[i], float(sn[i])) for i in order]
@@ -118,7 +118,7 @@ def candidates(
                         m1, m2 = space.members[g1], space.members[g2]
                         pairs.append((m1 + m2, frozenset([(j1, p1), (len(m1) + j2, p2)]), g1, g2))
         if pairs:
-            Zc = np.column_stack([_conj(P_tr, m, c, tnorm) for m, c, _, _ in pairs])
+            Zc = np.column_stack([_conj(P_tr, m, c, tnorm, space.gp) for m, c, _, _ in pairs])
             sc = _corr(_link(Zc, link, floor), y)
             for i in np.argsort(-sc)[:CROSS_KEEP]:
                 m, c, g1, g2 = pairs[i]
@@ -164,8 +164,8 @@ def select(
     y = np.asarray(y_train, dtype=np.float64)
     cands = candidates(space, train, y, max_lit, tnorm, link, floor, cross)
     if not cands:
-        return PredicateSpace(space.P, space.names, [], []), (), {"candidates": 0, "selected": 0}
-    Z = np.column_stack([_conj(space.P, m, c, tnorm) for m, c, _ in cands])
+        return PredicateSpace(space.P, space.names, [], [], None, space.gp), (), {"candidates": 0, "selected": 0}
+    Z = np.column_stack([_conj(space.P, m, c, tnorm, space.gp) for m, c, _ in cands])
     F = _link(Z, link, floor)
     keep = np.flatnonzero(F[train].std(0) > 1e-12)  # a statement constant on the training rows carries nothing
     cands, F = [cands[i] for i in keep], F[:, keep]
@@ -211,7 +211,7 @@ def select(
         groups.append(name if count[name] == 1 else f"{name} ({count[name]})")
         members.append(list(m))
         sol.append(c)
-    out = PredicateSpace(space.P, space.names, groups, members)
+    out = PredicateSpace(space.P, space.names, groups, members, None, space.gp)
     info = {
         "candidates": len(cands),
         "cross_candidates": sum(" & " in n for _, _, n in cands),
@@ -271,7 +271,7 @@ def grow(
     info = {"candidates": len(cands), "added": []}
     if not cands or add <= 0:
         return space, sol, info
-    F = _link(np.column_stack([_conj(space.P, m, c, tnorm) for m, c, _ in cands]), link, floor)
+    F = _link(np.column_stack([_conj(space.P, m, c, tnorm, space.gp) for m, c, _ in cands]), link, floor)
     F_tr = F[train]
     ok = F_tr.std(0) > 1e-12
     Z_tr = _link(space.features(sol, tnorm, rows=train), link, floor)
@@ -311,4 +311,4 @@ def grow(
         lits += len(lit_set)
         info["added"].append(groups[-1])
     info["score"] = round(current, 6)
-    return PredicateSpace(space.P, space.names, groups, members, extra), tuple(new_sol), info
+    return PredicateSpace(space.P, space.names, groups, members, extra, space.gp), tuple(new_sol), info

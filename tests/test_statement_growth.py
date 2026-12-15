@@ -70,3 +70,12 @@ def test_sparse_options_are_validated():
     with pytest.raises(ValueError, match="per_class"):
         cfg("multiclass", selection="sparse")
     assert cfg("binary", add_statements=2).fingerprint() != cfg("binary").fingerprint()
+
+
+@pytest.mark.parametrize("kind", ["regression", "binary"])
+def test_growth_with_thresholds_and_a_copula(toy_frame, kind):
+    r = run_study(
+        cfg(kind, max_literals=2, add_statements=2, cross_groups=1, thresholds="add", tnorm="gumbel"), frame=toy_frame
+    )
+    assert np.isfinite(list(r.metrics.values())[0])
+    assert r.splits[0].info["_space"].gp is not None  # the copula travels with the grown statements

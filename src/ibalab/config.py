@@ -107,6 +107,9 @@ class EmbeddingConfig:
 class IBAConfig:
     representation: str = "iba"  # iba | raw | raw_about | pca | group_pca | lasso (benchmarks)
     scaler: str = "rank"
+    # generalized product: "product" (independent attributes), "minimum" (one quantity measured twice), or fitted to
+    # the training rows: "copula" (their empirical copula) or "gumbel" (a Gumbel copula per statement); see
+    # algebra.CopulaProduct
     tnorm: str = "product"
     max_literals: int | str = 2  # literals per formula: a number, or "sqrt" / "log2" of each group's size
     init: str = "correlation"
@@ -225,8 +228,8 @@ class StudyConfig:
             raise ValueError("evaluation.protocol must be 'auto': the split protocol follows from the data")
         if self.evaluation.stage not in ("development", "confirmation", "rolling"):
             raise ValueError("evaluation.stage must be 'development', 'confirmation' or 'rolling'")
-        if self.iba.tnorm not in ("product", "minimum"):
-            raise ValueError("iba.tnorm must be 'product' or 'minimum'")
+        if self.iba.tnorm not in ("product", "minimum", "copula", "gumbel"):
+            raise ValueError("iba.tnorm must be 'product', 'minimum', 'copula' or 'gumbel'")
         if self.iba.scaler not in ("rank", "minmax"):
             raise ValueError("iba.scaler must be 'rank' or 'minmax'")
         if self.iba.about and self.task.kind == "regression":
