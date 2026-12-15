@@ -1,4 +1,4 @@
-pool,domain_group,dataset,domain,problem,target,source,size,inputs,licence,status,replaces
+pool,group,dataset,domain,problem,target,source,size,inputs,licence,status,replaces
 development,medical,BreastMNIST,medicine & health (breast ultrasound),image binary classification (embeddings),malignant (breast ultrasound),MedMNIST v2,780 images,image (32 embedding components),CC BY 4.0,checked,
 development,medical,mammography,medicine & health,tabular anomaly detection,anomaly label,ADBench,"11,183 rows (7,849 unique)",6,"per original source (ADBench, BSD-2 code)",checked,wisconsin_breast (under 500 unique rows)
 development,medical,Diabetic Retinopathy Debrecen,medicine & health,tabular binary classification,Class,UCI,"1,151 rows (1,146 unique)",19,CC BY 4.0,checked,
@@ -17,8 +17,8 @@ development,other,delays zurich transport,public transport delays (Zurich),tabul
 development,other,sat11 hand algo runtime,technology & internet,tabular regression,runtime,BeyondArena,"2,960 rows",169,GPLv3,checked,
 development,other,visualizing soil,soil science,tabular regression,track,Grinsztajn et al.,"8,641 rows",4,per original source (benchmark on Hugging Face),checked,
 development,other,swan,solar flares (SWAN-SF),time series anomaly detection,is_anomaly,mTSBench,"115,672 rows, 2 series",,CC BY 4.0,checked,daphnet (19 anomaly events in the hold-out (under 20)); slot filled from the other domain
-confirmation,medical,PneumoniaMNIST,medicine & health (paediatric chest X-ray),image binary classification (embeddings),pneumonia (paediatric chest X-rays),MedMNIST v2,"5,856 images",image (32 embedding components),CC BY 4.0,checked,
 confirmation,medical,HAM10000,medicine & health (dermoscopy),image + tabular multiclass classification (embeddings),"dx (7 lesion types) (dermoscopic images + age, sex, site)",Harvard Dataverse,"10,015 images","image (32 embedding components) + age, sex, site","CC BY-NC 4.0, terms accepted at download",pending: download by hand from Harvard Dataverse after accepting its terms,
+confirmation,medical,PneumoniaMNIST,medicine & health (paediatric chest X-ray),image binary classification (embeddings),pneumonia (paediatric chest X-rays),MedMNIST v2,"5,856 images",image (32 embedding components),CC BY 4.0,checked,
 confirmation,medical,Pima,medicine & health,tabular anomaly detection,anomaly label,ADBench,768 rows,8,"per original source (ADBench, BSD-2 code)",checked,
 confirmation,medical,annthyroid,medicine & health,tabular anomaly detection,anomaly label,ADBench,"7,200 rows (7,062 unique)",6,"per original source (ADBench, BSD-2 code)",checked,
 confirmation,medical,Cervical Cancer (Risk Factors),medicine & health,tabular binary classification,Biopsy,UCI,858 rows (835 unique),35,CC BY 4.0,checked,
@@ -30,7 +30,7 @@ confirmation,medical,Contraceptive Method Choice,medicine & health,tabular multi
 confirmation,medical,National Poll on Healthy Aging (NPHA),medicine & health,tabular multiclass classification,Number_of_Doctors_Visited,UCI,714 rows (672 unique),14,CC BY 4.0,checked,
 confirmation,medical,cardiotocography,medicine & health,tabular multiclass classification,NSP,BeyondArena,"2,126 rows (2,112 unique)",22,CC BY 4.0,checked,
 confirmation,medical,Myocardial infarction complications,medicine & health,tabular multilabel classification,11 labels with at least 20 cases,UCI,"1,700 rows",112,CC BY 4.0,checked,
-confirmation,medical,"PTB-XL+ (12SL features, 5 diagnostic superclasses)",PhysioNet ECG,tabular multilabel classification,"NORM, MI, STTC, CD, HYP",PhysioNet,,,CC BY 4.0,"pending: PhysioNet files come from physionet-open.s3.amazonaws.com, not yet allowed",
+confirmation,medical,chd 49,medicine & health,tabular multilabel classification,5 labels with at least 20 cases,MLC port,555 rows,49,MIT (port); per original source,checked,ptb_xl (over 300 inputs)
 confirmation,medical,SUPPORT2,medicine & health,tabular regression,"slos (hospital length of stay, days)",UCI,"9,105 rows",73,CC BY 4.0,checked,
 confirmation,medical,healthcare insurance expenses,medicine & health,tabular regression,charges,BeyondArena,"1,338 rows (1,337 unique)",11,Database Contents License (DbCL) v1.0,checked,
 confirmation,medical,MITDB,Medical: ECG,time series anomaly detection,is_anomaly,mTSBench,"29,985,890 rows, 48 series",,ODC-By 1.0,checked,
