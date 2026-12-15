@@ -6,7 +6,8 @@ tuned the set-up per task (E9, E10, E16), the development of the StockNet task (
 PSM and its tuning (E15, E21), the wider search space (E20), the first test of whether the statements themselves
 transfer (E22), Study 2, which tests it on matched pairs (T0–T4), and four follow-ups (E23–E26): the model on top
 tuned like the comparison models, the log link bounded and calibrated, consensus formulas and formulas shared across
-labels. Numbers here describe
+labels, and changes to the method itself (E27–E30): grown statements, threshold attributes and copula products.
+Numbers here describe
 earlier set-ups and are kept for the record; the README's tables supersede them. Every experiment has a spec in
 [`experiments/`](../experiments) and a report in [`docs/results/`](results).
 
@@ -41,6 +42,10 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E24 | development, confirmation | The log link of the per-class "about" models: a floor × a temperature × C | [E24](results/EXTENSIONS.md#e24-bounding-and-calibrating-the-log-link), [development](results/E24_link_calibration_development.md), [hold-out](results/E24_link_calibration_confirmation_confirmation.md) |
 | E25 | development, confirmation | Consensus formulas: the vote of formulas chosen on five parts of the training rows | [E25](results/EXTENSIONS.md#e25-consensus-formulas), [development](results/E25_consensus_development.md), [hold-out](results/E25_consensus_confirmation_confirmation.md) |
 | E26 | development, confirmation | Multilabel with one formula set shared by all labels | [E26](results/EXTENSIONS.md#e26-formulas-shared-across-labels), [development](results/E26_shared_labels_development.md), [hold-out](results/E26_shared_labels_confirmation_confirmation.md) |
+| E27 | development | More statements than one conjunction per group: grown on the residual (within groups, or across groups), or read off a lasso path | [E27](results/E27_statement_growth_development.md), [overview](results/METHOD_PILOTS.md) |
+| E28 | development | The generalized product fitted to the training rows: the empirical copula, a Gumbel copula per statement | [E28](results/E28_copula_development.md), [overview](results/METHOD_PILOTS.md) |
+| E29 | development | Attribute shapes: "x above t" soft steps at learned cut points, a heavier-tailed "about" | [E29](results/E29_attribute_shapes_development.md), [overview](results/METHOD_PILOTS.md) |
+| E30 | development, confirmation | Threshold attributes × grown statements, the best per task run once on the hold-out | [overview](results/METHOD_PILOTS.md), [development](results/E30_combined_development.md), [hold-out](results/E30_combined_confirmation_confirmation.md) |
 | T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
 | T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
 | T1–T4 | confirmation, rolling | Study 2: the source's statements with frozen (L1) or refitted (L2) weights on each target's hold-out, against L0, L3, the default and the linear model | [Study 2](STUDY2_TRANSFER.md), [summary](results/STUDY2_summary.md), [per target](results/STUDY2_transfer.md), [windows](results/STUDY2_rolling.md) |
@@ -352,6 +357,68 @@ the hold-out; specs by [`scripts/make_extensions.py`](../scripts/make_extensions
   40 literals instead of 120 and 606 (Emotions, Yeast; with the search 12 and 20 instead of 90 and 338), at a hold-out
   log loss within 3 % of one formula set per label (Emotions 0.425 → 0.436, Yeast 0.450 → 0.449 without search).
   Kept as the option `iba.shared_labels`.
+
+## Changes to the method itself (E27–E30)
+
+Asked for after the follow-ups: can the method itself do better? Each change was built on its own branch
+(`method/sparse-statements`, `method/copula-product`, `method/attribute-shapes`, together in `method/combined`), tried
+on the development splits of the first nine tasks against the confirmed readable set-up of each task, and the best
+combination per task was run once on the hold-out. Specs by
+[`make_statement_growth.py`](../scripts/make_statement_growth.py), [`make_copula.py`](../scripts/make_copula.py),
+[`make_attribute_shapes.py`](../scripts/make_attribute_shapes.py) and [`make_combined.py`](../scripts/make_combined.py);
+overview by [`method_pilots_report.py`](../scripts/method_pilots_report.py) in
+[METHOD_PILOTS.md](results/METHOD_PILOTS.md). Every variant and its readable reference ran in the same environment: two
+library versions (scikit-learn 1.7 and 1.10) moved one ETT rise split's formula through a near-tie of the correlation
+start, and with it that task's development log loss from 0.341 to 0.346, more than some of the effects measured here.
+
+- **E27, more statements.** One conjunction per group compresses a group into one statement, and a linear model on
+  top cannot combine two groups. *Growth* keeps the chosen formula and adds up to three statements, each the candidate
+  most correlated with what the formula leaves unexplained (conjunctions within a group, up to its literal limit; with
+  cross-group candidates also pairs of literals from two groups), kept only if it lowers the inner-fold score by at
+  least 0.5 %. On development it helped five tasks (DSADS −10.5 % log loss, Jena change −6.6 % RMSE with
+  cross-group statements, SKAB +8.8 % PR-AUC, ETT rise −2.8 %, ETT change −2.6 %), left Jena frost and SKIPPD as they
+  were (the gate rarely let a statement in), and hurt occupancy (+4.5 %, +38 % with cross-group statements) and crop
+  (+3.5 %), at up to five more literals per split on the single-formula tasks. *Sparse selection* — up to ten
+  statements read off a lasso path over the same candidates, RuleFit's recipe with IBA statements as the rules —
+  helped only SKAB (+8.5 %) and was worse elsewhere, badly on DSADS and SKIPPD: on time-ordered inner folds the path's
+  choice is noisy, and many correlated candidates invite statements that fit the training period only.
+- **E28, a copula as the generalized product.** With rank attributes every attribute is uniform, and a generalized
+  product that is a copula reads as a probability: "x high AND y high" is the share of training rows below the row in
+  both. The empirical copula and a Gumbel copula per statement (θ from the statements' Kendall tau) replaced the
+  product, which assumes independent attributes even inside groups clustered for their correlation. Accuracy did not
+  follow the theory: the Gumbel copula stayed within 2 % of the product on seven tasks and lost 2.4 % on Jena frost
+  and 7.5 % on DSADS; the empirical copula was worse on eight of nine tasks, by up to 87 % (crop, where its grid is
+  coarse for four-literal "about" statements), and two to four times slower. The probability reading is available
+  (`iba.tnorm: copula`, `gumbel`) at no gain in accuracy.
+- **E29, attribute shapes.** "x high" is a ramp from the training minimum to the maximum, or the rank; a threshold
+  ("frost below 0 °C") needs a step. "x above t" is a soft step at the cut point a decision stump would choose on the
+  training rows (per class for per-class formulas), next to "x high" or instead of it. Added, it helped SKAB (+9.6 %),
+  crop (−7.1 % log loss) and occupancy (−5.0 %); instead of "x high" it helped SKAB more (+17 %), occupancy a little
+  (+1.7 %), and hurt the other seven tasks (up to +28 % on Jena frost). The cut points move between splits,
+  so literal stability (counting "x above t" as one literal whatever t) fell, e.g. occupancy 0.83 → 0.34. A
+  heavier-tailed "about" (1 / (1 + z²)) helped DSADS a little (−1.6 %) and hurt crop (+5.4 %).
+- **E30, together and on the hold-out.** Attributes (as chosen, thresholds added, thresholds instead) × statements (as
+  chosen, grown, grown across groups) per task; the best combination in development (mean over seeds, ties to the
+  simpler) was run once on the hold-out next to the readable set-up. Development chose growth for DSADS, ETT rise and
+  Jena frost, growth across groups for Jena change and ETT change, thresholds for crop and occupancy, both for SKAB,
+  and nothing for SKIPPD. On the hold-out:
+
+| task | chosen | readable | chosen | change |
+|---|---|---|---|---|
+| DSADS (log loss) | grown statements | 0.379 | 0.284 | −25.0 % |
+| crop (log loss) | thresholds added | 0.128 | 0.111 | −13.3 % |
+| Jena change (RMSE) | grown, across groups | 2.328 | 2.135 | −8.3 % |
+| occupancy (log loss) | thresholds added | 0.0596 | 0.0553 | −7.1 % |
+| ETT change (RMSE) | grown, across groups | 1.466 | 1.447 | −1.3 % |
+| ETT rise (log loss) | grown statements | 0.376 | 0.376 | no statement added |
+| Jena frost (log loss) | grown statements | 0.2007 | 0.2006 | ±0 |
+| SKAB (PR-AUC) | thresholds added, grown across groups | 0.364 | 0.361 | −0.6 % |
+
+  Five of eight improved, two were unchanged, and on SKAB the +21.8 % of development did not carry over. Against the
+  comparison models tuned in E19, the chosen set-ups now beat lasso on Jena change (2.135 against 2.200) and DSADS
+  (0.284 against 0.330), and on DSADS also EBM with interpret's defaults (0.293): of the nine tasks, readable IBA beats
+  lasso on four instead of two. The confirmed set-ups of the README are not changed; adopting E30's choices would mean
+  rerunning E13 and E17 for the changed set-ups, as was done for E23 and E24.
 
 ## Should cointegration join correlation? (checked, not added)
 

@@ -28,6 +28,22 @@ SEARCHES = ("none", "abc", "pso", "de", "random")
 ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest", "ebm", "ebm_full", "tree", "rulefit", "symreg")
 LITERAL_RULES = ("sqrt", "log2")
 REPRESENTATIONS = ("iba", "raw", "raw_about", "pca", "group_pca", "lasso")
+# IBA options added after the first results: at these values they are left out of the fingerprint, so that studies
+# recorded before an option existed keep their fingerprint
+LATER_IBA_DEFAULTS = {
+    "link_floor": 1e-6,
+    "consensus": 0,
+    "consensus_share": 0.5,
+    "shared_labels": False,
+    "selection": "search",
+    "max_statements": 0,
+    "cross_groups": 0,
+    "sparse_choice": "1se",
+    "add_statements": 0,
+    "add_min_gain": 0.005,
+    "about_shape": "gaussian",
+    "thresholds": "off",
+}
 
 
 @dataclass
@@ -91,6 +107,9 @@ class EmbeddingConfig:
 class IBAConfig:
     representation: str = "iba"  # iba | raw | raw_about | pca | group_pca | lasso (benchmarks)
     scaler: str = "rank"
+    # generalized product: "product" (independent attributes), "minimum" (one quantity measured twice), or fitted to
+    # the training rows: "copula" (their empirical copula) or "gumbel" (a Gumbel copula per statement); see
+    # algebra.CopulaProduct
     tnorm: str = "product"
     max_literals: int | str = 2  # literals per formula: a number, or "sqrt" / "log2" of each group's size
     init: str = "correlation"
@@ -107,6 +126,10 @@ class IBAConfig:
     # "x about v": closeness to the class's typical value v (training rows only); per-class formulas use the class,
     # a binary task its event class
     about: bool = False
+    about_shape: str = "gaussian"  # "x about v" as exp(-z^2 / 2) or, with heavier tails, "cauchy": 1 / (1 + z^2)
+    # "x above t": a soft step at each variable's best cut point t on the training rows (see pipeline.with_thresholds);
+    # "add" next to "x high", "replace" instead of it, "off" not at all
+    thresholds: str = "off"
     # how formula values enter the model: as degrees of truth, or as their logarithm ("log": a product of literals
     # becomes a sum of log-degrees, which a linear model can weigh like a naive-Bayes score)
     link: str = "identity"
@@ -121,6 +144,21 @@ class IBAConfig:
     # multilabel: one formula set per label (False) or one formula set shared by all labels, each label with its own
     # weights on the shared statements (True), so the explanation does not grow with the number of labels
     shared_labels: bool = False
+    # how the statements are chosen: "search" = one conjunction per group (or ``statements`` of them) from the start
+    # formula and the search; "sparse" = many candidate conjunctions per group, a few chosen by a lasso path scored on
+    # inner folds (see ibalab.sparse), at most ``max_statements`` of them (0 = no cap); ``cross_groups`` = k adds
+    # pairs of literals from two groups (each group's k strongest), the statements that express interactions
+    selection: str = "search"
+    max_statements: int = 0
+    cross_groups: int = 0
+    # sparse: which point of the path: "1se" = the sparsest within one standard error of the best inner-fold score,
+    # "cv" = the best score, "cap" = as many statements as max_statements allows (the cap is then the setting tuned)
+    sparse_choice: str = "1se"
+    # grow the chosen formula: up to ``add_statements`` more statements (within a group, or across groups with
+    # ``cross_groups``), each the candidate that best explains what the formula leaves unexplained and kept only if
+    # it improves the inner-fold score (see ibalab.sparse.grow); 0 = off
+    add_statements: int = 0
+    add_min_gain: float = 0.005  # the relative improvement of the inner-fold score a grown statement must bring
     # "fit": the model on top learns its weights on the training rows; "manual": the statements' weights and the
     # intercept are given (``manual_weights`` = {statement's group: weight}, on the statements' values as the linear
     # model sees them), so that statements and weights learned elsewhere can be scored as they are (rule transfer)
@@ -190,8 +228,8 @@ class StudyConfig:
             raise ValueError("evaluation.protocol must be 'auto': the split protocol follows from the data")
         if self.evaluation.stage not in ("development", "confirmation", "rolling"):
             raise ValueError("evaluation.stage must be 'development', 'confirmation' or 'rolling'")
-        if self.iba.tnorm not in ("product", "minimum"):
-            raise ValueError("iba.tnorm must be 'product' or 'minimum'")
+        if self.iba.tnorm not in ("product", "minimum", "copula", "gumbel"):
+            raise ValueError("iba.tnorm must be 'product', 'minimum', 'copula' or 'gumbel'")
         if self.iba.scaler not in ("rank", "minmax"):
             raise ValueError("iba.scaler must be 'rank' or 'minmax'")
         if self.iba.about and self.task.kind == "regression":
@@ -208,6 +246,28 @@ class StudyConfig:
             raise ValueError("iba.consensus_share must lie in (0, 1]")
         if self.iba.shared_labels and self.task.kind != "multilabel":
             raise ValueError("iba.shared_labels needs a multilabel task")
+        if self.iba.selection not in ("search", "sparse"):
+            raise ValueError("iba.selection must be 'search' or 'sparse'")
+        if self.iba.selection == "sparse" and (self.iba.shared_labels or self.iba.consensus):
+            raise ValueError("iba.selection 'sparse' does not combine with shared_labels or consensus")
+        if self.iba.selection == "sparse" and self.task.kind == "multiclass" and not self.iba.per_class:
+            raise ValueError("iba.selection 'sparse' for multiclass needs iba.per_class")
+        if self.iba.sparse_choice not in ("1se", "cv", "cap"):
+            raise ValueError("iba.sparse_choice must be '1se', 'cv' or 'cap'")
+        if self.iba.sparse_choice == "cap" and self.iba.selection == "sparse" and not self.iba.max_statements:
+            raise ValueError("iba.sparse_choice 'cap' needs iba.max_statements")
+        if min(int(self.iba.max_statements), int(self.iba.cross_groups), int(self.iba.add_statements)) < 0:
+            raise ValueError("iba.max_statements, iba.cross_groups and iba.add_statements must be >= 0")
+        if self.iba.add_statements and (self.iba.shared_labels or self.iba.consensus):
+            raise ValueError("iba.add_statements does not combine with shared_labels or consensus")
+        if self.iba.about_shape not in ("gaussian", "cauchy"):
+            raise ValueError("iba.about_shape must be 'gaussian' or 'cauchy'")
+        if self.iba.thresholds not in ("off", "add", "replace"):
+            raise ValueError("iba.thresholds must be 'off', 'add' or 'replace'")
+        if self.iba.thresholds != "off" and self.task.kind == "multiclass" and not self.iba.per_class:
+            raise ValueError("iba.thresholds for multiclass needs iba.per_class (a cut point per class)")
+        if self.iba.thresholds != "off" and self.task.kind == "multilabel" and self.iba.shared_labels:
+            raise ValueError("iba.thresholds does not combine with shared_labels")
         if self.estimator.calibration not in ("none", "temperature"):
             raise ValueError("estimator.calibration must be 'none' or 'temperature'")
         if self.estimator.calibration != "none" and self.task.kind == "regression":
@@ -243,8 +303,7 @@ class StudyConfig:
             d["iba"].pop("link")
         if d["iba"]["statements"] == 1:
             d["iba"].pop("statements")
-        defaults = {"link_floor": 1e-6, "consensus": 0, "consensus_share": 0.5, "shared_labels": False}
-        for k, v in defaults.items():
+        for k, v in LATER_IBA_DEFAULTS.items():
             if d["iba"][k] == v:
                 d["iba"].pop(k)
         if d["estimator"]["calibration"] == "none":

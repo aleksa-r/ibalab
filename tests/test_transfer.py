@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from ibalab.config import StudyConfig
+from ibalab.config import LATER_IBA_DEFAULTS, StudyConfig
 from ibalab.pipeline import run_study
 
 
@@ -79,7 +79,7 @@ def test_default_weights_keep_old_fingerprints():
     d = a.to_dict()
     for k in ("weights", "manual_weights", "manual_intercept"):
         d["iba"].pop(k)
-    for k in ("link_floor", "consensus", "consensus_share", "shared_labels"):  # later options (E24-E26)
+    for k in LATER_IBA_DEFAULTS:  # later options (E24 onwards), left out at their defaults
         d["iba"].pop(k)
     d["estimator"].pop("calibration")
     # the fingerprint of a study without the new options is the fingerprint of the same study before they existed

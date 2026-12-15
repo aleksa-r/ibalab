@@ -230,6 +230,32 @@ UI: dict[str, dict[str, str]] = {
         "sr": "Iskazi se biraju jednom, za sve oznake zajedno; svaka oznaka dobija sopstvene težine. Mnogo kraće "
         "za čitanje od posebnog skupa formula za svaku oznaku.",
     },
+    "thresholds": {"en": '"x above t" attributes', "sr": 'Atributi "x je iznad t"'},
+    "thr_off": {"en": "off", "sr": "isključeni"},
+    "thr_add": {"en": 'next to "x high"', "sr": 'pored "x je visoko"'},
+    "thr_replace": {"en": 'instead of "x high"', "sr": 'umesto "x je visoko"'},
+    "thresholds_help": {
+        "en": "A soft step at the cut point that best separates the target on the training rows (per class for "
+        'per-class formulas), e.g. "temperature above 3.8". Helps where a threshold matters (E29: crop, '
+        "occupancy, SKAB); its cut points move between splits.",
+        "sr": "Blagi prag na tački preseka koja najbolje razdvaja cilj na redovima za učenje (za svaku klasu kod "
+        'formula po klasi), npr. "temperatura iznad 3.8". Pomaže tamo gde je prag bitan (E29: crop, occupancy, '
+        "SKAB); tačke preseka se pomeraju od podele do podele.",
+    },
+    "grow": {"en": "Statements added to the formula", "sr": "Iskazi dodati formuli"},
+    "grow_help": {
+        "en": "After the formula is chosen, up to this many statements are added, each the one that best explains "
+        "what the formula leaves unexplained, kept only if it improves the inner-fold loss by 0.5 % (E27).",
+        "sr": "Kada je formula izabrana, dodaje se najviše ovoliko iskaza, svaki onaj koji najbolje objašnjava ono "
+        "što formula ne objašnjava, i ostaje samo ako popravi gubitak na unutrašnjim podelama za 0,5 % (E27).",
+    },
+    "cross": {"en": "Also across groups", "sr": "I preko grupa"},
+    "cross_help": {
+        "en": "Added statements may pair a literal of one group with a literal of another (each group's two "
+        "strongest): the only statements that express an interaction between groups.",
+        "sr": "Dodati iskazi mogu da spoje literal jedne grupe sa literalom druge (dva najjača iz svake grupe): "
+        "jedini iskazi koji izražavaju interakciju između grupa.",
+    },
     "seed": {"en": "Seed", "sr": "Seme (seed)"},
     # ------------------------------------------------------------------ step 5
     "s5": {"en": "5 · Model and evaluation", "sr": "5 · Model i evaluacija"},

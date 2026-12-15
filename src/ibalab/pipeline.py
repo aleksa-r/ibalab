@@ -194,10 +194,74 @@ def with_about(
             mu = float(np.median(xc))
             q75, q25 = np.percentile(xc, [75, 25])
             s = max((q75 - q25) / 1.349, 0.5 * float(np.std(xc)), 1e-6 * (abs(mu) + 1.0))
-            P.append(np.clip(np.exp(-0.5 * ((x - mu) / s) ** 2), eps, 1 - eps)[:, None])
+            z2 = ((x - mu) / s) ** 2
+            m = 1.0 / (1.0 + z2) if prep.cfg.iba.about_shape == "cauchy" else np.exp(-0.5 * z2)
+            P.append(np.clip(m, eps, 1 - eps)[:, None])
             names.append(f"{name} about {mu:.3g}")
             members[g].append(k)
             k += 1
+    return PredicateSpace(np.hstack(P), names, space.groups, members)
+
+
+def _best_split(x: np.ndarray, y: np.ndarray, min_leaf: int) -> tuple[float, float] | None:
+    """The cut point of ``x`` that most reduces the squared error of ``y`` (variance for a number, Gini for 0/1),
+    among the training values' 5 %, 7.5 %, ..., 95 % quantiles, and the share of rows at or below it."""
+    order = np.argsort(x, kind="stable")
+    xs, ys = x[order], y[order].astype(np.float64)
+    n = len(xs)
+    cs, cs2 = np.cumsum(ys), np.cumsum(ys**2)
+    best = None
+    for t in np.unique(np.quantile(xs, np.linspace(0.05, 0.95, 37))):
+        k = int(np.searchsorted(xs, t, side="right"))
+        if k < min_leaf or n - k < min_leaf:
+            continue
+        sse = cs2[k - 1] - cs[k - 1] ** 2 / k + (cs2[-1] - cs2[k - 1]) - (cs[-1] - cs[k - 1]) ** 2 / (n - k)
+        if best is None or sse < best[0]:
+            best = (sse, k)
+    if best is None:
+        return None
+    k = best[1]
+    return float(0.5 * (xs[k - 1] + xs[k])), k / n
+
+
+def with_thresholds(
+    prep: Prepared, space: PredicateSpace, X_full: np.ndarray, train: np.ndarray, y_train: np.ndarray
+) -> PredicateSpace:
+    """ "x above t" attributes: a soft step at the cut point t of each variable that best separates the target on the
+    training rows (as a decision stump would choose it; ``y_train`` a number or 0/1), rising from 0.1 to 0.9 across
+    the 10 % of training rows around t. ``iba.thresholds: add`` puts them next to "x high", ``replace`` instead of it.
+    t is rounded to three significant digits, so the statement says exactly what is computed."""
+    mode = prep.cfg.iba.thresholds
+    cols = {c: i for i, c in enumerate(prep.X.columns)}
+    eps = 0.01
+    P, names, members = [space.P], list(space.names), []
+    k = space.P.shape[1]
+    y = np.asarray(y_train, dtype=np.float64)
+    for m in space.members:
+        out = []
+        for j in m:
+            name = space.names[j]
+            if name not in cols:  # "about" attributes and embeddings stay as they are
+                out.append(j)
+                continue
+            x = X_full[:, cols[name]]
+            cut = _best_split(x[train], y, max(5, len(train) // 200))
+            if cut is None:
+                out.append(j)
+                continue
+            t = float(f"{cut[0]:.3g}")
+            lo, hi = np.quantile(x[train], [max(cut[1] - 0.05, 0.0), min(cut[1] + 0.05, 1.0)])
+            s = (hi - lo) / (2 * np.log(9.0))
+            if not s > 0:
+                s = max(0.05 * float(np.std(x[train])), 1e-9)
+            z = np.clip((x - t) / s, -50, 50)
+            P.append(np.clip(1.0 / (1.0 + np.exp(-z)), eps, 1 - eps)[:, None])
+            names.append(f"{name} above {t:g}")
+            if mode == "add":
+                out.append(j)
+            out.append(k)
+            k += 1
+        members.append(out)
     return PredicateSpace(np.hstack(P), names, space.groups, members)
 
 
@@ -218,7 +282,7 @@ def select_transforms(prep: Prepared, groups, X_full, train, y_train, task, bloc
             sc = PredicateScaler(prep.cfg.iba.scaler).fit(X_full[np.ix_(train, idx)])
             space = PredicateSpace(
                 sc.transform(X_full[np.ix_(train, idx)]), [cols[i] for i in idx], [gname], [list(range(len(idx)))]
-            )
+            ).with_copula(prep.cfg.iba.tnorm)
             lim = group_limits(prep, space)
             sol = correlation_init(space, y_train, task, lim, prep.cfg.iba.tnorm)
             fit = Fitness(space, y_train, folds, loss, prep.cfg.iba.tnorm, prep.cfg.iba.literal_penalty)
@@ -290,7 +354,7 @@ def _choose_one(
     cfg = prep.cfg.iba
     seed = cfg.seed if seed is None else seed
     multi = np.ndim(y_train) == 2
-    tr_space = PredicateSpace(space.P[train], space.names, space.groups, space.members, space.extra)
+    tr_space = PredicateSpace(space.P[train], space.names, space.groups, space.members, space.extra, space.gp)
     rng = np.random.default_rng(seed)
     max_lit = group_limits(prep, space)
     if cfg.init == "correlation" and multi:
@@ -405,6 +469,60 @@ def choose_formula(
     return sol, info
 
 
+def select_statements(
+    prep: Prepared, base: PredicateSpace, train: np.ndarray, y_train: np.ndarray, task: str, blocks_train
+) -> tuple[PredicateSpace, tuple, dict]:
+    """The statements for one training set and the space they live in: ``iba.statements`` slots per group filled by
+    :func:`choose_formula` (``iba.selection: search``), or the statements a sparse fit picks from many candidates
+    (``iba.selection: sparse``, see :mod:`ibalab.sparse`)."""
+    cfg = prep.cfg.iba
+    if cfg.selection != "sparse":
+        space = base.with_statements(cfg.statements)
+        sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
+        if cfg.add_statements:
+            from .sparse import grow
+
+            space, sol, ginfo = grow(
+                space,
+                sol,
+                train,
+                y_train,
+                task,
+                _inner(prep, train, y_train, task, blocks_train),
+                max_lit=group_limits(prep, base),
+                tnorm=cfg.tnorm,
+                link=cfg.link,
+                floor=cfg.link_floor,
+                cross=int(cfg.cross_groups),
+                add=int(cfg.add_statements),
+                literal_penalty=cfg.literal_penalty,
+                groups_space=base,
+                min_gain=cfg.add_min_gain,
+            )
+            info["grown"] = ginfo
+        return space, sol, info
+    from .sparse import select
+
+    folds = _inner(prep, train, y_train, task, blocks_train)
+    space, sol, info = select(
+        base,
+        train,
+        y_train,
+        task,
+        folds,
+        max_lit=group_limits(prep, base),
+        tnorm=cfg.tnorm,
+        link=cfg.link,
+        floor=cfg.link_floor,
+        cross=int(cfg.cross_groups),
+        max_statements=int(cfg.max_statements),
+        literal_penalty=cfg.literal_penalty,
+        choice=cfg.sparse_choice,
+    )
+    info["start"] = space.describe(sol)
+    return space, sol, info
+
+
 def _lits(sol: tuple) -> set:
     return {(g, lit) for g, lits in enumerate(sol) if lits for lit in lits}
 
@@ -422,32 +540,33 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
         if prep.cfg.transforms.select == "auto":
             allowed, tchoice = select_transforms(prep, groups, X_full, train, y_train, task, blocks_train)
         space = build_space(prep, groups, X_full, train, y_train, task, allowed)
-        k = prep.cfg.iba.statements
         if task == "multiclass" and prep.cfg.iba.per_class:
             Zs, formulas, sols, spaces = [], {}, {}, {}
             classes = list(np.unique(y_train))
-            cspace = {
-                c: (
-                    with_about(prep, space, X_full, train, y_train == c) if prep.cfg.iba.about else space
-                ).with_statements(k)
-                for c in classes
-            }
+            thr = prep.cfg.iba.thresholds != "off"
+            cbase = {}
+            for c in classes:
+                sc = with_thresholds(prep, space, X_full, train, (y_train == c)) if thr else space
+                sc = with_about(prep, sc, X_full, train, y_train == c) if prep.cfg.iba.about else sc
+                cbase[c] = sc.with_copula(prep.cfg.iba.tnorm, train)
             jobs = int(os.environ.get("IBALAB_CLASS_JOBS", "1"))
-            if jobs > 1 and prep.cfg.iba.search != "none":  # one process per class formula search
+            busy = prep.cfg.iba.search != "none" or prep.cfg.iba.selection == "sparse"
+            if jobs > 1 and busy:  # one process per class formula search
                 from joblib import Parallel, delayed
 
                 found = Parallel(n_jobs=jobs)(
-                    delayed(choose_formula)(
-                        prep, cspace[c], train, (y_train == c).astype(float), "binary", blocks_train
+                    delayed(select_statements)(
+                        prep, cbase[c], train, (y_train == c).astype(float), "binary", blocks_train
                     )
                     for c in classes
                 )
             else:
                 found = [
-                    choose_formula(prep, cspace[c], train, (y_train == c).astype(float), "binary", blocks_train)
+                    select_statements(prep, cbase[c], train, (y_train == c).astype(float), "binary", blocks_train)
                     for c in classes
                 ]
-            for c, (sol, _info) in zip(classes, found):
+            cspace = {c: f[0] for c, f in zip(classes, found)}
+            for c, (_sp, sol, _info) in zip(classes, found):
                 Zs.append(cspace[c].features(sol, prep.cfg.iba.tnorm))
                 formulas[str(c)] = cspace[c].describe(sol)
                 sols[str(c)] = sol
@@ -464,10 +583,12 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
                 "_spaces": spaces,
                 "_solutions": sols,
             }
+        if prep.cfg.iba.thresholds != "off":
+            space = with_thresholds(prep, space, X_full, train, y_train)
         if prep.cfg.iba.about and task in ("binary", "anomaly"):  # "x about v": v typical of the event class
             space = with_about(prep, space, X_full, train, y_train == 1)
-        space = space.with_statements(k)
-        sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
+        space = space.with_copula(prep.cfg.iba.tnorm, train)
+        space, sol, info = select_statements(prep, space, train, y_train, task, blocks_train)
         Z = space.features(sol, prep.cfg.iba.tnorm)
         active = [space.groups[g] for g, s in enumerate(sol) if s is not None]
         return Z, {
@@ -814,7 +935,11 @@ def _shared_split(preps: list[Prepared], tr: np.ndarray, te: np.ndarray, Y: np.n
     X_full = _impute(p0.X, tr)
     groups = resolve_groups(p0, tr)
     blocks_train = None if p0.frame.blocks is None else p0.frame.blocks[tr]
-    space = build_space(p0, groups, X_full, tr, Y[tr, 0], "binary").with_statements(p0.cfg.iba.statements)
+    space = (
+        build_space(p0, groups, X_full, tr, Y[tr, 0], "binary")
+        .with_copula(p0.cfg.iba.tnorm, tr)
+        .with_statements(p0.cfg.iba.statements)
+    )
     sol, sinfo = choose_formula(p0, space, tr, Y[tr], "binary", blocks_train)
     Z = space.features(sol, p0.cfg.iba.tnorm)
     if p0.cfg.iba.link == "log":

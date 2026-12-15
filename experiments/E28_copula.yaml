@@ -1,0 +1,603 @@
+name: E28_copula
+stage: development
+question: Does a generalized product fitted to the training rows (their empirical copula, or a Gumbel copula per statement)
+  do better than the product, which assumes independent attributes? Each confirmed readable set-up with each product; development
+  splits only.
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: ett_change
+  data:
+    source: ett
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: &id001
+      - raw
+      - diff
+      - zscore
+      transforms.select: auto
+    copula:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+      transforms.select: auto
+      iba.tnorm: copula
+    gumbel:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+      transforms.select: auto
+      iba.tnorm: gumbel
+- id: ett_rise
+  data:
+    source: ett
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    readable:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id002
+      - raw
+      - diff
+      - zscore
+      iba.search: none
+    copula:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+      iba.search: none
+      iba.tnorm: copula
+    gumbel:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+      iba.search: none
+      iba.tnorm: gumbel
+- id: jena_change
+  data:
+    source: jena
+  task:
+    kind: regression
+  variants:
+    readable_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: &id003
+      - raw
+      - diff
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+    copula_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.tnorm: copula
+    gumbel_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.tnorm: gumbel
+    readable_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+    copula_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.tnorm: copula
+    gumbel_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.tnorm: gumbel
+    readable_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+    copula_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.tnorm: copula
+    gumbel_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.tnorm: gumbel
+- id: jena_frost
+  data:
+    source: jena
+  task:
+    kind: binary
+  variants:
+    readable_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: &id004
+      - raw
+      - diff
+      - zscore
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      estimator.params: &id005
+        C: 10.0
+    copula_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      estimator.params: *id005
+      iba.tnorm: copula
+    gumbel_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      estimator.params: *id005
+      iba.tnorm: gumbel
+    readable_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      estimator.params: &id006
+        C: 10.0
+    copula_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      estimator.params: *id006
+      iba.tnorm: copula
+    gumbel_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      estimator.params: *id006
+      iba.tnorm: gumbel
+    readable_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      estimator.params: &id007
+        C: 10.0
+    copula_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      estimator.params: *id007
+      iba.tnorm: copula
+    gumbel_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      estimator.params: *id007
+      iba.tnorm: gumbel
+- id: skab
+  data:
+    source: skab
+  task:
+    kind: anomaly
+  variants:
+    readable:
+      iba.scaler: rank
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id008
+      - raw
+      iba.search: none
+      estimator.params: &id009
+        C: 0.1
+    copula:
+      iba.scaler: rank
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id008
+      iba.search: none
+      estimator.params: *id009
+      iba.tnorm: copula
+    gumbel:
+      iba.scaler: rank
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id008
+      iba.search: none
+      estimator.params: *id009
+      iba.tnorm: gumbel
+- id: occupancy
+  data:
+    source: occupancy
+  task:
+    kind: binary
+  variants:
+    readable:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id010
+      - raw
+      - diff
+      iba.search: none
+      estimator.params: &id011
+        C: 10.0
+    copula:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id010
+      iba.search: none
+      estimator.params: *id011
+      iba.tnorm: copula
+    gumbel:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id010
+      iba.search: none
+      estimator.params: *id011
+      iba.tnorm: gumbel
+- id: crop
+  data:
+    source: crop
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    readable:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: &id012
+      - raw
+      iba.search: none
+      estimator.calibration: temperature
+    copula:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: *id012
+      iba.search: none
+      estimator.calibration: temperature
+      iba.tnorm: copula
+    gumbel:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: *id012
+      iba.search: none
+      estimator.calibration: temperature
+      iba.tnorm: gumbel
+- id: skippd
+  data:
+    source: skippd
+  task:
+    kind: regression
+  variants:
+    readable_s0:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+    copula_s0:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.tnorm: copula
+    gumbel_s0:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.tnorm: gumbel
+    readable_s1:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+    copula_s1:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.tnorm: copula
+    gumbel_s1:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.tnorm: gumbel
+    readable_s2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+    copula_s2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.tnorm: copula
+    gumbel_s2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.tnorm: gumbel
+- id: dsads
+  data:
+    source: dsads
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    readable:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      estimator.calibration: temperature
+      estimator.params: &id013
+        C: 0.1
+    copula:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      estimator.calibration: temperature
+      estimator.params: *id013
+      iba.tnorm: copula
+    gumbel:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      estimator.calibration: temperature
+      estimator.params: *id013
+      iba.tnorm: gumbel

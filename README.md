@@ -235,7 +235,7 @@ evaluation: {stage: development, n_splits: 4}
 | `embeddings.mode` | `prototype`, `probe`, `pca`, `raw`, `exclude` | how an embedding becomes attributes |
 | `embeddings.n_components` | 4 | prototypes / components |
 | `iba.scaler` | `rank`, `minmax` | how "x is high" is measured |
-| `iba.tnorm` | `product`, `minimum` | the generalized product ⊗ |
+| `iba.tnorm` | `product`, `minimum`; `copula`, `gumbel` | the generalized product ⊗; `copula` and `gumbel` are fitted to the training rows, so a statement reads as a share of them (E28) |
 | `iba.max_literals` | 2; a number, `sqrt`, `log2` | literal limit L per statement |
 | `iba.init` | `correlation`, `random`, `empty`, `manual`, `llm` | starting formula (`manual_formula`, `llm_formula_file`) |
 | `iba.search` | `none`, `abc`, `pso`, `de`, `random` | formula search: bee colony, particle swarm, differential evolution, random |
@@ -247,6 +247,10 @@ evaluation: {stage: development, n_splits: 4}
 | `iba.link_floor` | 1e-6 | the log link's floor: one statement adds at most log(floor) (0.01 bounds it at −4.6) |
 | `iba.consensus`, `consensus_share` | 0, 0.5 | consensus formula: chosen on this many parts of the training rows (each leaving one part out), keeping literals chosen on at least this share (E25) |
 | `iba.shared_labels` | false | multilabel: one formula set shared by all labels, each label with its own weights (E26) |
+| `iba.add_statements`, `cross_groups`, `add_min_gain` | 0, 0, 0.005 | grow the chosen formula by up to this many statements, each the candidate that best explains what the formula leaves unexplained, kept only if it improves the inner-fold score by this share; with `cross_groups` = k a statement may pair literals of two groups (each group's k strongest) (E27) |
+| `iba.thresholds` | `off`; `add`, `replace` | "x above t", a soft step at each variable's best cut point on the training rows, next to "x high" or instead of it (E29) |
+| `iba.about_shape` | `gaussian`; `cauchy` | the shape of "x about v" (E29) |
+| `iba.selection`, `max_statements`, `sparse_choice` | `search`, 0, `1se`; `sparse` | `sparse`: statements read off a lasso path over many candidate statements instead of one formula per group (E27) |
 | `iba.seed` | 0 | seed of the start, the search and the clustering |
 | `iba.representation` | `iba`; `raw`, `lasso`, `pca`, `group_pca`, `raw_about` | IBA formulas, or a comparison representation (below) |
 | `estimator.name` | `linear`; `lightgbm`, `xgboost`, `isolation_forest`, `ebm`, `ebm_full`, `tree`, `rulefit`, `symreg` | model on top; `params` passes its settings |
@@ -410,6 +414,10 @@ The final results rest on these experiments:
 | E17 | development | Interpretability measured: size, stability across splits and seeds, faithfulness | [E17](docs/results/E17_interpretability.md) |
 | E25 | development, confirmation | Consensus formulas: the vote of formulas chosen on five parts of the training rows, for stability | [E25](docs/results/EXTENSIONS.md#e25-consensus-formulas) |
 | E26 | development, confirmation | Multilabel with one formula set shared by all labels, each label with its own weights | [E26](docs/results/EXTENSIONS.md#e26-formulas-shared-across-labels) |
+| E27 | development | More statements than one conjunction per group: grown on the residual (within groups or across them), or read off a lasso path | [E27](docs/results/E27_statement_growth_development.md), [overview](docs/results/METHOD_PILOTS.md) |
+| E28 | development | A copula fitted to the training rows as the generalized product | [E28](docs/results/E28_copula_development.md) |
+| E29 | development | "x above t" soft steps at learned cut points; a heavier-tailed "about" | [E29](docs/results/E29_attribute_shapes_development.md) |
+| E30 | development, confirmation | Threshold attributes × grown statements, the best per task run once on the hold-out | [E30](docs/results/METHOD_PILOTS.md#on-the-hold-out-e30-run-once) |
 
 Experiments E0–E8 decided the first design one choice at a time and are described, with their results, in
 [docs/HISTORY.md](docs/HISTORY.md).
@@ -768,6 +776,41 @@ use their settings; E25 and E26 are options, reported here and not adopted.
   reads as 18–40 literals instead of 120–606, at a log loss within 3 % of one set per label (better on Yeast without
   search, 0.449 against 0.450). The inputs it uses vary more between splits (0.80 → 0.34), since one set must serve
   every label. Available as `iba.shared_labels`.
+### 5.10 Changes to the method: grown statements, threshold attributes, copulas (E27–E30)
+
+Three changes to the method itself, each tried on the development splits of the first nine tasks against the
+confirmed readable set-up, and the best combination per task run once on the hold-out
+([METHOD_PILOTS.md](docs/results/METHOD_PILOTS.md), [history](docs/HISTORY.md#changes-to-the-method-itself-e27e30)).
+The confirmed set-ups above are unchanged; these are options.
+
+| task | chosen in development | readable | with the change | hold-out change |
+|---|---|---|---|---|
+| DSADS (log loss) | grown statements | 0.379 | 0.284 | −25.0 % |
+| crop (log loss) | "x above t" added | 0.128 | 0.111 | −13.3 % |
+| Jena change (RMSE) | grown, across groups | 2.328 | 2.135 | −8.3 % |
+| occupancy (log loss) | "x above t" added | 0.0596 | 0.0553 | −7.1 % |
+| ETT change (RMSE) | grown, across groups | 1.466 | 1.447 | −1.3 % |
+| ETT rise, Jena frost | grown statements | 0.376, 0.2007 | 0.376, 0.2006 | ±0 |
+| SKAB (PR-AUC) | both | 0.364 | 0.361 | −0.6 % |
+
+* **Grown statements carry what one conjunction per group cannot.** After the formula is chosen, up to three more
+  statements are added, each the candidate most correlated with what the formula leaves unexplained, kept only if
+  it lowers the inner-fold score by at least 0.5 %. A cross-group statement (on ETT change "LUFL__z24 high AND OT
+  NOT high": the low-voltage useful load high against its last 24 hours while the oil is not hot) expresses an
+  interaction that a linear model over one statement per group cannot. Growth helped five of nine tasks in
+  development; of the five it was chosen for, it improved three on the hold-out, by up to 25 % (DSADS), and left two
+  unchanged, at a few more literals. With it, readable IBA beats lasso on Jena change and DSADS too (four of these
+  nine tasks instead of two) and, on DSADS, EBM with interpret's defaults.
+* **"x above t" helps where a threshold matters.** A soft step at the cut point a decision stump would choose, next to
+  "x high", lowered crop's hold-out log loss by 13 % and occupancy's by 7 %; instead of "x high" it hurt seven of nine
+  tasks in development. Its cut points move between splits, so the literals are less stable.
+* **The copula reads well and predicts no better.** With rank attributes a copula as the generalized product makes
+  "x high AND y high" the share of training rows below the row in both. A Gumbel copula per statement stayed within
+  2 % of the product on seven tasks and lost on two; the empirical copula was worse on eight. Available, not
+  recommended for accuracy.
+* **Choosing many statements by a lasso path did not work.** Up to ten statements read off a lasso path over the
+  candidates (RuleFit's recipe with IBA statements) was worse on eight of nine tasks: on time-ordered inner folds the
+  path's choice is noisy.
 <!-- results:end -->
 
 ## 6. Using ibalab
@@ -841,8 +884,8 @@ ruff check . && pytest -q
 | [`src/ibalab/`](src/ibalab) | the library: `algebra.py` (attributes, GBPs), `formula.py`, `search.py` (ABC, PSO, DE), `grouping.py`, `features.py` (transformations), `embeddings.py`, `estimators.py`, `evaluation.py` (splits, metrics, tests), `pipeline.py`, `experiments.py`, `data/sources.py` |
 | [`app/`](app) | the Streamlit app and its English / Serbian texts |
 | [`experiments/`](experiments) | the experiment specs |
-| [`docs/results/`](docs/results) | one report per experiment, [head to head](docs/results/HEAD_TO_HEAD.md), [E23–E26](docs/results/EXTENSIONS.md) |
-| [`docs/HISTORY.md`](docs/HISTORY.md) | how the method was developed (E0–E26, Study 2) |
+| [`docs/results/`](docs/results) | one report per experiment, [head to head](docs/results/HEAD_TO_HEAD.md), [E23–E26](docs/results/EXTENSIONS.md), [E27–E30](docs/results/METHOD_PILOTS.md) |
+| [`docs/HISTORY.md`](docs/HISTORY.md) | how the method was developed (E0–E30, Study 2) |
 | [`docs/STUDY2_TRANSFER.md`](docs/STUDY2_TRANSFER.md) | Study 2: do the statements transfer? Pre-registration, protocol and results on matched pairs |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | software design |
 | [`docs/DEMO.md`](docs/DEMO.md) | the app on your own CSV, step by step |

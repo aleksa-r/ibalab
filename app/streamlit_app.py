@@ -109,6 +109,7 @@ def say(statement: str) -> str:
     if lang != "sr" or not statement:
         return statement
     out = statement.replace(" NOT about ", " NIJE oko ").replace(" about ", " oko ")
+    out = out.replace(" NOT above ", " NIJE iznad ").replace(" above ", " iznad ")
     out = out.replace(" NOT high", " NIJE visoko").replace(" high", " visoko").replace(" AND ", " I ")
     return out
 
@@ -350,6 +351,20 @@ with step("s4", "s4_cap", "s4", expanded=True):
         )
     consensus = st.checkbox(T("consensus"), value=False, help=T("consensus_help"), key="w_consensus")
     shared = kind == "multilabel" and st.checkbox(T("shared"), value=False, help=T("shared_help"), key="w_shared")
+    thresholds = "off"
+    if not shared and (kind != "multiclass" or per_class):
+        thresholds = st.radio(
+            T("thresholds"),
+            ["off", "add", "replace"],
+            horizontal=True,
+            format_func=lambda v: T(f"thr_{v}"),
+            help=T("thresholds_help"),
+            key="w_thr",
+        )
+    grow, cross = 0, False
+    if not (shared or consensus):
+        grow = st.slider(T("grow"), 0, 6, 0, help=T("grow_help"), key="w_grow")
+        cross = grow > 0 and st.checkbox(T("cross"), value=False, help=T("cross_help"), key="w_cross")
     seed = st.number_input(T("seed"), 0, 10_000, 0, key="w_seed")
 
 # step 5 ------------------------------------------------------------------------------------------------
@@ -418,6 +433,9 @@ cfg_dict = {
         "link_floor": float(link_floor),
         "consensus": 5 if consensus else 0,
         "shared_labels": bool(shared),
+        "thresholds": thresholds,
+        "add_statements": int(grow),
+        "cross_groups": 2 if cross else 0,
     },
     "estimator": {"name": estimator, "params": est_params, "calibration": calibration},
     "evaluation": {

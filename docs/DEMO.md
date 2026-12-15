@@ -119,6 +119,11 @@ value for a row is the generalized Boolean polynomial (GBP) of that logical func
 * **Consensus formula (more stable)**: the formula is chosen on five parts of the training rows and keeps the literals
   chosen on at least three; steadier, at five times the search time. For multilabel data, **One formula set for all
   labels** chooses the statements once and gives each label its own weights.
+* **"x above t" attributes** (e.g. `Light above 341`): a soft step at the cut point that best separates the target on
+  the training rows, *next to "x high"* or *instead of it*; it helps where a threshold matters (crop, occupancy).
+  **Statements added to the formula** (0–6) adds statements that explain what the formula leaves unexplained, each
+  kept only if it improves the inner-fold loss; **Also across groups** lets one pair literals of two groups, e.g.
+  `LUFL__z24 high AND OT NOT high` (E27–E30).
 
 The **ℹ️ Explain** button of each step opens the full explanation:
 
