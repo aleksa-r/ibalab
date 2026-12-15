@@ -22,6 +22,7 @@ confirmation,electricity,electricity,binary,38474,8,0,all rows,,fe58f215f073567f
 confirmation,fault,fault,anomaly,1941,27,0,all rows,,683f074e83b2cf391ee3f88e6618cb8c89d285a1012fae9903d1e0cac5713ec0
 confirmation,ghanas_indigenous_intel,ghanas_indigenous_intel,multiclass,10928,9,6,all rows,,08263f0be39cbbdad8f43fb1bc305833a38ba344d81680b8a554ae951e48ae5b
 confirmation,glioma_grading_clinical_and_mutation_features,Glioma Grading Clinical and Mutation Features,binary,839,23,22,all rows,,81f081101dec6be4ac8b29459f697320a6b36810c625cb0c0bc4f6ba0084dde2
+confirmation,ham10000,HAM10000,multiclass,10015,3,2,all rows,,fd5f2497e8163dcb42bc3ffc831cb77363eaa1ec74d24a2c611a412c64bd8de2
 confirmation,healthcare_insurance_expenses,healthcare_insurance_expenses,regression,1338,6,3,all rows,,47dbb28f1333b82f0cb4e23771294567188f060b221e0a192e80d77a65f63f54
 confirmation,houses,houses,regression,19675,8,0,all rows,,0d5486b5767c8289342e99d632d52699b98939fc7abec158e1f44996fa9db208
 confirmation,http,http,anomaly,50000,3,0,"a stratified sample of 50,000 rows",,3f8018fd18683213c86072fded30e235412eb8511775c15f780d6158329c45a1

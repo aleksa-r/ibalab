@@ -455,7 +455,7 @@ of its task, with every comparison made between records of one machine.
 ## The dataset expansion (E35, E36)
 
 The results up to E34 rest on 22 tasks from 16 datasets, all of them used during development. The expansion adds
-datasets drawn by rules written down before the draw ([`expansion/rules.yaml`](../expansion/rules.yaml), seven
+datasets drawn by rules written down before the draw ([`expansion/rules.yaml`](../expansion/rules.yaml), eight
 amendments, each made before any model was run on a drawn dataset) and splits them into two pools
 ([`expansion/final_list.csv`](../expansion/final_list.csv)):
 

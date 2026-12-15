@@ -131,3 +131,14 @@ amendments:
     classes:
       equity_developed_exus: {development: EFA, candidates: [EWA, EWC, EWD, EWJ, EWS, EWU], tasks: [vol_1w]}
       equity_us_sectors: {development: XLE, candidates: [XLB, XLF, XLK, XLU], tasks: [vol_1w]}
+  - date: 2026-12-15
+    rule: >
+      HAM10000 (pending under amendment 3) was checked from the archive downloaded by hand: the copy on Kaggle of the
+      Dataverse files (the metadata file and both image folders, 10,015 images of 7,470 lesions). It passes the
+      eligibility checks (smallest class 115 rows) and stays in its slot. Inputs: the image through the same pinned
+      encoder as the MedMNIST datasets, with the encoder's own preprocessing in full (shortest side to 256, centre
+      crop 224 x 224), plus age, sex and body site; how the diagnosis was confirmed (dx_type) is dropped as decided
+      together with the target; images of one lesion are one group (scripts/expansion_ham10000.py).
+    reason: >
+      The download needs its terms accepted by hand; the file arrived on 15 December 2026. Made before any model was
+      run on the dataset.
