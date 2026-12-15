@@ -1,0 +1,44 @@
+# The recipe every expansion study uses: a candidate as of 15 December 2026.
+# E36 (the development run on all 30 datasets) can still change the settings under `grid` and the ones marked
+# `decided_in: E36`; the recipe is then frozen and tagged before any confirmation run.
+status: candidate
+date: 2026-12-15
+
+fixed:
+  inputs:
+    numbers: as published; constant columns dropped                      # amendment 5
+    categories: 10 most frequent levels + "other" as 0/1 attributes "x is c"; one variable, one group
+    images: DINOv2-small embedding (384 numbers), 32 components on the training rows
+    config: {embeddings.n_components: 32}
+  groups:
+    with_own_groups: {groups.mode: source}                               # IBA-DR panel, the 16 existing datasets
+    otherwise: {groups.mode: auto, groups.method: hierarchical, groups.k_range: [2, 12], groups.max_group_size: 8,
+                iba.stable_ties: true}
+  transformations: {transforms.select: auto, windows: [24], lags: [1]}   # time-based ones only for series
+  algebra: {iba.tnorm: product}
+  first_statement: {iba.init: correlation, iba.search: none}
+  growth_rule: {iba.add_statements: -1, iba.add_rule: folds, iba.cross_groups: 2, iba.literal_penalty: 0.002}
+  fixes: {iba.unique_statements: true, iba.search_link: true}            # E34
+  multiclass: {iba.per_class: true, iba.about: true, iba.link: log, iba.link_floor: 1.0e-6,
+               estimator.calibration: temperature}                      # E6, E16, E24
+  model_on_top:
+    regression: ridge regression, its own penalty                         # estimator.name: linear
+    classification: logistic regression, C picked from [0.1, 1, 10] together with the grid setting   # E23
+  evaluation: {evaluation.n_splits: 4, evaluation.inner_splits: 3, evaluation.test_fraction: 0.15}
+
+grid:   # 2 x 2 x 2 x 2 = 16 settings, G01 to G16 in this order (scaler slowest)
+  iba.scaler: [rank, minmax]
+  iba.max_literals: [sqrt, 3]
+  growth: [off, on]                     # on = fixed.growth_rule
+  iba.thresholds: [off, add]
+
+selection: >
+  Each dataset runs all 16 settings (classification: each with C = 0.1, 1 and 10) on its own 4 development splits.
+  The best mean primary metric wins (log loss, RMSE or PR-AUC); a tie goes to fewer literals. The winner is fitted
+  once on all development rows and scored once on the hold-out. The comparison models pick from their E19 grids the
+  same way.
+
+iba_dr_carry_over: >
+  Each IBA-DR confirmation series (expansion/named_pairs.csv) also gets its partner's development model: the same
+  recipe with the partner's winning setting, fitted on the partner's development weeks. Its statements stay fixed;
+  only the model on top is refitted on this series' development weeks, then scored on the same hold-out weeks.
