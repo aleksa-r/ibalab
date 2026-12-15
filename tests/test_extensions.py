@@ -4,7 +4,7 @@ shared by several labels (E23-E26)."""
 import numpy as np
 import pytest
 
-from ibalab.config import StudyConfig
+from ibalab.config import LATER_IBA_DEFAULTS, StudyConfig
 from ibalab.data.frame import Frame
 from ibalab.pipeline import apply_temperature, run_study, vote
 
@@ -38,8 +38,8 @@ def test_new_options_at_their_defaults_keep_old_fingerprints():
     d["evaluation"].pop("windows")
     for k in ("about", "link", "statements", "weights", "manual_weights", "manual_intercept", "link_floor"):
         d["iba"].pop(k)
-    for k in ("consensus", "consensus_share", "shared_labels"):
-        d["iba"].pop(k)
+    for k in LATER_IBA_DEFAULTS:
+        d["iba"].pop(k, None)
     d["estimator"].pop("calibration")
     assert c.fingerprint() == hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:12]
     assert cfg("binary", link_floor=0.01).fingerprint() != c.fingerprint()
