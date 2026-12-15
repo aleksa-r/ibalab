@@ -25,8 +25,8 @@ Mac: DSADS, Jena, SKIPP'D), seeds averaged.
 | SKIPP'D | −0.7 | −0.3 | +0.4 |
 | **median / better / worse / worst** | +2.7 / 7 / 2 / −2.4 | +1.8 / 6 / 3 / −29.2 | |
 
-**Reading.** Where a pair statement was kept it helped by 0.2 to 1.4 points on five tasks (most on Jena change, where
-"A AND NOT B" statements were kept in every split), but on occupancy the pairs passed every inner fold and still cost
+**Reading.** Where a pair statement was kept it helped by 0.2 to 1.4 points on five tasks ("A AND NOT B"
+statements were kept most often on Jena change), but on occupancy the pairs passed every inner fold and still cost
 39 points on the test folds, the failure E31 had removed. Statement pairs stay an option and are **not** part of the
 frozen recipe; E31's growth stays the default.
 
