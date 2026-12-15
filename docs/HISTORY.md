@@ -6,7 +6,10 @@ tuned the set-up per task (E9, E10, E16), the development of the StockNet task (
 PSM and its tuning (E15, E21), the wider search space (E20), the first test of whether the statements themselves
 transfer (E22), Study 2, which tests it on matched pairs (T0–T4), and four follow-ups (E23–E26): the model on top
 tuned like the comparison models, the log link bounded and calibrated, consensus formulas and formulas shared across
-labels, and changes to the method itself (E27–E30): grown statements, threshold attributes and copula products.
+labels, changes to the method itself (E27–E30): grown statements, threshold attributes and copula products, their
+follow-ups (E31–E34): a stopping rule for grown statements, statement pairs, fold-safe cut points and three fixes,
+and the dataset expansion (E35, E36). [Where each idea ended up](#where-each-idea-ended-up) lists every idea tried
+and whether it is part of the recipe, an option or dropped.
 Numbers here describe
 earlier set-ups and are kept for the record; the README's tables supersede them. Every experiment has a spec in
 [`experiments/`](../experiments) and a report in [`docs/results/`](results).
@@ -46,6 +49,12 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E28 | development | The generalized product fitted to the training rows: the empirical copula, a Gumbel copula per statement | [E28](results/E28_copula_development.md), [overview](results/METHOD_PILOTS.md) |
 | E29 | development | Attribute shapes: "x above t" soft steps at learned cut points, a heavier-tailed "about" | [E29](results/E29_attribute_shapes_development.md), [overview](results/METHOD_PILOTS.md) |
 | E30 | development, confirmation | Threshold attributes × grown statements, the best per task run once on the hold-out | [overview](results/METHOD_PILOTS.md), [development](results/E30_combined_development.md), [hold-out](results/E30_combined_confirmation_confirmation.md) |
+| E31 | development | A stopping rule for grown statements: every inner fold and the penalised mean must improve, at most one per group | [E31](results/E31_STOPPING_RULE.md) |
+| E32 | development | Grown candidates that combine two of the formula's statements ("A AND B", "A AND NOT B") | [E32](results/E32_STATEMENT_PAIRS.md) |
+| E33 | development | Cut points of "x above t" chosen again inside each inner fold | [E33](results/E33_FOLD_SAFE.md) |
+| E34 | development | Three fixes before the expansion: link-consistent search, no repeated statements, stable ties in the grouping | [E34](results/E34_FIXES.md) |
+| E35 | development | Pilot on the expansion's 20 new development datasets: does each run end to end, and how long does it take? | [E35](results/E35_EXPANSION_PILOT.md) |
+| E36 | development | The expansion's development run: the candidate recipe's 16 settings and the tuned comparison models on all 42 development tasks | spec [`E36_expansion_development.yaml`](../experiments/E36_expansion_development.yaml); running |
 | T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
 | T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
 | T1–T4 | confirmation, rolling | Study 2: the source's statements with frozen (L1) or refitted (L2) weights on each target's hold-out, against L0, L3, the default and the linear model | [Study 2](STUDY2_TRANSFER.md), [summary](results/STUDY2_summary.md), [per target](results/STUDY2_transfer.md), [windows](results/STUDY2_rolling.md) |
@@ -419,6 +428,95 @@ start, and with it that task's development log loss from 0.341 to 0.346, more th
   (0.284 against 0.330), and on DSADS also EBM with interpret's defaults (0.293): of the nine tasks, readable IBA beats
   lasso on four instead of two. The confirmed set-ups of the README are not changed; adopting E30's choices would mean
   rerunning E13 and E17 for the changed set-ups, as was done for E23 and E24.
+
+## A stopping rule, statement pairs, fold-safe cuts and fixes (E31–E34)
+
+Four follow-ups to E27–E30 on the same nine tasks and development splits, each against the confirmed readable set-up
+of its task, with every comparison made between records of one machine.
+
+- **E31, a stopping rule for grown statements.** E27 kept a grown statement when it lowered the mean inner-fold
+  score by 0.5 %; with pairs across groups that rule cost occupancy 38 % in log loss. E31 keeps a statement only if
+  the loss falls on every inner fold and the mean score, literal penalty included, still falls, with at most one
+  statement per group (`iba.add_statements: -1`, `iba.add_rule: folds`, `iba.cross_groups: 2`). With pairs across
+  groups the median gain is +2.7 % and the worst task loses 2.4 % (crop), against +2.4 % and −38.2 % for E27's rule
+  ([E31](results/E31_STOPPING_RULE.md)). This is the growth rule of the recipe.
+- **E32, statement pairs.** Candidates that combine two of the formula's own statements helped five tasks by 0.2 to
+  1.4 points and cost occupancy 39 points on the test folds, the failure E31 had removed. An option, off by default
+  (`iba.statement_pairs`; [E32](results/E32_STATEMENT_PAIRS.md)).
+- **E33, fold-safe cut points.** Choosing the cut point of "x above t" again inside each inner fold did not help. An
+  option, off by default (`iba.fold_safe`; [E33](results/E33_FOLD_SAFE.md)).
+- **E34, three fixes.** The search scores formulas through the model's link, a group's second statement may not
+  repeat its first, and near-ties in the automatic grouping resolve the same way with any library version. Seven of
+  the nine tasks did not move and the other two moved by under a point (Jena frost +0.3, SKIPP'D −0.5); the median
+  gain of growth stays at +2.7 %. On ETT rise the groups now agree between the two machines in all four splits; the
+  two machines still pick slightly different statements there (log loss 0.3389 on the Mac, 0.3349 in the cloud), so
+  comparisons stay within one machine. The fixes are on in the recipe ([E34](results/E34_FIXES.md)).
+
+## The dataset expansion (E35, E36)
+
+The results up to E34 rest on 22 tasks from 16 datasets, all of them used during development. The expansion adds
+datasets drawn by rules written down before the draw ([`expansion/rules.yaml`](../expansion/rules.yaml), seven
+amendments, each made before any model was run on a drawn dataset) and splits them into two pools
+([`expansion/final_list.csv`](../expansion/final_list.csv)):
+
+- **development, 42 tasks:** the 22 existing tasks, 14 drawn datasets and 6 tasks on 5 series of the IBA-DR weekly
+  panel. The recipe is tuned here.
+- **confirmation, 66 tasks:** 60 drawn datasets (18 medical) and 6 IBA-DR tasks. They stay closed until the recipe is
+  frozen and tagged; each IBA-DR confirmation series also gets its development partner's statements with the
+  weights refitted ([`expansion/named_pairs.csv`](../expansion/named_pairs.csv)).
+
+New in the method for these data: categorical attributes "x is c" (the 10 most frequent levels and "other"), splits
+by patient or group, image inputs as a frozen DINOv2-small embedding, and a data source for the prepared datasets.
+
+- **E35, the pilot.** All 20 new development datasets ran end to end on the Mac with untuned settings (40 studies,
+  256 s). Growth lowered the loss on 13 of 20 (median +1.4 %). Two fixes came out of it: pairs across groups are
+  scored in blocks (backdoor has 39,000 pairs), and growth is skipped for one formula shared by all classes
+  ([E35](results/E35_EXPANSION_PILOT.md)).
+- **E36, the development run.** Every development task runs the 16 settings of the candidate recipe
+  ([`expansion/recipe.yaml`](../expansion/recipe.yaml): scaling × literal limit × growth × thresholds, with C for
+  classification) and the comparison models with E19's grids: 4,212 studies, spec by
+  [`make_expansion_development.py`](../scripts/make_expansion_development.py). It settles the recipe's open items;
+  the recipe is then frozen and tagged before any confirmation run.
+
+## Where each idea ended up
+
+The state of every idea tried, as of the candidate recipe of 15 December 2026. "Recipe" = fixed for every expansion
+study; "grid" = one of the 16 settings a dataset chooses from on its own development splits; "option" = in the
+library, off by default, not used in the expansion.
+
+| idea | tried in | state |
+|---|---|---|
+| Start formula from training correlations | E1 | recipe |
+| One formula per class, "x about v" and the log link for multiclass | E6, E16 | recipe |
+| Log link bounded and a temperature fitted on inner folds | E24 | recipe (floor 1e-6, temperature on) |
+| Groups by hierarchical clustering where the data bring none | E4, E9 | recipe |
+| Transformations chosen per group on inner folds | E10 | recipe (time-based ones only for series) |
+| Product as the generalized product | E3, E28 | recipe |
+| Growth with the folds stopping rule and pairs across groups | E27, E31 | recipe (the rule); grid (on or off) |
+| Link-consistent search, no repeated statements, stable ties | E34 | recipe |
+| Categorical attributes "x is c", grouped splits, image embeddings | E35 | recipe |
+| Rank or min-max scaling | E3, E8, E9 | grid |
+| Literal limit: √ of the group size or 3 | E3, E9 | grid |
+| Threshold attributes "x above t" added | E29, E30 | grid (added or off) |
+| C of the logistic regression on top | E23 | grid, classification (0.1, 1, 10) |
+| Formula search: bee colony, particle swarm, differential evolution | E2, E10, E14, E20 | option (`iba.search`) |
+| Start formulas from a language model | E7, E10 | option (`iba.init: llm`) |
+| Two statements per group | E20 | option (`iba.statements: 2`) |
+| LightGBM or XGBoost on top of the statements | E0, E9, E23 | option (`estimator.name`) |
+| Other groupings: expert only, k-means, spectral, VARCLUS, one variable per group | E4, E9 | option (`groups`) |
+| Minimum as the generalized product | E3 | option (`iba.tnorm: minimum`) |
+| "About" attributes for binary tasks | E20 | option; did not help |
+| Consensus formulas | E25 | option (`iba.consensus`) |
+| One formula set shared by all labels | E26 | option (`iba.shared_labels`) |
+| Statements read off a lasso path | E27 | option (`iba.selection: sparse`); worse on most tasks |
+| Growth with the fixed 0.5 % gain rule | E27 | superseded by E31's rule (`iba.add_rule: gain` remains) |
+| Empirical or Gumbel copula as the generalized product | E28 | option (`iba.tnorm: copula`, `gumbel`); no gain |
+| Thresholds instead of "x high"; a heavier-tailed "about" | E29 | option (`iba.thresholds: replace`, `iba.about_shape: cauchy`) |
+| Statement pairs "A AND B", "A AND NOT B" | E32 | option (`iba.statement_pairs`); cost occupancy 39 points |
+| Fold-safe cut points | E33 | option (`iba.fold_safe`); did not help |
+| Embedding modes: prototypes, probe, PCA, raw dimensions | E5 | prototypes by default; the others options |
+| Cointegration next to correlation | below | checked, not added |
+| PySR as a further baseline; a stability term in the search; formulas shared across classes | – | not started |
 
 ## Should cointegration join correlation? (checked, not added)
 
