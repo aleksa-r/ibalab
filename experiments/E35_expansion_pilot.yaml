@@ -271,6 +271,37 @@ datasets:
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
+- id: iba_dr_efa_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_efa_vol_1w
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
 - id: iba_dr_gld_vol_1w
   data:
     source: expansion
@@ -370,6 +401,37 @@ datasets:
     source: expansion
     params:
       dataset: iba_dr_tlt_vol_1w
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: iba_dr_xle_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_xle_vol_1w
   task:
     kind: regression
   variants:

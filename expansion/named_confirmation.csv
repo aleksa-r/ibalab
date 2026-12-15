@@ -2,3 +2,5 @@ asset_class,series
 bonds_gov_ig,MUB
 commodities,^SPGSCI
 equity_us_broad,MDY
+equity_developed_exus,EWD
+equity_us_sectors,XLK

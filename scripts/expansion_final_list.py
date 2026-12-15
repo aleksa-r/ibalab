@@ -120,27 +120,31 @@ def main() -> None:
         "vol_1w": ("time series regression", "log realised variance of the next week"),
         "loss_4w": ("time series binary classification", "4-week return below the 20 % training quantile"),
     }
-    named = {
+    named = {  # amendment 7: five asset classes a side, each confirmation series paired with a development one
         "development": [
-            ("SPY", "equity, US broad", "vol_1w"),
-            ("SPY", "equity, US broad", "loss_4w"),
-            ("TLT", "US Treasury bonds", "vol_1w"),
-            ("GLD", "gold", "vol_1w"),
+            ("SPY", "equity, US broad", "vol_1w", "MDY"),
+            ("SPY", "equity, US broad", "loss_4w", "MDY"),
+            ("TLT", "US Treasury bonds", "vol_1w", "MUB"),
+            ("GLD", "gold", "vol_1w", "^SPGSCI"),
+            ("EFA", "equity, developed ex-US", "vol_1w", "EWD"),
+            ("XLE", "US energy sector", "vol_1w", "XLK"),
         ],
         "confirmation": [
-            ("MDY", "equity, US mid-cap", "vol_1w"),
-            ("MDY", "equity, US mid-cap", "loss_4w"),
-            ("MUB", "US municipal bonds", "vol_1w"),
-            ("^SPGSCI", "commodities index", "vol_1w"),
+            ("MDY", "equity, US mid-cap", "vol_1w", "SPY"),
+            ("MDY", "equity, US mid-cap", "loss_4w", "SPY"),
+            ("MUB", "US municipal bonds", "vol_1w", "TLT"),
+            ("^SPGSCI", "commodities index", "vol_1w", "GLD"),
+            ("EWD", "equity, Sweden", "vol_1w", "EFA"),
+            ("XLK", "US technology sector", "vol_1w", "XLE"),
         ],
     }
     for pool, items in named.items():
-        for series, what, t in items:
+        for series, what, t, partner in items:
             rows.append(
                 dict(
                     pool=pool,
                     group="named: IBA-DR paper",
-                    dataset=f"IBA-DR weekly panel: {series}",
+                    dataset=f"IBA-DR weekly panel: {series} (paired with {partner})",
                     domain=f"finance ({what})",
                     problem=task[t][0],
                     target=task[t][1],

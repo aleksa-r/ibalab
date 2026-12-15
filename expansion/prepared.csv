@@ -25,10 +25,12 @@ confirmation,glioma_grading_clinical_and_mutation_features,Glioma Grading Clinic
 confirmation,healthcare_insurance_expenses,healthcare_insurance_expenses,regression,1338,6,3,all rows,,47dbb28f1333b82f0cb4e23771294567188f060b221e0a192e80d77a65f63f54
 confirmation,houses,houses,regression,19675,8,0,all rows,,0d5486b5767c8289342e99d632d52699b98939fc7abec158e1f44996fa9db208
 confirmation,http,http,anomaly,50000,3,0,"a stratified sample of 50,000 rows",,3f8018fd18683213c86072fded30e235412eb8511775c15f780d6158329c45a1
+confirmation,iba_dr_ewd_vol_1w,"IBA-DR weekly panel: EWD, vol_1w",regression,944,35,0,all rows,,981e34dfc59320166c26f662c5925eb6f9bc16c26c8da2c206558fda1596def4
 confirmation,iba_dr_mdy_loss_4w,"IBA-DR weekly panel: MDY, loss_4w",binary,944,35,0,all rows,,62c6cfbaf133eb9227ed9ea48f01747ac74b5d105483a9b7d8d5a8905d194d6e
 confirmation,iba_dr_mdy_vol_1w,"IBA-DR weekly panel: MDY, vol_1w",regression,944,35,0,all rows,,e89e51bf56d324979ff35575b0681173befb145ea137f37de5395cc941a5c7b8
 confirmation,iba_dr_mub_vol_1w,"IBA-DR weekly panel: MUB, vol_1w",regression,944,35,0,all rows,,896829fe14049e81e333b9ba23c3c0c4b746d3414061dcb60f2b159792427e33
 confirmation,iba_dr_spgsci_vol_1w,"IBA-DR weekly panel: ^SPGSCI, vol_1w",regression,944,35,0,all rows,,7f31c2361e7593e0f52c5b240d245de06348ea7a8c9a97b0e6a8f59cecf8cd2e
+confirmation,iba_dr_xlk_vol_1w,"IBA-DR weekly panel: XLK, vol_1w",regression,944,35,0,all rows,,ca2fddd435f7f8b64a6f4db63a9098c730cb26532617d12e380d9312f1d0ade5
 confirmation,image,image,multilabel,2000,294,0,all rows,,d3cd7539cb87b2f1fb6243e05fdc99449a5665403e39e924edc28bff14bc11fe
 confirmation,individual_household_electric_power_consumption,Individual Household Electric Power Consumption,regression,50000,6,0,"the last 50,000 rows in time order",,1da31a0b3ad819c17e07c9f5e8a2e6009ae6422a7a9127ab0af0b8419be8e832
 confirmation,landsat,landsat,anomaly,6435,36,0,all rows,,dbeaa4b254ad6a15b20e0a2accaf03695dd9b3a02d7797a6ead1089577dd5538
@@ -70,10 +72,12 @@ development,cicids,cicids,anomaly,50004,62,0,"the last 8,334 rows of each of 6 s
 development,delays_zurich_transport,delays_zurich_transport,regression,50000,11,0,"a sample of 50,000 rows",,0610640588d0343b1dced6caf22df646f6281660791a928c4b3aa7ea351ed576
 development,diabetic_retinopathy_debrecen,Diabetic Retinopathy Debrecen,binary,1151,19,0,all rows,,5776c387a93db3a6077cc22e884e09b5c26bbc8bfb287eab0ade522ff9d3a4bb
 development,hepatitis_c_prediction,hepatitis_c_prediction,multiclass,608,12,1,all rows,,11b7120df8ce888efa2f957f7095740ec613b09e2d403fe40b83157cac0c33a4
+development,iba_dr_efa_vol_1w,"IBA-DR weekly panel: EFA, vol_1w",regression,944,35,0,all rows,,45527b91f15a12bb74dd1a253ab156f7b2d6ec9f40da9b946ba039a816fd1e54
 development,iba_dr_gld_vol_1w,"IBA-DR weekly panel: GLD, vol_1w",regression,944,35,0,all rows,,bab964ffbb0a4ff1e51b8ee0a3beffc10c9227e84a9cea1fe77f1d4ce34b83e0
 development,iba_dr_spy_loss_4w,"IBA-DR weekly panel: SPY, loss_4w",binary,944,35,0,all rows,,3bad6666c3f4c8ccdb7108b23c79d2cf0642cc48455fde784d8cf73740eb0800
 development,iba_dr_spy_vol_1w,"IBA-DR weekly panel: SPY, vol_1w",regression,944,35,0,all rows,,32335235c8a386ff0be3b003b046d831dc2a3257e70706f0aa08f0b59e246f73
 development,iba_dr_tlt_vol_1w,"IBA-DR weekly panel: TLT, vol_1w",regression,944,35,0,all rows,,6991b6c073895d0df13b2e5956c7be196ac45b10ca96bc4e760901edb55d3873
+development,iba_dr_xle_vol_1w,"IBA-DR weekly panel: XLE, vol_1w",regression,944,35,0,all rows,,44f7d0ebf43df296eb6775e3640038a3215b723849d9ae03a56a944d994275da
 development,mammography,mammography,anomaly,11183,6,0,all rows,,fdb3748e4d37468031e47576456e1d043582b1a17a673e98b0f451cf1408e7c2
 development,road_safety,road-safety,binary,50000,32,0,"a stratified sample of 50,000 rows",,d11cde59820e1b33446fdeb00102404ef6a4e52da154bd41083cc54c657fd5d3
 development,sat11_hand_algo_runtime,sat11_hand_algo_runtime,regression,2960,166,0,all rows,,bc5f2cb11050a82d77ee858bdec0055c236eaa138cc02caed70ef9e4d399fc59

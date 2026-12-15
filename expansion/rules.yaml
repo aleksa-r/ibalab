@@ -114,3 +114,20 @@ amendments:
   - date: 2026-12-15
     rule: The IBA-DR factor file has 32 weekly factors (not 31 as written above); all 32 are used, as in the paper.
     reason: A counting error in this file; the factor file and its SHA-256 are unchanged.
+  - date: 2026-12-15
+    rule: >
+      The IBA-DR block grows to five asset classes a side. Added: equity_developed_exus (development EFA, volatility)
+      and equity_us_sectors (development XLE, volatility), the weekly classes with a headline series in the paper
+      and the most confirmation candidates (real estate, VNQ with one candidate, is left out). Their confirmation
+      series are drawn like the first three, from the paper's confirmation lists, with a second stream so the
+      earlier picks stay: numpy default_rng([seed, 2]) over the classes sorted by name
+      (scripts/expansion_draw_named2.py). Each confirmation series is paired with the development series of its
+      class (SPY-MDY, TLT-MUB, GLD-^SPGSCI, EFA and XLE with their draws): at confirmation it gets the frozen recipe
+      refitted on its own training rows and, beside it, its partner's development statements carried over with only
+      the weights on top refitted.
+    reason: >
+      Asked for on 15 December 2026, so that each confirmation series has a named development model; made before any
+      model was run on an IBA-DR series.
+    classes:
+      equity_developed_exus: {development: EFA, candidates: [EWA, EWC, EWD, EWJ, EWS, EWU], tasks: [vol_1w]}
+      equity_us_sectors: {development: XLE, candidates: [XLB, XLF, XLK, XLU], tasks: [vol_1w]}

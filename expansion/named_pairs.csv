@@ -1,0 +1,6 @@
+asset_class,development,confirmation,tasks
+bonds_gov_ig,TLT,MUB,vol_1w
+commodities,GLD,^SPGSCI,vol_1w
+equity_developed_exus,EFA,EWD,vol_1w
+equity_us_broad,SPY,MDY,vol_1w loss_4w
+equity_us_sectors,XLE,XLK,vol_1w

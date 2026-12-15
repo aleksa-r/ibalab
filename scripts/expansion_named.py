@@ -9,7 +9,9 @@ checks each file's SHA-256 against it. One prepared dataset per series and task:
 * loss_4w (binary): the 4-week compounded return of weeks t+1..t+4 below the 20 % quantile of the training
   returns. The prepared target is minus that return, and the study takes ``threshold_quantile: 0.8`` on it
   (minus a return above its 80 % quantile = the return below its 20 % quantile), so the cut uses training rows only;
-* rows: the weeks with all three HAR terms; time order; the purge gap is the label's look-ahead (1 or 4 weeks).
+* rows: the weeks with all three HAR terms; time order; the purge gap is the label's look-ahead (1 or 4 weeks);
+* pairs (amendment 7, expansion/named_pairs.csv): each dataset names its partner of the same asset class in the other
+  pool, whose development statements are carried over to it at confirmation.
 
 Usage: python scripts/expansion_named.py [--repo DIR] [--cache DIR]
 """
@@ -70,13 +72,13 @@ def main() -> None:
     }
     out = Path(args.cache) / "prepared"
     out.mkdir(parents=True, exist_ok=True)
-    named = pd.read_csv(ROOT / "expansion" / "named_confirmation.csv")
-    plan = [("development", s["series"], t) for s in rules["development"] for t in s["tasks"]]
-    for cls, spec in rules["confirmation"].items():
-        ser = named.loc[named["asset_class"] == cls, "series"].iloc[0]
-        plan += [("confirmation", ser, t) for t in spec["tasks"]]
+    pairs = pd.read_csv(ROOT / "expansion" / "named_pairs.csv")  # amendment 7: five classes a side, paired
+    plan = []
+    for pool, partner_pool in (("development", "confirmation"), ("confirmation", "development")):
+        for p in pairs.to_dict("records"):
+            plan += [(pool, p[pool], t, p[partner_pool], p["asset_class"]) for t in p["tasks"].split()]
     rows = []
-    for pool, ser, task in plan:
+    for pool, ser, task, partner, asset_class in plan:
         tdir = repo / "data" / "panels" / ("weekly_dev_2026-11-13" if pool == "development" else "weekly_confirmation")
         rv = pd.read_csv(tdir / "rv.csv", index_col=0, parse_dates=True)[ser].astype(float)
         ret = pd.read_csv(tdir / "returns.csv", index_col=0, parse_dates=True)[ser].astype(float)
@@ -119,6 +121,8 @@ def main() -> None:
             inputs=inputs,
             categorical=[],
             source_groups=groups,
+            asset_class=asset_class,
+            partner=f"iba_dr_{partner.lower().replace('^', '')}_{task}",
             grouped=False,
             time_series=True,
             time_features=True,
