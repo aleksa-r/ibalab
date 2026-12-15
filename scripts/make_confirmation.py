@@ -6,7 +6,9 @@ over seeds and confirmed with the same three seeds), next to the default IBA mod
 established interpretable models (lasso, Explainable Boosting Machine, a depth-4 decision tree, RuleFit, symbolic
 regression; for multiclass tasks also a linear model on the same "about" inputs the formulas use, without formulas).
 The comparison models also run with the settings tuned for them on the same development splits (E19), as
-``raw_<model>_tuned``, so that tuned IBA is not set against untuned baselines.
+``raw_<model>_tuned``, so that tuned IBA is not set against untuned baselines. Where E23 (the model on top, with
+the comparison models' grids) and E24 (bounded and calibrated log link) have run, the chosen set-ups take the setting
+they chose in development: the same development-only rule, one stage later.
 
     python scripts/make_confirmation.py docs/results/E10_search_development.csv \
         docs/results/E20_search_space_development.csv
@@ -51,6 +53,38 @@ def tuned_baselines() -> dict[str, dict[str, dict]]:
     return out
 
 
+RETUNE_KEYS = ("estimator.params", "estimator.calibration", "iba.link_floor")
+
+
+def retuned() -> dict[tuple[str, str], dict[str, dict]]:
+    """(task, family) -> {seed suffix: overrides} chosen in E24 (link and calibration, which also crosses C) or else
+    E23 (the model on top), on development splits; the family is 'readable' or 'overall' (an 'overall' set-up equal
+    to the readable one was tuned as 'readable'). Settings that win nothing over the one used so far are left out."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from make_extensions import _best, _dev, _seeded
+
+    out: dict[tuple[str, str], dict[str, dict]] = {}
+    for name in ("E23_estimator_tuning", "E24_link_calibration"):  # E24 last: it overrides E23 where both ran
+        if not (ROOT / "docs" / "results" / f"{name}_development.csv").exists():
+            continue
+        spec = yaml.safe_load((ROOT / "experiments" / f"{name}.yaml").read_text())
+        dev = _dev(name)
+        for ds in spec["datasets"]:
+            for fam, g in dev[dev.dataset == ds["id"]].groupby("family"):
+                pick = _best(g)
+                if pick in ("default", "f6.raw.C1"):
+                    out.pop((ds["id"], fam), None)
+                    continue
+                chosen = {}
+                defaults = {"iba.link_floor": 1e-6, "estimator.calibration": "none"}
+                for v, ov in ds["variants"].items():
+                    f, sfx = _seeded(v)
+                    if f == f"{fam}.{pick}":
+                        chosen[sfx] = {k: x for k, x in ov.items() if defaults.get(k, object()) != x}
+                out[(ds["id"], fam)] = chosen
+    return out
+
+
 def _machinery(family: str) -> int:
     """How much a set-up adds to the plain formulas: none < "about" attributes or automatic transformations < one
     search < both < two statements per group."""
@@ -62,6 +96,7 @@ def _machinery(family: str) -> int:
 def main(csv: str, csv20: str | None = None) -> None:
     e10 = yaml.safe_load((ROOT / "experiments" / "E10_search.yaml").read_text())
     tuned = tuned_baselines()
+    second = retuned()
     res = pd.read_csv(csv).assign(stage=0)
     e20 = {}
     if csv20 and Path(csv20).exists():  # the wider search space (E20) joins the candidates, E10 first in a tie
@@ -107,15 +142,28 @@ def main(csv: str, csv20: str | None = None) -> None:
         readable_fams = [f for f in fam.index if not f.startswith("best")]
         picks = {"tuned_readable": readable_fams[0], "tuned_overall": fam.index[0]}
         variants = {}
+        retune_note = {}
         for label, family in picks.items():
             pool = ds["variants"] if stage[family] == 0 else e20[ds["id"]]
             members = sorted(v for v in pool if re.sub(r"_s\d+$", "", v) == family)
             ov = pool[members[0]]
+            fam2 = (
+                "readable"
+                if label == "tuned_readable" or picks["tuned_overall"] == picks["tuned_readable"]
+                else "overall"
+            )
+            extra = second.get((ds["id"], fam2), {})
             if ov.get("iba.search", "none") != "none":  # a search set-up is confirmed with three seeds
                 for seed in (0, 1, 2):
-                    variants[f"{label}_s{seed}"] = {**ov, "iba.seed": seed}
+                    sov = {**ov, "iba.seed": seed}
+                    if f"_s{seed}" in extra:
+                        sov = {**sov, **{k: v for k, v in extra[f"_s{seed}"].items() if k in RETUNE_KEYS}}
+                    variants[f"{label}_s{seed}"] = sov
             else:
-                variants[label] = ov
+                variants[label] = {**ov, **{k: v for k, v in extra.get("", {}).items() if k in RETUNE_KEYS}}
+            if extra:
+                any_ov = next(iter(extra.values()))
+                retune_note[label] = ", ".join(f"{k}={any_ov[k]}" for k in RETUNE_KEYS if k in any_ov)
         default_tf = {
             "ett_change": ["raw", "diff"],
             "ett_rise": ["raw", "diff"],
@@ -144,13 +192,16 @@ def main(csv: str, csv20: str | None = None) -> None:
         entry["variants"] = variants
         datasets.append(entry)
         chosen[ds["id"]] = {
-            k: f"{v} ({fam[v]:.4f} in development{', E20' if stage[v] else ''})" for k, v in picks.items()
+            k: f"{v} ({fam[v]:.4f} in development{', E20' if stage[v] else ''})"
+            + (f"; model on top / link: {retune_note[k]} (E23/E24)" if k in retune_note else "")
+            for k, v in picks.items()
         }
     spec = {
         "name": "E12_confirmation",
         "stage": "confirmation",
-        "question": "Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits, run once on the "
-        "hold-out next to the default IBA model, the raw-variable benchmarks and established interpretable models.",
+        "question": "Round 2, stage C: the set-ups chosen in E9-E10 and E20 on development splits (with the model on "
+        "top and the log link tuned in E23 and E24), run once on the hold-out next to the default IBA model, the "
+        "raw-variable benchmarks and established interpretable models.",
         "chosen_in_development": chosen,
         "base": e10["base"],
         "datasets": datasets,

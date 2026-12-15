@@ -1,0 +1,360 @@
+name: E23_estimator_tuning_confirmation
+stage: confirmation
+question: 'E23 on the hold-out: each IBA set-up with the setting of its model on top chosen in development, next to the setting
+  used so far.'
+chosen_in_development:
+  crop:
+    readable: default
+  dsads:
+    readable: default
+  ett_change:
+    overall: d3_lr0.03_n200
+  ett_rise:
+    overall: C10
+    readable: default
+  jena_change:
+    overall: nl31_lr0.03_n600
+  jena_frost:
+    readable: C10
+  occupancy:
+    overall: d3_lr0.1_n200
+    readable: C10
+  psm:
+    overall: default
+    readable: C0.1
+  skab:
+    overall: nl31_lr0.1_n600
+    readable: C0.1
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: ett_change
+  data:
+    source: ett
+  task:
+    kind: regression
+  variants:
+    overall.default:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: xgboost
+      transforms.default: &id001
+      - raw
+      - diff
+      - zscore
+      iba.search: none
+    overall.d3_lr0.03_n200:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: xgboost
+      transforms.default: *id001
+      iba.search: none
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: ett_rise
+  data:
+    source: ett
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    readable.default:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id002
+      - raw
+      - diff
+      - zscore
+      iba.search: none
+    overall.default:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+      iba.search: none
+    overall.C10:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+      iba.search: none
+      estimator.params:
+        C: 10.0
+- id: jena_change
+  data:
+    source: jena
+  task:
+    kind: regression
+  variants:
+    overall.default:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: &id003
+      - raw
+      - diff
+      iba.search: none
+    overall.nl31_lr0.03_n600:
+      iba.scaler: rank
+      groups.mode: none
+      iba.max_literals: sqrt
+      estimator.name: lightgbm
+      transforms.default: *id003
+      iba.search: none
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+- id: jena_frost
+  data:
+    source: jena
+  task:
+    kind: binary
+  variants:
+    readable.default_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: &id004
+      - raw
+      - diff
+      - zscore
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+    readable.C10_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      estimator.params:
+        C: 10.0
+    readable.default_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+    readable.C10_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      estimator.params:
+        C: 10.0
+    readable.default_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+    readable.C10_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      estimator.params:
+        C: 10.0
+- id: skab
+  data:
+    source: skab
+  task:
+    kind: anomaly
+  variants:
+    readable.C0.1:
+      iba.scaler: rank
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id005
+      - raw
+      iba.search: none
+      estimator.params:
+        C: 0.1
+    readable.default:
+      iba.scaler: rank
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id005
+      iba.search: none
+    overall.default:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: &id006
+      - raw
+      - rolling_std
+      - diff
+      iba.search: none
+    overall.nl31_lr0.1_n600:
+      iba.scaler: minmax
+      groups.mode: none
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id006
+      iba.search: none
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+- id: occupancy
+  data:
+    source: occupancy
+  task:
+    kind: binary
+  variants:
+    readable.default:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id007
+      - raw
+      - diff
+      iba.search: none
+    readable.C10:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id007
+      iba.search: none
+      estimator.params:
+        C: 10.0
+    overall.default:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: sqrt
+      estimator.name: xgboost
+      transforms.default: &id008
+      - raw
+      iba.search: none
+    overall.d3_lr0.1_n200:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: sqrt
+      estimator.name: xgboost
+      transforms.default: *id008
+      iba.search: none
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+- id: crop
+  data:
+    source: crop
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    readable.default:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default:
+      - raw
+      iba.search: none
+- id: dsads
+  data:
+    source: dsads
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    readable.default:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+- id: psm
+  data:
+    source: psm
+  task:
+    kind: anomaly
+  variants:
+    readable.C0.1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id009
+      - raw
+      - rolling_std
+      estimator.params:
+        C: 0.1
+    readable.default:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id009
+    overall.default:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: lightgbm
+      transforms.default: *id009

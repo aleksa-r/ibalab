@@ -1,0 +1,195 @@
+name: E24_link_calibration_confirmation
+stage: confirmation
+question: 'E24 on the hold-out: the combination chosen in development, next to the old link and each remedy alone (floor 0.01,
+  temperature, C = 0.1), named before the hold-out was used.'
+chosen_in_development:
+  crop:
+    readable: f6.temp.C1
+  drybean:
+    readable: f6.raw.C10
+  dsads:
+    readable: f6.temp.C0.1
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: crop
+  data:
+    source: crop
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    readable.f6.raw.C0.1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: &id001
+      - raw
+      iba.search: none
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+      estimator.params: &id002
+        C: 0.1
+    readable.f6.raw.C1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: *id001
+      iba.search: none
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+    readable.f6.temp.C1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: *id001
+      iba.search: none
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+    readable.f2.raw.C1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: *id001
+      iba.search: none
+      iba.link_floor: 0.01
+      estimator.calibration: none
+- id: dsads
+  data:
+    source: dsads
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    readable.f6.raw.C0.1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+      estimator.params: *id002
+    readable.f6.raw.C1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+    readable.f6.temp.C0.1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      estimator.params: *id002
+    readable.f6.temp.C1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+    readable.f2.raw.C1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      iba.link_floor: 0.01
+      estimator.calibration: none
+- id: drybean
+  data:
+    source: drybean
+  task:
+    kind: multiclass
+  variants:
+    readable.f6.raw.C0.1:
+      transforms.default: &id003
+      - raw
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+      estimator.params: *id002
+    readable.f6.raw.C1:
+      transforms.default: *id003
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+    readable.f6.raw.C10:
+      transforms.default: *id003
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+      estimator.params:
+        C: 10.0
+    readable.f6.temp.C1:
+      transforms.default: *id003
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+    readable.f2.raw.C1:
+      transforms.default: *id003
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 0.01
+      estimator.calibration: none

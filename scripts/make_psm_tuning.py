@@ -36,7 +36,7 @@ MODELS = {"linear": "linear", "lgbm": "lightgbm"}
 
 def development() -> dict:
     variants = {}
-    for (sc, (gn, g), (ln, lit), (mn, m), (tn, tf)) in itertools.product(
+    for sc, (gn, g), (ln, lit), (mn, m), (tn, tf) in itertools.product(
         ("minmax", "rank"), GROUPS.items(), LITERALS.items(), MODELS.items(), TF.items()
     ):
         variants[f"iba.{sc}.{gn}.{ln}.{mn}.{tn}"] = {
@@ -78,6 +78,12 @@ def confirmation(csv: str) -> dict:
         "tuned_readable": dev[readable],
         "tuned_overall": dev[overall],
     }
+    # the model on top tuned with the comparison models' grids (E23), on the same development splits
+    from make_confirmation import RETUNE_KEYS, retuned
+
+    for label, fam in (("tuned_readable", "readable"), ("tuned_overall", "overall")):
+        extra = retuned().get(("psm", fam), {}).get("", {})
+        variants[label] = {**variants[label], **{k: v for k, v in extra.items() if k in RETUNE_KEYS}}
     for model in ("linear", "lasso", "tree", "lightgbm", "xgboost", "rulefit", "symreg"):
         top = best[best.variant.str.startswith(model + ".")].iloc[0].variant
         variants[f"raw_{model}_tuned"] = dev[top]

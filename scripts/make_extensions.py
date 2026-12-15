@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXP = ROOT / "experiments"
 DOCS = ROOT / "docs" / "results"
 BASE = {"iba": {"init": "correlation", "budget": 400}}
+RETUNE_KEYS = ("estimator.params", "estimator.calibration", "iba.link_floor")
 LOWER_IS_BETTER = {"regression": True, "binary": True, "multiclass": True, "anomaly": False, "multilabel": True}
 
 
@@ -55,12 +56,11 @@ def chosen_setups() -> list[tuple[dict, dict[str, dict]]]:
             for v, ov in ds["variants"].items():
                 for fam in ("tuned_readable", "tuned_overall"):
                     if v == fam or v.startswith(fam + "_s"):
-                        fams[v.replace("tuned_", "")] = ov
+                        # the set-up as chosen before E23/E24 (whose own choices are merged into E12 afterwards)
+                        fams[v.replace("tuned_", "")] = {k: x for k, x in ov.items() if k not in RETUNE_KEYS}
             readable = {k.replace("readable", ""): v for k, v in fams.items() if k.startswith("readable")}
             fams = {
-                k: v
-                for k, v in fams.items()
-                if k.startswith("readable") or readable.get(k.replace("overall", "")) != v
+                k: v for k, v in fams.items() if k.startswith("readable") or readable.get(k.replace("overall", "")) != v
             }
             out.append((_entry(ds), fams))
     return out
@@ -232,19 +232,30 @@ def _confirm(dev_spec: dict, picks: dict[str, dict[str, str]], extra: dict[str, 
 def confirmation_specs() -> list[dict]:
     out = []
     for dev_name, defaults, q in (
-        ("E23_estimator_tuning", ["default"], "E23 on the hold-out: each IBA set-up with the setting of its model on "
-         "top chosen in development, next to the setting used so far."),
-        ("E24_link_calibration", ["f6.raw.C1", "f2.raw.C1", "f6.temp.C1", "f6.raw.C0.1"], "E24 on the hold-out: the "
-         "combination chosen in development, next to the old link and each remedy alone (floor 0.01, temperature, "
-         "C = 0.1), named before the hold-out was used."),
+        (
+            "E23_estimator_tuning",
+            ["default"],
+            "E23 on the hold-out: each IBA set-up with the setting of its model on "
+            "top chosen in development, next to the setting used so far.",
+        ),
+        (
+            "E24_link_calibration",
+            ["f6.raw.C1", "f2.raw.C1", "f6.temp.C1", "f6.raw.C0.1"],
+            "E24 on the hold-out: the "
+            "combination chosen in development, next to the old link and each remedy alone (floor 0.01, temperature, "
+            "C = 0.1), named before the hold-out was used.",
+        ),
         ("E25_consensus", ["single", "consensus"], "E25 on the hold-out: one formula against the consensus formula."),
-        ("E26_shared_labels", ["per_label", "shared"], "E26 on the hold-out: one formula set per label against one "
-         "shared formula set."),
+        (
+            "E26_shared_labels",
+            ["per_label", "shared"],
+            "E26 on the hold-out: one formula set per label against one shared formula set.",
+        ),
     ):
+        if not (DOCS / f"{dev_name}_development.csv").exists():
+            continue
         dev = _dev(dev_name)
-        picks = {
-            ds: {fam: _best(g2) for fam, g2 in g.groupby("family")} for ds, g in dev.groupby("dataset")
-        }
+        picks = {ds: {fam: _best(g2) for fam, g2 in g.groupby("family")} for ds, g in dev.groupby("dataset")}
         spec = yaml.safe_load((EXP / f"{dev_name}.yaml").read_text())
         out.append(_confirm(spec, picks, {"*": defaults}, f"{dev_name}_confirmation", q))
     return out

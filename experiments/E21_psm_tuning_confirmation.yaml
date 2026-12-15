@@ -24,6 +24,8 @@ datasets:
       transforms.default: &id001
       - raw
       - rolling_std
+      estimator.params:
+        C: 0.1
     tuned_overall:
       iba.scaler: rank
       groups.mode: auto
