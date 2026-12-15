@@ -21,6 +21,8 @@ Solution = tuple[GroupSol, ...]
 def _literal_text(name: str, asserted: bool) -> str:
     """'x high' / 'x NOT high'; an 'about' predicate reads 'x about 100' / 'x NOT about 100', a threshold
     'x above 3.8' / 'x NOT above 3.8'."""
+    if name.startswith("["):  # a whole statement used as an attribute (iba.statement_pairs)
+        return name if asserted else f"NOT {name}"
     for word in (" about ", " above "):
         if word in name:
             return name if asserted else name.replace(word, f" NOT{word}", 1)
@@ -37,6 +39,8 @@ class PredicateSpace:
     members: list[list[int]]  # predicate column indices of each group
     extra: list[bool] | None = None  # True for a group's second (third) statement slot, which starts empty
     gp: object | None = None  # a fitted generalized product (algebra.CopulaProduct) instead of a t-norm by name
+    # threshold columns that can be cut again on other rows: (column, x on all rows, min leaf) (iba.fold_safe)
+    refit: list | None = None
 
     def is_extra(self, g: int) -> bool:
         return bool(self.extra and self.extra[g])
@@ -51,7 +55,7 @@ class PredicateSpace:
                 groups.append(name if s == 0 else f"{name} ({s + 1})")
                 members.append(list(self.members[g]))
                 extra.append(s > 0)
-        return PredicateSpace(self.P, self.names, groups, members, extra, self.gp)
+        return PredicateSpace(self.P, self.names, groups, members, extra, self.gp, self.refit)
 
     def with_copula(self, tnorm: str, rows: np.ndarray | None = None) -> PredicateSpace:
         """The same space with the generalized product fitted on ``rows`` when ``tnorm`` is a copula (else as is)."""
@@ -60,7 +64,9 @@ class PredicateSpace:
         if tnorm not in COPULAS:
             return self
         P = self.P if rows is None else self.P[rows]
-        return PredicateSpace(self.P, self.names, self.groups, self.members, self.extra, CopulaProduct(P, tnorm))
+        return PredicateSpace(
+            self.P, self.names, self.groups, self.members, self.extra, CopulaProduct(P, tnorm), self.refit
+        )
 
     def features(self, sol: Solution, tnorm: str = "product", rows: np.ndarray | None = None) -> np.ndarray:
         P = self.P if rows is None else self.P[rows]

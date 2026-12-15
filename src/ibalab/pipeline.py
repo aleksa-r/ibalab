@@ -200,7 +200,7 @@ def with_about(
             names.append(f"{name} about {mu:.3g}")
             members[g].append(k)
             k += 1
-    return PredicateSpace(np.hstack(P), names, space.groups, members)
+    return PredicateSpace(np.hstack(P), names, space.groups, members, refit=space.refit)
 
 
 def _best_split(x: np.ndarray, y: np.ndarray, min_leaf: int) -> tuple[float, float] | None:
@@ -233,8 +233,7 @@ def with_thresholds(
     t is rounded to three significant digits, so the statement says exactly what is computed."""
     mode = prep.cfg.iba.thresholds
     cols = {c: i for i, c in enumerate(prep.X.columns)}
-    eps = 0.01
-    P, names, members = [space.P], list(space.names), []
+    P, names, members, refit = [space.P], list(space.names), [], list(space.refit or [])
     k = space.P.shape[1]
     y = np.asarray(y_train, dtype=np.float64)
     for m in space.members:
@@ -245,24 +244,54 @@ def with_thresholds(
                 out.append(j)
                 continue
             x = X_full[:, cols[name]]
-            cut = _best_split(x[train], y, max(5, len(train) // 200))
-            if cut is None:
+            col = threshold_column(x, train, y)
+            if col is None:
                 out.append(j)
                 continue
-            t = float(f"{cut[0]:.3g}")
-            lo, hi = np.quantile(x[train], [max(cut[1] - 0.05, 0.0), min(cut[1] + 0.05, 1.0)])
-            s = (hi - lo) / (2 * np.log(9.0))
-            if not s > 0:
-                s = max(0.05 * float(np.std(x[train])), 1e-9)
-            z = np.clip((x - t) / s, -50, 50)
-            P.append(np.clip(1.0 / (1.0 + np.exp(-z)), eps, 1 - eps)[:, None])
+            t, values = col
+            P.append(values[:, None])
+            refit.append((k, x))
             names.append(f"{name} above {t:g}")
             if mode == "add":
                 out.append(j)
             out.append(k)
             k += 1
         members.append(out)
-    return PredicateSpace(np.hstack(P), names, space.groups, members)
+    return PredicateSpace(np.hstack(P), names, space.groups, members, refit=refit)
+
+
+def threshold_column(x: np.ndarray, rows: np.ndarray, y: np.ndarray) -> tuple[float, np.ndarray] | None:
+    """The cut point t of ``x`` chosen on ``rows`` (``y`` given for those rows) and the soft step "x above t" on all
+    rows, rising from 0.1 to 0.9 across the 10 % of those rows around t; None when no cut separates the target."""
+    eps = 0.01
+    cut = _best_split(x[rows], y, max(5, len(rows) // 200))
+    if cut is None:
+        return None
+    t = float(f"{cut[0]:.3g}")
+    lo, hi = np.quantile(x[rows], [max(cut[1] - 0.05, 0.0), min(cut[1] + 0.05, 1.0)])
+    s = (hi - lo) / (2 * np.log(9.0))
+    if not s > 0:
+        s = max(0.05 * float(np.std(x[rows])), 1e-9)
+    z = np.clip((x - t) / s, -50, 50)
+    return t, np.clip(1.0 / (1.0 + np.exp(-z)), eps, 1 - eps)
+
+
+def fold_matrices(space: PredicateSpace, train: np.ndarray, y_train, folds) -> list[np.ndarray] | None:
+    """E33: one predicate matrix of the training rows per inner fold, with every "x above t" cut again on that
+    fold's own training part, so the fold that scores a formula never saw the labels that chose its cut."""
+    if not space.refit:
+        return None
+    base = space.P[train]
+    y = np.asarray(y_train, dtype=np.float64)
+    out = []
+    for tr, _va in folds:
+        Pf = base.copy()
+        for k, x in space.refit:
+            col = threshold_column(x, train[tr], y[tr])
+            if col is not None:
+                Pf[:, k] = col[1][train]
+        out.append(Pf)
+    return out
 
 
 def select_transforms(prep: Prepared, groups, X_full, train, y_train, task, blocks_train):
@@ -389,6 +418,8 @@ def _choose_one(
     )
     loss = shared_quick_loss() if multi else quick_loss(task)
     fit = Fitness(tr_space, y_train, folds, loss, cfg.tnorm, cfg.literal_penalty)
+    if cfg.fold_safe and not multi:
+        fit.fold_P = fold_matrices(space, train, y_train, folds)
     mode = "spread" if cfg.init == "random" else "anchored"
     if cfg.search == "abc":
         best = abc(fit, start, cfg.budget, rng, max_lit, cfg.colony, start_mode=mode)
@@ -480,15 +511,20 @@ def select_statements(
         space = base.with_statements(cfg.statements)
         sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
         if cfg.add_statements:
-            from .sparse import grow
+            from .sparse import grow, statement_pairs
 
+            folds = _inner(prep, train, y_train, task, blocks_train)
+            fold_P = fold_matrices(space, train, y_train, folds) if cfg.fold_safe and np.ndim(y_train) == 1 else None
+            pairs, weights = [], {}
+            if cfg.statement_pairs:
+                space, pairs, weights, fold_P = statement_pairs(space, sol, cfg.tnorm, fold_P)
             space, sol, ginfo = grow(
                 space,
                 sol,
                 train,
                 y_train,
                 task,
-                _inner(prep, train, y_train, task, blocks_train),
+                folds,
                 max_lit=group_limits(prep, base),
                 tnorm=cfg.tnorm,
                 link=cfg.link,
@@ -500,6 +536,9 @@ def select_statements(
                 min_gain=cfg.add_min_gain,
                 rule=cfg.add_rule,
                 fold_slack=int(cfg.add_fold_slack),
+                extra_candidates=pairs,
+                literal_weights=weights,
+                fold_P=fold_P,
             )
             info["grown"] = ginfo
         return space, sol, info

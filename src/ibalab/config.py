@@ -43,6 +43,8 @@ LATER_IBA_DEFAULTS = {
     "add_min_gain": 0.005,
     "add_rule": "gain",
     "add_fold_slack": 0,
+    "statement_pairs": False,
+    "fold_safe": False,
     "about_shape": "gaussian",
     "thresholds": "off",
 }
@@ -166,6 +168,11 @@ class IBAConfig:
     # improves (no fixed threshold). ``add_statements: -1`` caps the growth at one statement per group
     add_rule: str = "gain"
     add_fold_slack: int = 0
+    # E32: grown candidates also combine two of the formula's own statements, "A AND B" and "A AND NOT B"
+    statement_pairs: bool = False
+    # E33: "x above t" cut again inside each inner fold, so the folds that score formulas never saw the labels
+    # that chose the cut (the final formula still uses the cut chosen on all training rows)
+    fold_safe: bool = False
     # "fit": the model on top learns its weights on the training rows; "manual": the statements' weights and the
     # intercept are given (``manual_weights`` = {statement's group: weight}, on the statements' values as the linear
     # model sees them), so that statements and weights learned elsewhere can be scored as they are (rule transfer)

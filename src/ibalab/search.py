@@ -77,12 +77,21 @@ class Fitness:
     penalty: float = 0.002
     cache: dict = field(default_factory=dict)
     history: list = field(default_factory=list)
+    fold_P: list | None = None  # one predicate matrix (training rows) per inner fold, cut on that fold's rows
 
     def __call__(self, sol: Solution) -> float:
         k = key(sol)
         if k not in self.cache:
-            Z = self.space.features(sol, self.tnorm)
-            losses = [self.loss_fn(Z[tr], self.y[tr], Z[va], self.y[va]) for tr, va in self.folds]
+            if self.fold_P is None:
+                Z = self.space.features(sol, self.tnorm)
+                losses = [self.loss_fn(Z[tr], self.y[tr], Z[va], self.y[va]) for tr, va in self.folds]
+            else:
+                losses = []
+                for (tr, va), Pf in zip(self.folds, self.fold_P):
+                    Z = PredicateSpace(
+                        Pf, self.space.names, self.space.groups, self.space.members, self.space.extra, self.space.gp
+                    ).features(sol, self.tnorm)
+                    losses.append(self.loss_fn(Z[tr], self.y[tr], Z[va], self.y[va]))
             loss = float(np.mean(losses)) * (1 + self.penalty * n_literals(sol))
             # 9 significant digits: different CPUs and BLAS builds differ in the last bits of a sum, and without
             # rounding those bits decide comparisons in the search and send it down different paths

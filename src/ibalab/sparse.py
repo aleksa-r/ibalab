@@ -240,6 +240,58 @@ def _quick_predict(Ztr: np.ndarray, ytr: np.ndarray, task: str) -> np.ndarray:
     return logistic_regression(C=1.0, max_iter=200).fit(A, ytr).predict_proba(A)[:, 1]
 
 
+def statement_pairs(space: PredicateSpace, sol: tuple, tnorm: str, fold_P: list | None = None):
+    """E32: each chosen statement becomes an attribute "[its text]" (its truth value, a new column of P), and every
+    two statements of different slots give the candidates "A AND B" (all their literals) and "A AND NOT B" (A's
+    literals and NOT [B]). Returns the widened space, the candidates, the literal count of each new column (the
+    literals of its statement, for the literal penalty) and the per-fold matrices widened the same way."""
+    from .formula import _literal_text
+
+    slots = [g for g, s_ in enumerate(sol) if s_ is not None]
+    if len(slots) < 2 or space.gp is not None:
+        return space, [], {}, fold_P
+    k0 = space.P.shape[1]
+    Phi = space.features(tuple(sol[g] if g in slots else None for g in range(len(sol))), tnorm)
+    names, weights = list(space.names), {}
+    for i, g in enumerate(slots):
+        text = " AND ".join(_literal_text(space.names[space.members[g][j]], pos) for j, pos in sorted(sol[g]))
+        names.append(f"[{text}]")
+        weights[k0 + i] = len(sol[g])
+    P = np.hstack([space.P, Phi])
+    if fold_P is not None:
+        fold_P = [
+            np.hstack(
+                [
+                    Pf,
+                    PredicateSpace(Pf, space.names, space.groups, space.members, space.extra, space.gp).features(
+                        sol, tnorm
+                    ),
+                ]
+            )
+            for Pf in fold_P
+        ]
+    cands = []
+    for a in slots:
+        for i, b in enumerate(slots):
+            if a == b or space.groups[a] == space.groups[b]:
+                continue
+            ma, mb = list(space.members[a]), list(space.members[b])
+            la = set(sol[a])
+            if a < b:  # A AND B: every literal of both
+                cands.append(
+                    (
+                        ma + mb,
+                        frozenset(la | {(len(ma) + j, pos) for j, pos in sol[b]}),
+                        f"{space.groups[a]} & {space.groups[b]}",
+                    )
+                )
+            cands.append(
+                (ma + [k0 + i], frozenset(la | {(len(ma), False)}), f"{space.groups[a]} & NOT {space.groups[b]}")
+            )
+    out = PredicateSpace(P, names, space.groups, space.members, space.extra, space.gp, space.refit)
+    return out, cands, weights, fold_P
+
+
 def grow(
     space: PredicateSpace,
     sol: tuple,
@@ -260,6 +312,9 @@ def grow(
     groups_space: PredicateSpace | None = None,
     rule: str = "gain",
     fold_slack: int = 0,
+    extra_candidates: list | None = None,
+    literal_weights: dict | None = None,
+    fold_P: list | None = None,
 ) -> tuple[PredicateSpace, tuple, dict]:
     """Add up to ``add`` statements to a chosen formula, one at a time: the candidates most correlated with what the
     current statements leave unexplained (the residual of the quick model on the training rows) are scored on the
@@ -270,8 +325,15 @@ def grow(
     inner fold but ``fold_slack`` of them, and the best qualifying one stays if the mean score, literal penalty
     included, goes down."""
     y = np.asarray(y_train, dtype=np.float64)
-    cands = candidates(groups_space or space, train, y, max_lit, tnorm, link, floor, cross)
+    cands = candidates(groups_space or space, train, y, max_lit, tnorm, link, floor, cross) + list(
+        extra_candidates or []
+    )
     have = {(tuple(space.members[g]), s) for g, s in enumerate(sol) if s is not None}
+    w = literal_weights or {}
+
+    def n_lit(m, lit_set) -> int:
+        return sum(w.get(m[j], 1) for j, _ in lit_set)
+
     cands = [c for c in cands if (tuple(c[0]), c[1]) not in have]
     info = {"candidates": len(cands), "added": []}
     if not cands or add <= 0:
@@ -283,11 +345,35 @@ def grow(
     lits = sum(len(s) for s in sol if s is not None)
     loss = quick_loss(task)
 
-    def fold_losses(Z: np.ndarray) -> np.ndarray:
-        return np.array([loss(Z[tr], y[tr], Z[va], y[va]) for tr, va in folds], dtype=np.float64)
+    if fold_P is not None:  # E33: each fold scores with its own cut points
+        Zf = [
+            _link(
+                PredicateSpace(Pf, space.names, space.groups, space.members, space.extra, space.gp).features(
+                    sol, tnorm
+                ),
+                link,
+                floor,
+            )
+            for Pf in fold_P
+        ]
+        Ff = [
+            _link(np.column_stack([_conj(Pf, m, c, tnorm, space.gp) for m, c, _ in cands]), link, floor)
+            for Pf in fold_P
+        ]
+    acc: list[int] = []
 
-    def score(Z: np.ndarray, n_lit: int) -> float:
-        return float(fold_losses(Z).mean()) * (1 + literal_penalty * n_lit)
+    def fold_losses(Z: np.ndarray, cand: int | None = None) -> np.ndarray:
+        if fold_P is None:
+            return np.array([loss(Z[tr], y[tr], Z[va], y[va]) for tr, va in folds], dtype=np.float64)
+        out = []
+        for f, (tr, va) in enumerate(folds):
+            cols = acc + ([cand] if cand is not None else [])
+            Zk = np.column_stack([Zf[f]] + [Ff[f][:, j] for j in cols]) if cols else Zf[f]
+            out.append(loss(Zk[tr], y[tr], Zk[va], y[va]))
+        return np.array(out, dtype=np.float64)
+
+    def score(Z: np.ndarray, n_lit: int, cand: int | None = None) -> float:
+        return float(fold_losses(Z, cand).mean()) * (1 + literal_penalty * n_lit)
 
     cur_f = fold_losses(Z_tr)
     current = float(cur_f.mean()) * (1 + literal_penalty * lits)
@@ -305,14 +391,14 @@ def grow(
         best = None
         for i in short:
             if rule == "folds":
-                f = fold_losses(np.column_stack([Z_tr, F_tr[:, i]]))
+                f = fold_losses(np.column_stack([Z_tr, F_tr[:, i]]), i)
                 if int((f < cur_f).sum()) < len(cur_f) - fold_slack:
                     continue
-                v = float(f.mean()) * (1 + literal_penalty * (lits + len(cands[i][1])))
+                v = float(f.mean()) * (1 + literal_penalty * (lits + n_lit(cands[i][0], cands[i][1])))
                 if v < current and (best is None or v < best[0]):
                     best = (v, i, f)
             else:
-                v = score(np.column_stack([Z_tr, F_tr[:, i]]), lits + len(cands[i][1]))
+                v = score(np.column_stack([Z_tr, F_tr[:, i]]), lits + n_lit(cands[i][0], cands[i][1]), i)
                 if best is None or v < best[0]:
                     best = (v, i, None)
         if best is None or (rule != "folds" and best[0] > current * (1 - min_gain)):
@@ -321,6 +407,7 @@ def grow(
         if f_best is not None:
             cur_f = f_best
         used.add(i)
+        acc.append(i)
         m, lit_set, name = cands[i]
         n_same = sum(1 for gname in groups if gname == name or gname.startswith(name + " ("))
         groups.append(name if n_same == 0 else f"{name} ({n_same + 1})")
@@ -328,7 +415,7 @@ def grow(
         new_sol.append(lit_set)
         extra.append(True)
         Z_tr = np.column_stack([Z_tr, F_tr[:, i]])
-        lits += len(lit_set)
+        lits += n_lit(m, lit_set)
         info["added"].append(groups[-1])
     info["score"] = round(current, 6)
-    return PredicateSpace(space.P, space.names, groups, members, extra, space.gp), tuple(new_sol), info
+    return PredicateSpace(space.P, space.names, groups, members, extra, space.gp, space.refit), tuple(new_sol), info
