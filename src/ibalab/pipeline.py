@@ -405,6 +405,60 @@ def choose_formula(
     return sol, info
 
 
+def select_statements(
+    prep: Prepared, base: PredicateSpace, train: np.ndarray, y_train: np.ndarray, task: str, blocks_train
+) -> tuple[PredicateSpace, tuple, dict]:
+    """The statements for one training set and the space they live in: ``iba.statements`` slots per group filled by
+    :func:`choose_formula` (``iba.selection: search``), or the statements a sparse fit picks from many candidates
+    (``iba.selection: sparse``, see :mod:`ibalab.sparse`)."""
+    cfg = prep.cfg.iba
+    if cfg.selection != "sparse":
+        space = base.with_statements(cfg.statements)
+        sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
+        if cfg.add_statements:
+            from .sparse import grow
+
+            space, sol, ginfo = grow(
+                space,
+                sol,
+                train,
+                y_train,
+                task,
+                _inner(prep, train, y_train, task, blocks_train),
+                max_lit=group_limits(prep, base),
+                tnorm=cfg.tnorm,
+                link=cfg.link,
+                floor=cfg.link_floor,
+                cross=int(cfg.cross_groups),
+                add=int(cfg.add_statements),
+                literal_penalty=cfg.literal_penalty,
+                groups_space=base,
+                min_gain=cfg.add_min_gain,
+            )
+            info["grown"] = ginfo
+        return space, sol, info
+    from .sparse import select
+
+    folds = _inner(prep, train, y_train, task, blocks_train)
+    space, sol, info = select(
+        base,
+        train,
+        y_train,
+        task,
+        folds,
+        max_lit=group_limits(prep, base),
+        tnorm=cfg.tnorm,
+        link=cfg.link,
+        floor=cfg.link_floor,
+        cross=int(cfg.cross_groups),
+        max_statements=int(cfg.max_statements),
+        literal_penalty=cfg.literal_penalty,
+        choice=cfg.sparse_choice,
+    )
+    info["start"] = space.describe(sol)
+    return space, sol, info
+
+
 def _lits(sol: tuple) -> set:
     return {(g, lit) for g, lits in enumerate(sol) if lits for lit in lits}
 
@@ -422,32 +476,31 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
         if prep.cfg.transforms.select == "auto":
             allowed, tchoice = select_transforms(prep, groups, X_full, train, y_train, task, blocks_train)
         space = build_space(prep, groups, X_full, train, y_train, task, allowed)
-        k = prep.cfg.iba.statements
         if task == "multiclass" and prep.cfg.iba.per_class:
             Zs, formulas, sols, spaces = [], {}, {}, {}
             classes = list(np.unique(y_train))
-            cspace = {
-                c: (
-                    with_about(prep, space, X_full, train, y_train == c) if prep.cfg.iba.about else space
-                ).with_statements(k)
+            cbase = {
+                c: with_about(prep, space, X_full, train, y_train == c) if prep.cfg.iba.about else space
                 for c in classes
             }
             jobs = int(os.environ.get("IBALAB_CLASS_JOBS", "1"))
-            if jobs > 1 and prep.cfg.iba.search != "none":  # one process per class formula search
+            busy = prep.cfg.iba.search != "none" or prep.cfg.iba.selection == "sparse"
+            if jobs > 1 and busy:  # one process per class formula search
                 from joblib import Parallel, delayed
 
                 found = Parallel(n_jobs=jobs)(
-                    delayed(choose_formula)(
-                        prep, cspace[c], train, (y_train == c).astype(float), "binary", blocks_train
+                    delayed(select_statements)(
+                        prep, cbase[c], train, (y_train == c).astype(float), "binary", blocks_train
                     )
                     for c in classes
                 )
             else:
                 found = [
-                    choose_formula(prep, cspace[c], train, (y_train == c).astype(float), "binary", blocks_train)
+                    select_statements(prep, cbase[c], train, (y_train == c).astype(float), "binary", blocks_train)
                     for c in classes
                 ]
-            for c, (sol, _info) in zip(classes, found):
+            cspace = {c: f[0] for c, f in zip(classes, found)}
+            for c, (_sp, sol, _info) in zip(classes, found):
                 Zs.append(cspace[c].features(sol, prep.cfg.iba.tnorm))
                 formulas[str(c)] = cspace[c].describe(sol)
                 sols[str(c)] = sol
@@ -466,8 +519,7 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
             }
         if prep.cfg.iba.about and task in ("binary", "anomaly"):  # "x about v": v typical of the event class
             space = with_about(prep, space, X_full, train, y_train == 1)
-        space = space.with_statements(k)
-        sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
+        space, sol, info = select_statements(prep, space, train, y_train, task, blocks_train)
         Z = space.features(sol, prep.cfg.iba.tnorm)
         active = [space.groups[g] for g, s in enumerate(sol) if s is not None]
         return Z, {

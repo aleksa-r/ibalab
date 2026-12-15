@@ -121,6 +121,21 @@ class IBAConfig:
     # multilabel: one formula set per label (False) or one formula set shared by all labels, each label with its own
     # weights on the shared statements (True), so the explanation does not grow with the number of labels
     shared_labels: bool = False
+    # how the statements are chosen: "search" = one conjunction per group (or ``statements`` of them) from the start
+    # formula and the search; "sparse" = many candidate conjunctions per group, a few chosen by a lasso path scored on
+    # inner folds (see ibalab.sparse), at most ``max_statements`` of them (0 = no cap); ``cross_groups`` = k adds
+    # pairs of literals from two groups (each group's k strongest), the statements that express interactions
+    selection: str = "search"
+    max_statements: int = 0
+    cross_groups: int = 0
+    # sparse: which point of the path: "1se" = the sparsest within one standard error of the best inner-fold score,
+    # "cv" = the best score, "cap" = as many statements as max_statements allows (the cap is then the setting tuned)
+    sparse_choice: str = "1se"
+    # grow the chosen formula: up to ``add_statements`` more statements (within a group, or across groups with
+    # ``cross_groups``), each the candidate that best explains what the formula leaves unexplained and kept only if
+    # it improves the inner-fold score (see ibalab.sparse.grow); 0 = off
+    add_statements: int = 0
+    add_min_gain: float = 0.005  # the relative improvement of the inner-fold score a grown statement must bring
     # "fit": the model on top learns its weights on the training rows; "manual": the statements' weights and the
     # intercept are given (``manual_weights`` = {statement's group: weight}, on the statements' values as the linear
     # model sees them), so that statements and weights learned elsewhere can be scored as they are (rule transfer)
@@ -208,6 +223,20 @@ class StudyConfig:
             raise ValueError("iba.consensus_share must lie in (0, 1]")
         if self.iba.shared_labels and self.task.kind != "multilabel":
             raise ValueError("iba.shared_labels needs a multilabel task")
+        if self.iba.selection not in ("search", "sparse"):
+            raise ValueError("iba.selection must be 'search' or 'sparse'")
+        if self.iba.selection == "sparse" and (self.iba.shared_labels or self.iba.consensus):
+            raise ValueError("iba.selection 'sparse' does not combine with shared_labels or consensus")
+        if self.iba.selection == "sparse" and self.task.kind == "multiclass" and not self.iba.per_class:
+            raise ValueError("iba.selection 'sparse' for multiclass needs iba.per_class")
+        if self.iba.sparse_choice not in ("1se", "cv", "cap"):
+            raise ValueError("iba.sparse_choice must be '1se', 'cv' or 'cap'")
+        if self.iba.sparse_choice == "cap" and self.iba.selection == "sparse" and not self.iba.max_statements:
+            raise ValueError("iba.sparse_choice 'cap' needs iba.max_statements")
+        if min(int(self.iba.max_statements), int(self.iba.cross_groups), int(self.iba.add_statements)) < 0:
+            raise ValueError("iba.max_statements, iba.cross_groups and iba.add_statements must be >= 0")
+        if self.iba.add_statements and (self.iba.shared_labels or self.iba.consensus):
+            raise ValueError("iba.add_statements does not combine with shared_labels or consensus")
         if self.estimator.calibration not in ("none", "temperature"):
             raise ValueError("estimator.calibration must be 'none' or 'temperature'")
         if self.estimator.calibration != "none" and self.task.kind == "regression":
@@ -243,7 +272,18 @@ class StudyConfig:
             d["iba"].pop("link")
         if d["iba"]["statements"] == 1:
             d["iba"].pop("statements")
-        defaults = {"link_floor": 1e-6, "consensus": 0, "consensus_share": 0.5, "shared_labels": False}
+        defaults = {
+            "link_floor": 1e-6,
+            "consensus": 0,
+            "consensus_share": 0.5,
+            "shared_labels": False,
+            "selection": "search",
+            "max_statements": 0,
+            "cross_groups": 0,
+            "sparse_choice": "1se",
+            "add_statements": 0,
+            "add_min_gain": 0.005,
+        }
         for k, v in defaults.items():
             if d["iba"][k] == v:
                 d["iba"].pop(k)
