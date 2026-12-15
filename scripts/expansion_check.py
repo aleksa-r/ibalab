@@ -15,6 +15,8 @@ import hashlib
 import json
 import os
 import subprocess
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -39,11 +41,27 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def _retry(fn, tries: int = 8):
+    for attempt in range(tries):
+        try:
+            return fn()
+        except urllib.error.HTTPError as e:  # Hugging Face rate limits (429): wait and retry
+            if e.code != 429 or attempt == tries - 1:
+                raise
+            time.sleep(15 * (attempt + 1))
+
+
 def fetch(url: str, dest: Path) -> Path:
     if not (dest.exists() and dest.stat().st_size > 0):
         dest.parent.mkdir(parents=True, exist_ok=True)
-        urllib.request.urlretrieve(url, dest)
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        _retry(lambda: urllib.request.urlretrieve(url, tmp))
+        tmp.rename(dest)
     return dest
+
+
+def get_json(url: str):
+    return _retry(lambda: json.load(urllib.request.urlopen(url, timeout=120)))
 
 
 def tab_checks(df: pd.DataFrame, target, drop, problem: str) -> dict:
@@ -116,7 +134,8 @@ def check_uci(r: dict, cache: Path) -> tuple[dict, Path]:
     return tab_checks(df, r["target"], [], r["problem"]), dest
 
 
-def adbench_files(cache: Path) -> Path:
+def adbench_file(cache: Path, name: str) -> Path | None:
+    """Fetch one ADBench classical file (a blob-less clone, then that one blob)."""
     repo = cache / "ADBench"
     if not (repo / ".git").exists():
         subprocess.run(
@@ -127,53 +146,85 @@ def adbench_files(cache: Path) -> Path:
                 "--depth",
                 "1",
                 "--filter=blob:none",
-                "--sparse",
+                "--no-checkout",
                 "https://github.com/Minqi824/ADBench",
                 str(repo),
             ],
             check=True,
         )
-        subprocess.run(["git", "-C", str(repo), "sparse-checkout", "set", "adbench/datasets/Classical"], check=True)
-    return repo / "adbench" / "datasets" / "Classical"
+    names = subprocess.run(
+        ["git", "-C", str(repo), "ls-tree", "-r", "--name-only", "HEAD", "adbench/datasets/Classical"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    hits = [n for n in names if n.endswith(".npz") and Path(n).stem.split("_", 1)[-1].lower() == name.lower()]
+    if not hits:
+        return None
+    subprocess.run(["git", "-C", str(repo), "checkout", "HEAD", "--", hits[0]], check=True)
+    return repo / hits[0]
 
 
 def check_adbench(r: dict, cache: Path) -> tuple[dict, Path]:
-    folder = adbench_files(cache)
-    hits = [p for p in folder.glob("*.npz") if p.stem.split("_", 1)[-1].lower() == r["name"].lower()]
-    if not hits:
+    path = adbench_file(cache, r["name"])
+    if path is None:
         return {"fails": "file not found in ADBench"}, None
-    d = np.load(hits[0], allow_pickle=True)
-    X, y = d["X"], d["y"]
-    df = pd.DataFrame(X)
-    df["y"] = y
-    out = tab_checks(df, "y", [], "anomaly_detection")
-    return out, hits[0]
+    d = np.load(path, allow_pickle=True)
+    df = pd.DataFrame(d["X"])
+    df["y"] = d["y"]
+    return tab_checks(df, "y", [], "anomaly_detection"), path
 
 
 def check_mtsbench(r: dict, cache: Path) -> tuple[dict, Path]:
+    """mTSBench stores each series as a train and a test file; the series is the two in time order, and the
+    hold-out is its last 15 %. Events = runs of anomalous rows."""
     name = r["name"]
-    tree = json.load(urllib.request.urlopen(MT_TREE + name + "?recursive=true", timeout=120))
-    files = [x for x in tree if x["type"] == "file" and x["path"].endswith(".csv")]
+    tree = get_json(MT_TREE + name + "?recursive=true")
+    files = sorted(x["path"] for x in tree if x["type"] == "file" and x["path"].endswith(".csv"))
+    series: dict[str, list[str]] = {}
+    for f in files:
+        key = f.rsplit("_", 1)[0] if f.endswith(("_train.csv", "_test.csv")) else f[:-4]
+        series.setdefault(key, []).append(f)
     events, rows, last = 0, 0, None
-    for x in files:
-        dest = fetch(MT_FILE + x["path"], cache / "mtsbench" / x["path"])
-        df = pd.read_csv(dest)
-        lab = [c for c in df.columns if c.lower() in ("is_anomaly", "label", "anomaly")]
-        if not lab:
-            continue
-        yv = df[lab[0]].to_numpy().astype(int)
-        tail = yv[int(len(yv) * (1 - HOLDOUT)) :]
+    for parts in series.values():
+        parts = sorted(parts, key=lambda f: (not f.endswith("_train.csv"), f))  # train first, then test
+        ys = []
+        for f in parts:
+            dest = fetch(MT_FILE + f, cache / "mtsbench" / f)
+            df = pd.read_csv(dest)
+            lab = [c for c in df.columns if c.lower() in ("is_anomaly", "label", "anomaly")]
+            ys.append(df[lab[0]].to_numpy().astype(int) if lab else np.zeros(len(df), int))
+            last = dest
+        y = np.concatenate(ys)
+        tail = y[int(len(y) * (1 - HOLDOUT)) :]
         events += int(((tail[1:] == 1) & (tail[:-1] == 0)).sum() + (tail[:1] == 1).sum())
-        rows += len(df)
-        last = dest
-    out = dict(rows=rows, series=len(files), holdout_events=events)
-    out["fails"] = "" if events >= 20 else "fewer than 20 anomaly events in the hold-out"
+        rows += len(y)
+    out = dict(rows=rows, series=len(series), holdout_events=events)
+    out["fails"] = "" if events >= 20 else f"{events} anomaly events in the hold-out (under 20)"
     return out, last
 
 
 def check_multilabel(r: dict, cache: Path) -> tuple[dict, Path]:
+    if r["source"] == "UCI":
+        uid = int(r["source_ref"].split(":")[1])
+        meta = json.load(urllib.request.urlopen(f"https://archive.ics.uci.edu/api/dataset?id={uid}", timeout=120))
+        dest = fetch(meta["data"]["data_url"], cache / "uci" / f"{uid}.csv")
+        df = pd.read_csv(dest, low_memory=False)
+        labs = [c for c in meta["data"]["target_col"] if df[c].nunique() <= 2]
+        pos = (df[labs] > 0).sum()
+        keep = int((pos >= 20).sum())
+        out = dict(
+            rows=len(df),
+            rows_unique=len(df.drop_duplicates()),
+            inputs=df.shape[1] - len(meta["data"]["target_col"]),
+            labels=keep,
+        )
+        out["fails"] = (
+            "" if keep >= 2 and out["rows_unique"] >= 500 else "fewer than 2 labels with 20 cases or 500 rows"
+        )
+        return out, dest
     if r["source"] != "MLC port":
-        return {"fails": "", "status": "pending: multi-label loader to write"}, None
+        return {"fails": "", "status": f"pending: {r['source']} loader to write"}, None
     dest = fetch(ML_FILE + f"{r['name']}.csv", cache / "mlc" / f"{r['name']}.csv")
     df = pd.read_csv(dest)
     labs = [c for c in df.columns if c.endswith("__target")]
@@ -183,6 +234,80 @@ def check_multilabel(r: dict, cache: Path) -> tuple[dict, Path]:
     out["fails"] = "" if keep >= 2 and out["rows_unique"] >= 500 else "fewer than 2 labels with 20 cases or 500 rows"
     return out, dest
 
+
+# MedMNIST: Zenodo, the official host, refuses cloud traffic; the Hugging Face copy is used only because its
+# MD5 sums equal those of the official medmnist package (medmnist/info.py, version 3.0.2).
+MEDMNIST = {"breastmnist": "750601b1f35ba3300ea97c75c52ff8f6", "pneumoniamnist": "28209eda62fecd6e6a2d98b1501bb15f"}
+MEDMNIST_COPY = "https://huggingface.co/datasets/albertvillanova/medmnist-v2/resolve/main/data/"
+
+
+def check_medmnist(r: dict, cache: Path) -> tuple[dict, Path]:
+    key = r["source_ref"].split("/")[-1].replace(".npz", "")
+    dest = fetch(MEDMNIST_COPY + f"{key}.npz", cache / "medmnist" / f"{key}.npz")
+    md5 = hashlib.md5(dest.read_bytes()).hexdigest()
+    if md5 != MEDMNIST[key]:
+        return {"fails": "", "status": f"pending: copy's MD5 {md5} differs from the official one"}, None
+    d = np.load(dest)
+    y = np.concatenate([d[k].ravel() for k in ("train_labels", "val_labels", "test_labels")])
+    vc = pd.Series(y).value_counts()
+    out = dict(rows=len(y), classes=len(vc), min_class=int(vc.min()), inputs="image 28x28 (32 embedding components)")
+    out["fails"] = "" if len(y) >= 500 and vc.min() >= 20 else "under 500 images or a class under 20"
+    return out, dest
+
+
+PHYSIONET = "https://physionet.org/files/"
+
+
+def check_ptbxl(r: dict, cache: Path) -> tuple[dict, Path]:
+    import ast
+
+    db = pd.read_csv(fetch(PHYSIONET + "ptb-xl/1.0.3/ptbxl_database.csv", cache / "ptbxl" / "ptbxl_database.csv"))
+    scp_path = fetch(PHYSIONET + "ptb-xl/1.0.3/scp_statements.csv", cache / "ptbxl" / "scp_statements.csv")
+    scp = pd.read_csv(scp_path, index_col=0)
+    feat_path = fetch(PHYSIONET + "ptb-xl-plus/1.0.1/features/12sl_features.csv", cache / "ptbxl" / "12sl_features.csv")
+    feats = pd.read_csv(feat_path, nrows=5)
+    diag = scp[scp["diagnostic"] == 1]["diagnostic_class"]
+    labels = db["scp_codes"].map(lambda c: {diag[k] for k in ast.literal_eval(c) if k in diag.index})
+    counts = pd.Series([x for s_ in labels for x in s_]).value_counts()
+    out = dict(
+        rows=len(db),
+        inputs=feats.shape[1] - 1,
+        labels=int((counts >= 20).sum()),
+        label_counts=json.dumps(counts.to_dict()),
+    )
+    fails = []
+    if out["inputs"] > 300:
+        fails.append("over 300 inputs")
+    if out["labels"] < 2:
+        fails.append("fewer than 2 labels with 20 cases")
+    out["fails"] = "; ".join(fails)
+    return out, feat_path
+
+
+def check_by_family(r: dict, cache: Path) -> tuple[dict, Path]:
+    if r["family"] == "ptb_xl":
+        return check_ptbxl(r, cache)
+    if r["source"] == "MedMNIST v2":
+        return check_medmnist(r, cache)
+    if r["family"] == "electricityloaddiagrams20112014":  # its inputs are 370 client series (UCI metadata)
+        return {"fails": "370 client series as inputs (over 300)"}, None
+    if r["family"] == "ham10000":
+        return {
+            "fails": "",
+            "status": "pending: download by hand from Harvard Dataverse after accepting its terms",
+        }, None
+    if r["family"] == "pad_ufes_20":
+        return {"fails": "", "status": "pending: data.mendeley.com is not allowed from this session"}, None
+    return None, None
+
+
+# amendment 2: where a stratum and its other domain have no eligible family left, the slot goes to this stratum
+FALLBACK = {
+    "ts_anomaly": "tab_anomaly",
+    "ts_events": "tab_regression",
+    "multilabel": "tab_binary",
+    "multimodal": "tab_multiclass",
+}
 
 CHECKS = {
     "BeyondArena": check_beyondarena,
@@ -209,30 +334,48 @@ def main() -> None:
         cell = cell.sort_values("rank")
         reserve = [f for f in cell.loc[cell["assign"] == "reserve", "family"]]
         for row in cell[cell["assign"].isin(["development", "confirmation"])].to_dict("records"):
-            fam, replaced = row["family"], []
+            fam, replaced, stratum_used = row["family"], [], stratum
             while True:
-                r = info[(stratum, fam)]
-                fn = CHECKS.get(r["source"])
+                r = info[(stratum_used, fam)]
+                fn = check_multilabel if stratum == "multilabel" else CHECKS.get(r["source"])
                 try:
-                    res, path = (
-                        fn(r, cache) if fn else ({"fails": "", "status": f"pending: {r['source']} download"}, None)
-                    )
+                    res, path = check_by_family(r, cache)
+                    if res is None:
+                        res, path = (
+                            fn(r, cache) if fn else ({"fails": "", "status": f"pending: {r['source']} download"}, None)
+                        )
                 except Exception as e:  # unreachable host or unreadable file: kept pending, not replaced
                     res, path = {"fails": "", "status": f"pending: {type(e).__name__}: {str(e)[:80]}"}, None
                 if not res.get("fails"):
                     break
                 replaced.append(f"{fam} ({res['fails']})")
                 nxt = [f for f in reserve if f not in taken]
+                if not nxt and stratum_used == stratum:  # amendment 1: the other domain fills the slot
+                    other = draw[
+                        (draw["stratum"] == stratum) & (draw["domain"] != domain) & (draw["assign"] == "reserve")
+                    ]
+                    nxt = [f for f in other.sort_values("rank")["family"] if f not in taken]
+                    if nxt:
+                        replaced.append("slot filled from the other domain")
+                if not nxt and stratum in FALLBACK:  # amendment 2 (rules.yaml): the nearest stratum fills the slot
+                    alt = FALLBACK[stratum]
+                    pool_ = draw[(draw["stratum"] == alt) & (draw["assign"] == "reserve")]
+                    pool_ = pool_.assign(_d=(pool_["domain"] != domain)).sort_values(["_d", "rank"])
+                    nxt = [f for f in pool_["family"] if f not in taken]
+                    if nxt:
+                        replaced.append(f"slot moved to {alt}")
+                        stratum_used = alt
                 if not nxt:
-                    raise SystemExit(f"{stratum}/{domain}: reserve exhausted")
+                    raise SystemExit(f"{stratum}/{domain}: reserve exhausted after {replaced}")
                 fam = nxt[0]
                 taken.add(fam)
             res = {k: v for k, v in res.items() if k != "fails"}
             out.append(
                 dict(
                     pool=row["assign"],
-                    stratum=stratum,
-                    domain=domain,
+                    stratum=stratum_used,
+                    slot=stratum,
+                    domain="medical" if bool(r.get("medical")) else "other",
                     family=fam,
                     name=r["name"],
                     source=r["source"],

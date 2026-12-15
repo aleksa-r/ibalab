@@ -69,3 +69,26 @@ named:
       equity_us_broad: {candidates: [MDY, QQQ], tasks: [vol_1w, loss_4w]}
       bonds_gov_ig: {candidates: [LQD, MUB, SHY], tasks: [vol_1w]}
       commodities: {candidates: [DBP, USO, "^SPGSCI"], tasks: [vol_1w]}
+
+# Amendments, made after the draw and before any model was run on a drawn dataset.
+amendments:
+  - date: 2026-12-15
+    rule: >
+      When a cell's reserve is exhausted, the slot is filled from the reserve order of the same stratum's other
+      domain (next untaken family), and the registry says so.
+    reason: >
+      ts_anomaly/medical had exactly three eligible families for three slots; Daphnet then failed the hold-out check
+      (19 anomaly events in the hold-out, under 20), leaving no medical reserve.
+  - date: 2026-12-15
+    rule: >
+      When the other domain's reserve is exhausted too, the slot goes to the nearest stratum (ts_anomaly ->
+      tab_anomaly, ts_events -> tab_regression, multilabel -> tab_binary, multimodal -> tab_multiclass), same domain
+      first, in its reserve order; the registry records the original slot.
+    reason: >
+      Most mTSBench datasets have fewer than 20 anomaly events in the last 15 % of their series (the hold-out), so
+      ts_anomaly cannot fill its confirmation slots. The check uses only labels, before any model is run.
+  - date: 2026-12-15
+    rule: >
+      A dataset whose host is not reachable from the cloud session stays in its slot with status "pending" and is
+      checked when downloaded; a failure then is replaced by the rules above.
+    reason: PhysioNet serves open files from physionet-open.s3.amazonaws.com; HAM10000 needs its terms accepted by hand.
