@@ -1,0 +1,82 @@
+pool,name,title,kind,rows,inputs,categorical,cap,fails,sha256
+confirmation,air_quality,Air Quality,regression,7674,12,0,all rows,,6ac98dc40d56b883a334d908ce82e91e215efabe75f1ec728f2da60465985437
+confirmation,airfoil_self_noise,airfoil_self_noise,regression,1503,5,1,all rows,,b9042036d498ce02c9f6c7cc7a64db1a994bc125efd0a0d49c8186e26b210504
+confirmation,albert,albert,binary,50000,31,0,"a stratified sample of 50,000 rows",,e0269a2b29a457bfd95d5bd0989437b6d52e898f5b18cfa08a5bee8747a26be3
+confirmation,aloi,ALOI,anomaly,49534,27,0,all rows,,6297bb1ab88c442bd3826ca6e1fec2ce004a645f6493dda7b873d696055db918
+confirmation,annthyroid,annthyroid,anomaly,7200,6,0,all rows,,bb4ecfdde239ed5f3fae7c521b5c9075ebb3d4359fac189a6ed48677d6dec91b
+confirmation,aps_failure,aps_failure,binary,50000,169,0,"a stratified sample of 50,000 rows",,c794888eab270dce211148c786fdd97eef8a7497c9feeb1098d3c25009b610ef
+confirmation,asp_potassco_classification,asp_potassco_classification,multiclass,1212,134,0,all rows,,64ed71f92ede87204b58b50171e87765c234b02a328e39139437d1ea64366e9d
+confirmation,bank_customer_churn,bank_customer_churn,binary,10000,10,4,all rows,,6a70d40ff06b0868dd610d261922c2817bb3b8eef972c7e8fc6dde2ce984b7de
+confirmation,blood_transfusion,blood_transfusion,binary,748,4,0,all rows,,4f09383c75b3d75a31c3ec885d5605025133ddb18c81b5a9b34463916624fb5b
+confirmation,brazilian_houses,Brazilian_houses,regression,10692,11,0,all rows,,68b4a9dba3d7efc524f185e84b9dca0ce09106efd95d9d888337cc3cc3bd17c1
+confirmation,california,california,binary,20634,8,0,all rows,,8a8958aa3bde51a4e003f635910e4ad439e1ef4addee01927b1370b398d3572f
+confirmation,cardiotocography,cardiotocography,multiclass,2126,21,0,all rows,,9c9be599908561606857b8f880db35acbdfa6e9885d48bc552c6c4099ec4f09e
+confirmation,cervical_cancer_risk_factors,Cervical Cancer (Risk Factors),binary,858,30,0,all rows,,e8466dccb21e1d5a958c153d8e953415334b7d7b775e75dde993555487401935
+confirmation,chd_49,chd_49,multilabel,555,49,0,all rows,,fc21bd631010ccab3c0745f1ffacd7cc4e9160c9955ee845ecf71e0e57cd85e9
+confirmation,contraceptive_method_choice,Contraceptive Method Choice,multiclass,1473,9,4,all rows,,45094c938774e83cf8eed9a2926949b76a8b6e71da1272f14905924361cca79d
+confirmation,cooking_time,cooking_time,regression,50000,194,8,"the last 50,000 rows in time order",,2658209c0c9c8275a162b38655eca0624824f5a9f7d97e94b32eac3eabcd21d8
+confirmation,covertype,covertype,multiclass,50000,13,3,"a stratified sample of 50,000 rows",,513aa6ceb8917df808640125a0d98b8da12a625db494271099d0d09f9548ee31
+confirmation,donors,donors,anomaly,50000,10,0,"a stratified sample of 50,000 rows",,a9ad9249fb368aeb74cbea3a12dee8c35f20729b7be7f876d32b043b50ca2cf2
+confirmation,eeg_eye_state,EEG Eye State,binary,14980,14,0,all rows,,9b56535e41648b406aac57bd5a8a9e9e5d9578052aead9683fa4905fe9abf70b
+confirmation,electricity,electricity,binary,38474,8,0,all rows,,fe58f215f073567fa6cac7853b0d319c967445fabf40738e1a43c8c94f6ffd50
+confirmation,fault,fault,anomaly,1941,27,0,all rows,,683f074e83b2cf391ee3f88e6618cb8c89d285a1012fae9903d1e0cac5713ec0
+confirmation,ghanas_indigenous_intel,ghanas_indigenous_intel,multiclass,10928,9,6,all rows,,08263f0be39cbbdad8f43fb1bc305833a38ba344d81680b8a554ae951e48ae5b
+confirmation,glioma_grading_clinical_and_mutation_features,Glioma Grading Clinical and Mutation Features,binary,839,23,22,all rows,,81f081101dec6be4ac8b29459f697320a6b36810c625cb0c0bc4f6ba0084dde2
+confirmation,healthcare_insurance_expenses,healthcare_insurance_expenses,regression,1338,6,3,all rows,,47dbb28f1333b82f0cb4e23771294567188f060b221e0a192e80d77a65f63f54
+confirmation,houses,houses,regression,19675,8,0,all rows,,0d5486b5767c8289342e99d632d52699b98939fc7abec158e1f44996fa9db208
+confirmation,http,http,anomaly,50000,3,0,"a stratified sample of 50,000 rows",,3f8018fd18683213c86072fded30e235412eb8511775c15f780d6158329c45a1
+confirmation,iba_dr_mdy_loss_4w,"IBA-DR weekly panel: MDY, loss_4w",binary,944,35,0,all rows,,62c6cfbaf133eb9227ed9ea48f01747ac74b5d105483a9b7d8d5a8905d194d6e
+confirmation,iba_dr_mdy_vol_1w,"IBA-DR weekly panel: MDY, vol_1w",regression,944,35,0,all rows,,e89e51bf56d324979ff35575b0681173befb145ea137f37de5395cc941a5c7b8
+confirmation,iba_dr_mub_vol_1w,"IBA-DR weekly panel: MUB, vol_1w",regression,944,35,0,all rows,,896829fe14049e81e333b9ba23c3c0c4b746d3414061dcb60f2b159792427e33
+confirmation,iba_dr_spgsci_vol_1w,"IBA-DR weekly panel: ^SPGSCI, vol_1w",regression,944,35,0,all rows,,7f31c2361e7593e0f52c5b240d245de06348ea7a8c9a97b0e6a8f59cecf8cd2e
+confirmation,image,image,multilabel,2000,294,0,all rows,,d3cd7539cb87b2f1fb6243e05fdc99449a5665403e39e924edc28bff14bc11fe
+confirmation,individual_household_electric_power_consumption,Individual Household Electric Power Consumption,regression,50000,6,0,"the last 50,000 rows in time order",,1da31a0b3ad819c17e07c9f5e8a2e6009ae6422a7a9127ab0af0b8419be8e832
+confirmation,landsat,landsat,anomaly,6435,36,0,all rows,,dbeaa4b254ad6a15b20e0a2accaf03695dd9b3a02d7797a6ead1089577dd5538
+confirmation,magic_gamma,magic.gamma,anomaly,19020,10,0,all rows,,5f0b2090915e47a151130814cb4fde8626a88941ac6a53c300bea33291794ac1
+confirmation,mammographic_mass,Mammographic Mass,binary,961,4,0,all rows,,7400c0995e6a0f356085f8df3ebe2383e713e5c1c23eb95720976e6fe84c6130
+confirmation,metro_interstate_traffic_volume,Metro Interstate Traffic Volume,regression,40575,7,3,all rows,,82dc627bee696e0dc07e1ff524bb13fd18ea5b8d1c0ed519094afdce141a52c4
+confirmation,mnist,mnist,anomaly,7603,78,0,all rows,,cfe9d734f1a171698946da08b5d50476d7392ed6e9141d55ae226702c6f54693
+confirmation,mutual_funds_india,mutual_funds_india,regression,793,12,5,all rows,,a379ea6d365fe089ddc34bcc9ae4a64a52de824e76f2882700780c4ef2163418
+confirmation,myocardial_infarction_complications,Myocardial infarction complications,multilabel,1700,111,0,all rows,,1244859dd12743f0d88ce579a18a135f57a06cccf739ddc3b81d63ab875f0886
+confirmation,national_poll_on_healthy_aging_npha,National Poll on Healthy Aging (NPHA),multiclass,714,13,13,all rows,,ba7aeda3d238f23510e1e0225479ccae1b2e447003eb705faee6d2ce2d98d91f
+confirmation,nyc_taxi_green_dec_2016,nyc-taxi-green-dec-2016,regression,50000,16,0,"a sample of 50,000 rows",,ef8ea4f5a2d5e2df86c3af0b0332d3715949e1e7282e255398942aa7fead961e
+confirmation,optdigits,optdigits,anomaly,5216,62,0,all rows,,0d1ce111891e77384f11fa86ec50c1763cd23773edf539e64eef6e316aa2b185
+confirmation,ozone_level_detection,Ozone Level Detection,binary,2534,72,0,all rows,,be9a3b3f03ca51cd97719104396f9d52fc3d227dcb5e9353bac7f70b36912b0f
+confirmation,pendigits,pendigits,anomaly,6870,16,0,all rows,,61469b3a454ac1cea870ba2049465c5f9ad11d54c6d8834c28945e7325633520
+confirmation,pima,Pima,anomaly,768,8,0,all rows,,88e3f25f137b111c6e1c03bf72f9f4d134236e977c96757bd30f7723a1bac75e
+confirmation,pneumoniamnist,PneumoniaMNIST,binary,5856,0,0,all rows,,4140fa03d22a44122b90901efe0fbbff2eb723ed7fca08a14942f5ec23439522
+confirmation,polish_companies_bankruptcy,polish_companies_bankruptcy,binary,5790,64,0,all rows,,57ec924482769de6043533cceddcec7ea38a8b12ebb4e590514b7719ade094e9
+confirmation,regensburg_pediatric_appendicitis,regensburg_pediatric_appendicitis,binary,763,51,35,all rows,,d7d68d98f3540c225580f01a63915e490440c157c1de962fd25e923a9aeae01e
+confirmation,rossmann_store_sales,rossmann_store_sales,regression,50000,13,5,"the last 50,000 rows in time order",,1f35c372392057a22bbe1883e1d47207363dd1ae644fde149043dac7a4cfc43d
+confirmation,sdss_17,sdss_17,multiclass,50000,11,2,"a stratified sample of 50,000 rows",,9da334eaf02c1b7b4d7dd02cb90c79ceb3f24e1490d2ff4fe6f5a8b58a10f96b
+confirmation,seattlecrime6,seattlecrime6,regression,50000,4,0,"a sample of 50,000 rows",,270536351611f4d1c8ad409e32aa1004dc7f4ae6d1cc8609b660b285fa025f56
+confirmation,seismic_bumps,seismic_bumps,binary,2584,15,4,all rows,,d992eda17e52ddb12bef40f8468f27c701fc94a1a0c7ab902ceb3839d36e4553
+confirmation,seoul_bike_sharing_demand,Seoul Bike Sharing Demand,regression,8760,11,2,all rows,,0fb261ebf2946a1f55625aaaa8f7fe36e8524e87094e2d8b90d3cdfb3de01f02
+confirmation,sepsis_prediction,sepsis_prediction,binary,49901,42,4,"1,296 whole groups in seeded order (49,901 rows)",,76762cc70bd0dbf63b9f97588445e51b7f021b87fc06f6b5ec268a2ab15e4f31
+confirmation,shuttle,shuttle,anomaly,49097,9,0,all rows,,6d7f54bc054aeb5a7df87d2a1b150d94344467f08210e033bc93b7835f199782
+confirmation,skin,skin,anomaly,50000,3,0,"a stratified sample of 50,000 rows",,f2c9d9a9ab0e55f92e773ae6cf3ee38058ab0d4342a6375090360316ce2fa81a
+confirmation,splice,splice,multiclass,3190,60,60,all rows,,99196e7f2e01aea79d9f639f3637eaf7c513cbf51e4499402d0cc80fc18661c0
+confirmation,steel_industry_energy_consumption,Steel Industry Energy Consumption,regression,35040,7,2,all rows,,188acaaa1aa2dc227e546706ed31c05880dca8f9379d36e30d119eb082897d67
+confirmation,sulfur,sulfur,regression,10081,6,0,all rows,,a0e8daf4554577e29d34fbd3ce8a95969a2170d554dffa07b6661f35af2da1b8
+confirmation,support2,SUPPORT2,regression,9105,39,8,all rows,,c6ba383c38ae41de62273e42bcbd8c20e26ef85e74777966bd7c83d4d0b8b865
+confirmation,video_game_fps_prediction,video_game_fps_prediction,regression,12288,36,9,all rows,,8d59030a24056a6ac6767e87cc27477f9aa763fef5e58e3bb4bd9406c135f65a
+confirmation,water_quality,water-quality,multilabel,1060,16,0,all rows,,ab105eb4bcd6a8b892ac2ed06de31ea2b9a92a802ea926e5db9039b8b3208719
+confirmation,wilt,Wilt,anomaly,4819,5,0,all rows,,d198ef1ad78b91d51e61d20607f57204d32d4d913f7821236a231951289b4483
+development,amazon_employee_access,amazon_employee_access,binary,32769,9,9,all rows,,28b2965b9b2aa848c99740dfa1b544909ce7a67c2d1353a0560164431334d30a
+development,backdoor,backdoor,anomaly,50000,190,0,"a stratified sample of 50,000 rows",,e26fc5bf1d93e76ceff3faf7d8288e5d178e7878bc5e02f39224fa2d3d527a59
+development,bad_customer_detection,bad_customer_detection,binary,1723,13,8,all rows,,6136c5d70022965c5e6e3942b0568838550baf1aea410d560f462dfdaf34ac6f
+development,breastmnist,BreastMNIST,binary,780,0,0,all rows,,1edf4ce42e574b7a2dbf1e2d2fb67434dd2fb7b34479fab59ace01a653f2c3e7
+development,cicids,cicids,anomaly,50004,62,0,"the last 8,334 rows of each of 6 series",,c38a065f2d499691fe2508098b4ddc6ce187a4b66e5958363050aa0b640c0478
+development,delays_zurich_transport,delays_zurich_transport,regression,50000,11,0,"a sample of 50,000 rows",,0610640588d0343b1dced6caf22df646f6281660791a928c4b3aa7ea351ed576
+development,diabetic_retinopathy_debrecen,Diabetic Retinopathy Debrecen,binary,1151,19,0,all rows,,5776c387a93db3a6077cc22e884e09b5c26bbc8bfb287eab0ade522ff9d3a4bb
+development,hepatitis_c_prediction,hepatitis_c_prediction,multiclass,608,12,1,all rows,,11b7120df8ce888efa2f957f7095740ec613b09e2d403fe40b83157cac0c33a4
+development,iba_dr_gld_vol_1w,"IBA-DR weekly panel: GLD, vol_1w",regression,944,35,0,all rows,,bab964ffbb0a4ff1e51b8ee0a3beffc10c9227e84a9cea1fe77f1d4ce34b83e0
+development,iba_dr_spy_loss_4w,"IBA-DR weekly panel: SPY, loss_4w",binary,944,35,0,all rows,,3bad6666c3f4c8ccdb7108b23c79d2cf0642cc48455fde784d8cf73740eb0800
+development,iba_dr_spy_vol_1w,"IBA-DR weekly panel: SPY, vol_1w",regression,944,35,0,all rows,,32335235c8a386ff0be3b003b046d831dc2a3257e70706f0aa08f0b59e246f73
+development,iba_dr_tlt_vol_1w,"IBA-DR weekly panel: TLT, vol_1w",regression,944,35,0,all rows,,6991b6c073895d0df13b2e5956c7be196ac45b10ca96bc4e760901edb55d3873
+development,mammography,mammography,anomaly,11183,6,0,all rows,,fdb3748e4d37468031e47576456e1d043582b1a17a673e98b0f451cf1408e7c2
+development,road_safety,road-safety,binary,50000,32,0,"a stratified sample of 50,000 rows",,d11cde59820e1b33446fdeb00102404ef6a4e52da154bd41083cc54c657fd5d3
+development,sat11_hand_algo_runtime,sat11_hand_algo_runtime,regression,2960,166,0,all rows,,bc5f2cb11050a82d77ee858bdec0055c236eaa138cc02caed70ef9e4d399fc59
+development,spambase,SpamBase,anomaly,4207,57,0,all rows,,e13cf42fa9deddd4535aae1b99e6e7564cfc980d8a517bc9851d4a5c1101e2d1
+development,telemonitoring_parkinsons_biomedical_voice_measurements,telemonitoring_parkinsons_biomedical_voice_measurements,regression,502,19,1,all rows,,fb2d407280caae81ffaeff52789d2cfa4857b27c4b89f270ea7bbd55332c24dc
+development,visualizing_soil,visualizing_soil,regression,8641,4,0,all rows,,3ced0ec58536953cb6ce76ab994ef041eea459a9adecb220b7c35534767b9000

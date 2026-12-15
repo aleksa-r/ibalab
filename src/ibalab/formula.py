@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .algebra import conjunction
+from .features import transform_of
 
 Literal = tuple[int, bool]
 GroupSol = frozenset | None
@@ -20,12 +21,14 @@ Solution = tuple[GroupSol, ...]
 
 def _literal_text(name: str, asserted: bool) -> str:
     """'x high' / 'x NOT high'; an 'about' predicate reads 'x about 100' / 'x NOT about 100', a threshold
-    'x above 3.8' / 'x NOT above 3.8'."""
+    'x above 3.8' / 'x NOT above 3.8', a categorical level 'smoker is yes' / 'smoker is NOT yes'."""
     if name.startswith("["):  # a whole statement used as an attribute (iba.statement_pairs)
         return name if asserted else f"NOT {name}"
     for word in (" about ", " above "):
         if word in name:
             return name if asserted else name.replace(word, f" NOT{word}", 1)
+    if " is " in name and transform_of(name) in ("raw", "lag"):  # a categorical level: "smoker is yes"
+        return name if asserted else name.replace(" is ", " is NOT ", 1)
     return f"{name} {'high' if asserted else 'NOT high'}"
 
 

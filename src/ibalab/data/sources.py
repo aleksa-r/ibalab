@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .frame import Frame
+from .frame import Frame, encode_categoricals
 
 SOURCES: dict[str, Callable[..., Frame]] = {}
 
@@ -509,11 +509,14 @@ def csv(
     features: list[str] | None = None,
     target_as_feature: bool = False,
     descriptions: dict[str, str] | None = None,
+    categorical: list[str] | str | None = None,
 ) -> Frame:
     """Your own CSV: numeric columns become features, one column is the target; groups by prefix or clustering.
 
     ``features`` limits the columns used; ``target_as_feature`` adds the target's current value as a feature
-    (for forecasts with ``task.horizon`` > 0 only: for a same-time target it would leak the answer)."""
+    (for forecasts with ``task.horizon`` > 0 only: for a same-time target it would leak the answer).
+    ``categorical`` (a list of columns, or ``"auto"`` for every text column) turns categories into "x is c"
+    attributes, one per frequent level; without it text columns are left out."""
     df = pd.read_csv(path, sep=sep)
     for c in df.columns:  # numbers written as text with a decimal comma or stray spaces
         if df[c].dtype == object and c not in {target, time_column, block_column}:
@@ -526,6 +529,19 @@ def csv(
         df = df.sort_values(time_column).reset_index(drop=True)
         time_series = True
     skip = {time_column, block_column} | (set() if target_as_feature else {target})
+    units: dict[str, list[str]] = {}
+    if categorical:
+        cats = (
+            categorical
+            if isinstance(categorical, list)
+            else [c for c in df.columns if c not in skip | {target} and not pd.api.types.is_numeric_dtype(df[c])]
+        )
+        if features is not None:
+            cats = [c for c in cats if c in features]
+        df, units, cat_desc = encode_categoricals(df, cats)
+        descriptions = (descriptions or {}) | cat_desc
+        if features is not None:
+            features = [x for c in features for x in units.get(c, [c])]
     numeric = [c for c in df.columns if c not in skip and pd.api.types.is_numeric_dtype(df[c])]
     features = [c for c in (features or numeric) if c in numeric]
     if target_as_feature and target in numeric and target not in features:
@@ -535,8 +551,9 @@ def csv(
         groups = {g: cols for g, cols in groups.items() if cols}
     if groups is None:  # columns sharing a prefix before "_" form a group; the rest are singletons
         groups = {}
+        unit_of = {x: u for u, cols in units.items() for x in cols}
         for c in features:
-            groups.setdefault(c.split("_")[0], []).append(c)
+            groups.setdefault(unit_of[c] if c in unit_of else c.split("_")[0], []).append(c)
     return Frame(
         df=df,
         features=features,
@@ -546,6 +563,7 @@ def csv(
         blocks=df[block_column].to_numpy() if block_column else None,
         descriptions=descriptions or {},
         meta={"title": Path(path).name.removeprefix("ibalab_")},
+        units={u: [c for c in cols if c in features] for u, cols in units.items() if set(cols) & set(features)},
     )
 
 
@@ -960,4 +978,61 @@ def yeast() -> Frame:
             "licence": "research use (MULAN repository)",
             "url": "https://mulan.sourceforge.net/datasets-mlc.html",
         },
+    )
+
+
+# --------------------------------------------------------------------------- the dataset expansion
+@register("expansion")
+def expansion(dataset: str = "", root: str | None = None) -> Frame:
+    """A dataset of the expansion pools, prepared by scripts/expansion_prepare.py (or expansion_images.py) into
+    ``<cache>/expansion/prepared/<dataset>.parquet`` and ``.json`` (or the folder in ``IBALAB_EXPANSION``);
+    expansion/prepared.csv lists them with their SHA-256.
+
+    Categorical inputs become "x is c" attributes; rows that share a patient, subject or instance are one block
+    (splits keep it whole); series of a multi-series set are entities; images come as embedding columns."""
+    import json
+
+    base = Path(root or os.environ.get("IBALAB_EXPANSION") or cache_dir() / "expansion" / "prepared")
+    meta = json.loads((base / f"{dataset}.json").read_text())
+    df = pd.read_parquet(base / f"{dataset}.parquet")
+    emb_cols = [c for c in df.columns if c.startswith("__img_")]
+    embeddings = {"image": df[emb_cols].to_numpy(np.float32)} if emb_cols else {}
+    fixed = {"source test set": df["__test"].to_numpy(bool)} if "__test" in df.columns else {}
+    df = df.drop(columns=emb_cols + (["__test"] if fixed else []))
+    df, units, desc = encode_categoricals(df, meta["categorical"])
+    unit_of = {c: u for u, cols in units.items() for c in cols}
+    feats = [x for c in meta["inputs"] for x in units.get(c, [c])]
+    groups: dict[str, list[str]] = {}
+    for c in feats:
+        groups.setdefault(unit_of.get(c, c), []).append(c)
+    if meta.get("source_groups"):  # expert groups that come with the data (the IBA-DR panel)
+        groups = {g: [x for c in cols for x in units.get(c, [c])] for g, cols in meta["source_groups"].items()}
+    kind = meta["kind"]
+    targets = {"multilabel": "labels"} if kind == "multilabel" else {kind: "__y"}
+    m = {
+        "title": meta["title"],
+        "licence": meta.get("licence") or "",
+        "url": meta.get("url") or "",
+        "source": meta["source"],
+        "pool": meta["pool"],
+        "sha256": meta.get("sha256", ""),
+        "threshold_quantile": meta.get("threshold_quantile"),
+    }
+    if kind == "multilabel":
+        m["labels"] = meta["labels"]
+    return Frame(
+        df=df,
+        features=feats,
+        targets=targets,
+        groups=groups,
+        embeddings=embeddings,
+        time_series=bool(meta["time_series"]),
+        blocks=df["__group"].to_numpy() if meta.get("grouped") else None,
+        entities=df["__entity"].to_numpy() if meta.get("entities") else None,
+        fixed_test=fixed,
+        label_span=int(meta.get("label_span", 0)),
+        descriptions=desc | meta.get("descriptions", {}) | ({"image": meta["embedding"]} if emb_cols else {}),
+        meta=m,
+        units=units,
+        time_features=bool(meta.get("time_features", True)),
     )

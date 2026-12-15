@@ -63,10 +63,12 @@ class PredicateScaler:
     ``rank``: empirical CDF of the training values (robust to outliers, "high" = upper quantiles).
     """
 
-    def __init__(self, method: str = "rank", eps: float = 0.01):
+    def __init__(self, method: str = "rank", eps: float = 0.01, crisp=None):
         if method not in ("minmax", "rank"):
             raise ValueError(f"unknown scaling {method!r}")
         self.method, self.eps = method, eps
+        # crisp columns (0/1 indicators of a categorical level) keep their truth value: 0 -> eps, 1 -> 1 - eps
+        self.crisp = None if crisp is None or not np.any(crisp) else np.asarray(crisp, bool)
 
     def fit(self, X: np.ndarray) -> PredicateScaler:
         X = np.asarray(X, dtype=np.float64)
@@ -89,6 +91,8 @@ class PredicateScaler:
                 lo = np.searchsorted(s, X[:, j], side="left")
                 hi = np.searchsorted(s, X[:, j], side="right")
                 Z[:, j] = e + (1 - 2 * e) * (lo + 0.5 * (hi - lo)) / n
+        if self.crisp is not None:
+            Z[:, self.crisp] = e + (1 - 2 * e) * np.clip(X[:, self.crisp], 0.0, 1.0)
         Z = np.where(np.isfinite(X) & np.isfinite(Z), Z, 0.5)  # a missing value is "neither high nor low"
         return np.clip(Z, e, 1 - e)
 

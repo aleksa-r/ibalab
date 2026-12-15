@@ -115,20 +115,45 @@ def resolve_groups(prep: Prepared, train: np.ndarray) -> dict[str, list[str]]:
         groups = dict(prep.frame.groups)
     elif g.mode == "manual":
         groups = {k: [c for c in v if c in feats] for k, v in g.manual.items()}
+    elif not feats:  # only embeddings (images): they are their own groups
+        groups = {}
     elif g.mode == "single":
         groups = {"all": list(feats)}
     elif g.mode == "none":
         groups = {c: [c] for c in feats}
+        for u, cols in prep.frame.units.items():  # a categorical's levels are one variable
+            for c in cols:
+                groups.pop(c, None)
+            groups[u] = list(cols)
     else:
         base = prep.frame.df[feats].iloc[train]
         base = base.loc[:, base.std() > 0]
         groups = auto_groups(
             base, g.method, g.k, tuple(g.k_range), g.max_group_size, prep.cfg.iba.seed, prep.cfg.iba.stable_ties
         )
+        groups = keep_units(groups, prep.frame.units)
     if g.include:
         groups = {k: v for k, v in groups.items() if k in g.include}
     groups = {k: v for k, v in groups.items() if k not in g.exclude and v}
     return groups
+
+
+def keep_units(groups: dict[str, list[str]], units: dict[str, list[str]]) -> dict[str, list[str]]:
+    """Clustering may split a categorical's level indicators: they all join the group that holds most of them
+    (the first such group on a tie), so a categorical is one variable in one group."""
+    if not units:
+        return groups
+    out = {k: list(v) for k, v in groups.items()}
+    for cols in units.values():
+        present = set(cols)
+        counts = {k: sum(c in present for c in v) for k, v in out.items()}
+        if not any(counts.values()):
+            continue
+        home = max(out, key=lambda k: counts[k])  # max keeps the first of equal counts
+        for k in out:
+            out[k] = [c for c in out[k] if c not in present] if k != home else out[k]
+        out[home] += [c for c in cols if c not in out[home] and c in {x for v in groups.values() for x in v}]
+    return {k: v for k, v in out.items() if v}
 
 
 def _binary_labels(prep: Prepared, train: np.ndarray) -> np.ndarray:
@@ -170,7 +195,8 @@ def _embedding_blocks(prep: Prepared, train, y_train, task) -> list[tuple[str, n
 
 def candidates(cfg: StudyConfig, frame: Frame) -> list[list[str]]:
     """Candidate recipes for automatic selection; time-based ones only for time-ordered data."""
-    out = [c for c in cfg.transforms.candidates if frame.time_series or not set(c) & TIME_TRANSFORMS]
+    timed = frame.time_series and frame.time_features
+    out = [c for c in cfg.transforms.candidates if timed or not set(c) & TIME_TRANSFORMS]
     return out or [["raw"]]
 
 
@@ -187,7 +213,7 @@ def with_about(
     for g, m in enumerate(space.members):
         for j in m:
             name = space.names[j]
-            if name not in cols or transform_of(name) != "raw":
+            if name not in cols or transform_of(name) != "raw" or is_indicator(prep, name):
                 continue
             x = X_full[:, cols[name]]
             xc = x[train][np.asarray(in_class)]
@@ -242,7 +268,7 @@ def with_thresholds(
         out = []
         for j in m:
             name = space.names[j]
-            if name not in cols:  # "about" attributes and embeddings stay as they are
+            if name not in cols or is_indicator(prep, name):  # "about", embeddings and categorical levels stay
                 out.append(j)
                 continue
             x = X_full[:, cols[name]]
@@ -310,7 +336,8 @@ def select_transforms(prep: Prepared, groups, X_full, train, y_train, task, bloc
             idx = [i for i, c in enumerate(cols) if prep.origin[c] in base_cols and transform_of(c) in recipe]
             if not idx:
                 continue
-            sc = PredicateScaler(prep.cfg.iba.scaler).fit(X_full[np.ix_(train, idx)])
+            sc = PredicateScaler(prep.cfg.iba.scaler, crisp=crisp_mask(prep, [cols[i] for i in idx]))
+            sc.fit(X_full[np.ix_(train, idx)])
             space = PredicateSpace(
                 sc.transform(X_full[np.ix_(train, idx)]), [cols[i] for i in idx], [gname], [list(range(len(idx)))]
             ).with_copula(prep.cfg.iba.tnorm)
@@ -340,6 +367,18 @@ def _inner(prep: Prepared, train, y_train, task, blocks_train):
     )
 
 
+def is_indicator(prep: Prepared, column: str) -> bool:
+    """A design column made from a categorical level's 0/1 indicator (any transformation of it)."""
+    return bool(prep.frame.units) and prep.origin.get(column, column) in prep.frame.indicators()
+
+
+def crisp_mask(prep: Prepared, columns: list[str]) -> np.ndarray | None:
+    """Columns that stay 0/1 truth values: a level's indicator and its lags."""
+    if not prep.frame.units:
+        return None
+    return np.array([is_indicator(prep, c) and transform_of(c) in ("raw", "lag") for c in columns])
+
+
 def build_space(prep: Prepared, groups, X_full: np.ndarray, train, y_train, task, allowed=None) -> PredicateSpace:
     cols = list(prep.X.columns)
     blocks_P, names, gnames, members = [], [], [], []
@@ -348,7 +387,8 @@ def build_space(prep: Prepared, groups, X_full: np.ndarray, train, y_train, task
         idx = [i for i, c in enumerate(cols) if prep.origin[c] in base_cols and (allowed is None or c in allowed)]
         if not idx:
             continue
-        sc = PredicateScaler(prep.cfg.iba.scaler).fit(X_full[np.ix_(train, idx)])
+        sc = PredicateScaler(prep.cfg.iba.scaler, crisp=crisp_mask(prep, [cols[i] for i in idx]))
+        sc.fit(X_full[np.ix_(train, idx)])
         blocks_P.append(sc.transform(X_full[:, idx]))
         names += [cols[i] for i in idx]
         gnames.append(gname)
@@ -369,7 +409,13 @@ def group_limits(prep: Prepared, space: PredicateSpace):
     rule = prep.cfg.iba.max_literals
     if not isinstance(rule, str):
         return int(rule)
-    sizes = [len({prep.origin.get(space.names[i], space.names[i]) for i in m}) for m in space.members]
+    unit = {c: u for u, cols in prep.frame.units.items() for c in cols}  # a categorical counts once
+
+    def var(name: str) -> str:
+        base = prep.origin.get(name, name)
+        return unit.get(base, base)
+
+    sizes = [len({var(space.names[i]) for i in m}) for m in space.members]
     return literal_limits(rule, sizes)
 
 

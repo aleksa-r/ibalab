@@ -1,0 +1,488 @@
+name: E35_expansion_pilot
+stage: development
+question: Does every development dataset of the expansion run end to end (categorical attributes, grouped splits, image embeddings,
+  the IBA-DR panel), and how long does each take? Fixed settings, nothing tuned; development splits only.
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: amazon_employee_access
+  data:
+    source: expansion
+    params:
+      dataset: amazon_employee_access
+  task:
+    kind: binary
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: backdoor
+  data:
+    source: expansion
+    params:
+      dataset: backdoor
+  task:
+    kind: anomaly
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: bad_customer_detection
+  data:
+    source: expansion
+    params:
+      dataset: bad_customer_detection
+  task:
+    kind: binary
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: breastmnist
+  data:
+    source: expansion
+    params:
+      dataset: breastmnist
+  task:
+    kind: binary
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: cicids
+  data:
+    source: expansion
+    params:
+      dataset: cicids
+  task:
+    kind: anomaly
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: delays_zurich_transport
+  data:
+    source: expansion
+    params:
+      dataset: delays_zurich_transport
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: diabetic_retinopathy_debrecen
+  data:
+    source: expansion
+    params:
+      dataset: diabetic_retinopathy_debrecen
+  task:
+    kind: binary
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: hepatitis_c_prediction
+  data:
+    source: expansion
+    params:
+      dataset: hepatitis_c_prediction
+  task:
+    kind: multiclass
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: iba_dr_gld_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_gld_vol_1w
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: iba_dr_spy_loss_4w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_spy_loss_4w
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: iba_dr_spy_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_spy_vol_1w
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: iba_dr_tlt_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_tlt_vol_1w
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: source
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: mammography
+  data:
+    source: expansion
+    params:
+      dataset: mammography
+  task:
+    kind: anomaly
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: road_safety
+  data:
+    source: expansion
+    params:
+      dataset: road_safety
+  task:
+    kind: binary
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: sat11_hand_algo_runtime
+  data:
+    source: expansion
+    params:
+      dataset: sat11_hand_algo_runtime
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: spambase
+  data:
+    source: expansion
+    params:
+      dataset: spambase
+  task:
+    kind: anomaly
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: telemonitoring_parkinsons_biomedical_voice_measurements
+  data:
+    source: expansion
+    params:
+      dataset: telemonitoring_parkinsons_biomedical_voice_measurements
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: visualizing_soil
+  data:
+    source: expansion
+    params:
+      dataset: visualizing_soil
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+    grown:
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.select: auto
+      iba.search: none
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2

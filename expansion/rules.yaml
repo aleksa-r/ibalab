@@ -92,3 +92,25 @@ amendments:
       A dataset whose host is not reachable from the cloud session stays in its slot with status "pending" and is
       checked when downloaded; a failure then is replaced by the rules above.
     reason: PhysioNet serves open files from physionet-open.s3.amazonaws.com; HAM10000 needs its terms accepted by hand.
+  - date: 2026-12-15
+    rule: >
+      An mTSBench series is its train, validation and test files joined in that order (some files number their rows
+      from 1 again, so they are not sorted by timestamp), and the 50,000-row cap is applied before the hold-out's
+      anomaly events are counted (an equal number of last rows from each series). The ts_anomaly slots are filled
+      again from the start of their draw order with this check, by the rules above (scripts/expansion_recheck.py).
+    reason: >
+      The first check left out the validation file between train and test and counted events before the cap, so
+      it passed SWAN-SF, SVDB, MITDB and creditcard, which have fewer than 20 events in the capped hold-out. With the
+      corrected check only cicids passes among the drawn and reserve series; the other slots go to tab_anomaly.
+  - date: 2026-12-15
+    rule: >
+      Preparation (scripts/expansion_prepare.py, expansion_images.py, expansion_named.py) runs the eligibility checks
+      again on what it keeps; a dataset that fails then is replaced by the rules above. Inputs that are identifiers,
+      another designated target of the source, or computed from the target are dropped, each with its reason in the
+      dataset's prepared .json. Binary targets: 1 = the less frequent class. Grouped data: groups in seeded random
+      order (the hold-out and the folds are random sets of whole groups); above the cap, whole groups in that order
+      when there are at least 20 groups.
+    reason: Fixes the preparation before any model is run on a new dataset.
+  - date: 2026-12-15
+    rule: The IBA-DR factor file has 32 weekly factors (not 31 as written above); all 32 are used, as in the paper.
+    reason: A counting error in this file; the factor file and its SHA-256 are unchanged.
