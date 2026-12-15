@@ -1,0 +1,648 @@
+name: E31_stopping_rule
+stage: development
+question: Does a stopping rule (a grown statement must lower the loss on every inner fold and the penalised mean score; at
+  most one per group) keep the gains of grown statements without the losses (occupancy with cross-group pairs)? Development
+  splits only; E27's grow3 and grow3_cross2 are the comparison.
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: ett_change
+  data:
+    source: ett
+  task:
+    kind: regression
+  variants:
+    readable:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: &id001
+      - raw
+      - diff
+      - zscore
+      transforms.select: auto
+    folds_g:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+      transforms.select: auto
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id001
+      transforms.select: auto
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: ett_rise
+  data:
+    source: ett
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    readable:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id002
+      - raw
+      - diff
+      - zscore
+      iba.search: none
+    folds_g:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+      iba.search: none
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2:
+      iba.scaler: rank
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id002
+      iba.search: none
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: jena_change
+  data:
+    source: jena
+  task:
+    kind: regression
+  variants:
+    readable_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: &id003
+      - raw
+      - diff
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+    folds_g_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+    readable_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+    folds_g_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+    readable_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+    folds_g_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: varclus
+      iba.max_literals: sqrt
+      estimator.name: linear
+      transforms.default: *id003
+      iba.search: pso
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: jena_frost
+  data:
+    source: jena
+  task:
+    kind: binary
+  variants:
+    readable_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: &id004
+      - raw
+      - diff
+      - zscore
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      estimator.params: &id005
+        C: 10.0
+    folds_g_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      estimator.params: *id005
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2_s0:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      estimator.params: *id005
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+    readable_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      estimator.params: &id006
+        C: 10.0
+    folds_g_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      estimator.params: *id006
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2_s1:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      estimator.params: *id006
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+    readable_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      estimator.params: &id007
+        C: 10.0
+    folds_g_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      estimator.params: *id007
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2_s2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: hierarchical
+      iba.max_literals: 2
+      estimator.name: linear
+      transforms.default: *id004
+      transforms.select: auto
+      iba.search: de
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      estimator.params: *id007
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: skab
+  data:
+    source: skab
+  task:
+    kind: anomaly
+  variants:
+    readable:
+      iba.scaler: rank
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id008
+      - raw
+      iba.search: none
+      estimator.params: &id009
+        C: 0.1
+    folds_g:
+      iba.scaler: rank
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id008
+      iba.search: none
+      estimator.params: *id009
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2:
+      iba.scaler: rank
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id008
+      iba.search: none
+      estimator.params: *id009
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: occupancy
+  data:
+    source: occupancy
+  task:
+    kind: binary
+  variants:
+    readable:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: &id010
+      - raw
+      - diff
+      iba.search: none
+      estimator.params: &id011
+        C: 10.0
+    folds_g:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id010
+      iba.search: none
+      estimator.params: *id011
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 3
+      estimator.name: linear
+      transforms.default: *id010
+      iba.search: none
+      estimator.params: *id011
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: crop
+  data:
+    source: crop
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    readable:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: &id012
+      - raw
+      iba.search: none
+      estimator.calibration: temperature
+    folds_g:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: *id012
+      iba.search: none
+      estimator.calibration: temperature
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: 4
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      transforms.default: *id012
+      iba.search: none
+      estimator.calibration: temperature
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: skippd
+  data:
+    source: skippd
+  task:
+    kind: regression
+  variants:
+    readable_s0:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+    folds_g_s0:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2_s0:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 0
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+    readable_s1:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+    folds_g_s1:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2_s1:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+    readable_s2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+    folds_g_s2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2_s2:
+      iba.scaler: minmax
+      groups.mode: source
+      iba.max_literals: 2
+      estimator.name: linear
+      embeddings.mode: prototype
+      iba.init: llm
+      iba.llm_formula_file: priors/skippd_draw0.yaml
+      iba.search: abc
+      iba.statements: 2
+      iba.budget: 800
+      iba.seed: 2
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+- id: dsads
+  data:
+    source: dsads
+  task:
+    kind: multiclass
+  iba:
+    per_class: true
+  variants:
+    readable:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      estimator.calibration: temperature
+      estimator.params: &id013
+        C: 0.1
+    folds_g:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      estimator.calibration: temperature
+      estimator.params: *id013
+      iba.add_statements: -1
+      iba.add_rule: folds
+    folds_g_cross2:
+      iba.scaler: minmax
+      groups.mode: auto
+      groups.method: kmeans
+      iba.max_literals: sqrt
+      iba.about: true
+      iba.link: log
+      estimator.name: linear
+      iba.search: none
+      estimator.calibration: temperature
+      estimator.params: *id013
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2

@@ -258,12 +258,17 @@ def grow(
     min_gain: float = 0.005,
     shortlist: int = 8,
     groups_space: PredicateSpace | None = None,
+    rule: str = "gain",
+    fold_slack: int = 0,
 ) -> tuple[PredicateSpace, tuple, dict]:
     """Add up to ``add`` statements to a chosen formula, one at a time: the candidates most correlated with what the
     current statements leave unexplained (the residual of the quick model on the training rows) are scored on the
     inner folds with the statements already there, and the best one stays if it lowers the score (inner-fold loss
     times ``1 + literal_penalty * literals``) by at least ``min_gain``. The formula's own statements are kept.
-    ``groups_space`` is the space with one slot per group, where the candidates come from (default: ``space``)."""
+    ``groups_space`` is the space with one slot per group, where the candidates come from (default: ``space``).
+    ``rule="folds"`` replaces the ``min_gain`` threshold: a candidate qualifies only if it lowers the loss on every
+    inner fold but ``fold_slack`` of them, and the best qualifying one stays if the mean score, literal penalty
+    included, goes down."""
     y = np.asarray(y_train, dtype=np.float64)
     cands = candidates(groups_space or space, train, y, max_lit, tnorm, link, floor, cross)
     have = {(tuple(space.members[g]), s) for g, s in enumerate(sol) if s is not None}
@@ -278,11 +283,16 @@ def grow(
     lits = sum(len(s) for s in sol if s is not None)
     loss = quick_loss(task)
 
-    def score(Z: np.ndarray, n_lit: int) -> float:
-        v = np.mean([loss(Z[tr], y[tr], Z[va], y[va]) for tr, va in folds])
-        return float(v) * (1 + literal_penalty * n_lit)
+    def fold_losses(Z: np.ndarray) -> np.ndarray:
+        return np.array([loss(Z[tr], y[tr], Z[va], y[va]) for tr, va in folds], dtype=np.float64)
 
-    current = score(Z_tr, lits)
+    def score(Z: np.ndarray, n_lit: int) -> float:
+        return float(fold_losses(Z).mean()) * (1 + literal_penalty * n_lit)
+
+    cur_f = fold_losses(Z_tr)
+    current = float(cur_f.mean()) * (1 + literal_penalty * lits)
+    if rule != "gain":
+        info["rule"] = rule
     groups, members, new_sol = list(space.groups), [list(m) for m in space.members], list(sol)
     extra = list(space.extra) if space.extra else [False] * len(groups)
     used = set()
@@ -294,12 +304,22 @@ def grow(
         short = [int(i) for i in np.argsort(-c)[:shortlist] if c[i] > 0]
         best = None
         for i in short:
-            v = score(np.column_stack([Z_tr, F_tr[:, i]]), lits + len(cands[i][1]))
-            if best is None or v < best[0]:
-                best = (v, i)
-        if best is None or best[0] > current * (1 - min_gain):
+            if rule == "folds":
+                f = fold_losses(np.column_stack([Z_tr, F_tr[:, i]]))
+                if int((f < cur_f).sum()) < len(cur_f) - fold_slack:
+                    continue
+                v = float(f.mean()) * (1 + literal_penalty * (lits + len(cands[i][1])))
+                if v < current and (best is None or v < best[0]):
+                    best = (v, i, f)
+            else:
+                v = score(np.column_stack([Z_tr, F_tr[:, i]]), lits + len(cands[i][1]))
+                if best is None or v < best[0]:
+                    best = (v, i, None)
+        if best is None or (rule != "folds" and best[0] > current * (1 - min_gain)):
             break
-        current, i = best
+        current, i, f_best = best
+        if f_best is not None:
+            cur_f = f_best
         used.add(i)
         m, lit_set, name = cands[i]
         n_same = sum(1 for gname in groups if gname == name or gname.startswith(name + " ("))

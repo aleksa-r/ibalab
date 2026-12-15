@@ -494,10 +494,12 @@ def select_statements(
                 link=cfg.link,
                 floor=cfg.link_floor,
                 cross=int(cfg.cross_groups),
-                add=int(cfg.add_statements),
+                add=int(cfg.add_statements) if int(cfg.add_statements) >= 0 else len(base.groups),
                 literal_penalty=cfg.literal_penalty,
                 groups_space=base,
                 min_gain=cfg.add_min_gain,
+                rule=cfg.add_rule,
+                fold_slack=int(cfg.add_fold_slack),
             )
             info["grown"] = ginfo
         return space, sol, info

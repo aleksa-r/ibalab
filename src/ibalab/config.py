@@ -41,6 +41,8 @@ LATER_IBA_DEFAULTS = {
     "sparse_choice": "1se",
     "add_statements": 0,
     "add_min_gain": 0.005,
+    "add_rule": "gain",
+    "add_fold_slack": 0,
     "about_shape": "gaussian",
     "thresholds": "off",
 }
@@ -159,6 +161,11 @@ class IBAConfig:
     # it improves the inner-fold score (see ibalab.sparse.grow); 0 = off
     add_statements: int = 0
     add_min_gain: float = 0.005  # the relative improvement of the inner-fold score a grown statement must bring
+    # which grown statements stay: "gain" = the mean inner-fold score improves by ``add_min_gain``; "folds" = the loss
+    # improves on every inner fold but ``add_fold_slack`` of them AND the mean score, literal penalty included,
+    # improves (no fixed threshold). ``add_statements: -1`` caps the growth at one statement per group
+    add_rule: str = "gain"
+    add_fold_slack: int = 0
     # "fit": the model on top learns its weights on the training rows; "manual": the statements' weights and the
     # intercept are given (``manual_weights`` = {statement's group: weight}, on the statements' values as the linear
     # model sees them), so that statements and weights learned elsewhere can be scored as they are (rule transfer)
@@ -256,8 +263,10 @@ class StudyConfig:
             raise ValueError("iba.sparse_choice must be '1se', 'cv' or 'cap'")
         if self.iba.sparse_choice == "cap" and self.iba.selection == "sparse" and not self.iba.max_statements:
             raise ValueError("iba.sparse_choice 'cap' needs iba.max_statements")
-        if min(int(self.iba.max_statements), int(self.iba.cross_groups), int(self.iba.add_statements)) < 0:
-            raise ValueError("iba.max_statements, iba.cross_groups and iba.add_statements must be >= 0")
+        if min(int(self.iba.max_statements), int(self.iba.cross_groups)) < 0 or int(self.iba.add_statements) < -1:
+            raise ValueError("iba.max_statements and iba.cross_groups must be >= 0, iba.add_statements >= -1")
+        if self.iba.add_rule not in ("gain", "folds") or int(self.iba.add_fold_slack) < 0:
+            raise ValueError("iba.add_rule must be gain or folds, iba.add_fold_slack >= 0")
         if self.iba.add_statements and (self.iba.shared_labels or self.iba.consensus):
             raise ValueError("iba.add_statements does not combine with shared_labels or consensus")
         if self.iba.about_shape not in ("gaussian", "cauchy"):
