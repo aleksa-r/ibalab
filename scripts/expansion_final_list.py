@@ -146,7 +146,7 @@ def main() -> None:
                     target=task[t][1],
                     source="iba-interpretable @ 9d8a0aa (FRED, French library, Yahoo)",
                     size="956 weeks (2008-06 to 2026-09)",
-                    inputs="31 factors in 8 groups + 3 HAR terms",
+                    inputs="32 factors in 8 groups + 3 HAR terms",
                     licence="as in iba-interpretable (public sources)",
                     status="checked: files and SHA-256 pinned in rules.yaml",
                     replaces="",
