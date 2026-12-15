@@ -107,6 +107,10 @@ class IBAConfig:
     # "x about v": closeness to the class's typical value v (training rows only); per-class formulas use the class,
     # a binary task its event class
     about: bool = False
+    about_shape: str = "gaussian"  # "x about v" as exp(-z^2 / 2) or, with heavier tails, "cauchy": 1 / (1 + z^2)
+    # "x above t": a soft step at each variable's best cut point t on the training rows (see pipeline.with_thresholds);
+    # "add" next to "x high", "replace" instead of it, "off" not at all
+    thresholds: str = "off"
     # how formula values enter the model: as degrees of truth, or as their logarithm ("log": a product of literals
     # becomes a sum of log-degrees, which a linear model can weigh like a naive-Bayes score)
     link: str = "identity"
@@ -208,6 +212,14 @@ class StudyConfig:
             raise ValueError("iba.consensus_share must lie in (0, 1]")
         if self.iba.shared_labels and self.task.kind != "multilabel":
             raise ValueError("iba.shared_labels needs a multilabel task")
+        if self.iba.about_shape not in ("gaussian", "cauchy"):
+            raise ValueError("iba.about_shape must be 'gaussian' or 'cauchy'")
+        if self.iba.thresholds not in ("off", "add", "replace"):
+            raise ValueError("iba.thresholds must be 'off', 'add' or 'replace'")
+        if self.iba.thresholds != "off" and self.task.kind == "multiclass" and not self.iba.per_class:
+            raise ValueError("iba.thresholds for multiclass needs iba.per_class (a cut point per class)")
+        if self.iba.thresholds != "off" and self.task.kind == "multilabel" and self.iba.shared_labels:
+            raise ValueError("iba.thresholds does not combine with shared_labels")
         if self.estimator.calibration not in ("none", "temperature"):
             raise ValueError("estimator.calibration must be 'none' or 'temperature'")
         if self.estimator.calibration != "none" and self.task.kind == "regression":
@@ -243,7 +255,14 @@ class StudyConfig:
             d["iba"].pop("link")
         if d["iba"]["statements"] == 1:
             d["iba"].pop("statements")
-        defaults = {"link_floor": 1e-6, "consensus": 0, "consensus_share": 0.5, "shared_labels": False}
+        defaults = {
+            "link_floor": 1e-6,
+            "consensus": 0,
+            "consensus_share": 0.5,
+            "shared_labels": False,
+            "about_shape": "gaussian",
+            "thresholds": "off",
+        }
         for k, v in defaults.items():
             if d["iba"][k] == v:
                 d["iba"].pop(k)

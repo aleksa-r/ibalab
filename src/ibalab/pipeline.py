@@ -194,10 +194,74 @@ def with_about(
             mu = float(np.median(xc))
             q75, q25 = np.percentile(xc, [75, 25])
             s = max((q75 - q25) / 1.349, 0.5 * float(np.std(xc)), 1e-6 * (abs(mu) + 1.0))
-            P.append(np.clip(np.exp(-0.5 * ((x - mu) / s) ** 2), eps, 1 - eps)[:, None])
+            z2 = ((x - mu) / s) ** 2
+            m = 1.0 / (1.0 + z2) if prep.cfg.iba.about_shape == "cauchy" else np.exp(-0.5 * z2)
+            P.append(np.clip(m, eps, 1 - eps)[:, None])
             names.append(f"{name} about {mu:.3g}")
             members[g].append(k)
             k += 1
+    return PredicateSpace(np.hstack(P), names, space.groups, members)
+
+
+def _best_split(x: np.ndarray, y: np.ndarray, min_leaf: int) -> tuple[float, float] | None:
+    """The cut point of ``x`` that most reduces the squared error of ``y`` (variance for a number, Gini for 0/1),
+    among the training values' 5 %, 7.5 %, ..., 95 % quantiles, and the share of rows at or below it."""
+    order = np.argsort(x, kind="stable")
+    xs, ys = x[order], y[order].astype(np.float64)
+    n = len(xs)
+    cs, cs2 = np.cumsum(ys), np.cumsum(ys**2)
+    best = None
+    for t in np.unique(np.quantile(xs, np.linspace(0.05, 0.95, 37))):
+        k = int(np.searchsorted(xs, t, side="right"))
+        if k < min_leaf or n - k < min_leaf:
+            continue
+        sse = cs2[k - 1] - cs[k - 1] ** 2 / k + (cs2[-1] - cs2[k - 1]) - (cs[-1] - cs[k - 1]) ** 2 / (n - k)
+        if best is None or sse < best[0]:
+            best = (sse, k)
+    if best is None:
+        return None
+    k = best[1]
+    return float(0.5 * (xs[k - 1] + xs[k])), k / n
+
+
+def with_thresholds(
+    prep: Prepared, space: PredicateSpace, X_full: np.ndarray, train: np.ndarray, y_train: np.ndarray
+) -> PredicateSpace:
+    """ "x above t" attributes: a soft step at the cut point t of each variable that best separates the target on the
+    training rows (as a decision stump would choose it; ``y_train`` a number or 0/1), rising from 0.1 to 0.9 across
+    the 10 % of training rows around t. ``iba.thresholds: add`` puts them next to "x high", ``replace`` instead of it.
+    t is rounded to three significant digits, so the statement says exactly what is computed."""
+    mode = prep.cfg.iba.thresholds
+    cols = {c: i for i, c in enumerate(prep.X.columns)}
+    eps = 0.01
+    P, names, members = [space.P], list(space.names), []
+    k = space.P.shape[1]
+    y = np.asarray(y_train, dtype=np.float64)
+    for m in space.members:
+        out = []
+        for j in m:
+            name = space.names[j]
+            if name not in cols:  # "about" attributes and embeddings stay as they are
+                out.append(j)
+                continue
+            x = X_full[:, cols[name]]
+            cut = _best_split(x[train], y, max(5, len(train) // 200))
+            if cut is None:
+                out.append(j)
+                continue
+            t = float(f"{cut[0]:.3g}")
+            lo, hi = np.quantile(x[train], [max(cut[1] - 0.05, 0.0), min(cut[1] + 0.05, 1.0)])
+            s = (hi - lo) / (2 * np.log(9.0))
+            if not s > 0:
+                s = max(0.05 * float(np.std(x[train])), 1e-9)
+            z = np.clip((x - t) / s, -50, 50)
+            P.append(np.clip(1.0 / (1.0 + np.exp(-z)), eps, 1 - eps)[:, None])
+            names.append(f"{name} above {t:g}")
+            if mode == "add":
+                out.append(j)
+            out.append(k)
+            k += 1
+        members.append(out)
     return PredicateSpace(np.hstack(P), names, space.groups, members)
 
 
@@ -426,12 +490,12 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
         if task == "multiclass" and prep.cfg.iba.per_class:
             Zs, formulas, sols, spaces = [], {}, {}, {}
             classes = list(np.unique(y_train))
-            cspace = {
-                c: (
-                    with_about(prep, space, X_full, train, y_train == c) if prep.cfg.iba.about else space
-                ).with_statements(k)
-                for c in classes
-            }
+            thr = prep.cfg.iba.thresholds != "off"
+            cspace = {}
+            for c in classes:
+                sc = with_thresholds(prep, space, X_full, train, (y_train == c)) if thr else space
+                sc = with_about(prep, sc, X_full, train, y_train == c) if prep.cfg.iba.about else sc
+                cspace[c] = sc.with_statements(k)
             jobs = int(os.environ.get("IBALAB_CLASS_JOBS", "1"))
             if jobs > 1 and prep.cfg.iba.search != "none":  # one process per class formula search
                 from joblib import Parallel, delayed
@@ -464,6 +528,8 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
                 "_spaces": spaces,
                 "_solutions": sols,
             }
+        if prep.cfg.iba.thresholds != "off":
+            space = with_thresholds(prep, space, X_full, train, y_train)
         if prep.cfg.iba.about and task in ("binary", "anomaly"):  # "x about v": v typical of the event class
             space = with_about(prep, space, X_full, train, y_train == 1)
         space = space.with_statements(k)
