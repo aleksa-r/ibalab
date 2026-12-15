@@ -23,6 +23,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -31,6 +34,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -50,6 +56,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -58,6 +67,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -77,6 +89,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -85,6 +100,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -104,6 +122,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -112,6 +133,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -131,6 +155,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -139,6 +166,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -158,6 +188,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -166,6 +199,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -185,6 +221,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -193,6 +232,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -212,6 +254,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -220,6 +265,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -238,6 +286,9 @@ datasets:
       transforms.select: auto
       iba.search: none
       groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -245,6 +296,9 @@ datasets:
       transforms.select: auto
       iba.search: none
       groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -264,6 +318,9 @@ datasets:
       transforms.select: auto
       iba.search: none
       groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -271,6 +328,9 @@ datasets:
       transforms.select: auto
       iba.search: none
       groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -289,6 +349,9 @@ datasets:
       transforms.select: auto
       iba.search: none
       groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -296,6 +359,9 @@ datasets:
       transforms.select: auto
       iba.search: none
       groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -314,6 +380,9 @@ datasets:
       transforms.select: auto
       iba.search: none
       groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -321,6 +390,9 @@ datasets:
       transforms.select: auto
       iba.search: none
       groups.mode: source
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -340,6 +412,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -348,6 +423,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -367,6 +445,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -375,6 +456,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -394,6 +478,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -402,6 +489,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -421,6 +511,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -429,6 +522,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -448,6 +544,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -456,6 +555,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2
@@ -475,6 +577,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
     grown:
       iba.scaler: rank
       iba.max_literals: sqrt
@@ -483,6 +588,9 @@ datasets:
       iba.search: none
       groups.mode: auto
       groups.method: hierarchical
+      iba.search_link: true
+      iba.unique_statements: true
+      iba.stable_ties: true
       iba.add_statements: -1
       iba.add_rule: folds
       iba.cross_groups: 2

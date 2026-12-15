@@ -7,6 +7,8 @@ Two studies per dataset, with one fixed set of settings (nothing tuned yet):
   limit sqrt, the linear model on top, transformations chosen per group (time-based ones only for series);
 * **grown**: the same with E31's growth (one statement per group, the folds stopping rule, pairs across groups).
 
+Both carry E34's fixes (link-consistent search, no repeated statements, stable ties in the grouping).
+
     python scripts/make_expansion_pilot.py   # experiments/E35_expansion_pilot.yaml
 """
 
@@ -29,6 +31,7 @@ READABLE = {
     "iba.search": "none",
 }
 GROW = {"iba.add_statements": -1, "iba.add_rule": "folds", "iba.cross_groups": 2}
+FIXES = {"iba.search_link": True, "iba.unique_statements": True, "iba.stable_ties": True}  # kept on after E34
 
 
 def main() -> None:
@@ -45,7 +48,7 @@ def main() -> None:
             if m.get("source_groups")
             else {"groups.mode": "auto", "groups.method": "hierarchical"}
         )
-        ov = {**READABLE, **groups}
+        ov = {**READABLE, **groups, **FIXES}
         datasets.append(
             {
                 "id": name,
