@@ -146,6 +146,68 @@ def comparators() -> pd.DataFrame:
     return e19[e19.model.isin(COMPARATORS)].pivot(index="dataset", columns="model", values="value")
 
 
+HOLDOUT_COMPARATORS = {
+    "lasso": "raw_lasso_tuned",
+    "RuleFit": "raw_rulefit_tuned",
+    "EBM": "raw_ebm_full",
+    "LightGBM": "raw_lightgbm_tuned",
+    "XGBoost": "raw_xgboost_tuned",
+}
+
+
+def holdout(root: str) -> list[str]:
+    """E30 on the hold-out: the readable set-up and the combination chosen in development, run in one environment,
+    next to the comparison models' E12 hold-out values (tuned in E19; EBM with interpret's defaults)."""
+    import json
+
+    path = ROOT / "experiments" / "E30_combined_confirmation.yaml"
+    if not path.exists():
+        return []
+    spec = load_spec(path)
+    picks = spec["chosen_in_development"]
+    recs = load_results(spec, root)
+    if not recs:
+        return []
+    val: dict = {}
+    for r in recs:
+        ds, var = r["id"].split("/", 1)
+        var = var.rsplit("_s", 1)[0] if "_s" in var and var.rsplit("_s", 1)[1].isdigit() else var
+        m = PRIM[r["config"]["task"]["kind"]]
+        val.setdefault((ds, var), []).append(r["metrics"].get(m, np.nan))
+    e12 = Path(root) / "E12_confirmation" / "confirmation"
+    lines = [
+        "## On the hold-out (E30, run once)",
+        "",
+        "The combination chosen per task in development (E30), run once on the hold-out next to the readable set-up "
+        "in the same environment, and the comparison models' E12 hold-out values (gap: + = the chosen combination "
+        "better).",
+        "",
+        "| task | metric | chosen in development | readable | chosen | gain | "
+        + " | ".join(HOLDOUT_COMPARATORS)
+        + " |",
+        "|---|---|---|---|---|---|" + "---|" * len(HOLDOUT_COMPARATORS),
+    ]
+    for ds in TASKS:
+        if (ds, "off.none") not in val:
+            continue
+        pick = picks[ds]
+        metric = next(PRIM[r["config"]["task"]["kind"]] for r in recs if r["id"].startswith(ds + "/"))
+        ref = float(np.mean(val[(ds, "off.none")]))
+        ch = float(np.mean(val.get((ds, pick), [np.nan])))
+        sign = 1.0 if metric == "pr_auc" else -1.0
+        cells = []
+        for name in HOLDOUT_COMPARATORS.values():
+            f = e12 / ds / f"{name}.json"
+            if f.exists():
+                v = json.loads(f.read_text())["metrics"].get(metric, np.nan)
+                cells.append(f"{v:.4f} ({100 * sign * (ch - v) / v:+.1f} %)")
+            else:
+                cells.append("")
+        gain = "" if pick == "off.none" else f"{100 * sign * (ch - ref) / ref:+.1f} %"
+        lines.append(f"| {ds} | {metric} | {pick} | {ref:.4f} | {ch:.4f} | {gain} | " + " | ".join(cells) + " |")
+    return lines + [""]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="results")
@@ -219,6 +281,10 @@ def main() -> None:
             stab = "" if pd.isna(x.stability) else f"{x.stability:.2f}"
             lit = "" if pd.isna(x.literals) else f"{x.literals:.1f}"
             lines.append(f"| {ds} | {x.variant} | {x.value:.4f} | {x.seeds} | {lit} | {stab} | {x['gain_%']:+.1f} % |")
+    hold = holdout(a.root)
+    if hold:
+        at = lines.index("## Every change, gain over the readable set-up (%)")
+        lines[at:at] = hold
     out = DOCS / "METHOD_PILOTS.md"
     out.write_text("\n".join(lines) + "\n")
     print(out)
