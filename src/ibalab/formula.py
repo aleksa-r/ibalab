@@ -34,6 +34,7 @@ class PredicateSpace:
     groups: list[str]  # group names
     members: list[list[int]]  # predicate column indices of each group
     extra: list[bool] | None = None  # True for a group's second (third) statement slot, which starts empty
+    gp: object | None = None  # a fitted generalized product (algebra.CopulaProduct) instead of a t-norm by name
 
     def is_extra(self, g: int) -> bool:
         return bool(self.extra and self.extra[g])
@@ -48,7 +49,16 @@ class PredicateSpace:
                 groups.append(name if s == 0 else f"{name} ({s + 1})")
                 members.append(list(self.members[g]))
                 extra.append(s > 0)
-        return PredicateSpace(self.P, self.names, groups, members, extra)
+        return PredicateSpace(self.P, self.names, groups, members, extra, self.gp)
+
+    def with_copula(self, tnorm: str, rows: np.ndarray | None = None) -> PredicateSpace:
+        """The same space with the generalized product fitted on ``rows`` when ``tnorm`` is a copula (else as is)."""
+        from .algebra import COPULAS, CopulaProduct
+
+        if tnorm not in COPULAS:
+            return self
+        P = self.P if rows is None else self.P[rows]
+        return PredicateSpace(self.P, self.names, self.groups, self.members, self.extra, CopulaProduct(P, tnorm))
 
     def features(self, sol: Solution, tnorm: str = "product", rows: np.ndarray | None = None) -> np.ndarray:
         P = self.P if rows is None else self.P[rows]
@@ -59,7 +69,7 @@ class PredicateSpace:
             idx = self.members[g]
             a = [idx[j] for j, pos in lits if pos]
             n = [idx[j] for j, pos in lits if not pos]
-            cols.append(conjunction(P, a, n, tnorm))
+            cols.append(conjunction(P, a, n, tnorm, self.gp))
         return np.column_stack(cols) if cols else np.zeros((len(P), 0))
 
     def describe(self, sol: Solution) -> dict[str, str]:

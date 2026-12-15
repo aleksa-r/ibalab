@@ -218,7 +218,7 @@ def select_transforms(prep: Prepared, groups, X_full, train, y_train, task, bloc
             sc = PredicateScaler(prep.cfg.iba.scaler).fit(X_full[np.ix_(train, idx)])
             space = PredicateSpace(
                 sc.transform(X_full[np.ix_(train, idx)]), [cols[i] for i in idx], [gname], [list(range(len(idx)))]
-            )
+            ).with_copula(prep.cfg.iba.tnorm)
             lim = group_limits(prep, space)
             sol = correlation_init(space, y_train, task, lim, prep.cfg.iba.tnorm)
             fit = Fitness(space, y_train, folds, loss, prep.cfg.iba.tnorm, prep.cfg.iba.literal_penalty)
@@ -290,7 +290,7 @@ def _choose_one(
     cfg = prep.cfg.iba
     seed = cfg.seed if seed is None else seed
     multi = np.ndim(y_train) == 2
-    tr_space = PredicateSpace(space.P[train], space.names, space.groups, space.members, space.extra)
+    tr_space = PredicateSpace(space.P[train], space.names, space.groups, space.members, space.extra, space.gp)
     rng = np.random.default_rng(seed)
     max_lit = group_limits(prep, space)
     if cfg.init == "correlation" and multi:
@@ -427,9 +427,9 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
             Zs, formulas, sols, spaces = [], {}, {}, {}
             classes = list(np.unique(y_train))
             cspace = {
-                c: (
-                    with_about(prep, space, X_full, train, y_train == c) if prep.cfg.iba.about else space
-                ).with_statements(k)
+                c: (with_about(prep, space, X_full, train, y_train == c) if prep.cfg.iba.about else space)
+                .with_copula(prep.cfg.iba.tnorm, train)
+                .with_statements(k)
                 for c in classes
             }
             jobs = int(os.environ.get("IBALAB_CLASS_JOBS", "1"))
@@ -466,7 +466,7 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
             }
         if prep.cfg.iba.about and task in ("binary", "anomaly"):  # "x about v": v typical of the event class
             space = with_about(prep, space, X_full, train, y_train == 1)
-        space = space.with_statements(k)
+        space = space.with_copula(prep.cfg.iba.tnorm, train).with_statements(k)
         sol, info = choose_formula(prep, space, train, y_train, task, blocks_train)
         Z = space.features(sol, prep.cfg.iba.tnorm)
         active = [space.groups[g] for g, s in enumerate(sol) if s is not None]
@@ -814,7 +814,11 @@ def _shared_split(preps: list[Prepared], tr: np.ndarray, te: np.ndarray, Y: np.n
     X_full = _impute(p0.X, tr)
     groups = resolve_groups(p0, tr)
     blocks_train = None if p0.frame.blocks is None else p0.frame.blocks[tr]
-    space = build_space(p0, groups, X_full, tr, Y[tr, 0], "binary").with_statements(p0.cfg.iba.statements)
+    space = (
+        build_space(p0, groups, X_full, tr, Y[tr, 0], "binary")
+        .with_copula(p0.cfg.iba.tnorm, tr)
+        .with_statements(p0.cfg.iba.statements)
+    )
     sol, sinfo = choose_formula(p0, space, tr, Y[tr], "binary", blocks_train)
     Z = space.features(sol, p0.cfg.iba.tnorm)
     if p0.cfg.iba.link == "log":
