@@ -54,7 +54,7 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E33 | development | Cut points of "x above t" chosen again inside each inner fold | [E33](results/E33_FOLD_SAFE.md) |
 | E34 | development | Three fixes before the expansion: link-consistent search, no repeated statements, stable ties in the grouping | [E34](results/E34_FIXES.md) |
 | E35 | development | Pilot on the expansion's 20 new development datasets: does each run end to end, and how long does it take? | [E35](results/E35_EXPANSION_PILOT.md) |
-| E36 | development | The expansion's development run: the candidate recipe's 16 settings and the tuned comparison models on all 42 development tasks | spec [`E36_expansion_development.yaml`](../experiments/E36_expansion_development.yaml); running |
+| E36 | development | The expansion's development run: the candidate recipe's 16 settings and the tuned comparison models on all 42 development tasks; E36b settles about, link and calibration; recipe frozen (recipe-v1) | [E36](results/E36_EXPANSION_DEVELOPMENT.md) |
 | T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
 | T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
 | T1–T4 | confirmation, rolling | Study 2: the source's statements with frozen (L1) or refitted (L2) weights on each target's hold-out, against L0, L3, the default and the linear model | [Study 2](STUDY2_TRANSFER.md), [summary](results/STUDY2_summary.md), [per target](results/STUDY2_transfer.md), [windows](results/STUDY2_rolling.md) |
@@ -472,15 +472,17 @@ by patient or group, image inputs as a frozen DINOv2-small embedding, and a data
   256 s). Growth lowered the loss on 13 of 20 (median +1.4 %). Two fixes came out of it: pairs across groups are
   scored in blocks (backdoor has 39,000 pairs), and growth is skipped for one formula shared by all classes
   ([E35](results/E35_EXPANSION_PILOT.md)).
-- **E36, the development run.** Every development task runs the 16 settings of the candidate recipe
-  ([`expansion/recipe.yaml`](../expansion/recipe.yaml): scaling × literal limit × growth × thresholds, with C for
-  classification) and the comparison models with E19's grids: 4,212 studies, spec by
-  [`make_expansion_development.py`](../scripts/make_expansion_development.py). It settles the recipe's open items;
-  the recipe is then frozen and tagged before any confirmation run.
+- **E36, the development run** (4,212 studies) and **E36b**, its add-on on the open items (76 studies). Every task
+  chose its setting from the 16 on its own development splits. Growth wins on 37 of 42 tasks, thresholds on 21. IBA
+  beats each interpretable comparison model on most tasks (tree 33, linear 31, lasso 28, EBM 25 of 42; RuleFit 24
+  of 38), but the best interpretable model of each task beats it on 32 of 42 (median −2.4 %) and the best of all
+  models on 35 (−3.2 %). E36b keeps "x about v", temperature and the log link off for binary and anomaly tasks,
+  confirms the multiclass choices and adopts the log link for multilabel. The recipe is frozen as 
+  ([E36](results/E36_EXPANSION_DEVELOPMENT.md)).
 
 ## Where each idea ended up
 
-The state of every idea tried, as of the candidate recipe of 15 December 2026. "Recipe" = fixed for every expansion
+The state of every idea tried, as of the frozen recipe of 16 December 2026 (recipe-v1). "Recipe" = fixed for every expansion
 study; "grid" = one of the 16 settings a dataset chooses from on its own development splits; "option" = in the
 library, off by default, not used in the expansion.
 
@@ -488,7 +490,8 @@ library, off by default, not used in the expansion.
 |---|---|---|
 | Start formula from training correlations | E1 | recipe |
 | One formula per class, "x about v" and the log link for multiclass | E6, E16 | recipe |
-| Log link bounded and a temperature fitted on inner folds | E24 | recipe (floor 1e-6, temperature on) |
+| Log link bounded and a temperature fitted on inner folds | E24, E36b | recipe for multiclass (floor 1e-6, temperature on); log link for multilabel; neither for binary and anomaly |
+| "About" attributes, temperature or the log link for binary and anomaly tasks | E20, E36b | off; did not help |
 | Groups by hierarchical clustering where the data bring none | E4, E9 | recipe |
 | Transformations chosen per group on inner folds | E10 | recipe (time-based ones only for series) |
 | Product as the generalized product | E3, E28 | recipe |
@@ -505,7 +508,6 @@ library, off by default, not used in the expansion.
 | LightGBM or XGBoost on top of the statements | E0, E9, E23 | option (`estimator.name`) |
 | Other groupings: expert only, k-means, spectral, VARCLUS, one variable per group | E4, E9 | option (`groups`) |
 | Minimum as the generalized product | E3 | option (`iba.tnorm: minimum`) |
-| "About" attributes for binary tasks | E20 | option; did not help |
 | Consensus formulas | E25 | option (`iba.consensus`) |
 | One formula set shared by all labels | E26 | option (`iba.shared_labels`) |
 | Statements read off a lasso path | E27 | option (`iba.selection: sparse`); worse on most tasks |

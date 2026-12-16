@@ -1,8 +1,9 @@
-# The recipe every expansion study uses: a candidate as of 15 December 2026.
-# E36 (the development run on all 30 datasets) can still change the settings under `grid` and the ones marked
-# `decided_in: E36`; the recipe is then frozen and tagged before any confirmation run.
-status: candidate
-date: 2026-12-15
+# The recipe every expansion study uses, frozen on 16 December 2026 after E36 (the development run on all 42
+# development tasks) and E36b (its add-on on the open items). Tagged recipe-v1. The confirmation run uses exactly
+# this; any later change needs a new amendment and a new tag, made before the confirmation data are opened.
+status: frozen
+date: 2026-12-16
+frozen_after: [E36, E36b]
 
 fixed:
   inputs:
@@ -21,7 +22,9 @@ fixed:
   growth_rule: {iba.add_statements: -1, iba.add_rule: folds, iba.cross_groups: 2, iba.literal_penalty: 0.002}
   fixes: {iba.unique_statements: true, iba.search_link: true}            # E34
   multiclass: {iba.per_class: true, iba.about: true, iba.link: log, iba.link_floor: 1.0e-6,
-               estimator.calibration: temperature}                      # E6, E16, E24
+               estimator.calibration: temperature}                      # E6, E16, E24; confirmed in E36b
+  multilabel: {iba.link: log, iba.link_floor: 1.0e-6}                  # E36b (by the rule stated before it)
+  binary_and_anomaly: {iba.about: false, iba.link: identity, estimator.calibration: none}   # E36b
   model_on_top:
     regression: ridge regression, its own penalty                         # estimator.name: linear
     classification: logistic regression, C picked from [0.1, 1, 10] together with the grid setting   # E23
@@ -43,3 +46,24 @@ iba_dr_carry_over: >
   Each IBA-DR confirmation series (expansion/named_pairs.csv) also gets its partner's development model: the same
   recipe with the partner's winning setting, fitted on the partner's development weeks. Its statements stay fixed;
   only the model on top is refitted on this series' development weeks, then scored on the same hold-out weeks.
+
+comparison_models: >
+  On the untransformed inputs, each picking its setting on the same 4 development splits by the same rule:
+  linear and lasso (C in 0.1, 1, 10 or 0.01, 0.05, 0.2 for classification), decision tree (depth 3, 4, 6 x leaf 20,
+  100), LightGBM (leaves 7, 31 x rate 0.03, 0.1 x trees 200, 600), XGBoost (depth 3, 6 x rate 0.03, 0.1 x trees 200,
+  600), RuleFit (15, 30, 60 rules; not for multiclass) and EBM (4 bags, 10 interactions). Series also choose among
+  three input sets (raw; raw and differences; raw, differences and z-scores). As in
+  experiments/E36_expansion_development.yaml (scripts/make_expansion_development.py).
+
+decisions:
+  E36: >
+    All 16 grid settings stay: each wins somewhere, and one setting for every task (the best, G16) would cost a
+    median 1.5 % with very large losses on single tasks (visualizing_soil). Growth wins on 37 of 42 tasks, threshold
+    attributes on 21. C wins at 0.1 on 15 of 26 classification tasks, 1 on 7 and 10 on 4; all three stay.
+  E36b: >
+    Rule, stated in experiments/E36b_expansion_addon.yaml before the run: a change is adopted for a task kind when it
+    lowers the median relative to the winner, helps at least half the tasks and makes none more than 5 % worse.
+    Binary and anomaly: "x about v" (median -0.4 %, helps 7 of 20), temperature (-0.03 %, 5 of 20) and the log link
+    (-0.1 %, 8 of 20) are not adopted. Multiclass: dropping temperature, the identity link and a floor of 0.01 all
+    hurt (median -5 %, -25 %, -7 %); the candidate stays. Multilabel: temperature is not adopted (-1.1 %, 0 of 2);
+    the log link passes the rule (+0.01 %, 1 of 2, worst -0.3 %) and is adopted, a change of no practical size.
