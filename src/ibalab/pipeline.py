@@ -691,7 +691,8 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
     cols = list(prep.X.columns)
     if rep == "iba":
         allowed, tchoice = None, None
-        if prep.cfg.transforms.select == "auto":
+        if prep.cfg.transforms.select == "auto" and not prep.cfg.iba.fixed_statements:
+            # carried-over statements name their own derived columns, so every one is kept for them
             allowed, tchoice = select_transforms(prep, groups, X_full, train, y_train, task, blocks_train)
         space = build_space(prep, groups, X_full, train, y_train, task, allowed)
         if prep.cfg.iba.fixed_statements:

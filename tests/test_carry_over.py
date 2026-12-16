@@ -53,6 +53,24 @@ def test_statements_carry_over_unchanged(toy_frame):
     assert np.isfinite(list(dst.metrics.values())[0])
 
 
+def test_derived_columns_carry_over(toy_frame):
+    """A statement on a derived column (a difference) works even where the target would not choose it."""
+    formula = {"first": {"asserted": ["a__diff1"], "negated": ["b"]}, "second": {"asserted": ["c__z24 above 0.5"]}}
+    cfg = StudyConfig.from_dict(
+        {
+            "name": "t",
+            "data": {"source": "toy"},
+            "task": {"kind": "regression"},
+            "evaluation": {"n_splits": 3},
+            "transforms": {"select": "auto"},
+            "iba": {"seed": 0, "fixed_statements": formula},
+        }
+    )
+    r = run_study(cfg, frame=toy_frame)
+    assert all(sp.info["formula_dict"]["first"] == formula["first"] for sp in r.splits)
+    assert all(sp.info["formula_dict"]["second"]["asserted"] == ["c__z24 above 0.5"] for sp in r.splits)
+
+
 def test_missing_attribute_is_an_error(toy_frame):
     with pytest.raises(ValueError, match="no attribute"):
         run_study(_cfg(fixed_statements={"g": {"asserted": ["zz"], "negated": []}}), frame=toy_frame)
