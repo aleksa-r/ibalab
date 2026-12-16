@@ -55,6 +55,7 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E34 | development | Three fixes before the expansion: link-consistent search, no repeated statements, stable ties in the grouping | [E34](results/E34_FIXES.md) |
 | E35 | development | Pilot on the expansion's 20 new development datasets: does each run end to end, and how long does it take? | [E35](results/E35_EXPANSION_PILOT.md) |
 | E36 | development | The expansion's development run: the candidate recipe's 16 settings and the tuned comparison models on all 42 development tasks; E36b settles about, link and calibration; recipe frozen (recipe-v1) | [E36](results/E36_EXPANSION_DEVELOPMENT.md) |
+| E38 | development (planned) | Image embeddings: prototypes, a linear probe, or the 32 components split into several groups, instead of the 32 components as one group; exploratory, on development tasks only, after the confirmation | planned, see [below](#planned-e38-image-embeddings) |
 | T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
 | T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
 | T1–T4 | confirmation, rolling | Study 2: the source's statements with frozen (L1) or refitted (L2) weights on each target's hold-out, against L0, L3, the default and the linear model | [Study 2](STUDY2_TRANSFER.md), [summary](results/STUDY2_summary.md), [per target](results/STUDY2_transfer.md), [windows](results/STUDY2_rolling.md) |
@@ -479,6 +480,20 @@ by patient or group, image inputs as a frozen DINOv2-small embedding, and a data
   models on 35 (−3.2 %). E36b keeps "x about v", temperature and the log link off for binary and anomaly tasks,
   confirms the multiclass choices and adopts the log link for multilabel. The recipe is frozen as 
   ([E36](results/E36_EXPANSION_DEVELOPMENT.md)).
+
+## Planned: E38, image embeddings
+
+E37's selection run (development splits of the confirmation pool, 16 December 2026) showed IBA far behind on the
+image tasks: PneumoniaMNIST −171 % against the linear model and −127 % against LightGBM, HAM10000 −27 % and −24 %;
+in E36 BreastMNIST was −2 % and −21 %. The recipe gives an image its 32 DINOv2 components as one group, so one or two
+short statements of at most 6 components must carry the whole image, while the embedding spreads its signal over all
+32 directions. Where an embedding becomes a few prototype similarities first (SKIPP'D, DSADS, StockNet), IBA does
+well (DSADS +26 % against the best model).
+
+E38 compares, on the development pool's image tasks (BreastMNIST, with SKIPP'D, DSADS and StockNet as checks),
+the current 32 components as one group against: the 4 or 8 prototypes of E5; a linear probe's score as one attribute;
+and the 32 components split into groups of 4 or 8. It is exploratory and runs only after the confirmation hold-outs
+are scored: the confirmation keeps the frozen recipe, and the image results there are reported as they come.
 
 ## Where each idea ended up
 
