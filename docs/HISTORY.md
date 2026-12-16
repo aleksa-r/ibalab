@@ -484,16 +484,28 @@ by patient or group, image inputs as a frozen DINOv2-small embedding, and a data
 ## Planned: E38, image embeddings
 
 E37's selection run (development splits of the confirmation pool, 16 December 2026) showed IBA far behind on the
-image tasks: PneumoniaMNIST −171 % against the linear model and −127 % against LightGBM, HAM10000 −27 % and −24 %;
-in E36 BreastMNIST was −2 % and −21 %. The recipe gives an image its 32 DINOv2 components as one group, so one or two
-short statements of at most 6 components must carry the whole image, while the embedding spreads its signal over all
-32 directions. Where an embedding becomes a few prototype similarities first (SKIPP'D, DSADS, StockNet), IBA does
-well (DSADS +26 % against the best model).
+image-only tasks: PneumoniaMNIST −171 % against the linear model and −127 % against LightGBM, HAM10000 −27 % and
+−24 %; in E36 BreastMNIST was −2 % and −21 %. The recipe gives an image its 32 DINOv2 components as one group, so one
+or two short statements of at most 6 components must carry the whole image, while the embedding spreads its signal
+over all 32 directions, and "component 7 high" means nothing to a reader anyway. In SKIPP'D, DSADS and StockNet the
+embedding sits next to strong tabular inputs, and E5 found its form mattered little there; those tasks say nothing
+about images as the only input.
 
-E38 compares, on the development pool's image tasks (BreastMNIST, with SKIPP'D, DSADS and StockNet as checks),
-the current 32 components as one group against: the 4 or 8 prototypes of E5; a linear probe's score as one attribute;
-and the 32 components split into groups of 4 or 8. It is exploratory and runs only after the confirmation hold-outs
-are scored: the confirmation keeps the frozen recipe, and the image results there are reported as they come.
+E38 asks which form lets IBA reason about images, in two stages, exploratory, after the confirmation hold-outs are
+scored:
+
+1. **Attributes from the embedding** (DINOv2 as now): the 32 components as one group (the recipe); split into groups
+   of 4 or 8, or with a higher literal limit (a capacity check only, still unreadable); 4 or 8 prototypes per class
+   chosen on the training rows, each shown as its nearest images ("looks like prototype 3"); and a linear probe's
+   score per class as one attribute ("image evidence for melanoma"), fitted inside the training rows, which IBA
+   combines with the clinical inputs.
+2. **Named concepts:** a medical vision-language encoder (BiomedCLIP) scores each image against short descriptions
+   written in advance ("irregular pigment network", "blue-white veil", "lung consolidation"), so a statement reads as
+   a clinical rule. Only if stage 1 shows that attributes of this size can carry an image.
+
+Tasks: development only, never PneumoniaMNIST or HAM10000. BreastMNIST plus other MedMNIST sets that are in neither
+pool and share no images with the confirmation (DermaMNIST is cut from HAM10000's images, so it is excluded). A form
+that wins here needs its own fresh image tasks to be confirmed.
 
 ## Where each idea ended up
 
