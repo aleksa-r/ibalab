@@ -1,0 +1,1611 @@
+name: E36_expansion_development
+stage: development
+question: 'E36b: does ''x about v'', temperature calibration or the log link (binary, anomaly, multilabel), or dropping the
+  temperature, the log link or its floor (multiclass), help each task''s E36 winner? Adopted for a task kind when it lowers
+  the median, helps at least half and costs no task over 5 %.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: ett_rise
+  data:
+    source: ett
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    iba.G15.C0.1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id001
+        C: 0.1
+      iba.about: true
+    iba.G15.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id001
+      estimator.calibration: temperature
+    iba.G15.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id001
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: ett2_rise
+  data:
+    source: ett2
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    iba.G16.C1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id002
+        C: 1.0
+      iba.about: true
+    iba.G16.C1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id002
+      estimator.calibration: temperature
+    iba.G16.C1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id002
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: jena_frost
+  data:
+    source: jena
+  task:
+    kind: binary
+  variants:
+    iba.G16.C1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id003
+        C: 1.0
+      iba.about: true
+    iba.G16.C1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id003
+      estimator.calibration: temperature
+    iba.G16.C1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id003
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: beijing_frost
+  data:
+    source: beijing
+  task:
+    kind: binary
+  variants:
+    iba.G15.C10.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id004
+        C: 10.0
+      iba.about: true
+    iba.G15.C10.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id004
+      estimator.calibration: temperature
+    iba.G15.C10.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id004
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: appliances_spike
+  data:
+    source: appliances
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    iba.G16.C0.1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id005
+        C: 0.1
+      iba.about: true
+    iba.G16.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id005
+      estimator.calibration: temperature
+    iba.G16.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id005
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: occupancy
+  data:
+    source: occupancy
+  task:
+    kind: binary
+  variants:
+    iba.G15.C1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id006
+        C: 1.0
+      iba.about: true
+    iba.G15.C1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id006
+      estimator.calibration: temperature
+    iba.G15.C1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id006
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: skab
+  data:
+    source: skab
+  task:
+    kind: anomaly
+  variants:
+    iba.G08.C10.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id007
+        C: 10.0
+      iba.about: true
+    iba.G08.C10.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id007
+      estimator.calibration: temperature
+    iba.G08.C10.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id007
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: smd
+  data:
+    source: smd
+  task:
+    kind: anomaly
+  variants:
+    iba.G11.C0.1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id008
+        C: 0.1
+      iba.about: true
+    iba.G11.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id008
+      estimator.calibration: temperature
+    iba.G11.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id008
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: psm
+  data:
+    source: psm
+  task:
+    kind: anomaly
+  variants:
+    iba.G02.C10.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: add
+      estimator.params: &id009
+        C: 10.0
+      iba.about: true
+    iba.G02.C10.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: add
+      estimator.params: *id009
+      estimator.calibration: temperature
+    iba.G02.C10.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: add
+      estimator.params: *id009
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: crop
+  data:
+    source: crop
+  task:
+    kind: multiclass
+  variants:
+    iba.G12.C0.1.no_temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id010
+        C: 0.1
+    iba.G12.C0.1.identity_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.per_class: true
+      iba.about: true
+      iba.link: identity
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id010
+    iba.G12.C0.1.floor_0.01:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 0.01
+      estimator.calibration: temperature
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id010
+- id: drybean
+  data:
+    source: drybean
+  task:
+    kind: multiclass
+  variants:
+    iba.G07.C1.no_temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id011
+        C: 1.0
+    iba.G07.C1.identity_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.per_class: true
+      iba.about: true
+      iba.link: identity
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id011
+    iba.G07.C1.floor_0.01:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 0.01
+      estimator.calibration: temperature
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id011
+- id: dsads
+  data:
+    source: dsads
+  task:
+    kind: multiclass
+  variants:
+    iba.G04.C0.1.no_temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id012
+        C: 0.1
+    iba.G04.C0.1.identity_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.per_class: true
+      iba.about: true
+      iba.link: identity
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id012
+    iba.G04.C0.1.floor_0.01:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 0.01
+      estimator.calibration: temperature
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id012
+- id: stocknet_up
+  data:
+    source: stocknet
+  task:
+    kind: binary
+  variants:
+    iba.G11.C0.1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id013
+        C: 0.1
+      iba.about: true
+    iba.G11.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id013
+      estimator.calibration: temperature
+    iba.G11.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id013
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: emotions
+  data:
+    source: emotions
+  task:
+    kind: multilabel
+  variants:
+    iba.G16.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id014
+        C: 0.1
+      estimator.calibration: temperature
+    iba.G16.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id014
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: yeast
+  data:
+    source: yeast
+  task:
+    kind: multilabel
+  variants:
+    iba.G11.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id015
+        C: 0.1
+      estimator.calibration: temperature
+    iba.G11.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id015
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: amazon_employee_access
+  data:
+    source: expansion
+    params:
+      dataset: amazon_employee_access
+  task:
+    kind: binary
+  variants:
+    iba.G11.C0.1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: &id016
+      - 2
+      - 12
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id017
+        C: 0.1
+      iba.about: true
+    iba.G11.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id017
+      estimator.calibration: temperature
+    iba.G11.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id017
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: backdoor
+  data:
+    source: expansion
+    params:
+      dataset: backdoor
+  task:
+    kind: anomaly
+  variants:
+    iba.G07.C1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id018
+        C: 1.0
+      iba.about: true
+    iba.G07.C1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id018
+      estimator.calibration: temperature
+    iba.G07.C1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id018
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: bad_customer_detection
+  data:
+    source: expansion
+    params:
+      dataset: bad_customer_detection
+  task:
+    kind: binary
+  variants:
+    iba.G07.C0.1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id019
+        C: 0.1
+      iba.about: true
+    iba.G07.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id019
+      estimator.calibration: temperature
+    iba.G07.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id019
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: breastmnist
+  data:
+    source: expansion
+    params:
+      dataset: breastmnist
+  task:
+    kind: binary
+  variants:
+    iba.G11.C0.1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      embeddings.n_components: 32
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id020
+        C: 0.1
+      iba.about: true
+    iba.G11.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      embeddings.n_components: 32
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id020
+      estimator.calibration: temperature
+    iba.G11.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      embeddings.n_components: 32
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id020
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: cicids
+  data:
+    source: expansion
+    params:
+      dataset: cicids
+  task:
+    kind: anomaly
+  variants:
+    iba.G08.C1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id021
+        C: 1.0
+      iba.about: true
+    iba.G08.C1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id021
+      estimator.calibration: temperature
+    iba.G08.C1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id021
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: diabetic_retinopathy_debrecen
+  data:
+    source: expansion
+    params:
+      dataset: diabetic_retinopathy_debrecen
+  task:
+    kind: binary
+  variants:
+    iba.G16.C10.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id022
+        C: 10.0
+      iba.about: true
+    iba.G16.C10.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id022
+      estimator.calibration: temperature
+    iba.G16.C10.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id022
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: hepatitis_c_prediction
+  data:
+    source: expansion
+    params:
+      dataset: hepatitis_c_prediction
+  task:
+    kind: multiclass
+  variants:
+    iba.G12.C0.1.no_temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: none
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id023
+        C: 0.1
+    iba.G12.C0.1.identity_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: identity
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id023
+    iba.G12.C0.1.floor_0.01:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 0.01
+      estimator.calibration: temperature
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id023
+- id: iba_dr_spy_loss_4w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_spy_loss_4w
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    iba.G13.C0.1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+      estimator.params: &id024
+        C: 0.1
+      iba.about: true
+    iba.G13.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+      estimator.params: *id024
+      estimator.calibration: temperature
+    iba.G13.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+      estimator.params: *id024
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: mammography
+  data:
+    source: expansion
+    params:
+      dataset: mammography
+  task:
+    kind: anomaly
+  variants:
+    iba.G11.C1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id025
+        C: 1.0
+      iba.about: true
+    iba.G11.C1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id025
+      estimator.calibration: temperature
+    iba.G11.C1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id025
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: road_safety
+  data:
+    source: expansion
+    params:
+      dataset: road_safety
+  task:
+    kind: binary
+  variants:
+    iba.G04.C0.1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: &id026
+        C: 0.1
+      iba.about: true
+    iba.G04.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id026
+      estimator.calibration: temperature
+    iba.G04.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params: *id026
+      iba.link: log
+      iba.link_floor: 1.0e-06
+- id: spambase
+  data:
+    source: expansion
+    params:
+      dataset: spambase
+  task:
+    kind: anomaly
+  variants:
+    iba.G07.C0.1.about:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: &id027
+        C: 0.1
+      iba.about: true
+    iba.G07.C0.1.temperature:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id027
+      estimator.calibration: temperature
+    iba.G07.C0.1.log_link:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id016
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params: *id027
+      iba.link: log
+      iba.link_floor: 1.0e-06

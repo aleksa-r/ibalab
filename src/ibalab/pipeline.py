@@ -677,6 +677,7 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
             # names starting with "_" hold objects for the app; they are not written to result files
             return np.hstack(Zs), {
                 "formula_per_class": formulas,
+                "n_literals": int(sum(n_literals(s) for s in sols.values())),
                 "feature_names": names,
                 "transforms": tchoice,
                 "_space": space,
