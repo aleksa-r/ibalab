@@ -14,12 +14,19 @@ E12 (4 bags, 10 interactions; interpret's own defaults take up to 1.5 hours a fi
 run). Series get three input recipes (raw; raw and differences; raw, differences and z-scores), as most tasks had in
 E19; tables get the raw inputs. They are named ``<model>.<setting>.<inputs>``, e.g. ``lightgbm.nl7_lr0.03_n200.raw``.
 
+The same generator makes E37, the selection run of the confirmation pool (``--pool confirmation``): the 66
+confirmation tasks with the frozen recipe (recipe-v1: as E36, plus the log link for multilabel, E36b) and, as the
+proposal's comparisons name it, the default IBA model (``default_iba``: the library's defaults, no grid choice).
+Development splits only; the hold-outs are opened by E37's hold-out spec (scripts/make_confirmation_holdout.py).
+
     IBALAB_EXPANSION=<prepared folder> python scripts/make_expansion_development.py
+    IBALAB_EXPANSION=<prepared folder> python scripts/make_expansion_development.py --pool confirmation
     python -m ibalab.experiments run experiments/E36_expansion_development.yaml --only /iba.      # the IBA grid
 """
 
 from __future__ import annotations
 
+import argparse
 import itertools
 import json
 import os
@@ -82,6 +89,7 @@ MULTICLASS = {
     "estimator.calibration": "temperature",
 }
 GROWTH = {"iba.add_statements": -1, "iba.add_rule": "folds", "iba.cross_groups": 2}
+MULTILABEL_V1 = {"iba.link": "log", "iba.link_floor": 1e-6}  # recipe-v1 (E36b); E36 itself ran without it
 IMAGES = {"embeddings.n_components": 32}
 
 # expansion/recipe.yaml, `grid`: G01-G16 in this order (scaler slowest)
@@ -135,9 +143,13 @@ def tag(params: dict) -> str:
     return "_".join(f"{short[k]}{v:g}" for k, v in params.items()) or "default"
 
 
-def variants(kind: str, groups: dict, series: bool, extra: dict) -> dict:
+def variants(kind: str, groups: dict, series: bool, extra: dict, frozen: bool = False) -> dict:
     out = {}
     fixed = {**FIXED, **groups, **(MULTICLASS if kind == "multiclass" else {}), **extra}
+    if frozen and kind == "multilabel":
+        fixed.update(MULTILABEL_V1)
+    if frozen:
+        out["default_iba"] = dict(extra)
     for i, setting in enumerate(GRID, 1):
         if kind == "regression":
             out[f"iba.G{i:02d}"] = {**fixed, **setting}
@@ -158,9 +170,13 @@ def variants(kind: str, groups: dict, series: bool, extra: dict) -> dict:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pool", default="development", choices=["development", "confirmation"])
+    pool = ap.parse_args().pool
+    frozen = pool == "confirmation"
     prepared = Path(os.environ.get("IBALAB_EXPANSION", "/tmp/ibcache/expansion/prepared"))
     datasets = []
-    for ds_id, source, task, series in EXISTING:
+    for ds_id, source, task, series in EXISTING if not frozen else []:
         datasets.append(
             {
                 "id": ds_id,
@@ -170,7 +186,7 @@ def main() -> None:
             }
         )
     reg = pd.read_csv(ROOT / "expansion" / "prepared.csv")
-    for name in reg.loc[reg["pool"] == "development", "name"]:
+    for name in reg.loc[reg["pool"] == pool, "name"]:
         m = json.loads((prepared / f"{name}.json").read_text())
         task = {"kind": m["kind"]}
         if m.get("threshold_quantile"):
@@ -185,19 +201,32 @@ def main() -> None:
                     OWN_GROUPS if m.get("source_groups") else AUTO_GROUPS,
                     bool(m["time_series"] and m.get("time_features", True)),
                     IMAGES if m.get("embedding") else {},
+                    frozen,
                 ),
             }
         )
-    spec = {
-        "name": "E36_expansion_development",
-        "stage": "development",
-        "question": "Which of the candidate recipe's 16 settings (scaling x literal limit x growth x thresholds, "
-        "with C for classification) does each development task choose on its own development splits, and how do "
-        "the comparison models do when tuned the same way? All 42 development tasks; development splits only.",
-        "base": BASE,
-        "datasets": datasets,
-    }
-    out = ROOT / "experiments" / "E36_expansion_development.yaml"
+    if frozen:
+        spec = {
+            "name": "E37_confirmation_selection",
+            "stage": "development",
+            "question": "E37, the confirmation pool's selection run: each of the 66 confirmation tasks chooses its "
+            "setting from the frozen recipe's 16 (recipe-v1, with C for classification) and each comparison model "
+            "its setting from its grid, on the task's own development splits. Hold-outs stay closed here.",
+            "base": BASE,
+            "datasets": datasets,
+        }
+        out = ROOT / "experiments" / "E37_confirmation_selection.yaml"
+    else:
+        spec = {
+            "name": "E36_expansion_development",
+            "stage": "development",
+            "question": "Which of the candidate recipe's 16 settings (scaling x literal limit x growth x thresholds, "
+            "with C for classification) does each development task choose on its own development splits, and how do "
+            "the comparison models do when tuned the same way? All 42 development tasks; development splits only.",
+            "base": BASE,
+            "datasets": datasets,
+        }
+        out = ROOT / "experiments" / "E36_expansion_development.yaml"
     out.write_text(yaml.safe_dump(spec, sort_keys=False, width=120))
     n_iba = sum(sum(v.startswith("iba.") for v in d["variants"]) for d in datasets)
     n_all = sum(len(d["variants"]) for d in datasets)

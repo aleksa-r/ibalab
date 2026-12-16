@@ -142,3 +142,14 @@ amendments:
     reason: >
       The download needs its terms accepted by hand; the file arrived on 15 December 2026. Made before any model was
       run on the dataset.
+  - date: 2026-12-16
+    rule: >
+      The confirmation analysis is written down in expansion/analysis.yaml: the runs (E37 selection on development
+      splits, then one hold-out score per task and model), the primary endpoint and tests of the proposal, the
+      secondary analyses, the IBA-DR carry-over, the handling of failures, and the deviations from the proposal. It
+      adds one secondary comparison: the best interpretable model (linear, lasso, tree, RuleFit, EBM) and the best
+      of all models, each chosen per task on its development splits and then scored on the hold-out.
+    reason: >
+      The proposal's endpoints and tests were in the proposal document only, not in the repository; the added
+      comparison follows E36, where a best of five chosen on the scored splits flattered the comparison. Made after
+      the recipe was frozen (recipe-v1) and before any model was run on a confirmation dataset.

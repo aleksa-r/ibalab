@@ -1,0 +1,87 @@
+# The confirmation analysis, fixed before any confirmation run (amendment 9 of expansion/rules.yaml).
+# It writes down the plan of the proposal ("ibalab: next method experiments and dataset expansion", section
+# "Protocol and analysis") with the additions and deviations listed at the end, each made before a confirmation
+# dataset was used. The recipe is expansion/recipe.yaml (frozen, tag recipe-v1).
+date: 2026-12-16
+
+pool: >
+  confirmation (expansion/final_list.csv): 66 tasks, 60 drawn (18 medical) and 6 IBA-DR series
+
+runs:
+  E37_selection: >
+    experiments/E37_confirmation_selection.yaml (scripts/make_expansion_development.py --pool confirmation): on each
+    task's own 4 development splits, IBA runs the recipe's 16 settings (classification: each with C = 0.1, 1, 10),
+    each comparison model its grid, and the default IBA model its one setting. Hold-outs stay closed.
+  E37_holdout: >
+    For each task and each model, the setting with the best mean primary metric over the development splits (a tie
+    to fewer literals for IBA, to the first in grid order otherwise) is fitted once on all development rows and
+    scored once on the hold-out. Every number below is a hold-out number. The IBA-DR carry-over (below) runs here too.
+
+models:
+  iba: >
+    the readable IBA model of the recipe, its setting chosen as above
+  comparisons: [lasso, ebm, lightgbm, linear, tree, rulefit, xgboost, default_iba]
+  primary_comparisons: [lasso, ebm, lightgbm]
+
+metric:
+  primary: {regression: rmse, binary: log_loss, anomaly: pr_auc, multiclass: log_loss, multilabel: log_loss}
+  gap: >
+    Relative gap of IBA against a comparison on one task, in %, positive when IBA is better:
+    100 (other - iba) / |other| for the lower-better metrics, 100 (iba - other) / |other| for PR-AUC.
+
+primary_endpoint: >
+  The gaps against lasso, EBM and LightGBM over the 66 tasks.
+
+tests:
+  wilcoxon: >
+    Two-sided Wilcoxon signed-rank test of the gaps against zero, one per primary comparison, Holm-corrected over the
+    three at alpha 0.05 (Demsar 2006). Zero gaps are dropped (Wilcoxon's method).
+  bayesian: >
+    Bayesian signed-rank test (Benavoli et al. 2017) of the gaps for every comparison, with a region of practical
+    equivalence of +-1 %: the probabilities that IBA is better, equivalent and worse. Prior weight 1 at zero,
+    50,000 Monte Carlo samples, seed 712279371.
+  friedman: >
+    Friedman test over all nine models on the tasks where every model has a score, with a critical-difference
+    diagram (Nemenyi, alpha 0.05).
+  medians: >
+    Median gap per comparison with a 95 % percentile bootstrap interval over tasks (10,000 resamples, seed
+    712279371).
+
+secondary_descriptive:
+  - >-
+    results by stratum (expansion/final_list.csv, column Group) and by task kind; no tests
+  - >-
+    the 18 medical tasks: the Bayesian test only
+  - >-
+    the best interpretable model chosen on development splits (amendment 9) and the best of all models chosen the
+    same way: for each task, among linear, lasso, tree, RuleFit and EBM (respectively all eight comparisons), the
+    model with the best mean development score, then its hold-out score; Wilcoxon and Bayesian tests as above,
+    reported next to the primary endpoint and not part of its Holm family
+  - >-
+    IBA-DR carry-over: for each of the 6 confirmation series, the partner's development model against the series'
+    own IBA model and the comparisons; descriptive
+  - >-
+    literals of the chosen formulas, their stability across the development splits, and compute time
+
+iba_dr_carry_over: >
+  The partner (expansion/named_pairs.csv) is fitted once on all its development weeks with its E36 winning setting.
+  Its statements are kept as they are: the groups, the literals, grown statements and the cut points of "x above t".
+  On the confirmation series only the attribute scaling and the model on top are refitted, on the series'
+  development weeks, as in E22; the result is scored on the series' hold-out weeks.
+
+missing: >
+  A study that fails, or a hold-out with no event for PR-AUC, leaves that model without a score on that task; the
+  task is kept for every comparison where both scores exist, and every gap and failure is listed.
+
+deviations_from_the_proposal:
+  - >-
+    EBM runs with 4 bags and 10 interactions, not interpret's defaults, which take up to 1.5 hours a fit (E12, E15
+    found the defaults do not change the comparison).
+  - >-
+    RuleFit is not run on multiclass tasks (the library has no multiclass RuleFit); comparisons with it use the
+    other tasks.
+  - >-
+    The confirmation pool is 66 tasks (60 drawn and 6 IBA-DR) as drawn, with HAM10000 checked under amendment 8.
+  - >-
+    Added: the best interpretable and best of all models chosen on development splits (amendment 9), after E36
+    showed that a per-task best of five chosen on the scored splits flatters the comparison.
