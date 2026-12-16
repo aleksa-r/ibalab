@@ -499,9 +499,20 @@ scored:
    chosen on the training rows, each shown as its nearest images ("looks like prototype 3"); and a linear probe's
    score per class as one attribute ("image evidence for melanoma"), fitted inside the training rows, which IBA
    combines with the clinical inputs.
-2. **Named concepts:** a medical vision-language encoder (BiomedCLIP) scores each image against short descriptions
-   written in advance ("irregular pigment network", "blue-white veil", "lung consolidation"), so a statement reads as
-   a clinical rule. Only if stage 1 shows that attributes of this size can carry an image.
+2. **Named concepts, combined to tame their noise:** zero-shot concept scores from contrastive image-text models
+   are noisy, so each concept's attribute is built to average the noise out and is paired with parts that carry what
+   the concepts miss.
+   - *One concept, many views:* each concept is a pair of descriptions, present against absent ("irregular pigment
+     network" / "regular pigment network"), each written several ways; its score is the mean difference of the two
+     similarities over the phrasings and over two encoders (a medical one, BiomedCLIP or MONET for skin, and SigLIP,
+     whose sigmoid scores suit concepts that are present or absent independently of each other).
+   - *Rank scaling* (the recipe's rank scaler) makes the score's scale and offset irrelevant; a concept whose ranking
+     changes much between phrasings or encoders is dropped before any label is seen.
+   - *Groups:* concepts by clinical area, the class prototypes of stage 1, and a residual probe score (a probe on the
+     part of the embedding the concepts do not explain, as in hybrid post-hoc concept bottlenecks), each its own group.
+   - *Compared:* concepts alone; concepts and prototypes; concepts and the residual; all three; the plain probe as the
+     accuracy reference. Next to accuracy, the share of each prediction carried by the readable groups (E17's
+     faithfulness measure), so an accurate model whose weight sits in the residual is reported as such.
 
 Tasks: development only, never PneumoniaMNIST or HAM10000. BreastMNIST plus other MedMNIST sets that are in neither
 pool and share no images with the confirmation (DermaMNIST is cut from HAM10000's images, so it is excluded). A form
