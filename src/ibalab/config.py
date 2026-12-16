@@ -50,6 +50,7 @@ LATER_IBA_DEFAULTS = {
     "stable_ties": False,
     "about_shape": "gaussian",
     "thresholds": "off",
+    "fixed_statements": {},
 }
 
 
@@ -176,6 +177,10 @@ class IBAConfig:
     # E33: "x above t" cut again inside each inner fold, so the folds that score formulas never saw the labels
     # that chose the cut (the final formula still uses the cut chosen on all training rows)
     fold_safe: bool = False
+    # statements carried over from another fit, as its ``formula_dict`` ({statement: {asserted, negated}}):
+    # used as they are (groups, literals, grown statements, the cut points of "x above t"); only the attribute
+    # scaling and the soft steps' widths are refitted on the training rows, and no statement is chosen or grown
+    fixed_statements: dict[str, dict[str, list[str]]] = field(default_factory=dict)
     # fixes before the expansion (off by default so earlier results keep their fingerprints):
     # the search scores formulas through the model's link (log link: log degrees of truth, as the model sees them)
     search_link: bool = False
@@ -244,6 +249,8 @@ class StudyConfig:
                 raise ValueError(f"{name} = {value!r}; choose from {allowed}")
         if self.transforms.select not in (None, "auto"):
             raise ValueError("transforms.select must be null or 'auto'")
+        if self.iba.fixed_statements and (self.iba.per_class or self.task.kind == "multiclass"):
+            raise ValueError("iba.fixed_statements takes one formula: not for multiclass tasks")
         recipes = [*self.transforms.per_group.values(), *self.transforms.candidates]
         for t in self.transforms.default + [t for v in recipes for t in v]:
             if t not in TRANSFORMS:

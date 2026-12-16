@@ -304,6 +304,60 @@ def threshold_column(x: np.ndarray, rows: np.ndarray, y: np.ndarray) -> tuple[fl
     return t, np.clip(1.0 / (1.0 + np.exp(-z)), eps, 1 - eps)
 
 
+def threshold_at(x: np.ndarray, rows: np.ndarray, t: float) -> np.ndarray:
+    """The soft step "x above t" at a given cut point t, its width measured on ``rows`` as in
+    :func:`threshold_column`: rising from 0.1 to 0.9 across the 10 % of those rows around t."""
+    eps = 0.01
+    q = float(np.mean(x[rows] <= t))
+    lo, hi = np.quantile(x[rows], [max(q - 0.05, 0.0), min(q + 0.05, 1.0)])
+    s = (hi - lo) / (2 * np.log(9.0))
+    if not s > 0:
+        s = max(0.05 * float(np.std(x[rows])), 1e-9)
+    z = np.clip((x - t) / s, -50, 50)
+    return np.clip(1.0 / (1.0 + np.exp(-z)), eps, 1 - eps)
+
+
+def fixed_space(
+    prep: Prepared, space: PredicateSpace, X_full: np.ndarray, train: np.ndarray, formula: dict
+) -> tuple[PredicateSpace, tuple]:
+    """The statements of ``formula`` (another fit's ``formula_dict``) on this data, as they are: each literal is a
+    predicate of ``space`` (the attributes scaled on these training rows) or "x above t" with t kept and the step's
+    width measured on these training rows. A literal this data cannot form is an error, never dropped."""
+    cols = {c: i for i, c in enumerate(prep.X.columns)}
+    have = {n: j for j, n in enumerate(space.names)}
+    P, names, index = [], [], {}
+
+    def column(name: str) -> int:
+        if name in index:
+            return index[name]
+        if name in have:
+            v = space.P[:, have[name]]
+        elif " above " in name and name.split(" above ", 1)[0] in cols:
+            base, t = name.split(" above ", 1)
+            v = threshold_at(X_full[:, cols[base]], train, float(t))
+        else:
+            raise ValueError(f"iba.fixed_statements: this data has no attribute {name!r}")
+        index[name] = len(names)
+        names.append(name)
+        P.append(v)
+        return index[name]
+
+    groups, members, sol = [], [], []
+    for gname, spec in formula.items():
+        lits = [(column(n), True) for n in spec.get("asserted", [])] + [
+            (column(n), False) for n in spec.get("negated", [])
+        ]
+        if not lits:
+            continue
+        m = sorted({j for j, _ in lits})
+        local = {j: k for k, j in enumerate(m)}
+        groups.append(gname)
+        members.append(m)
+        sol.append(frozenset((local[j], pos) for j, pos in lits))
+    Pm = np.column_stack(P) if P else np.zeros((len(X_full), 0))
+    return PredicateSpace(Pm, names, groups, members), tuple(sol)
+
+
 def fold_matrices(space: PredicateSpace, train: np.ndarray, y_train, folds) -> list[np.ndarray] | None:
     """E33: one predicate matrix of the training rows per inner fold, with every "x above t" cut again on that
     fold's own training part, so the fold that scores a formula never saw the labels that chose its cut."""
@@ -640,6 +694,19 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
         if prep.cfg.transforms.select == "auto":
             allowed, tchoice = select_transforms(prep, groups, X_full, train, y_train, task, blocks_train)
         space = build_space(prep, groups, X_full, train, y_train, task, allowed)
+        if prep.cfg.iba.fixed_statements:
+            fspace, fsol = fixed_space(prep, space, X_full, train, prep.cfg.iba.fixed_statements)
+            return fspace.features(fsol, prep.cfg.iba.tnorm), {
+                "formula": fspace.describe(fsol),
+                "formula_dict": fspace.to_dict(fsol),
+                "feature_names": list(fspace.groups),
+                "n_literals": n_literals(fsol),
+                "groups": groups,
+                "transforms": tchoice,
+                "carried_over": True,
+                "_space": fspace,
+                "_solution": fsol,
+            }
         if task == "multiclass" and prep.cfg.iba.per_class:
             Zs, formulas, sols, spaces = [], {}, {}, {}
             classes = list(np.unique(y_train))
