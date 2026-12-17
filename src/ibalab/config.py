@@ -110,6 +110,7 @@ class EmbeddingConfig:
     mode: str = "prototype"  # one mode, or several joined by "+" ("probe+class_prototype"), each its own group
     n_components: int = 4  # prototypes / principal components / raw dimensions kept
     group_size: int = 0  # >0: an embedding's predicates are split into groups of this many (0: one group)
+    block_modes: dict = field(default_factory=dict)  # per embedding block ("residual": "probe"), over ``mode``
 
 
 @dataclass
@@ -252,6 +253,9 @@ class StudyConfig:
         for m in self.embeddings.mode.split("+"):
             if m not in EMBEDDING_MODES:
                 raise ValueError(f"embeddings.mode: unknown mode {m!r}")
+        for m in "+".join(self.embeddings.block_modes.values()).split("+") if self.embeddings.block_modes else []:
+            if m not in EMBEDDING_MODES:
+                raise ValueError(f"embeddings.block_modes: unknown mode {m!r}")
         if self.embeddings.group_size < 0:
             raise ValueError("embeddings.group_size must be 0 or positive")
         if self.iba.fixed_statements and (self.iba.per_class or self.task.kind == "multiclass"):
@@ -339,6 +343,8 @@ class StudyConfig:
             d["iba"].pop("about")
         if d["embeddings"]["group_size"] == 0:
             d["embeddings"].pop("group_size")
+        if not d["embeddings"]["block_modes"]:
+            d["embeddings"].pop("block_modes")
         if d["iba"]["link"] == "identity":
             d["iba"].pop("link")
         if d["iba"]["statements"] == 1:

@@ -982,6 +982,9 @@ def yeast() -> Frame:
 
 
 # --------------------------------------------------------------------------- the dataset expansion
+EMBEDDING_PREFIXES = {"__img_": "image", "__res_": "residual"}
+
+
 @register("expansion")
 def expansion(dataset: str = "", root: str | None = None) -> Frame:
     """A dataset of the expansion pools, prepared by scripts/expansion_prepare.py (or expansion_images.py) into
@@ -995,8 +998,10 @@ def expansion(dataset: str = "", root: str | None = None) -> Frame:
     base = Path(root or os.environ.get("IBALAB_EXPANSION") or cache_dir() / "expansion" / "prepared")
     meta = json.loads((base / f"{dataset}.json").read_text())
     df = pd.read_parquet(base / f"{dataset}.parquet")
-    emb_cols = [c for c in df.columns if c.startswith("__img_")]
-    embeddings = {"image": df[emb_cols].to_numpy(np.float32)} if emb_cols else {}
+    # embedding blocks: "__img_<i>" the image's embedding, "__res_<i>" what of it named concepts do not explain (E38)
+    blocks = {name: [c for c in df.columns if c.startswith(prefix)] for prefix, name in EMBEDDING_PREFIXES.items()}
+    embeddings = {name: df[c].to_numpy(np.float32) for name, c in blocks.items() if c}
+    emb_cols = [c for cols in blocks.values() for c in cols]
     fixed = {"source test set": df["__test"].to_numpy(bool)} if "__test" in df.columns else {}
     df = df.drop(columns=emb_cols + (["__test"] if fixed else []))
     df, units, desc = encode_categoricals(df, meta["categorical"])
@@ -1031,7 +1036,10 @@ def expansion(dataset: str = "", root: str | None = None) -> Frame:
         entities=df["__entity"].to_numpy() if meta.get("entities") else None,
         fixed_test=fixed,
         label_span=int(meta.get("label_span", 0)),
-        descriptions=desc | meta.get("descriptions", {}) | ({"image": meta["embedding"]} if emb_cols else {}),
+        descriptions=desc
+        | meta.get("descriptions", {})
+        | ({"image": meta["embedding"]} if "image" in embeddings else {})
+        | ({"residual": meta.get("residual", "")} if "residual" in embeddings else {}),
         meta=m,
         units=units,
         time_features=bool(meta.get("time_features", True)),

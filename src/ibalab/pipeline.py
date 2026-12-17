@@ -185,7 +185,7 @@ def _embedding_blocks(prep: Prepared, train, y_train, task) -> list[tuple[str, n
     for name, E in prep.frame.embeddings.items():
         if f"emb:{name}" in cfg.groups.exclude or (cfg.groups.include and f"emb:{name}" not in cfg.groups.include):
             continue
-        modes = cfg.embeddings.mode.split("+")
+        modes = cfg.embeddings.block_modes.get(name, cfg.embeddings.mode).split("+")
         for mode in modes:
             ep = EmbeddingPredicates(mode, cfg.embeddings.n_components, task, cfg.iba.seed)
             P_tr = ep.fit_transform(E[train], y_train)
