@@ -56,7 +56,7 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E35 | development | Pilot on the expansion's 20 new development datasets: does each run end to end, and how long does it take? | [E35](results/E35_EXPANSION_PILOT.md) |
 | E36 | development | The expansion's development run: the candidate recipe's 16 settings and the tuned comparison models on all 42 development tasks; E36b settles about, link and calibration; recipe frozen (recipe-v1) | [E36](results/E36_EXPANSION_DEVELOPMENT.md) |
 | E37 | confirmation | The pre-registered confirmation on 66 unseen tasks with the frozen recipe: selection on development splits, one hold-out score per model, the IBA-DR carry-over | [E37](results/E37_CONFIRMATION.md) |
-| E38 | development (running) | Image embeddings: class prototypes, a probe, both, or principal components in several groups, instead of the recipe's 32 prototypes as one group; exploratory, on development tasks only, after the confirmation | planned, see [below](#planned-e38-image-embeddings) |
+| E38 | development | Image embeddings: class prototypes, a probe, both, or principal components in several groups, instead of the recipe's 32 prototypes as one group; exploratory, on development tasks only, after the confirmation | stage 1 done: the probe with class prototypes is the best IBA form on all four tasks and beats lasso on all four; the recipe's prototypes were the bottleneck ([report](results/E38_IMAGE_EMBEDDINGS.md)); stage 2 open |
 | T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
 | T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
 | T1–T4 | confirmation, rolling | Study 2: the source's statements with frozen (L1) or refitted (L2) weights on each target's hold-out, against L0, L3, the default and the linear model | [Study 2](STUDY2_TRANSFER.md), [summary](results/STUDY2_summary.md), [per target](results/STUDY2_transfer.md), [windows](results/STUDY2_rolling.md) |
@@ -493,7 +493,7 @@ chosen on development splits (−4.0 %, mostly EBM). On the IBA-DR series it is 
 partner's statements carried over unchanged beat the series' own IBA model on 5 of 6 series. It is weakest on
 regression tables and image tasks ([E37](results/E37_CONFIRMATION.md)).
 
-## Planned: E38, image embeddings
+## E38, image embeddings
 
 E37's selection run (development splits of the confirmation pool, 16 December 2026) showed IBA far behind on the
 image-only tasks: PneumoniaMNIST −171 % against the linear model and −127 % against LightGBM, HAM10000 −27 % and
@@ -530,6 +530,15 @@ Tasks: development only, never PneumoniaMNIST or HAM10000: BreastMNIST, and Reti
 which are in neither pool ([`e38_images.py`](../scripts/e38_images.py); DermaMNIST is cut from HAM10000's images, so it
 is excluded). A form
 that wins here needs its own fresh image tasks to be confirmed.
+
+**Stage 1 result (17 December 2026, [report](results/E38_IMAGE_EMBEDDINGS.md)).** All 1,208 development studies and
+36 test-image fits ran without error. On the test images the probe with class prototypes was the best readable IBA
+form on all four tasks; against the recipe's 32 prototypes it lowered log loss by 5–70 % (BloodMNIST accuracy 72 % →
+93 %). It beat lasso on all four tasks, was ahead of every reference on RetinaMNIST and OrganSMNIST, and trailed
+LightGBM on BreastMNIST (8 %) and the linear model on BloodMNIST (10 %). About 40–50 % of its literals are class
+prototypes. Prototypes found without labels were the problem; fewer of them made it worse. The probe's literals are
+claims, not reasons, so the model is readable only in part. Nothing changes in recipe-v1: a form adopted from here
+needs fresh image tasks. Stage 2 stays open and needs a higher-resolution development image task.
 
 ## Where each idea ended up
 

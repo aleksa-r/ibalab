@@ -1,0 +1,629 @@
+name: E38_image_embeddings
+stage: confirmation
+question: 'E38 stage 1: which form of an image embedding (prototypes, class prototypes, a probe, both, or components in several
+  groups) lets IBA reason about images? Development image tasks only.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: breastmnist
+  data:
+    source: expansion
+    params:
+      dataset: breastmnist
+  task:
+    kind: binary
+  variants:
+    iba.pca32x8.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: pca
+      embeddings.n_components: 32
+      embeddings.group_size: 8
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.proto8.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: prototype
+      embeddings.n_components: 8
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.probe.G01.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.probe_cp.G01.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: probe+class_prototype
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.classproto.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.proto32.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: prototype
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+- id: e38_retinamnist
+  data:
+    source: expansion
+    params:
+      dataset: e38_retinamnist
+  task:
+    kind: multiclass
+  variants:
+    iba.pca32x8.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: pca
+      embeddings.n_components: 32
+      embeddings.group_size: 8
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.proto8.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: prototype
+      embeddings.n_components: 8
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.probe.G03.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.probe_cp.G07.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe+class_prototype
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.classproto.G07.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.proto32.G03.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: prototype
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+- id: e38_bloodmnist
+  data:
+    source: expansion
+    params:
+      dataset: e38_bloodmnist
+  task:
+    kind: multiclass
+  variants:
+    iba.pca32x8.G03.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: pca
+      embeddings.n_components: 32
+      embeddings.group_size: 8
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.proto8.G12.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: prototype
+      embeddings.n_components: 8
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 10.0
+    iba.probe.G03.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.probe_cp.G04.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe+class_prototype
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 1.0
+    iba.classproto.G07.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.proto32.G11.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: prototype
+      embeddings.n_components: 32
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+- id: e38_organsmnist
+  data:
+    source: expansion
+    params:
+      dataset: e38_organsmnist
+  task:
+    kind: multiclass
+  variants:
+    iba.pca32x8.G03.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: pca
+      embeddings.n_components: 32
+      embeddings.group_size: 8
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.proto8.G11.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: prototype
+      embeddings.n_components: 8
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.probe.G07.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.probe_cp.G08.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe+class_prototype
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 1.0
+    iba.classproto.G07.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.proto32.G11.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: prototype
+      embeddings.n_components: 32
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01

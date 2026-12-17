@@ -1,0 +1,46 @@
+{
+ "breastmnist": {
+  "iba.pca32x8": "iba.pca32x8.G03.C0.1",
+  "iba.proto8": "iba.proto8.G03.C0.1",
+  "iba.probe": "iba.probe.G01.C1",
+  "iba.probe_cp": "iba.probe_cp.G01.C1",
+  "iba.classproto": "iba.classproto.G03.C0.1",
+  "iba.proto32": "iba.proto32.G03.C0.1",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "lasso": "lasso.C0.05.raw"
+ },
+ "e38_retinamnist": {
+  "iba.pca32x8": "iba.pca32x8.G03.C0.1",
+  "iba.proto8": "iba.proto8.G03.C0.1",
+  "iba.probe": "iba.probe.G03.C1",
+  "iba.probe_cp": "iba.probe_cp.G07.C0.1",
+  "iba.classproto": "iba.classproto.G07.C0.1",
+  "iba.proto32": "iba.proto32.G03.C1",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "lasso": "lasso.C0.01.raw"
+ },
+ "e38_bloodmnist": {
+  "iba.pca32x8": "iba.pca32x8.G03.C1",
+  "iba.proto8": "iba.proto8.G12.C10",
+  "iba.probe": "iba.probe.G03.C10",
+  "iba.probe_cp": "iba.probe_cp.G04.C1",
+  "iba.classproto": "iba.classproto.G07.C10",
+  "iba.proto32": "iba.proto32.G11.C10",
+  "lightgbm": "lightgbm.nl7_lr0.1_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "lasso": "lasso.C0.01.raw"
+ },
+ "e38_organsmnist": {
+  "iba.pca32x8": "iba.pca32x8.G03.C1",
+  "iba.proto8": "iba.proto8.G11.C10",
+  "iba.probe": "iba.probe.G07.C1",
+  "iba.probe_cp": "iba.probe_cp.G08.C1",
+  "iba.classproto": "iba.classproto.G07.C10",
+  "iba.proto32": "iba.proto32.G11.C10",
+  "lightgbm": "lightgbm.nl31_lr0.03_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "lasso": "lasso.C0.01.raw"
+ }
+}
