@@ -1,0 +1,4854 @@
+name: E37_confirmation_holdout
+stage: confirmation
+question: 'E37''s hold-out step: each model''s setting chosen on the development splits, fitted on all development rows and
+  scored once on the hold-out (66 confirmation tasks), and the 6 IBA-DR development partners'' E36 winners, whose statements
+  the carry-over uses.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: air_quality
+  data:
+    source: expansion
+    params:
+      dataset: air_quality
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw_diff_z:
+      transforms.default: &id001
+      - raw
+      - diff
+      - zscore
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G11:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: &id003
+      - 2
+      - 12
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    lasso.default.raw:
+      transforms.default: &id002
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl31_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n600.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+- id: airfoil_self_noise
+  data:
+    source: expansion
+    params:
+      dataset: airfoil_self_noise
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: &id004
+      - raw
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G12:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+- id: albert
+  data:
+    source: expansion
+    params:
+      dataset: albert
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G04.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r30.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    tree.d6_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+- id: aloi
+  data:
+    source: expansion
+    params:
+      dataset: aloi
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G04.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 10.0
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+- id: annthyroid
+  data:
+    source: expansion
+    params:
+      dataset: annthyroid
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G16.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 1.0
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C10.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    rulefit.r30.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: aps_failure
+  data:
+    source: expansion
+    params:
+      dataset: aps_failure
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G04.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+- id: asp_potassco_classification
+  data:
+    source: expansion
+    params:
+      dataset: asp_potassco_classification
+  task:
+    kind: multiclass
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G16.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    tree.d3_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: bank_customer_churn
+  data:
+    source: expansion
+    params:
+      dataset: bank_customer_churn
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G12.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 10.0
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r30.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+- id: blood_transfusion
+  data:
+    source: expansion
+    params:
+      dataset: blood_transfusion
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G09.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    lasso.C0.2.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r15.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d3_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: brazilian_houses
+  data:
+    source: expansion
+    params:
+      dataset: brazilian_houses
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G08:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+- id: california
+  data:
+    source: expansion
+    params:
+      dataset: california
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G04.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 10.0
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C10.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+- id: cardiotocography
+  data:
+    source: expansion
+    params:
+      dataset: cardiotocography
+  task:
+    kind: multiclass
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G12.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: cervical_cancer_risk_factors
+  data:
+    source: expansion
+    params:
+      dataset: cervical_cancer_risk_factors
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G05.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r15.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d3_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: chd_49
+  data:
+    source: expansion
+    params:
+      dataset: chd_49
+  task:
+    kind: multilabel
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G09.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r15.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d3_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: contraceptive_method_choice
+  data:
+    source: expansion
+    params:
+      dataset: contraceptive_method_choice
+  task:
+    kind: multiclass
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G11.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.2.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    tree.d4_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: cooking_time
+  data:
+    source: expansion
+    params:
+      dataset: cooking_time
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G12:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+- id: covertype
+  data:
+    source: expansion
+    params:
+      dataset: covertype
+  task:
+    kind: multiclass
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G13.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    tree.d4_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: donors
+  data:
+    source: expansion
+    params:
+      dataset: donors
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G16.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 1.0
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C10.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: eeg_eye_state
+  data:
+    source: expansion
+    params:
+      dataset: eeg_eye_state
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw_diff:
+      transforms.default: &id005
+      - raw
+      - diff
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G01.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r15.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d3_leaf20.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: electricity
+  data:
+    source: expansion
+    params:
+      dataset: electricity
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G04.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 10.0
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.C1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 1.0
+    rulefit.r30.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+- id: fault
+  data:
+    source: expansion
+    params:
+      dataset: fault
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G12.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 10.0
+    lasso.C0.2.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C10.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+- id: ghanas_indigenous_intel
+  data:
+    source: expansion
+    params:
+      dataset: ghanas_indigenous_intel
+  task:
+    kind: multiclass
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G16.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: glioma_grading_clinical_and_mutation_features
+  data:
+    source: expansion
+    params:
+      dataset: glioma_grading_clinical_and_mutation_features
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G11.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.2.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r15.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d3_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: ham10000
+  data:
+    source: expansion
+    params:
+      dataset: ham10000
+  task:
+    kind: multiclass
+  variants:
+    default_iba:
+      embeddings.n_components: 32
+    ebm.default.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G11.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.n_components: 32
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    tree.d4_leaf20.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+- id: healthcare_insurance_expenses
+  data:
+    source: expansion
+    params:
+      dataset: healthcare_insurance_expenses
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r30.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: houses
+  data:
+    source: expansion
+    params:
+      dataset: houses
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+- id: http
+  data:
+    source: expansion
+    params:
+      dataset: http
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G09.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d3_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+- id: iba_dr_ewd_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_ewd_vol_1w
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw_diff:
+      transforms.default: *id005
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r30.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    tree.d4_leaf20.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: iba_dr_mdy_loss_4w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_mdy_loss_4w
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G09.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw:
+      transforms.default: *id002
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r15.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d3_leaf20.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: iba_dr_mdy_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_mdy_vol_1w
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G11:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    lasso.default.raw:
+      transforms.default: *id002
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.03_n200.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r30.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    tree.d4_leaf20.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: iba_dr_mub_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_mub_vol_1w
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G09:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+    lasso.default.raw:
+      transforms.default: *id002
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.03_n200.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d3_leaf20.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: iba_dr_spgsci_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_spgsci_vol_1w
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id002
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.03_n200.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.default.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d3_leaf20.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: iba_dr_xlk_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_xlk_vol_1w
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id002
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.03_n200.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r30.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    tree.d4_leaf20.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n200.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: image
+  data:
+    source: expansion
+    params:
+      dataset: image
+  task:
+    kind: multilabel
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G06.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r30.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    tree.d3_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 100
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: individual_household_electric_power_consumption
+  data:
+    source: expansion
+    params:
+      dataset: individual_household_electric_power_consumption
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G11:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    lasso.default.raw_diff:
+      transforms.default: *id005
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.1_n600.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.default.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.1_n600.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+- id: landsat
+  data:
+    source: expansion
+    params:
+      dataset: landsat
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G07.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    lasso.C0.2.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.C1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 1.0
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+- id: magic_gamma
+  data:
+    source: expansion
+    params:
+      dataset: magic_gamma
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G03.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C10.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+- id: mammographic_mass
+  data:
+    source: expansion
+    params:
+      dataset: mammographic_mass
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G07.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 1.0
+    rulefit.r15.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d4_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: metro_interstate_traffic_volume
+  data:
+    source: expansion
+    params:
+      dataset: metro_interstate_traffic_volume
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G07:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    lasso.default.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl31_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.default.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf100.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    xgboost.d6_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: mnist
+  data:
+    source: expansion
+    params:
+      dataset: mnist
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G11.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.2.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+- id: mutual_funds_india
+  data:
+    source: expansion
+    params:
+      dataset: mutual_funds_india
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G12:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d4_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: myocardial_infarction_complications
+  data:
+    source: expansion
+    params:
+      dataset: myocardial_infarction_complications
+  task:
+    kind: multilabel
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G09.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r15.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d3_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: national_poll_on_healthy_aging_npha
+  data:
+    source: expansion
+    params:
+      dataset: national_poll_on_healthy_aging_npha
+  task:
+    kind: multiclass
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G01.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    tree.d3_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: nyc_taxi_green_dec_2016
+  data:
+    source: expansion
+    params:
+      dataset: nyc_taxi_green_dec_2016
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G04:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+- id: optdigits
+  data:
+    source: expansion
+    params:
+      dataset: optdigits
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G07.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.C1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 1.0
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d4_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+- id: ozone_level_detection
+  data:
+    source: expansion
+    params:
+      dataset: ozone_level_detection
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G08.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    lasso.C0.2.raw:
+      transforms.default: *id002
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    lightgbm.nl7_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r30.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 30
+    tree.d3_leaf20.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n200.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: pendigits
+  data:
+    source: expansion
+    params:
+      dataset: pendigits
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G11.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d4_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: pima
+  data:
+    source: expansion
+    params:
+      dataset: pima
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G12.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    lasso.C0.2.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 1.0
+    rulefit.r15.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: pneumoniamnist
+  data:
+    source: expansion
+    params:
+      dataset: pneumoniamnist
+  task:
+    kind: binary
+  variants:
+    default_iba:
+      embeddings.n_components: 32
+    ebm.default.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      embeddings.n_components: 32
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r60.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf100.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id004
+      embeddings.n_components: 32
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+- id: polish_companies_bankruptcy
+  data:
+    source: expansion
+    params:
+      dataset: polish_companies_bankruptcy
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G08.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+- id: regensburg_pediatric_appendicitis
+  data:
+    source: expansion
+    params:
+      dataset: regensburg_pediatric_appendicitis
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r15.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d3_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 200
+- id: rossmann_store_sales
+  data:
+    source: expansion
+    params:
+      dataset: rossmann_store_sales
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G15:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+- id: sdss_17
+  data:
+    source: expansion
+    params:
+      dataset: sdss_17
+  task:
+    kind: multiclass
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G15.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C10.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+- id: seattlecrime6
+  data:
+    source: expansion
+    params:
+      dataset: seattlecrime6
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G08:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 600
+- id: seismic_bumps
+  data:
+    source: expansion
+    params:
+      dataset: seismic_bumps
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G01.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r15.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d3_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 3
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: seoul_bike_sharing_demand
+  data:
+    source: expansion
+    params:
+      dataset: seoul_bike_sharing_demand
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G04:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.1_n600.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.default.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.1_n600.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+- id: sepsis_prediction
+  data:
+    source: expansion
+    params:
+      dataset: sepsis_prediction
+  task:
+    kind: binary
+  variants:
+    default_iba: {}
+    ebm.default.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G08.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r60.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf100.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n200.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: shuttle
+  data:
+    source: expansion
+    params:
+      dataset: shuttle
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G03.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C10.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+- id: skin
+  data:
+    source: expansion
+    params:
+      dataset: skin
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G08.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 10.0
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl31_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+    linear.C10.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.1_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 200
+- id: splice
+  data:
+    source: expansion
+    params:
+      dataset: splice
+  task:
+    kind: multiclass
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G07.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.01.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.03_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.03
+        n_estimators: 600
+- id: steel_industry_energy_consumption
+  data:
+    source: expansion
+    params:
+      dataset: steel_industry_energy_consumption
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G11:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    lasso.default.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl31_lr0.1_n600.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.default.raw_diff_z:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw_diff:
+      transforms.default: *id005
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id002
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+- id: sulfur
+  data:
+    source: expansion
+    params:
+      dataset: sulfur
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G12:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl31_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d6_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 6
+        learning_rate: 0.1
+        n_estimators: 600
+- id: support2
+  data:
+    source: expansion
+    params:
+      dataset: support2
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G11:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: video_game_fps_prediction
+  data:
+    source: expansion
+    params:
+      dataset: video_game_fps_prediction
+  task:
+    kind: regression
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    lasso.default.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm.nl7_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    linear.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.1_n600.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 600
+- id: water_quality
+  data:
+    source: expansion
+    params:
+      dataset: water_quality
+  task:
+    kind: multilabel
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    lasso.C0.05.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.05
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C0.1.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.1
+    rulefit.r15.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 15
+    tree.d4_leaf100.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 4
+        min_samples_leaf: 100
+    xgboost.d3_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.03
+        n_estimators: 200
+- id: wilt
+  data:
+    source: expansion
+    params:
+      dataset: wilt
+  task:
+    kind: anomaly
+  variants:
+    default_iba: {}
+    ebm.default.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G04.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range: *id003
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 1.0
+    lasso.C0.2.raw:
+      transforms.default: *id004
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    lightgbm.nl7_lr0.03_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C10.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0
+    rulefit.r60.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: rulefit
+      estimator.params:
+        max_rules: 60
+    tree.d6_leaf20.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: tree
+      estimator.params:
+        max_depth: 6
+        min_samples_leaf: 20
+    xgboost.d3_lr0.1_n200.raw:
+      transforms.default: *id004
+      iba.representation: raw
+      estimator.name: xgboost
+      estimator.params:
+        max_depth: 3
+        learning_rate: 0.1
+        n_estimators: 200
+- id: iba_dr_efa_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_efa_vol_1w
+  task:
+    kind: regression
+  variants:
+    iba.G11:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+- id: iba_dr_gld_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_gld_vol_1w
+  task:
+    kind: regression
+  variants:
+    iba.G13:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+- id: iba_dr_spy_loss_4w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_spy_loss_4w
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    iba.G13.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+- id: iba_dr_spy_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_spy_vol_1w
+  task:
+    kind: regression
+  variants:
+    iba.G08:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+- id: iba_dr_tlt_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_tlt_vol_1w
+  task:
+    kind: regression
+  variants:
+    iba.G13:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+- id: iba_dr_xle_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_xle_vol_1w
+  task:
+    kind: regression
+  variants:
+    iba.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add

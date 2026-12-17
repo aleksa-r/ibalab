@@ -1,0 +1,67 @@
+task,kind,iba,lits,default_iba,linear,lasso,tree,rulefit,ebm,lightgbm,xgboost,best_interp,best_interp_fam,best_all,best_all_fam,stratum,dom
+air_quality,regression,0.7028,7.75,15.0265,-11.9059,-11.4776,-0.0027,-14.1229,-18.9872,-18.3969,-19.6664,-18.9872,ebm,-19.6664,xgboost,ts_events,other
+airfoil_self_noise,regression,4.1846,11.5,16.8383,10.9367,10.935,2.0929,-22.9978,-95.61,-149.4632,-155.7114,-95.61,ebm,-155.7114,xgboost,tab_regression,other
+albert,binary,0.6271,26.75,-0.499,2.6352,2.6358,1.3771,15.2391,-1.8341,-1.9111,-1.9406,-1.8341,ebm,-1.9406,xgboost,tab_binary,other
+aloi,anomaly,0.0616,24.75,6.637,23.4306,23.9895,-26.4011,-41.8249,-67.1557,-87.901,-86.0638,-67.1557,ebm,-87.901,lightgbm,tab_anomaly,other
+annthyroid,anomaly,0.8573,13.25,1.3732,13.4993,12.9884,-2.5504,-2.7785,-6.0399,-6.8034,-6.799,-6.0399,ebm,-6.8034,lightgbm,tab_anomaly,medical
+aps_failure,binary,0.0285,93.0,-5.6707,22.0912,20.5973,20.494,31.7293,-30.0228,-43.8355,-44.3659,-30.0228,ebm,-44.3659,xgboost,tab_binary,other
+asp_potassco_classification,multiclass,2.3285,779.5,41.3366,43.6967,10.5573,3.9534,,12.1949,11.9701,4.5906,3.9534,tree,3.9534,tree,tab_multiclass,other
+bank_customer_churn,binary,0.35,18.0,15.9326,19.4281,19.3353,2.2588,30.5732,-4.3923,-3.5553,-3.4507,-4.3923,ebm,-4.3923,ebm,tab_binary,other
+blood_transfusion,binary,0.4789,3.0,-0.5298,0.4958,0.6512,4.3112,31.0239,3.8458,5.2137,3.7362,0.4958,linear,0.4958,linear,tab_binary,medical
+brazilian_houses,regression,0.1312,15.25,23.0687,61.8466,61.8466,4.6051,17.6862,-83.6246,-50.9495,-48.4895,-83.6246,ebm,-83.6246,ebm,tab_regression,other
+california,binary,0.3567,15.0,7.5951,5.2208,5.4701,12.3738,11.5159,-45.5871,-57.7327,-53.5629,-45.5871,ebm,-57.7327,lightgbm,tab_binary,other
+cardiotocography,multiclass,0.2819,58.25,9.9339,1.468,1.5098,24.7565,,-7.1369,-38.4944,-36.3199,-7.1369,ebm,-38.4944,lightgbm,tab_multiclass,medical
+cervical_cancer_risk_factors,binary,0.241,17.25,6.4342,4.5666,0.3354,-1.1106,40.9153,9.4008,4.7724,4.8073,-1.1106,tree,-1.1106,tree,tab_binary,medical
+chd_49,multilabel,0.619,114.25,6.3889,1.8015,-0.6283,-0.439,12.3561,2.7833,1.7661,1.15,-0.6283,lasso,-0.6283,lasso,multilabel,medical
+contraceptive_method_choice,multiclass,0.9027,35.25,5.4869,6.4723,6.6385,4.2618,,0.9744,1.8664,1.051,0.9744,ebm,0.9744,ebm,tab_multiclass,medical
+cooking_time,regression,0.4948,72.75,0.6603,7.2419,-0.4402,3.109,-0.4158,-1.2229,-2.3338,-2.2777,-1.2229,ebm,-2.3338,lightgbm,tab_regression,other
+covertype,multiclass,1.0871,31.5,-16.572,22.3488,1.2866,-29.1327,,58.4923,-32.4097,-36.608,-29.1327,tree,-36.608,xgboost,tab_multiclass,other
+donors,anomaly,1.0,15.5,0.0002,0.0,0.0,0.088,0.0,0.0,0.0,0.0102,0.0,rulefit,0.0,rulefit,tab_anomaly,other
+eeg_eye_state,binary,0.7807,8.75,22.0032,19.8719,9.9647,11.8334,8.4344,70.4878,11.243,6.6864,8.4344,rulefit,6.6864,xgboost,ts_events,medical
+electricity,binary,0.4525,18.25,12.408,12.5888,12.5888,0.6249,14.0465,-57.8347,-107.3055,-89.8891,-57.8347,ebm,-107.3055,lightgbm,tab_binary,other
+fault,anomaly,0.6896,26.5,6.2118,5.4869,7.9669,3.2905,-6.7665,-9.2789,-15.1986,-14.5027,-9.2789,ebm,-15.1986,lightgbm,tab_anomaly,other
+ghanas_indigenous_intel,multiclass,0.2915,39.5,-3.1692,-7.3076,-5.8975,-9.6377,,-3.7951,-12.3633,-13.9884,-9.6377,tree,-13.9884,xgboost,tab_multiclass,other
+glioma_grading_clinical_and_mutation_features,binary,0.3384,22.75,1.3854,-0.1306,0.3047,6.1106,15.6881,-1.1825,4.3638,5.4318,-1.1825,ebm,-1.1825,ebm,tab_binary,medical
+ham10000,multiclass,0.7215,69.75,19.4079,-26.5061,-19.7628,20.4519,,-35.9098,-23.9686,-27.1341,-35.9098,ebm,-35.9098,ebm,multimodal,medical
+healthcare_insurance_expenses,regression,0.3898,11.75,13.4751,13.5496,13.5497,0.4153,-3.5536,-1.2037,-3.5996,-4.4105,-3.5536,rulefit,-4.4105,xgboost,tab_regression,medical
+houses,regression,0.3205,15.75,4.2296,0.9609,0.9609,-5.157,-12.4676,-40.4227,-46.285,-45.6143,-40.4227,ebm,-46.285,lightgbm,tab_regression,other
+http,anomaly,1.0,2.0,128.0071,0.0,0.0,0.6024,0.0,0.1528,0.0889,0.4648,0.0,linear,0.0,linear,tab_anomaly,other
+iba_dr_ewd_vol_1w,regression,0.9444,22.0,-4.0889,-0.4125,-0.8667,10.5873,3.5247,2.9113,2.2628,2.5574,-0.8667,lasso,-0.8667,lasso,named: IBA-DR paper,other
+iba_dr_mdy_loss_4w,binary,0.5217,16.25,-0.3401,3.3353,-3.1663,1.6637,30.266,10.4278,2.332,0.442,-3.1663,lasso,-3.1663,lasso,named: IBA-DR paper,other
+iba_dr_mdy_vol_1w,regression,0.8519,17.0,2.0459,0.8311,0.0926,4.4136,-0.7014,-0.9937,-1.1932,-0.9962,-0.9937,ebm,-1.1932,lightgbm,named: IBA-DR paper,other
+iba_dr_mub_vol_1w,regression,1.063,13.25,3.799,5.2771,4.4435,7.7433,4.7316,6.9248,4.8597,4.0616,4.4435,lasso,4.0616,xgboost,named: IBA-DR paper,other
+iba_dr_spgsci_vol_1w,regression,0.8553,20.0,-1.3685,1.9674,3.3844,10.3479,-0.8509,1.1961,1.2259,0.3262,-0.8509,rulefit,-0.8509,rulefit,named: IBA-DR paper,other
+iba_dr_xlk_vol_1w,regression,0.8864,25.5,1.0155,4.2832,2.3016,8.6822,3.4079,3.0022,1.1754,0.6394,2.3016,lasso,0.6394,xgboost,named: IBA-DR paper,other
+image,multilabel,0.3975,525.5,26.9552,15.5673,7.891,12.965,28.388,-9.1694,-11.263,-12.3236,-9.1694,ebm,-12.3236,xgboost,multilabel,other
+individual_household_electric_power_consumption,regression,0.0561,6.5,88.1854,-28.3477,-27.8533,24.512,37.2838,-8.4889,6.7851,-1.3032,-28.3477,linear,-28.3477,linear,ts_events,other
+landsat,anomaly,0.6203,29.25,76.0158,28.1287,27.4907,-15.4772,-22.6074,-28.8496,-32.1372,-31.3766,-28.8496,ebm,-32.1372,lightgbm,tab_anomaly,other
+magic_gamma,anomaly,0.8635,15.0,3.7324,11.1442,11.1222,4.4066,0.165,-4.1557,-5.5346,-5.3101,-4.1557,ebm,-5.5346,lightgbm,tab_anomaly,other
+mammographic_mass,binary,0.4627,7.0,-0.1473,0.0065,-0.1401,2.9922,15.0731,0.3531,-0.1308,-0.3216,-0.1401,lasso,-0.3216,xgboost,tab_binary,medical
+metro_interstate_traffic_volume,regression,1742.8526,13.5,9.958,27.2683,4.3285,-4.9733,-6.001,-0.8047,-7.0233,-7.1832,-6.001,rulefit,-7.1832,xgboost,ts_events,other
+mnist,anomaly,0.9363,53.25,0.8337,1.5349,1.7598,11.0793,-0.3858,-2.8951,-4.8566,-4.2704,-2.8951,ebm,-4.8566,lightgbm,tab_anomaly,other
+mutual_funds_india,regression,5.4924,17.75,12.4402,-1.3224,-1.8857,12.7648,-4.5221,-7.659,2.6093,-10.5113,-7.659,ebm,-10.5113,xgboost,tab_regression,other
+myocardial_infarction_complications,multilabel,0.232,564.75,20.064,4.7031,-0.7532,0.2916,35.6544,-4.5344,-2.9106,-4.96,-4.5344,ebm,-4.96,xgboost,multilabel,medical
+national_poll_on_healthy_aging_npha,multiclass,1.0215,30.5,2.5823,3.0695,-0.77,0.5301,,0.9497,6.2207,2.9359,-0.77,lasso,-0.77,lasso,tab_multiclass,medical
+nyc_taxi_green_dec_2016,regression,0.4679,16.75,1.5734,4.4186,4.4113,-4.9485,-2.7658,-26.676,-23.2001,-18.941,-26.676,ebm,-26.676,ebm,tab_regression,other
+optdigits,anomaly,0.9995,46.5,0.0087,0.0034,0.1875,10.548,0.2657,-0.03,0.0007,0.5764,-0.03,ebm,-0.03,ebm,tab_anomaly,other
+ozone_level_detection,binary,0.152,43.25,5.4701,-2.9861,0.8113,20.6991,37.8365,-0.7609,-2.371,-3.4003,-2.9861,linear,-3.4003,xgboost,ts_events,other
+pendigits,anomaly,0.972,15.0,2.9077,2.4671,2.239,8.0544,-1.2541,-0.7268,-1.5053,-0.4415,-1.2541,rulefit,-1.5053,lightgbm,tab_anomaly,other
+pima,anomaly,0.7175,8.0,0.7525,1.9479,1.5923,8.3883,4.0268,4.4065,6.5633,3.4166,1.5923,lasso,1.5923,lasso,tab_anomaly,medical
+pneumoniamnist,binary,0.3267,3.25,8.1959,-170.9002,-140.4188,-8.4019,-24.546,-135.7269,-127.3727,-125.0431,-170.9002,linear,-170.9002,linear,multimodal,medical
+polish_companies_bankruptcy,binary,0.1783,33.75,-1.5882,26.9008,18.8642,8.3454,32.2181,-50.8996,-55.1743,-49.7751,-50.8996,ebm,-55.1743,lightgbm,tab_binary,other
+regensburg_pediatric_appendicitis,binary,0.2676,32.75,17.8663,17.6897,5.6883,14.2562,30.8028,0.3594,-0.5744,-3.2938,0.3594,ebm,-3.2938,xgboost,tab_binary,medical
+rossmann_store_sales,regression,2552.6401,21.5,4.297,1.3193,1.3897,-2.0509,-2.3595,-65.1202,-116.4051,-117.9035,-65.1202,ebm,-117.9035,xgboost,tab_regression,other
+sdss_17,multiclass,0.1121,45.0,24.9346,19.3707,28.8913,-5.9649,,-37.2058,-41.7063,-42.1789,-37.2058,ebm,-42.1789,xgboost,tab_multiclass,other
+seattlecrime6,regression,385.7987,6.25,3.8699,2.0385,2.0385,-1.0749,-1.259,-1.4021,-1.439,-1.4274,-1.4021,ebm,-1.439,lightgbm,tab_regression,other
+seismic_bumps,binary,0.2139,9.5,1.6119,1.8685,0.3555,2.7482,37.9118,1.1234,2.4202,1.0037,0.3555,lasso,0.3555,lasso,tab_binary,other
+seoul_bike_sharing_demand,regression,553.3532,14.5,9.8491,9.9944,9.5011,-8.1765,-21.3266,-13.4385,-28.4002,-29.9613,-21.3266,rulefit,-29.9613,xgboost,ts_events,other
+sepsis_prediction,binary,0.0854,27.5,10.4983,5.3676,-0.2373,-10.1062,33.2095,54.631,-21.2405,-21.7998,-10.1062,tree,-21.7998,xgboost,ts_events,medical
+shuttle,anomaly,0.9902,8.75,0.4952,1.2773,1.2759,-0.9704,-0.9765,-0.977,-0.9764,-0.9766,-0.977,ebm,-0.977,ebm,tab_anomaly,other
+skin,anomaly,0.8448,7.5,28.7059,23.9677,24.0052,-13.5849,-14.2903,-15.4762,-15.4615,-15.4915,-15.4762,ebm,-15.4915,xgboost,tab_anomaly,other
+splice,multiclass,0.1403,265.75,18.7331,11.555,14.1077,33.4862,,-16.1195,-25.8912,-24.5271,-16.1195,ebm,-25.8912,lightgbm,tab_multiclass,other
+steel_industry_energy_consumption,regression,6.7434,8.5,42.2227,34.9389,35.3055,-21.1994,-12.6148,-332.3109,-393.2911,-426.2452,-332.3109,ebm,-426.2452,xgboost,ts_events,other
+sulfur,regression,0.0277,12.75,35.8327,33.2711,33.3133,-5.432,,-13.1983,-32.6058,-40.1423,-13.1983,ebm,-40.1423,xgboost,tab_regression,other
+support2,regression,8.9228,23.75,48.7337,0.4293,0.3838,7.0154,,1.776,5.3027,1.5225,0.3838,lasso,0.3838,lasso,tab_regression,medical
+video_game_fps_prediction,regression,0.0246,34.75,45.3009,37.0019,46.354,59.9289,,-885.1993,-54.0616,-80.5648,-885.1993,ebm,-885.1993,ebm,tab_regression,other
+water_quality,multilabel,0.5562,162.0,0.4639,3.9985,4.5623,4.04,,-0.9221,-1.5046,-2.1777,-0.9221,ebm,-2.1777,xgboost,multilabel,other
+wilt,anomaly,0.9334,14.0,4.9669,31.1135,36.3493,14.9627,,1.2674,0.4714,-0.0782,1.2674,ebm,-0.0782,xgboost,tab_anomaly,other

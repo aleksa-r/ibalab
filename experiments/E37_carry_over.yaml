@@ -1,0 +1,441 @@
+name: E37_carry_over
+stage: confirmation
+question: 'IBA-DR carry-over: each confirmation series with its development partner''s statements (fitted on all the partner''s
+  development weeks) used as they are; only the scaling and the model on top are refitted on the series'' development weeks;
+  scored on its hold-out weeks.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: iba_dr_ewd_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_ewd_vol_1w
+  task:
+    kind: regression
+  variants:
+    carry_over.iba_dr_efa_vol_1w.iba.G11:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: 0
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      iba.fixed_statements:
+        rates:
+          asserted:
+          - T10Y2Y_CHG__std24
+          - T5YFF_CHG__std24
+          negated: []
+        credit:
+          asserted:
+          - BAA10Y_CHG
+          - HYG_RET__std24
+          negated: []
+        volatility:
+          asserted:
+          - VIX
+          negated: []
+        equity_market:
+          asserted:
+          - EEM_RET__std24
+          negated:
+          - EEM_RET
+        equity_styles:
+          asserted:
+          - RMW
+          - ST_REV__std24
+          negated: []
+        currencies:
+          asserted:
+          - EURUSD_RET__std24
+          - AUDUSD_RET__std24
+          negated: []
+        commodities:
+          asserted:
+          - DBC_RET__std24
+          negated:
+          - DBC_RET
+        macro_and_stress:
+          asserted:
+          - STLFSI
+          - T10YIE_CHG__std24
+          negated: []
+        own_volatility_har:
+          asserted:
+          - har_1w
+          - har_4w
+          negated: []
+        own_volatility_har (2):
+          asserted:
+          - har_13w
+          negated:
+          - har_4w
+        equity_market (2):
+          asserted:
+          - EEM_RET
+          negated: []
+        equity_styles (2):
+          asserted:
+          - RMW
+          negated: []
+- id: iba_dr_spgsci_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_spgsci_vol_1w
+  task:
+    kind: regression
+  variants:
+    carry_over.iba_dr_gld_vol_1w.iba.G13:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+      iba.fixed_statements:
+        rates:
+          asserted:
+          - T10Y2Y_CHG__std24
+          negated:
+          - TB3M_CHG
+        credit:
+          asserted:
+          - HYG_RET__std24
+          negated: []
+        volatility:
+          asserted:
+          - GVZ
+          negated: []
+        equity_market:
+          asserted:
+          - EEM_RET__std24
+          negated: []
+        equity_styles:
+          asserted:
+          - ST_REV__std24
+          negated:
+          - CMA__std24
+        currencies:
+          asserted:
+          - AUDUSD_RET__std24
+          negated: []
+        commodities:
+          asserted:
+          - SLV_RET__std24
+          negated: []
+        macro_and_stress:
+          asserted:
+          - STLFSI
+          negated: []
+        own_volatility_har:
+          asserted:
+          - har_13w
+          - har_13w__diff1
+          negated: []
+      iba.add_statements: 0
+- id: iba_dr_mdy_loss_4w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_mdy_loss_4w
+  task:
+    kind: binary
+    threshold_quantile: 0.8
+  variants:
+    carry_over.iba_dr_spy_loss_4w.iba.G13.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+      iba.fixed_statements:
+        rates:
+          asserted:
+          - T1YFF_CHG__std24
+          - T5YFF_CHG
+          negated: []
+        credit:
+          asserted:
+          - BAA10Y_CHG__std24
+          negated:
+          - AAA10Y_CHG__std24
+        volatility:
+          asserted:
+          - OVX
+          negated:
+          - EPU
+        equity_market:
+          asserted:
+          - HML
+          negated:
+          - SMB
+        equity_styles:
+          asserted:
+          - ST_REV
+          negated:
+          - RMW
+        currencies:
+          asserted:
+          - AUDUSD_RET
+          negated: []
+        commodities:
+          asserted:
+          - NATGAS_RET__z24
+          negated:
+          - WTI_RET
+          - DBC_RET
+        macro_and_stress:
+          asserted:
+          - NFCI__diff1
+          - T10YIE_CHG
+          negated: []
+        own_volatility_har:
+          asserted:
+          - har_1w
+          negated:
+          - har_1w__std24
+      iba.add_statements: 0
+- id: iba_dr_mdy_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_mdy_vol_1w
+  task:
+    kind: regression
+  variants:
+    carry_over.iba_dr_spy_vol_1w.iba.G08:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: 0
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      iba.fixed_statements:
+        rates:
+          asserted:
+          - T1YFF_CHG above 0.0922
+          negated:
+          - T5YFF_CHG above -0.147
+        credit:
+          asserted:
+          - HYG_RET__std24 above 0.0134
+          negated:
+          - HYG_RET above -0.00606
+        volatility:
+          asserted:
+          - VIX
+          negated: []
+        equity_market:
+          asserted:
+          - Mkt_RF__std24
+          negated:
+          - Mkt_RF above -1.4
+        equity_styles:
+          asserted:
+          - ST_REV__std24
+          negated: []
+        currencies:
+          asserted:
+          - AUDUSD_RET__std24
+          negated: []
+        commodities:
+          asserted:
+          - DBC_RET__std24 above 0.0289
+          negated:
+          - DBC_RET above -0.0287
+        macro_and_stress:
+          asserted:
+          - STLFSI above 0.389
+          - T10YIE_CHG__std24 above 0.0691
+          negated:
+          - T10YIE_CHG
+        own_volatility_har:
+          asserted:
+          - har_1w
+          - har_4w above -6.04
+          negated: []
+        equity_market (2):
+          asserted:
+          - Mkt_RF
+          negated: []
+- id: iba_dr_mub_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_mub_vol_1w
+  task:
+    kind: regression
+  variants:
+    carry_over.iba_dr_tlt_vol_1w.iba.G13:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+      iba.fixed_statements:
+        rates:
+          asserted:
+          - T10Y2Y_CHG__std24
+          negated: []
+        credit:
+          asserted:
+          - EMB_RET__std24
+          negated:
+          - EMB_RET
+        volatility:
+          asserted:
+          - VIX
+          - OVX
+          - GVZ
+          negated: []
+        equity_market:
+          asserted:
+          - Mkt_RF__std24
+          negated:
+          - SMB
+        equity_styles:
+          asserted:
+          - RMW
+          - CMA__lag1
+          negated:
+          - ST_REV__lag1
+        currencies:
+          asserted:
+          - EURUSD_RET__std24
+          - AUDUSD_RET__std24
+          negated: []
+        commodities:
+          asserted:
+          - DBC_RET__std24
+          - SLV_RET__std24
+          negated:
+          - WTI_RET__std24
+        macro_and_stress:
+          asserted:
+          - NFCI
+          - NFCI__z24
+          negated: []
+        own_volatility_har:
+          asserted:
+          - har_4w
+          - har_13w
+          negated: []
+      iba.add_statements: 0
+- id: iba_dr_xlk_vol_1w
+  data:
+    source: expansion
+    params:
+      dataset: iba_dr_xlk_vol_1w
+  task:
+    kind: regression
+  variants:
+    carry_over.iba_dr_xle_vol_1w.iba.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: 0
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      iba.fixed_statements:
+        rates:
+          asserted:
+          - T5YFF_CHG__std24 above 0.195
+          negated:
+          - T5YFF_CHG__std24
+        credit:
+          asserted:
+          - AAA10Y_CHG__std24 above 0.0859
+          negated:
+          - HYG_RET above -0.0129
+        volatility:
+          asserted:
+          - VIX
+          - OVX
+          negated: []
+        equity_market:
+          asserted:
+          - HML__std24 above 2.52
+          - EEM_RET__std24
+          negated:
+          - Mkt_RF above -2.27
+        equity_styles:
+          asserted:
+          - ST_REV__std24
+          negated: []
+        currencies:
+          asserted:
+          - AUDUSD_RET__std24
+          negated:
+          - USDJPY_RET__std24
+        commodities:
+          asserted:
+          - DBC_RET__std24
+          negated: []
+        macro_and_stress:
+          asserted:
+          - NFCI
+          - NFCI__z24
+          negated: []
+        own_volatility_har:
+          asserted:
+          - har_4w
+          negated: []
+        equity_market (2):
+          asserted:
+          - EEM_RET
+          negated: []
+        volatility (2):
+          asserted: []
+          negated:
+          - VIX
+          - VIX above 21
+          - OVX
+        currencies (2):
+          asserted:
+          - USDJPY_RET__std24
+          negated: []
+        equity_styles (2):
+          asserted:
+          - CMA__std24 above 0.821
+          negated: []

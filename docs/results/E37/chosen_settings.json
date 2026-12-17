@@ -1,0 +1,737 @@
+{
+ "air_quality": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw_diff_z",
+  "iba": "iba.G11",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n200.raw_diff_z",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n600.raw_diff_z"
+ },
+ "airfoil_self_noise": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G12",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl31_lr0.1_n600.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.1_n600.raw"
+ },
+ "albert": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G04.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r30.raw",
+  "tree": "tree.d6_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n600.raw"
+ },
+ "aloi": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G04.C10",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl31_lr0.1_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.1_n600.raw"
+ },
+ "annthyroid": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G16.C1",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n200.raw",
+  "linear": "linear.C10.raw",
+  "rulefit": "rulefit.r30.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw"
+ },
+ "aps_failure": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G04.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf100.raw",
+  "xgboost": "xgboost.d6_lr0.03_n600.raw"
+ },
+ "asp_potassco_classification": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G16.C0.1",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "tree": "tree.d3_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "bank_customer_churn": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G12.C10",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r30.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n600.raw"
+ },
+ "blood_transfusion": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G09.C1",
+  "lasso": "lasso.C0.2.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r15.raw",
+  "tree": "tree.d3_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "brazilian_houses": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G08",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl7_lr0.1_n600.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n600.raw"
+ },
+ "california": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G04.C10",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n600.raw",
+  "linear": "linear.C10.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n600.raw"
+ },
+ "cardiotocography": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G12.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw"
+ },
+ "cervical_cancer_risk_factors": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G05.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r15.raw",
+  "tree": "tree.d3_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw"
+ },
+ "chd_49": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G09.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r15.raw",
+  "tree": "tree.d3_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "contraceptive_method_choice": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G11.C0.1",
+  "lasso": "lasso.C0.2.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "tree": "tree.d4_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "cooking_time": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G12",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n600.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n600.raw"
+ },
+ "covertype": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G13.C0.1",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "tree": "tree.d4_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "donors": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G16.C1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n600.raw",
+  "linear": "linear.C10.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "eeg_eye_state": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw_diff",
+  "iba": "iba.G01.C0.1",
+  "lasso": "lasso.C0.01.raw_diff_z",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw_diff_z",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r15.raw_diff_z",
+  "tree": "tree.d3_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw_diff_z"
+ },
+ "electricity": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G04.C10",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl31_lr0.1_n600.raw",
+  "linear": "linear.C1.raw",
+  "rulefit": "rulefit.r30.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.1_n600.raw"
+ },
+ "fault": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G12.C10",
+  "lasso": "lasso.C0.2.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n600.raw",
+  "linear": "linear.C10.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n600.raw"
+ },
+ "ghanas_indigenous_intel": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G16.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw"
+ },
+ "glioma_grading_clinical_and_mutation_features": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G11.C0.1",
+  "lasso": "lasso.C0.2.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r15.raw",
+  "tree": "tree.d3_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "ham10000": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G11.C1",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "tree": "tree.d4_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n600.raw"
+ },
+ "healthcare_insurance_expenses": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G16",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r30.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "houses": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G16",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n600.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.1_n600.raw"
+ },
+ "http": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G09.C0.1",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl7_lr0.1_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d3_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.1_n200.raw"
+ },
+ "iba_dr_ewd_vol_1w": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G16",
+  "lasso": "lasso.default.raw_diff",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r30.raw",
+  "tree": "tree.d4_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw_diff"
+ },
+ "iba_dr_mdy_loss_4w": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G09.C0.1",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw_diff_z",
+  "linear": "linear.C0.1.raw_diff",
+  "rulefit": "rulefit.r15.raw_diff",
+  "tree": "tree.d3_leaf20.raw_diff",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw_diff"
+ },
+ "iba_dr_mdy_vol_1w": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G11",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw_diff",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r30.raw",
+  "tree": "tree.d4_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw_diff_z"
+ },
+ "iba_dr_mub_vol_1w": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw_diff",
+  "iba": "iba.G09",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw_diff",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw_diff_z",
+  "tree": "tree.d3_leaf20.raw_diff_z",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw_diff"
+ },
+ "iba_dr_spgsci_vol_1w": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw_diff_z",
+  "iba": "iba.G16",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw_diff",
+  "linear": "linear.default.raw_diff_z",
+  "rulefit": "rulefit.r60.raw_diff",
+  "tree": "tree.d3_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw_diff_z"
+ },
+ "iba_dr_xlk_vol_1w": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G16",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw_diff",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r30.raw",
+  "tree": "tree.d4_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw_diff"
+ },
+ "image": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G06.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r30.raw",
+  "tree": "tree.d3_leaf100.raw",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw"
+ },
+ "individual_household_electric_power_consumption": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw_diff_z",
+  "iba": "iba.G11",
+  "lasso": "lasso.default.raw_diff",
+  "lightgbm": "lightgbm.nl7_lr0.1_n600.raw_diff",
+  "linear": "linear.default.raw_diff",
+  "rulefit": "rulefit.r60.raw_diff",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.1_n600.raw_diff_z"
+ },
+ "landsat": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G07.C10",
+  "lasso": "lasso.C0.2.raw",
+  "lightgbm": "lightgbm.nl31_lr0.1_n600.raw",
+  "linear": "linear.C1.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n600.raw"
+ },
+ "magic_gamma": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G03.C10",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n600.raw",
+  "linear": "linear.C10.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf100.raw",
+  "xgboost": "xgboost.d6_lr0.03_n600.raw"
+ },
+ "mammographic_mass": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G07.C1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C1.raw",
+  "rulefit": "rulefit.r15.raw",
+  "tree": "tree.d4_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "metro_interstate_traffic_volume": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw_diff",
+  "iba": "iba.G07",
+  "lasso": "lasso.default.raw_diff_z",
+  "lightgbm": "lightgbm.nl31_lr0.03_n200.raw_diff_z",
+  "linear": "linear.default.raw_diff_z",
+  "rulefit": "rulefit.r60.raw_diff_z",
+  "tree": "tree.d6_leaf100.raw_diff_z",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw_diff_z"
+ },
+ "mnist": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G11.C0.1",
+  "lasso": "lasso.C0.2.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n600.raw"
+ },
+ "mutual_funds_india": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G12",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n200.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d4_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw"
+ },
+ "myocardial_infarction_complications": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G09.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r15.raw",
+  "tree": "tree.d3_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "national_poll_on_healthy_aging_npha": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G01.C0.1",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "tree": "tree.d3_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "nyc_taxi_green_dec_2016": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G04",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl31_lr0.1_n600.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.1_n600.raw"
+ },
+ "optdigits": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G07.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl31_lr0.1_n600.raw",
+  "linear": "linear.C1.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d4_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n600.raw"
+ },
+ "ozone_level_detection": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G08.C0.1",
+  "lasso": "lasso.C0.2.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw_diff_z",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r30.raw",
+  "tree": "tree.d3_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw_diff"
+ },
+ "pendigits": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G11.C10",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl31_lr0.1_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d4_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw"
+ },
+ "pima": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G12.C0.1",
+  "lasso": "lasso.C0.2.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C1.raw",
+  "rulefit": "rulefit.r15.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "pneumoniamnist": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G03.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n600.raw"
+ },
+ "polish_companies_bankruptcy": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G08.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n600.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n600.raw"
+ },
+ "regensburg_pediatric_appendicitis": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G03.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r15.raw",
+  "tree": "tree.d3_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n200.raw"
+ },
+ "rossmann_store_sales": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G15",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl31_lr0.1_n600.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.1_n600.raw"
+ },
+ "sdss_17": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G15.C10",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n200.raw",
+  "linear": "linear.C10.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n600.raw"
+ },
+ "seattlecrime6": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G08",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n600.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n600.raw"
+ },
+ "seismic_bumps": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G01.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r15.raw",
+  "tree": "tree.d3_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "seoul_bike_sharing_demand": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw_diff",
+  "iba": "iba.G04",
+  "lasso": "lasso.default.raw_diff_z",
+  "lightgbm": "lightgbm.nl7_lr0.1_n600.raw_diff_z",
+  "linear": "linear.default.raw_diff_z",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.1_n600.raw_diff_z"
+ },
+ "sepsis_prediction": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw_diff_z",
+  "iba": "iba.G08.C0.1",
+  "lasso": "lasso.C0.01.raw_diff_z",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw_diff_z",
+  "linear": "linear.C0.1.raw_diff_z",
+  "rulefit": "rulefit.r60.raw_diff_z",
+  "tree": "tree.d6_leaf100.raw_diff_z",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw_diff_z"
+ },
+ "shuttle": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G03.C10",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n600.raw",
+  "linear": "linear.C10.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.1_n600.raw"
+ },
+ "skin": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G08.C10",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n600.raw",
+  "linear": "linear.C10.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.1_n200.raw"
+ },
+ "splice": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G07.C0.1",
+  "lasso": "lasso.C0.01.raw",
+  "lightgbm": "lightgbm.nl31_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.03_n600.raw"
+ },
+ "steel_industry_energy_consumption": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G11",
+  "lasso": "lasso.default.raw_diff_z",
+  "lightgbm": "lightgbm.nl31_lr0.1_n600.raw_diff",
+  "linear": "linear.default.raw_diff_z",
+  "rulefit": "rulefit.r60.raw_diff",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.1_n600.raw"
+ },
+ "sulfur": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G12",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl31_lr0.1_n600.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d6_lr0.1_n600.raw"
+ },
+ "support2": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G11",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "video_game_fps_prediction": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G16",
+  "lasso": "lasso.default.raw",
+  "lightgbm": "lightgbm.nl7_lr0.1_n600.raw",
+  "linear": "linear.default.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.1_n600.raw"
+ },
+ "water_quality": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G03.C0.1",
+  "lasso": "lasso.C0.05.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C0.1.raw",
+  "rulefit": "rulefit.r15.raw",
+  "tree": "tree.d4_leaf100.raw",
+  "xgboost": "xgboost.d3_lr0.03_n200.raw"
+ },
+ "wilt": {
+  "default_iba": "default_iba",
+  "ebm": "ebm.default.raw",
+  "iba": "iba.G04.C1",
+  "lasso": "lasso.C0.2.raw",
+  "lightgbm": "lightgbm.nl7_lr0.03_n200.raw",
+  "linear": "linear.C10.raw",
+  "rulefit": "rulefit.r60.raw",
+  "tree": "tree.d6_leaf20.raw",
+  "xgboost": "xgboost.d3_lr0.1_n200.raw"
+ },
+ "iba_dr_efa_vol_1w": {
+  "iba": "iba.G11"
+ },
+ "iba_dr_gld_vol_1w": {
+  "iba": "iba.G13"
+ },
+ "iba_dr_spy_loss_4w": {
+  "iba": "iba.G13.C0.1"
+ },
+ "iba_dr_spy_vol_1w": {
+  "iba": "iba.G08"
+ },
+ "iba_dr_tlt_vol_1w": {
+  "iba": "iba.G13"
+ },
+ "iba_dr_xle_vol_1w": {
+  "iba": "iba.G16"
+ }
+}

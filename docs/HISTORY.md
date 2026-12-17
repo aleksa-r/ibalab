@@ -55,6 +55,7 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E34 | development | Three fixes before the expansion: link-consistent search, no repeated statements, stable ties in the grouping | [E34](results/E34_FIXES.md) |
 | E35 | development | Pilot on the expansion's 20 new development datasets: does each run end to end, and how long does it take? | [E35](results/E35_EXPANSION_PILOT.md) |
 | E36 | development | The expansion's development run: the candidate recipe's 16 settings and the tuned comparison models on all 42 development tasks; E36b settles about, link and calibration; recipe frozen (recipe-v1) | [E36](results/E36_EXPANSION_DEVELOPMENT.md) |
+| E37 | confirmation | The pre-registered confirmation on 66 unseen tasks with the frozen recipe: selection on development splits, one hold-out score per model, the IBA-DR carry-over | [E37](results/E37_CONFIRMATION.md) |
 | E38 | development (planned) | Image embeddings: prototypes, a linear probe, or the 32 components split into several groups, instead of the 32 components as one group; exploratory, on development tasks only, after the confirmation | planned, see [below](#planned-e38-image-embeddings) |
 | T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
 | T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
@@ -480,6 +481,17 @@ by patient or group, image inputs as a frozen DINOv2-small embedding, and a data
   models on 35 (−3.2 %). E36b keeps "x about v", temperature and the log link off for binary and anomaly tasks,
   confirms the multiclass choices and adopts the log link for multilabel. The recipe is frozen as 
   ([E36](results/E36_EXPANSION_DEVELOPMENT.md)).
+
+## The confirmation (E37)
+
+The 66 confirmation tasks (60 drawn, 18 of them medical, and 6 IBA-DR series) were opened only after the recipe was
+frozen (`recipe-v1`) and the analysis written down (amendment 9). Each model chose its setting on the task's
+development splits and was scored once on the hold-out. **IBA is better than lasso (median +2.8 %, Holm p = 0.0015)
+and worse than EBM (−3.6 %, p < 0.001) and LightGBM (−6.0 %, p < 0.001)**, as in development. It is ahead of the linear
+model, the tree and the default IBA model, level with RuleFit, and behind XGBoost and the best interpretable model
+chosen on development splits (−4.0 %, mostly EBM). On the IBA-DR series it is level with the boosted models, and the
+partner's statements carried over unchanged beat the series' own IBA model on 5 of 6 series. It is weakest on
+regression tables and image tasks ([E37](results/E37_CONFIRMATION.md)).
 
 ## Planned: E38, image embeddings
 
