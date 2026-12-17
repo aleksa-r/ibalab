@@ -56,7 +56,7 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E35 | development | Pilot on the expansion's 20 new development datasets: does each run end to end, and how long does it take? | [E35](results/E35_EXPANSION_PILOT.md) |
 | E36 | development | The expansion's development run: the candidate recipe's 16 settings and the tuned comparison models on all 42 development tasks; E36b settles about, link and calibration; recipe frozen (recipe-v1) | [E36](results/E36_EXPANSION_DEVELOPMENT.md) |
 | E37 | confirmation | The pre-registered confirmation on 66 unseen tasks with the frozen recipe: selection on development splits, one hold-out score per model, the IBA-DR carry-over | [E37](results/E37_CONFIRMATION.md) |
-| E38 | development (planned) | Image embeddings: prototypes, a linear probe, or the 32 components split into several groups, instead of the 32 components as one group; exploratory, on development tasks only, after the confirmation | planned, see [below](#planned-e38-image-embeddings) |
+| E38 | development (running) | Image embeddings: class prototypes, a probe, both, or principal components in several groups, instead of the recipe's 32 prototypes as one group; exploratory, on development tasks only, after the confirmation | planned, see [below](#planned-e38-image-embeddings) |
 | T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
 | T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
 | T1–T4 | confirmation, rolling | Study 2: the source's statements with frozen (L1) or refitted (L2) weights on each target's hold-out, against L0, L3, the default and the linear model | [Study 2](STUDY2_TRANSFER.md), [summary](results/STUDY2_summary.md), [per target](results/STUDY2_transfer.md), [windows](results/STUDY2_rolling.md) |
@@ -497,20 +497,20 @@ regression tables and image tasks ([E37](results/E37_CONFIRMATION.md)).
 
 E37's selection run (development splits of the confirmation pool, 16 December 2026) showed IBA far behind on the
 image-only tasks: PneumoniaMNIST −171 % against the linear model and −127 % against LightGBM, HAM10000 −27 % and
-−24 %; in E36 BreastMNIST was −2 % and −21 %. The recipe gives an image its 32 DINOv2 components as one group, so one
-or two short statements of at most 6 components must carry the whole image, while the embedding spreads its signal
-over all 32 directions, and "component 7 high" means nothing to a reader anyway. In SKIPP'D, DSADS and StockNet the
-embedding sits next to strong tabular inputs, and E5 found its form mattered little there; those tasks say nothing
-about images as the only input.
+−24 %; in E36 BreastMNIST was −2 % and −21 %. The recipe turns an image's DINOv2 embedding (384 numbers) into its
+similarity to 32 prototypes, the k-means centres of the training embeddings, found without the labels, as one group (the recipe file and the prepared datasets' notes call them "32 components": the default
+embedding mode, prototypes, was not stated); one or two short statements of at most 6 of those similarities must carry the whole image. The comparison models
+read all 384 numbers. In SKIPP'D, DSADS and StockNet the embedding sits next to strong tabular inputs, and E5 found its
+form mattered little there; those tasks say nothing about images as the only input.
 
 E38 asks which form lets IBA reason about images, in two stages, exploratory, after the confirmation hold-outs are
 scored:
 
-1. **Attributes from the embedding** (DINOv2 as now): the 32 components as one group (the recipe); split into groups
-   of 4 or 8, or with a higher literal limit (a capacity check only, still unreadable); 4 or 8 prototypes per class
-   chosen on the training rows, each shown as its nearest images ("looks like prototype 3"); and a linear probe's
-   score per class as one attribute ("image evidence for melanoma"), fitted inside the training rows, which IBA
-   combines with the clinical inputs.
+1. **Attributes from the embedding** (DINOv2 as now), each over the recipe's grid: the recipe's 32 prototypes; 8
+   prototypes; 32 prototypes found within the classes ("looks like a typical <class> case"); a probe's score per
+   class ("the image indicates <class>"), out-of-fold on the training rows; the probe and the class prototypes as two
+   groups; and 32 principal components in 4 groups of 8 (a capacity check only, unreadable). References: linear, lasso
+   and LightGBM on the 384 numbers. Each form's development choice is then scored once on the source's test images.
 2. **Named concepts, combined to tame their noise:** zero-shot concept scores from contrastive image-text models
    are noisy, so each concept's attribute is built to average the noise out and is paired with parts that carry what
    the concepts miss.
@@ -526,8 +526,9 @@ scored:
      accuracy reference. Next to accuracy, the share of each prediction carried by the readable groups (E17's
      faithfulness measure), so an accurate model whose weight sits in the residual is reported as such.
 
-Tasks: development only, never PneumoniaMNIST or HAM10000. BreastMNIST plus other MedMNIST sets that are in neither
-pool and share no images with the confirmation (DermaMNIST is cut from HAM10000's images, so it is excluded). A form
+Tasks: development only, never PneumoniaMNIST or HAM10000: BreastMNIST, and RetinaMNIST, BloodMNIST and OrganSMNIST,
+which are in neither pool ([`e38_images.py`](../scripts/e38_images.py); DermaMNIST is cut from HAM10000's images, so it
+is excluded). A form
 that wins here needs its own fresh image tasks to be confirmed.
 
 ## Where each idea ended up
