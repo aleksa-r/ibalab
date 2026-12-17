@@ -56,7 +56,7 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E35 | development | Pilot on the expansion's 20 new development datasets: does each run end to end, and how long does it take? | [E35](results/E35_EXPANSION_PILOT.md) |
 | E36 | development | The expansion's development run: the candidate recipe's 16 settings and the tuned comparison models on all 42 development tasks; E36b settles about, link and calibration; recipe frozen (recipe-v1) | [E36](results/E36_EXPANSION_DEVELOPMENT.md) |
 | E37 | confirmation | The pre-registered confirmation on 66 unseen tasks with the frozen recipe: selection on development splits, one hold-out score per model, the IBA-DR carry-over | [E37](results/E37_CONFIRMATION.md) |
-| E38 | development | Image embeddings: class prototypes, a probe, both, or principal components in several groups, instead of the recipe's 32 prototypes as one group; exploratory, on development tasks only, after the confirmation | stage 1 done: the probe with class prototypes is the best IBA form on all four tasks and beats lasso on all four; the recipe's prototypes were the bottleneck ([report](results/E38_IMAGE_EMBEDDINGS.md)); stage 2 open |
+| E38 | development | Image embeddings: class prototypes, a probe, both, or principal components in several groups, instead of the recipe's 32 prototypes as one group; exploratory, on development tasks only, after the confirmation | stage 1: the probe with class prototypes is the best IBA form on all four tasks and beats lasso on all four; the recipe's prototypes were the bottleneck ([report](results/E38_IMAGE_EMBEDDINGS.md)); stage 2: at 224 pixels named concepts + class prototypes + residual probe are best on BloodMNIST, probe + class prototypes on BreastMNIST ([report](results/E38_STAGE2_CONCEPTS.md)) |
 | T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
 | T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
 | T1–T4 | confirmation, rolling | Study 2: the source's statements with frozen (L1) or refitted (L2) weights on each target's hold-out, against L0, L3, the default and the linear model | [Study 2](STUDY2_TRANSFER.md), [summary](results/STUDY2_summary.md), [per target](results/STUDY2_transfer.md), [windows](results/STUDY2_rolling.md) |
@@ -539,6 +539,14 @@ LightGBM on BreastMNIST (8 %) and the linear model on BloodMNIST (10 %). About 4
 prototypes. Prototypes found without labels were the problem; fewer of them made it worse. The probe's literals are
 claims, not reasons, so the model is readable only in part. Nothing changes in recipe-v1: a form adopted from here
 needs fresh image tasks. Stage 2 stays open and needs a higher-resolution development image task.
+
+**Stage 2 result (17 December 2026, [report](results/E38_STAGE2_CONCEPTS.md)).** BreastMNIST and BloodMNIST at 224
+pixels; 13 named concepts per task scored by BiomedCLIP and SigLIP (10 and 12 kept by the agreement rule), with class
+prototypes and a probe on what the concepts leave of the embedding. Resolution mattered most (every model far better
+than at 28 pixels). On BloodMNIST concepts, class prototypes and the residual probe together were the best IBA model
+(test log loss 0.071 against 0.076 for probe + class prototypes), with mostly named morphology in its statements; on
+BreastMNIST (546 training images) the concept forms were worse (0.360 against 0.311). The best IBA form beat lasso and
+LightGBM on both tasks and trailed the linear model on the embedding by 13-20 %. Nothing changes in recipe-v1.
 
 ## Where each idea ended up
 

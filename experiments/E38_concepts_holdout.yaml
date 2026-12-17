@@ -1,0 +1,473 @@
+name: E38_concepts
+stage: confirmation
+question: 'E38 stage 2: do named concepts from two contrastive image-text models, alone or with class prototypes and a probe
+  on what they miss, let IBA reason about images? Development image tasks at 224 px.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: e38c_breastmnist
+  data:
+    source: expansion
+    params:
+      dataset: e38c_breastmnist
+  task:
+    kind: binary
+  variants:
+    lasso_emb.C0.05:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      groups.exclude: &id001
+      - shape and orientation
+      - margin
+      - echo pattern
+      - posterior features
+      - associated features
+      - emb:residual
+      estimator.params: &id004
+        lasso_C: 0.05
+    iba.probe.G01.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      groups.exclude:
+      - shape and orientation
+      - margin
+      - echo pattern
+      - posterior features
+      - associated features
+      - emb:residual
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.probe_cp.G07.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: probe+class_prototype
+      embeddings.n_components: 32
+      groups.exclude:
+      - shape and orientation
+      - margin
+      - echo pattern
+      - posterior features
+      - associated features
+      - emb:residual
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.concepts.G16.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    iba.concepts_cp.G08.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      groups.exclude:
+      - emb:residual
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    iba.proto32.G07.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: prototype
+      embeddings.n_components: 32
+      groups.exclude:
+      - shape and orientation
+      - margin
+      - echo pattern
+      - posterior features
+      - associated features
+      - emb:residual
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    lasso_concepts.C0.2:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      embeddings.mode: exclude
+      estimator.params:
+        lasso_C: 0.2
+    iba.concepts_res.G11.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      groups.exclude:
+      - emb:image
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    linear_emb.C0.1:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      groups.exclude: *id001
+      estimator.params: &id002
+        C: 0.1
+    lightgbm_emb.nl7_lr0.03_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      groups.exclude: *id001
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+    linear_concepts.C1:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      embeddings.mode: exclude
+      estimator.params:
+        C: 1.0
+    iba.concepts_cp_res.G11.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      embeddings.block_modes:
+        residual: probe
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    linear_cemb.C0.1:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      groups.exclude: &id003
+      - emb:residual
+      estimator.params: *id002
+    lasso_cemb.C0.05:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      groups.exclude: *id003
+      estimator.params: *id004
+- id: e38c_bloodmnist
+  data:
+    source: expansion
+    params:
+      dataset: e38c_bloodmnist
+  task:
+    kind: multiclass
+  variants:
+    lasso_emb.C0.2:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      groups.exclude: &id005
+      - nucleus shape
+      - nucleus and chromatin
+      - granules
+      - cytoplasm colour
+      - size
+      - emb:residual
+      estimator.params: &id008
+        lasso_C: 0.2
+    iba.probe.G03.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      groups.exclude:
+      - nucleus shape
+      - nucleus and chromatin
+      - granules
+      - cytoplasm colour
+      - size
+      - emb:residual
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.probe_cp.G07.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe+class_prototype
+      embeddings.n_components: 32
+      groups.exclude:
+      - nucleus shape
+      - nucleus and chromatin
+      - granules
+      - cytoplasm colour
+      - size
+      - emb:residual
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.concepts.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.concepts_cp.G15.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      groups.exclude:
+      - emb:residual
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.proto32.G07.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: prototype
+      embeddings.n_components: 32
+      groups.exclude:
+      - nucleus shape
+      - nucleus and chromatin
+      - granules
+      - cytoplasm colour
+      - size
+      - emb:residual
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    lasso_concepts.C0.01:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      embeddings.mode: exclude
+      estimator.params:
+        lasso_C: 0.01
+    iba.concepts_res.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      groups.exclude:
+      - emb:image
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    linear_emb.C0.1:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      groups.exclude: *id005
+      estimator.params: &id006
+        C: 0.1
+    lightgbm_emb.nl7_lr0.1_n600:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      groups.exclude: *id005
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+    linear_concepts.C1:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      embeddings.mode: exclude
+      estimator.params:
+        C: 1.0
+    iba.concepts_cp_res.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      embeddings.block_modes:
+        residual: probe
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    linear_cemb.C0.1:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      groups.exclude: &id007
+      - emb:residual
+      estimator.params: *id006
+    lasso_cemb.C0.2:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      groups.exclude: *id007
+      estimator.params: *id008

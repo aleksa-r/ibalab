@@ -1,0 +1,173 @@
+{
+ "name": "e38c_bloodmnist",
+ "title": "Blood cell type from a smear image (BloodMNIST, 224 px)",
+ "pool": "e38",
+ "stratum": "multimodal",
+ "domain": "medical",
+ "source": "MedMNIST+ (224 px)",
+ "source_ref": "convergedmachine/Enhanced-MedMNIST:bloodmnist_224.npz",
+ "licence": "CC BY 4.0",
+ "url": "https://medmnist.com",
+ "kind": "multiclass",
+ "target": "class",
+ "labels": [],
+ "inputs": [
+  "segmented nucleus",
+  "kidney-shaped nucleus",
+  "high nucleus ratio",
+  "dense chromatin",
+  "no nucleus",
+  "orange-red granules",
+  "dark purple granules",
+  "fine pink granules",
+  "deep blue cytoplasm",
+  "vacuolated cytoplasm",
+  "very small",
+  "large cell"
+ ],
+ "categorical": [],
+ "source_groups": {
+  "nucleus shape": [
+   "segmented nucleus",
+   "kidney-shaped nucleus"
+  ],
+  "nucleus and chromatin": [
+   "high nucleus ratio",
+   "dense chromatin",
+   "no nucleus"
+  ],
+  "granules": [
+   "orange-red granules",
+   "dark purple granules",
+   "fine pink granules"
+  ],
+  "cytoplasm colour": [
+   "deep blue cytoplasm",
+   "vacuolated cytoplasm"
+  ],
+  "size": [
+   "very small",
+   "large cell"
+  ]
+ },
+ "descriptions": {
+  "segmented nucleus": "a nucleus segmented into three or more lobes (against: a single round unsegmented nucleus)",
+  "kidney-shaped nucleus": "a kidney-shaped or folded nucleus (against: a round nucleus)",
+  "high nucleus ratio": "a large nucleus filling most of the cell with a thin rim of cytoplasm (against: a small nucleus with abundant cytoplasm)",
+  "dense chromatin": "dense, dark, condensed chromatin (against: fine, open, pale chromatin)",
+  "no nucleus": "no nucleus, a small anucleate fragment (against: a clearly visible nucleus)",
+  "orange-red granules": "cytoplasm packed with large orange-red granules (against: cytoplasm without coarse granules)",
+  "dark purple granules": "large dark purple granules that obscure the nucleus (against: no dark granules over the nucleus)",
+  "fine pink granules": "pale pink cytoplasm with fine granules (against: agranular cytoplasm)",
+  "deep blue cytoplasm": "deep blue basophilic cytoplasm (against: pale or pink cytoplasm)",
+  "vacuolated cytoplasm": "grey-blue cytoplasm with vacuoles (against: cytoplasm without vacuoles)",
+  "very small": "a very small object, much smaller than a red blood cell (against: a cell larger than the surrounding red blood cells)",
+  "large cell": "a large cell (against: a small cell)"
+ },
+ "grouped": false,
+ "time_series": false,
+ "time_features": false,
+ "entities": false,
+ "classes": {
+  "neutrophil": 3329,
+  "eosinophil": 3117,
+  "immature granulocytes": 2895,
+  "platelet": 2348,
+  "erythroblast": 1551,
+  "monocyte": 1420,
+  "basophil": 1218,
+  "lymphocyte": 1214
+ },
+ "notes": [
+  "the source's test images are the hold-out"
+ ],
+ "embedding": "DINOv2-small (facebook/dinov2-small ed25f3a) class token of the 224-pixel image",
+ "residual": "the DINOv2 embedding less its ridge fit on the kept concepts (non-test images, no labels)",
+ "concepts": {
+  "encoders": [
+   "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224 9f341de",
+   "google/siglip-base-patch16-224 7fd15f0"
+  ],
+  "templates": [
+   "a microscopy image of a blood cell with {}",
+   "a peripheral blood smear showing a cell with {}",
+   "{}"
+  ],
+  "pairs": {
+   "segmented nucleus": [
+    "a nucleus segmented into three or more lobes",
+    "a single round unsegmented nucleus"
+   ],
+   "two lobes": [
+    "a nucleus with two lobes",
+    "a nucleus that is not two-lobed"
+   ],
+   "kidney-shaped nucleus": [
+    "a kidney-shaped or folded nucleus",
+    "a round nucleus"
+   ],
+   "high nucleus ratio": [
+    "a large nucleus filling most of the cell with a thin rim of cytoplasm",
+    "a small nucleus with abundant cytoplasm"
+   ],
+   "dense chromatin": [
+    "dense, dark, condensed chromatin",
+    "fine, open, pale chromatin"
+   ],
+   "no nucleus": [
+    "no nucleus, a small anucleate fragment",
+    "a clearly visible nucleus"
+   ],
+   "orange-red granules": [
+    "cytoplasm packed with large orange-red granules",
+    "cytoplasm without coarse granules"
+   ],
+   "dark purple granules": [
+    "large dark purple granules that obscure the nucleus",
+    "no dark granules over the nucleus"
+   ],
+   "fine pink granules": [
+    "pale pink cytoplasm with fine granules",
+    "agranular cytoplasm"
+   ],
+   "deep blue cytoplasm": [
+    "deep blue basophilic cytoplasm",
+    "pale or pink cytoplasm"
+   ],
+   "vacuolated cytoplasm": [
+    "grey-blue cytoplasm with vacuoles",
+    "cytoplasm without vacuoles"
+   ],
+   "very small": [
+    "a very small object, much smaller than a red blood cell",
+    "a cell larger than the surrounding red blood cells"
+   ],
+   "large cell": [
+    "a large cell",
+    "a small cell"
+   ]
+  },
+  "stability_rule": "mean pairwise Spearman of the 6 scores on non-test images >= 0.3",
+  "stability": {
+   "segmented nucleus": 0.592,
+   "two lobes": 0.287,
+   "kidney-shaped nucleus": 0.501,
+   "high nucleus ratio": 0.422,
+   "dense chromatin": 0.316,
+   "no nucleus": 0.345,
+   "orange-red granules": 0.499,
+   "dark purple granules": 0.342,
+   "fine pink granules": 0.353,
+   "deep blue cytoplasm": 0.569,
+   "vacuolated cytoplasm": 0.381,
+   "very small": 0.555,
+   "large cell": 0.336
+  },
+  "dropped": [
+   "two lobes"
+  ],
+  "embedding_variance_explained": 0.218
+ },
+ "n_rows": 17092,
+ "n_test": 3421
+}
