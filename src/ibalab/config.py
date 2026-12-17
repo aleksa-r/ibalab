@@ -22,7 +22,7 @@ TASKS = ("regression", "binary", "multiclass", "anomaly", "multilabel")
 TRANSFORMS = ("raw", "zscore", "diff", "lag", "rolling_mean", "rolling_std", "log")
 GROUP_MODES = ("source", "manual", "auto", "single", "none")
 CLUSTER_METHODS = ("hierarchical", "spectral", "kmeans", "varclus")
-EMBEDDING_MODES = ("prototype", "probe", "pca", "raw", "exclude")
+EMBEDDING_MODES = ("prototype", "class_prototype", "probe", "pca", "raw", "exclude")
 INITS = ("correlation", "random", "empty", "manual", "llm")
 SEARCHES = ("none", "abc", "pso", "de", "random")
 ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest", "ebm", "ebm_full", "tree", "rulefit", "symreg")
@@ -107,8 +107,9 @@ class GroupConfig:
 
 @dataclass
 class EmbeddingConfig:
-    mode: str = "prototype"
+    mode: str = "prototype"  # one mode, or several joined by "+" ("probe+class_prototype"), each its own group
     n_components: int = 4  # prototypes / principal components / raw dimensions kept
+    group_size: int = 0  # >0: an embedding's predicates are split into groups of this many (0: one group)
 
 
 @dataclass
@@ -238,7 +239,6 @@ class StudyConfig:
             (self.task.kind, TASKS, "task.kind"),
             (self.groups.mode, GROUP_MODES, "groups.mode"),
             (self.groups.method, CLUSTER_METHODS, "groups.method"),
-            (self.embeddings.mode, EMBEDDING_MODES, "embeddings.mode"),
             (self.iba.init, INITS, "iba.init"),
             (self.iba.search, SEARCHES, "iba.search"),
             (self.iba.representation, REPRESENTATIONS, "iba.representation"),
@@ -249,6 +249,11 @@ class StudyConfig:
                 raise ValueError(f"{name} = {value!r}; choose from {allowed}")
         if self.transforms.select not in (None, "auto"):
             raise ValueError("transforms.select must be null or 'auto'")
+        for m in self.embeddings.mode.split("+"):
+            if m not in EMBEDDING_MODES:
+                raise ValueError(f"embeddings.mode: unknown mode {m!r}")
+        if self.embeddings.group_size < 0:
+            raise ValueError("embeddings.group_size must be 0 or positive")
         if self.iba.fixed_statements and (self.iba.per_class or self.task.kind == "multiclass"):
             raise ValueError("iba.fixed_statements takes one formula: not for multiclass tasks")
         recipes = [*self.transforms.per_group.values(), *self.transforms.candidates]
@@ -332,6 +337,8 @@ class StudyConfig:
             d["evaluation"].pop("windows")
         if not d["iba"]["about"]:
             d["iba"].pop("about")
+        if d["embeddings"]["group_size"] == 0:
+            d["embeddings"].pop("group_size")
         if d["iba"]["link"] == "identity":
             d["iba"].pop("link")
         if d["iba"]["statements"] == 1:

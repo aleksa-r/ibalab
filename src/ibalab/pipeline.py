@@ -185,11 +185,19 @@ def _embedding_blocks(prep: Prepared, train, y_train, task) -> list[tuple[str, n
     for name, E in prep.frame.embeddings.items():
         if f"emb:{name}" in cfg.groups.exclude or (cfg.groups.include and f"emb:{name}" not in cfg.groups.include):
             continue
-        ep = EmbeddingPredicates(cfg.embeddings.mode, cfg.embeddings.n_components, task, cfg.iba.seed)
-        P_tr = ep.fit_transform(E[train], y_train)
-        P = ep.transform(E)
-        P[train] = P_tr  # training rows keep their out-of-fold (probe) values
-        out.append((f"emb:{name}", P, ep.names_))
+        modes = cfg.embeddings.mode.split("+")
+        for mode in modes:
+            ep = EmbeddingPredicates(mode, cfg.embeddings.n_components, task, cfg.iba.seed)
+            P_tr = ep.fit_transform(E[train], y_train)
+            P = ep.transform(E)
+            P[train] = P_tr  # training rows keep their out-of-fold (probe) values
+            gname = f"emb:{name}" if len(modes) == 1 else f"emb:{name}:{mode}"
+            size = cfg.embeddings.group_size
+            if size and P.shape[1] > size:
+                for i, j in enumerate(range(0, P.shape[1], size), 1):
+                    out.append((f"{gname}:{i}", P[:, j : j + size], ep.names_[j : j + size]))
+            else:
+                out.append((gname, P, ep.names_))
     return out
 
 

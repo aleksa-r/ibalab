@@ -41,6 +41,7 @@ def test_new_options_at_their_defaults_keep_old_fingerprints():
     for k in LATER_IBA_DEFAULTS:
         d["iba"].pop(k, None)
     d["estimator"].pop("calibration")
+    d["embeddings"].pop("group_size")  # E38
     assert c.fingerprint() == hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:12]
     assert cfg("binary", link_floor=0.01).fingerprint() != c.fingerprint()
     assert cfg("binary", {"calibration": "temperature"}).fingerprint() != c.fingerprint()

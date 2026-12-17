@@ -7,6 +7,8 @@ handful of graded statements, all fitted on training rows only:
 
 ``prototype``  cosine similarity to k prototypes (k-means centres of the training embeddings):
                "the sky looks like prototype 2"; its negation "does NOT look like prototype 2".
+``class_prototype``  as ``prototype``, but k-means within each class of the training target, so each prototype is
+               a typical case of one class ("looks like a typical malignant case 2"); k is split over the classes.
 ``probe``      a linear/logistic probe of the target on the embedding, its predictions on the
                training rows made by inner cross-validation (no optimism): "the image indicates
                a high value / class c".
@@ -37,7 +39,7 @@ class EmbeddingPredicates:
         return make_pipeline(StandardScaler(), logistic_regression(C=0.5, max_iter=2000))
 
     def _raw_scores(self, E: np.ndarray, fitting: bool, y=None) -> np.ndarray:
-        if self.mode == "prototype":
+        if self.mode in ("prototype", "class_prototype"):
             En = E / (np.linalg.norm(E, axis=1, keepdims=True) + 1e-12)
             return En @ self.centres_.T
         if self.mode == "pca":
@@ -69,6 +71,25 @@ class EmbeddingPredicates:
             En = E / (np.linalg.norm(E, axis=1, keepdims=True) + 1e-12)
             km = KMeans(self.k, n_init=5, random_state=self.seed).fit(En[:20000])
             self.centres_ = km.cluster_centers_ / (np.linalg.norm(km.cluster_centers_, axis=1, keepdims=True) + 1e-12)
+        elif self.mode == "class_prototype":
+            from sklearn.cluster import KMeans
+
+            if y is None or self.task == "regression":
+                raise ValueError("class prototypes need a class target")
+            En = E / (np.linalg.norm(E, axis=1, keepdims=True) + 1e-12)
+            y = np.asarray(y)
+            classes = list(np.unique(y))
+            per = max(1, self.k // len(classes))
+            centres, labels = [], []
+            for c in classes:
+                Ec = En[y == c][:20000]
+                kc = min(per, len(Ec))
+                km = KMeans(kc, n_init=5, random_state=self.seed).fit(Ec)
+                centres.append(km.cluster_centers_)
+                labels += [f"{c}_{i + 1}" for i in range(kc)]
+            C = np.vstack(centres)
+            self.centres_ = C / (np.linalg.norm(C, axis=1, keepdims=True) + 1e-12)
+            self.centre_labels_ = labels
         elif self.mode == "pca":
             from sklearn.decomposition import PCA
 
@@ -87,6 +108,8 @@ class EmbeddingPredicates:
     def _names(self, m: int, y) -> list[str]:
         if self.mode == "prototype":
             return [f"like_prototype_{i + 1}" for i in range(m)]
+        if self.mode == "class_prototype":
+            return [f"like_{lab}" for lab in self.centre_labels_]
         if self.mode == "pca":
             return [f"component_{i + 1}" for i in range(m)]
         if self.mode == "raw":
