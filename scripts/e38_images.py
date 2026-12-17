@@ -69,7 +69,9 @@ def embed(images: np.ndarray, model_dir: str, batch: int, threads: int) -> np.nd
         for i in range(0, len(images), batch):
             x = images[i : i + batch]
             rgb = np.repeat(x[..., None], 3, axis=-1) if x.ndim == 3 else x
-            out.append(model(**proc(images=list(rgb), return_tensors="pt")).last_hidden_state[:, 0].numpy())
+            out.append(
+                model(**proc(images=list(rgb), return_tensors="pt")).last_hidden_state[:, 0].numpy().copy()
+            )  # copy: a view keeps the batch's whole output alive
             if (i // batch) % 40 == 0:
                 print(f"  {min(i + batch, len(images))}/{len(images)}", flush=True)
     return np.concatenate(out).astype(np.float32)
@@ -86,6 +88,9 @@ def main() -> None:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for key in MD5:
+        if (out / f"e38_{key}.json").exists():
+            print(f"{key}: already embedded, skipped", flush=True)
+            continue
         path = Path(a.raw) / f"{key}.npz"
         md5 = hashlib.md5(path.read_bytes()).hexdigest()
         if md5 != MD5[key]:
