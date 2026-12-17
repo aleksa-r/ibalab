@@ -183,10 +183,20 @@ class Encoders:
         self.torch = torch
         self.dino_proc = AutoImageProcessor.from_pretrained(models / "dinov2-small-ed25f3a")
         self.dino = AutoModel.from_pretrained(models / "dinov2-small-ed25f3a").eval()
-        bm = f"local-dir:{models / 'biomedclip'}"
-        self.bm, self.bm_pre = open_clip.create_model_from_pretrained(bm)
+        # BiomedCLIP from its downloaded folder: register its config with open_clip, load the checkpoint
+        bm = models / "biomedclip"
+        cfg = json.loads((bm / "open_clip_config.json").read_text())
+        from open_clip.factory import _MODEL_CONFIGS
+
+        _MODEL_CONFIGS["biomedclip-local"] = cfg["model_cfg"]
+        pre = {f"image_{k}": v for k, v in cfg.get("preprocess_cfg", {}).items() if k in ("mean", "std")}
+        self.bm, _, self.bm_pre = open_clip.create_model_and_transforms(
+            "biomedclip-local", pretrained=str(bm / "open_clip_pytorch_model.bin"), **pre
+        )
         self.bm.eval()
-        self.bm_tok = open_clip.get_tokenizer(bm)
+        from open_clip.tokenizer import HFTokenizer
+
+        self.bm_tok = HFTokenizer(str(bm), context_length=256)
         self.sg = SiglipModel.from_pretrained(models / "siglip-base-224").eval()
         self.sg_proc = AutoProcessor.from_pretrained(models / "siglip-base-224")
 
@@ -205,7 +215,7 @@ class Encoders:
     def texts(self, texts: list[str]):
         torch = self.torch
         with torch.no_grad():
-            b = self.bm.encode_text(self.bm_tok(texts, context_length=256), normalize=True).numpy()
+            b = self.bm.encode_text(self.bm_tok(texts), normalize=True).numpy()
             t = self.sg_proc(text=texts, padding="max_length", return_tensors="pt")
             s = torch.nn.functional.normalize(self.sg.get_text_features(**t), dim=-1).numpy()
         return b, s

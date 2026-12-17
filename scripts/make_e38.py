@@ -13,6 +13,7 @@ References on the 384 raw numbers (the comparison models always read the whole e
 linear, lasso and LightGBM with E19's grids.
 
     IBALAB_EXPANSION=<prepared> python scripts/make_e38.py selection OUT
+    IBALAB_EXPANSION=<prepared> python scripts/make_e38.py stage2 OUT
     python scripts/make_e38.py holdout SELECTION_DIR SELECTION_SPEC OUT
 """
 
@@ -80,6 +81,90 @@ def selection(out: Path) -> None:
     print(out.name, len(datasets), "tasks,", sum(len(d["variants"]) for d in datasets), "studies")
 
 
+STAGE2_TASKS = ["e38c_breastmnist", "e38c_bloodmnist"]
+
+
+def stage2_forms(concept_groups: list[str]) -> dict[str, dict]:
+    """Stage 2 (named concepts) and stage 1's forms on the same 224-pixel embedding. Concepts are inputs grouped by
+    area; "residual" is the embedding less what the concepts explain (scripts/e38_concepts.py)."""
+    no_c = list(concept_groups)
+    return {
+        "proto32": {
+            "embeddings.mode": "prototype",
+            "embeddings.n_components": 32,
+            "groups.exclude": no_c + ["emb:residual"],
+        },
+        "probe": {"embeddings.mode": "probe", "embeddings.n_components": 32, "groups.exclude": no_c + ["emb:residual"]},
+        "probe_cp": {
+            "embeddings.mode": "probe+class_prototype",
+            "embeddings.n_components": 32,
+            "groups.exclude": no_c + ["emb:residual"],
+        },
+        "concepts": {"embeddings.mode": "exclude"},
+        "concepts_cp": {
+            "embeddings.mode": "class_prototype",
+            "embeddings.n_components": 32,
+            "groups.exclude": ["emb:residual"],
+        },
+        "concepts_res": {"embeddings.mode": "probe", "embeddings.n_components": 32, "groups.exclude": ["emb:image"]},
+        "concepts_cp_res": {
+            "embeddings.mode": "class_prototype",
+            "embeddings.n_components": 32,
+            "embeddings.block_modes": {"residual": "probe"},
+        },
+    }
+
+
+def stage2(out: Path) -> None:
+    prepared = Path(os.environ["IBALAB_EXPANSION"])
+    datasets = []
+    for name in STAGE2_TASKS:
+        meta = json.loads((prepared / f"{name}.json").read_text())
+        kind, cgroups = meta["kind"], list(meta["source_groups"])
+        fixed = {**FIXED, **(MULTICLASS if kind == "multiclass" else {})}
+        variants = {}
+        for form, emb in stage2_forms(cgroups).items():
+            for i, setting in enumerate(GRID, 1):
+                for c in CS:
+                    variants[f"iba.{form}.G{i:02d}.C{c:g}"] = {**fixed, **emb, **setting, "estimator.params": {"C": c}}
+        grids = comparison_grids(kind)
+        inputs = {
+            "emb": {"groups.exclude": cgroups + ["emb:residual"]},  # the embedding alone, as stage 1
+            "cemb": {"groups.exclude": ["emb:residual"]},  # concepts and the embedding
+            "concepts": {"embeddings.mode": "exclude"},  # concepts alone
+        }
+        for model in ("linear", "lasso", "lightgbm"):
+            for what, sel in inputs.items():
+                if model == "lightgbm" and what != "emb":
+                    continue
+                for params in grids[model]:
+                    variants[f"{model}_{what}.{tag(params)}"] = {
+                        "transforms.default": ["raw"],
+                        "iba.representation": "lasso" if model == "lasso" else "raw",
+                        "estimator.name": "linear" if model == "lasso" else model,
+                        **sel,
+                        **({"estimator.params": params} if params else {}),
+                    }
+        datasets.append(
+            {
+                "id": name,
+                "data": {"source": "expansion", "params": {"dataset": name}},
+                "task": {"kind": kind},
+                "variants": variants,
+            }
+        )
+    spec = {
+        "name": "E38_concepts",
+        "stage": "development",
+        "question": "E38 stage 2: do named concepts from two contrastive image-text models, alone or with class "
+        "prototypes and a probe on what they miss, let IBA reason about images? Development image tasks at 224 px.",
+        "base": BASE,
+        "datasets": datasets,
+    }
+    out.write_text(yaml.safe_dump(spec, sort_keys=False, width=120))
+    print(out.name, len(datasets), "tasks,", sum(len(d["variants"]) for d in datasets), "studies")
+
+
 def holdout(sel_dir: Path, sel_spec: Path, out: Path) -> None:
     """Each form's and each reference's development choice, scored once on the source's test images."""
     spec = yaml.safe_load(sel_spec.read_text())
@@ -116,4 +201,8 @@ def holdout(sel_dir: Path, sel_spec: Path, out: Path) -> None:
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).parent))
     mode, *a = sys.argv[1:]
-    {"selection": lambda: selection(Path(a[0])), "holdout": lambda: holdout(*map(Path, a))}[mode]()
+    {
+        "selection": lambda: selection(Path(a[0])),
+        "stage2": lambda: stage2(Path(a[0])),
+        "holdout": lambda: holdout(*map(Path, a)),
+    }[mode]()
