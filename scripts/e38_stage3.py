@@ -225,7 +225,7 @@ def pictures(spec_path: Path, raw: Path, out_dir: Path, per_proto: int = 6) -> N
         used = sorted(
             {
                 lit.split(" ")[0].split(":")[-1]
-                for fs in s.info["formula_per_class"].values()
+                for fs in (s.info.get("formula_per_class") or {"": s.info.get("formula") or {}}).values()
                 for g, f in fs.items()
                 if g.startswith("emb:image")
                 for lit in f.split(" AND ")
