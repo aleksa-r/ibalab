@@ -203,6 +203,21 @@ def onelit(sel_spec: Path, chosen_path: Path, out: Path) -> None:
     print(out.name, sum(len(d["variants"]) for d in datasets), "development studies")
 
 
+def _proto_name(lit: str) -> str:
+    """'emb:image:like_immature granulocytes_2 NOT high' -> 'like_immature granulocytes_2'."""
+    import re
+
+    lit = lit.strip().split("emb:image:", 1)[-1]
+    return re.sub(r" (NOT high|high|about -?[0-9.e+-]+)$", "", lit)
+
+
+def _label(name: str, task_id: str) -> str:
+    name = name.removeprefix("like_")
+    if task_id == "e38c_breastmnist":  # 1 = malignant (scripts/e38_concepts.py)
+        name = name.replace("1.0_", "malignant ").replace("0.0_", "benign ")
+    return name.replace("_", " ")
+
+
 def pictures(spec_path: Path, raw: Path, out_dir: Path, per_proto: int = 6) -> None:
     """Training images nearest to each class prototype used by the concept + prototype models."""
     import matplotlib
@@ -224,7 +239,7 @@ def pictures(spec_path: Path, raw: Path, out_dir: Path, per_proto: int = 6) -> N
         train = s.info["_train"]
         used = sorted(
             {
-                lit.split(" ")[0].split(":")[-1]
+                _proto_name(lit)
                 for fs in (s.info.get("formula_per_class") or {"": s.info.get("formula") or {}}).values()
                 for g, f in fs.items()
                 if g.startswith("emb:image")
@@ -256,7 +271,7 @@ def pictures(spec_path: Path, raw: Path, out_dir: Path, per_proto: int = 6) -> N
                 ax.set_xticks([])
                 ax.set_yticks([])
                 if col == 0:
-                    ax.set_ylabel(name.replace("like_", "").replace("_", " "), fontsize=7, rotation=0, ha="right")
+                    ax.set_ylabel(_label(name, task_id), fontsize=7, rotation=0, ha="right")
         fig.suptitle(f"{task_id.replace('e38c_', '')}: training images closest to each class prototype used", fontsize=9)
         fig.tight_layout()
         p = out_dir / f"{task_id}_prototypes.png"
