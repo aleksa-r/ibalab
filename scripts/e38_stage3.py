@@ -11,11 +11,15 @@ Exploratory, development image tasks only (BreastMNIST and BloodMNIST at 224 px,
   sizecap    Each IBA form's development choice among the settings whose model has at most CAP literals per class
              (per formula for a binary task), from stage 2's development results; written as a hold-out spec, run
              with `ibalab exp run`.
+  onelit     Development studies for the concept forms with one literal per statement (iba.max_literals 1), from
+             each form's stage-2 choice with C in {0.1, 1, 10}: the forms stage 2 chose are too large for the cap on
+             BloodMNIST (no grid setting has 8 or fewer literals per class); `sizecap` then chooses among them too.
   pictures   For the class prototypes that the chosen concept + prototype models use, the training images closest to
              each prototype, in one picture per task, so a reader can see what "looks like a typical <class> case"
              means.
 
     IBALAB_EXPANSION=<prepared> python scripts/e38_stage3.py faithful HOLDOUT_SPEC OUT.csv
+    python scripts/e38_stage3.py onelit SELECTION_SPEC CHOSEN_JSON OUT.yaml
     python scripts/e38_stage3.py sizecap SELECTION_DIR SELECTION_SPEC CAP OUT.yaml
     IBALAB_EXPANSION=<prepared> python scripts/e38_stage3.py pictures HOLDOUT_SPEC RAW_DIR OUT_DIR
 """
@@ -117,15 +121,24 @@ def faithful(spec_path: Path, out: Path) -> None:
     print("wrote", out)
 
 
-def sizecap(sel_dir: Path, sel_spec: Path, cap: int, out: Path) -> None:
-    spec = yaml.safe_load(sel_spec.read_text())
+def sizecap(sel_dirs: str, sel_specs: str, cap: int, out: Path) -> None:
+    """SELECTION_DIR and SELECTION_SPEC may each be a comma-separated list (stage 2's runs and the onelit runs)."""
+    specs = [yaml.safe_load(Path(p).read_text()) for p in sel_specs.split(",")]
+    spec = specs[0]
+    for extra in specs[1:]:  # merge the variants of the same datasets
+        for d, e in zip(spec["datasets"], extra["datasets"]):
+            assert d["id"] == e["id"]
+            d["variants"] = {**d["variants"], **e["variants"]}
     datasets, chosen, table = [], {}, []
     for d in spec["datasets"]:
         best: dict[str, tuple] = {}
-        for p in sorted((sel_dir / d["id"]).glob("iba.*.json")):
+        paths = [p for sd in sel_dirs.split(",") for p in sorted((Path(sd) / d["id"]).glob("iba.*.json"))]
+        for p in paths:
             j = json.loads(p.read_text())
             v = j["id"].split("/", 1)[1]
             fam = ".".join(v.split(".")[:2])
+            if v not in d["variants"]:
+                continue
             val = j["metrics"].get("log_loss", np.nan)
             splits = [s for s in j.get("splits", []) if isinstance(s, dict)]
             lits = float(np.mean([s.get("n_literals", 0) for s in splits] or [0]))
@@ -161,6 +174,33 @@ def sizecap(sel_dir: Path, sel_spec: Path, cap: int, out: Path) -> None:
     (out.parent / (out.stem + "_chosen.json")).write_text(json.dumps(chosen, indent=1))
     pd.DataFrame(table).to_csv(out.parent / (out.stem + "_development.csv"), index=False)
     print(out.name, sum(len(d["variants"]) for d in datasets), "hold-out studies; cap", cap, "literals per class")
+
+
+def onelit(sel_spec: Path, chosen_path: Path, out: Path) -> None:
+    spec = yaml.safe_load(sel_spec.read_text())
+    chosen = json.loads(chosen_path.read_text())
+    datasets = []
+    for d in spec["datasets"]:
+        variants = {}
+        for fam, v in chosen[d["id"]].items():
+            if not fam.startswith("iba.concepts"):
+                continue
+            base = {k: x for k, x in d["variants"][v].items()}
+            for c in (0.1, 1.0, 10.0):
+                variants[f"{fam}.L1.{v.split('.')[2]}.C{c:g}"] = {
+                    **base,
+                    "iba.max_literals": 1,
+                    "estimator.params": {**base.get("estimator.params", {}), "C": c},
+                }
+        datasets.append({**{k: x for k, x in d.items() if k != "variants"}, "variants": variants})
+    out.write_text(
+        yaml.safe_dump(
+            {**{k: v for k, v in spec.items() if k != "datasets"}, "name": f"{spec['name']}_onelit", "datasets": datasets},
+            sort_keys=False,
+            width=120,
+        )
+    )
+    print(out.name, sum(len(d["variants"]) for d in datasets), "development studies")
 
 
 def pictures(spec_path: Path, raw: Path, out_dir: Path, per_proto: int = 6) -> None:
@@ -229,6 +269,7 @@ if __name__ == "__main__":
     mode, *a = sys.argv[1:]
     {
         "faithful": lambda: faithful(Path(a[0]), Path(a[1])),
-        "sizecap": lambda: sizecap(Path(a[0]), Path(a[1]), int(a[2]), Path(a[3])),
+        "sizecap": lambda: sizecap(a[0], a[1], int(a[2]), Path(a[3])),
+        "onelit": lambda: onelit(Path(a[0]), Path(a[1]), Path(a[2])),
         "pictures": lambda: pictures(Path(a[0]), Path(a[1]), Path(a[2])),
     }[mode]()
