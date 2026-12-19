@@ -1,0 +1,169 @@
+{
+ "name": "e38f_breastcancermnist",
+ "title": "Breast ultrasound: malignant against benign (Enhanced-MedMNIST Breast Cancer, 224 px)",
+ "pool": "e38",
+ "stratum": "multimodal",
+ "domain": "medical",
+ "source": "Enhanced-MedMNIST (224 px)",
+ "source_ref": "convergedmachine/Enhanced-MedMNIST:breastcancermnist_224.npz",
+ "md5": "760361c480461574e05e19afe02c7102",
+ "licence": "CC BY 4.0",
+ "url": "https://huggingface.co/datasets/convergedmachine/Enhanced-MedMNIST",
+ "kind": "binary",
+ "target": "class",
+ "labels": [],
+ "inputs": [
+  "irregular shape",
+  "taller than wide",
+  "not circumscribed",
+  "echogenic rim",
+  "hypoechoic",
+  "heterogeneous",
+  "anechoic cyst",
+  "shadowing",
+  "enhancement",
+  "calcifications",
+  "distortion",
+  "no mass"
+ ],
+ "categorical": [],
+ "source_groups": {
+  "shape and orientation": [
+   "irregular shape",
+   "taller than wide"
+  ],
+  "margin": [
+   "not circumscribed",
+   "echogenic rim"
+  ],
+  "echo pattern": [
+   "hypoechoic",
+   "heterogeneous",
+   "anechoic cyst"
+  ],
+  "posterior features": [
+   "shadowing",
+   "enhancement"
+  ],
+  "associated features": [
+   "calcifications",
+   "distortion",
+   "no mass"
+  ]
+ },
+ "descriptions": {
+  "irregular shape": "a mass with an irregular shape (against: a mass with an oval or round shape)",
+  "taller than wide": "a mass taller than it is wide, not parallel to the skin (against: a mass wider than it is tall, parallel to the skin)",
+  "not circumscribed": "a mass with indistinct, angular or microlobulated margins (against: a mass with smooth, well circumscribed margins)",
+  "echogenic rim": "a mass surrounded by a thick echogenic halo (against: a mass without an echogenic halo)",
+  "hypoechoic": "a markedly hypoechoic solid mass (against: an isoechoic or hyperechoic mass)",
+  "heterogeneous": "a mass with a heterogeneous internal echo pattern (against: a mass with a homogeneous internal echo pattern)",
+  "anechoic cyst": "an anechoic fluid-filled cyst (against: a solid mass)",
+  "shadowing": "posterior acoustic shadowing behind the mass (against: no posterior acoustic shadowing)",
+  "enhancement": "posterior acoustic enhancement behind the mass (against: no posterior acoustic enhancement)",
+  "calcifications": "microcalcifications within the mass (against: no calcifications)",
+  "distortion": "architectural distortion of the surrounding tissue (against: normal surrounding tissue)",
+  "no mass": "normal breast tissue without any mass (against: a breast mass)"
+ },
+ "grouped": false,
+ "time_series": false,
+ "time_features": false,
+ "entities": false,
+ "classes": {
+  "0": 1268,
+  "1": 607
+ },
+ "notes": [
+  "1 = 'malignant' (the less frequent class)",
+  "hold-out: 20% of the images drawn by index (seed 0)"
+ ],
+ "embedding": "DINOv2-small (facebook/dinov2-small ed25f3a) class token of the 224-pixel image",
+ "residual": "the DINOv2 embedding less its ridge fit on the kept concepts (non-test images, no labels)",
+ "concepts": {
+  "encoders": [
+   "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224 9f341de",
+   "google/siglip-base-patch16-224 7fd15f0"
+  ],
+  "templates": [
+   "a breast ultrasound image of {}",
+   "an ultrasound scan showing {}",
+   "{}"
+  ],
+  "pairs": {
+   "irregular shape": [
+    "a mass with an irregular shape",
+    "a mass with an oval or round shape"
+   ],
+   "taller than wide": [
+    "a mass taller than it is wide, not parallel to the skin",
+    "a mass wider than it is tall, parallel to the skin"
+   ],
+   "not circumscribed": [
+    "a mass with indistinct, angular or microlobulated margins",
+    "a mass with smooth, well circumscribed margins"
+   ],
+   "spiculated": [
+    "a mass with spiculated margins",
+    "a mass without spiculation"
+   ],
+   "echogenic rim": [
+    "a mass surrounded by a thick echogenic halo",
+    "a mass without an echogenic halo"
+   ],
+   "hypoechoic": [
+    "a markedly hypoechoic solid mass",
+    "an isoechoic or hyperechoic mass"
+   ],
+   "heterogeneous": [
+    "a mass with a heterogeneous internal echo pattern",
+    "a mass with a homogeneous internal echo pattern"
+   ],
+   "anechoic cyst": [
+    "an anechoic fluid-filled cyst",
+    "a solid mass"
+   ],
+   "shadowing": [
+    "posterior acoustic shadowing behind the mass",
+    "no posterior acoustic shadowing"
+   ],
+   "enhancement": [
+    "posterior acoustic enhancement behind the mass",
+    "no posterior acoustic enhancement"
+   ],
+   "calcifications": [
+    "microcalcifications within the mass",
+    "no calcifications"
+   ],
+   "distortion": [
+    "architectural distortion of the surrounding tissue",
+    "normal surrounding tissue"
+   ],
+   "no mass": [
+    "normal breast tissue without any mass",
+    "a breast mass"
+   ]
+  },
+  "stability_rule": "mean pairwise Spearman of the 6 scores on non-test images >= 0.3",
+  "stability": {
+   "irregular shape": 0.528,
+   "taller than wide": 0.473,
+   "not circumscribed": 0.365,
+   "spiculated": 0.2,
+   "echogenic rim": 0.322,
+   "hypoechoic": 0.512,
+   "heterogeneous": 0.391,
+   "anechoic cyst": 0.308,
+   "shadowing": 0.484,
+   "enhancement": 0.439,
+   "calcifications": 0.37,
+   "distortion": 0.39,
+   "no mass": 0.474
+  },
+  "dropped": [
+   "spiculated"
+  ],
+  "embedding_variance_explained": 0.1711
+ },
+ "n_rows": 1875,
+ "n_test": 375
+}

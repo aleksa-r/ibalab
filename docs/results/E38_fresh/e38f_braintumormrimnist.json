@@ -1,0 +1,137 @@
+{
+ "name": "e38f_braintumormrimnist",
+ "title": "Brain tumour type from a contrast-enhanced T1 MRI slice (Enhanced-MedMNIST Brain Tumor, 224 px)",
+ "pool": "e38",
+ "stratum": "multimodal",
+ "domain": "medical",
+ "source": "Enhanced-MedMNIST (224 px)",
+ "source_ref": "convergedmachine/Enhanced-MedMNIST:braintumormrimnist_224.npz",
+ "md5": "6245313cadad7bc7891e938b56ade735",
+ "licence": "CC BY 4.0",
+ "url": "https://huggingface.co/datasets/convergedmachine/Enhanced-MedMNIST",
+ "kind": "multiclass",
+ "target": "class",
+ "labels": [],
+ "inputs": [
+  "sellar region",
+  "white matter",
+  "ring enhancement",
+  "well circumscribed",
+  "sagittal view",
+  "coronal view"
+ ],
+ "categorical": [],
+ "source_groups": {
+  "location": [
+   "sellar region",
+   "white matter"
+  ],
+  "enhancement": [
+   "ring enhancement"
+  ],
+  "margins and surroundings": [
+   "well circumscribed"
+  ],
+  "view": [
+   "sagittal view",
+   "coronal view"
+  ]
+ },
+ "descriptions": {
+  "sellar region": "a mass in the sellar or suprasellar region at the skull base (against: no mass near the pituitary gland)",
+  "white matter": "a mass within the cerebral white matter (against: no mass within the white matter)",
+  "ring enhancement": "a ring-enhancing mass with a dark necrotic centre (against: a solid mass without central necrosis)",
+  "well circumscribed": "a well circumscribed rounded mass (against: a mass with infiltrative, ill-defined margins)",
+  "sagittal view": "a sagittal view of the head (against: an axial view of the head)",
+  "coronal view": "a coronal view of the head (against: an axial view of the head)"
+ },
+ "grouped": false,
+ "time_series": false,
+ "time_features": false,
+ "entities": false,
+ "classes": {
+  "glioma": 1426,
+  "pituitary tumour": 930,
+  "meningioma": 708
+ },
+ "notes": [
+  "hold-out: 20% of the images drawn by index (seed 0)"
+ ],
+ "embedding": "DINOv2-small (facebook/dinov2-small ed25f3a) class token of the 224-pixel image",
+ "residual": "the DINOv2 embedding less its ridge fit on the kept concepts (non-test images, no labels)",
+ "concepts": {
+  "encoders": [
+   "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224 9f341de",
+   "google/siglip-base-patch16-224 7fd15f0"
+  ],
+  "templates": [
+   "a contrast-enhanced T1-weighted brain MRI showing {}",
+   "a brain MRI scan with {}",
+   "{}"
+  ],
+  "pairs": {
+   "dural-based": [
+    "a mass attached to the dura at the surface of the brain",
+    "a mass deep within the brain tissue"
+   ],
+   "sellar region": [
+    "a mass in the sellar or suprasellar region at the skull base",
+    "no mass near the pituitary gland"
+   ],
+   "white matter": [
+    "a mass within the cerebral white matter",
+    "no mass within the white matter"
+   ],
+   "homogeneous enhancement": [
+    "a homogeneously enhancing mass",
+    "a mass with heterogeneous enhancement"
+   ],
+   "ring enhancement": [
+    "a ring-enhancing mass with a dark necrotic centre",
+    "a solid mass without central necrosis"
+   ],
+   "well circumscribed": [
+    "a well circumscribed rounded mass",
+    "a mass with infiltrative, ill-defined margins"
+   ],
+   "oedema": [
+    "extensive oedema around the mass",
+    "no oedema around the mass"
+   ],
+   "mass effect": [
+    "midline shift and mass effect",
+    "no midline shift"
+   ],
+   "sagittal view": [
+    "a sagittal view of the head",
+    "an axial view of the head"
+   ],
+   "coronal view": [
+    "a coronal view of the head",
+    "an axial view of the head"
+   ]
+  },
+  "stability_rule": "mean pairwise Spearman of the 6 scores on non-test images >= 0.3",
+  "stability": {
+   "dural-based": 0.221,
+   "sellar region": 0.343,
+   "white matter": 0.321,
+   "homogeneous enhancement": 0.214,
+   "ring enhancement": 0.312,
+   "well circumscribed": 0.418,
+   "oedema": 0.259,
+   "mass effect": 0.292,
+   "sagittal view": 0.858,
+   "coronal view": 0.684
+  },
+  "dropped": [
+   "dural-based",
+   "homogeneous enhancement",
+   "oedema",
+   "mass effect"
+  ],
+  "embedding_variance_explained": 0.2434
+ },
+ "n_rows": 3064,
+ "n_test": 613
+}

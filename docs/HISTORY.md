@@ -56,7 +56,7 @@ earlier set-ups and are kept for the record; the README's tables supersede them.
 | E35 | development | Pilot on the expansion's 20 new development datasets: does each run end to end, and how long does it take? | [E35](results/E35_EXPANSION_PILOT.md) |
 | E36 | development | The expansion's development run: the candidate recipe's 16 settings and the tuned comparison models on all 42 development tasks; E36b settles about, link and calibration; recipe frozen (recipe-v1) | [E36](results/E36_EXPANSION_DEVELOPMENT.md) |
 | E37 | confirmation | The pre-registered confirmation on 66 unseen tasks with the frozen recipe: selection on development splits, one hold-out score per model, the IBA-DR carry-over | [E37](results/E37_CONFIRMATION.md) |
-| E38 | development | Image embeddings: class prototypes, a probe, both, or principal components in several groups, instead of the recipe's 32 prototypes as one group; exploratory, on development tasks only, after the confirmation | stage 1: the probe with class prototypes is the best IBA form on all four tasks and beats lasso on all four; the recipe's prototypes were the bottleneck ([report](results/E38_IMAGE_EMBEDDINGS.md)); stage 2: at 224 pixels named concepts + class prototypes + residual probe are best on BloodMNIST, probe + class prototypes on BreastMNIST ([report](results/E38_STAGE2_CONCEPTS.md)); stage 3: the concept model's accuracy is mostly carried by named concepts, one literal per statement makes it a third smaller ([report](results/E38_STAGE3_READABILITY.md)) |
+| E38 | development | Image embeddings: class prototypes, a probe, both, or principal components in several groups, instead of the recipe's 32 prototypes as one group; exploratory, on development tasks only, after the confirmation | stage 1: the probe with class prototypes is the best IBA form on all four tasks and beats lasso on all four; the recipe's prototypes were the bottleneck ([report](results/E38_IMAGE_EMBEDDINGS.md)); stage 2: at 224 pixels named concepts + class prototypes + residual probe are best on BloodMNIST, probe + class prototypes on BreastMNIST ([report](results/E38_STAGE2_CONCEPTS.md)); stage 3: the concept model's accuracy is mostly carried by named concepts, one literal per statement makes it a third smaller ([report](results/E38_STAGE3_READABILITY.md)); stage 4, three fresh tasks: both primary claims hold on two of three, best model of all on chest X-rays ([report](results/E38_STAGE4_FRESH.md)) |
 | T0 | confirmation | Study 2, the sources: the fixed recipe on each source dataset; its statements and weights are carried | [T0](results/T0_transfer_sources_confirmation.md) |
 | T1–T4 grids | development | Study 2, L3: a small grid per target (scaling × literals × transformations) | [T1](results/T1_servers_grid_development.md), [T2](results/T2_weather_grid_development.md), [T3](results/T3_energy_grid_development.md), [T4](results/T4_industrial_grid_development.md) |
 | T1–T4 | confirmation, rolling | Study 2: the source's statements with frozen (L1) or refitted (L2) weights on each target's hold-out, against L0, L3, the default and the linear model | [Study 2](STUDY2_TRANSFER.md), [summary](results/STUDY2_summary.md), [per target](results/STUDY2_transfer.md), [windows](results/STUDY2_rolling.md) |
@@ -557,6 +557,15 @@ literals, 0.072 -> 0.074); about 11 literals per class is the floor, since every
 The class prototypes, shown as their nearest training images, are coherent kinds of cells and lesions. The form to
 carry forward for images: concepts + class prototypes + residual probe with one literal per statement, to be frozen
 and tested on fresh image tasks. Nothing changes in recipe-v1.
+
+**Stage 4 result (19 December 2026, [plan](results/E38_FRESH_PLAN.md), [report](results/E38_STAGE4_FRESH.md)).** The
+form carried forward (concepts + class prototypes + residual probe, one literal per statement) on three image tasks
+not used before, claims frozen first. Both primary claims hold on two of three tasks: its test log loss is within
+1.25 x the linear model on the embedding (chest X-ray 0.76 x, the best model of all; breast ultrasound 1.02 x; brain
+MRI 1.29 x) and named concepts carry at least half of its evidence (0.72, 0.63; brain MRI 0.42, where four of eight
+clinical concepts failed the stability rule). It is 20-35 % smaller than stage 2's form at the same loss; it does not
+beat lasso and LightGBM on two tasks (S1 fails). The image form stands where the concepts describe what decides the
+class; it depends on concept lists that the encoders can score.
 
 ## Where each idea ended up
 

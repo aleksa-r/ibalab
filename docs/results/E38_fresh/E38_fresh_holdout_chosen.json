@@ -1,0 +1,41 @@
+{
+ "e38f_pneumoniamnist": {
+  "iba.recipe": "iba.recipe.L07.C10",
+  "lasso_emb": "lasso_emb.C0.2",
+  "iba.probe_cp": "iba.probe_cp.G01.C10",
+  "iba.concepts": "iba.concepts.G15.C10",
+  "lasso_concepts": "lasso_concepts.C0.05",
+  "linear_emb": "linear_emb.C0.1",
+  "lightgbm_emb": "lightgbm_emb.nl7_lr0.03_n600",
+  "linear_concepts": "linear_concepts.C1",
+  "iba.concepts_cp_res": "iba.concepts_cp_res.G11.C10",
+  "linear_cemb": "linear_cemb.C0.1",
+  "lasso_cemb": "lasso_cemb.C0.05"
+ },
+ "e38f_braintumormrimnist": {
+  "iba.recipe": "iba.recipe.L03.C0.1",
+  "lasso_emb": "lasso_emb.C0.05",
+  "iba.probe_cp": "iba.probe_cp.G03.C1",
+  "iba.concepts": "iba.concepts.G16.C0.1",
+  "lasso_concepts": "lasso_concepts.C0.05",
+  "linear_emb": "linear_emb.C0.1",
+  "lightgbm_emb": "lightgbm_emb.nl7_lr0.03_n600",
+  "linear_concepts": "linear_concepts.C0.1",
+  "iba.concepts_cp_res": "iba.concepts_cp_res.G07.C1",
+  "linear_cemb": "linear_cemb.C0.1",
+  "lasso_cemb": "lasso_cemb.C0.05"
+ },
+ "e38f_breastcancermnist": {
+  "iba.recipe": "iba.recipe.L04.C1",
+  "lasso_emb": "lasso_emb.C0.05",
+  "iba.probe_cp": "iba.probe_cp.G07.C10",
+  "iba.concepts": "iba.concepts.G12.C0.1",
+  "lasso_concepts": "lasso_concepts.C0.2",
+  "linear_emb": "linear_emb.C0.1",
+  "lightgbm_emb": "lightgbm_emb.nl7_lr0.03_n200",
+  "linear_concepts": "linear_concepts.C0.1",
+  "iba.concepts_cp_res": "iba.concepts_cp_res.G14.C10",
+  "linear_cemb": "linear_cemb.C0.1",
+  "lasso_cemb": "lasso_cemb.C0.05"
+ }
+}

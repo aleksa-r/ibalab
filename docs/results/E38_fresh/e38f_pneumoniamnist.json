@@ -1,0 +1,133 @@
+{
+ "name": "e38f_pneumoniamnist",
+ "title": "Paediatric chest X-ray: pneumonia against normal (PneumoniaMNIST, 224 px)",
+ "pool": "e38",
+ "stratum": "multimodal",
+ "domain": "medical",
+ "source": "Enhanced-MedMNIST (224 px)",
+ "source_ref": "convergedmachine/Enhanced-MedMNIST:pneumoniamnist_224.npz",
+ "md5": "d6a3c71de1b945ea11211b03746c1fe1",
+ "licence": "CC BY 4.0",
+ "url": "https://huggingface.co/datasets/convergedmachine/Enhanced-MedMNIST",
+ "kind": "binary",
+ "target": "class",
+ "labels": [],
+ "inputs": [
+  "consolidation",
+  "patchy opacities",
+  "air bronchograms",
+  "interstitial markings",
+  "perihilar opacities",
+  "pleural effusion",
+  "normal chest"
+ ],
+ "categorical": [],
+ "source_groups": {
+  "airspace opacity": [
+   "consolidation",
+   "patchy opacities",
+   "air bronchograms"
+  ],
+  "interstitium": [
+   "interstitial markings",
+   "perihilar opacities"
+  ],
+  "borders and pleura": [
+   "pleural effusion"
+  ],
+  "overall": [
+   "normal chest"
+  ]
+ },
+ "descriptions": {
+  "consolidation": "a dense area of airspace consolidation in the lung (against: clear, well aerated lungs)",
+  "patchy opacities": "patchy or diffuse hazy opacities in both lungs (against: lungs without hazy opacities)",
+  "air bronchograms": "air bronchograms within an opacity (against: no air bronchograms)",
+  "interstitial markings": "increased interstitial and peribronchial markings (against: normal fine lung markings)",
+  "perihilar opacities": "streaky perihilar opacities (against: clear perihilar regions)",
+  "pleural effusion": "blunted costophrenic angles from a pleural effusion (against: sharp costophrenic angles)",
+  "normal chest": "a normal chest x-ray (against: an abnormal chest x-ray)"
+ },
+ "grouped": false,
+ "time_series": false,
+ "time_features": false,
+ "entities": false,
+ "classes": {
+  "0": 4273,
+  "1": 1583
+ },
+ "notes": [
+  "1 = 'normal' (the less frequent class)",
+  "hold-out: the source's test split"
+ ],
+ "embedding": "DINOv2-small (facebook/dinov2-small ed25f3a) class token of the 224-pixel image",
+ "residual": "the DINOv2 embedding less its ridge fit on the kept concepts (non-test images, no labels)",
+ "concepts": {
+  "encoders": [
+   "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224 9f341de",
+   "google/siglip-base-patch16-224 7fd15f0"
+  ],
+  "templates": [
+   "a chest x-ray of a child showing {}",
+   "a paediatric chest radiograph with {}",
+   "{}"
+  ],
+  "pairs": {
+   "consolidation": [
+    "a dense area of airspace consolidation in the lung",
+    "clear, well aerated lungs"
+   ],
+   "patchy opacities": [
+    "patchy or diffuse hazy opacities in both lungs",
+    "lungs without hazy opacities"
+   ],
+   "air bronchograms": [
+    "air bronchograms within an opacity",
+    "no air bronchograms"
+   ],
+   "interstitial markings": [
+    "increased interstitial and peribronchial markings",
+    "normal fine lung markings"
+   ],
+   "perihilar opacities": [
+    "streaky perihilar opacities",
+    "clear perihilar regions"
+   ],
+   "obscured borders": [
+    "the heart border or the diaphragm obscured by an opacity",
+    "sharp heart borders and diaphragm"
+   ],
+   "pleural effusion": [
+    "blunted costophrenic angles from a pleural effusion",
+    "sharp costophrenic angles"
+   ],
+   "hyperinflation": [
+    "hyperinflated lungs with flattened diaphragms",
+    "normal lung volumes"
+   ],
+   "normal chest": [
+    "a normal chest x-ray",
+    "an abnormal chest x-ray"
+   ]
+  },
+  "stability_rule": "mean pairwise Spearman of the 6 scores on non-test images >= 0.3",
+  "stability": {
+   "consolidation": 0.448,
+   "patchy opacities": 0.394,
+   "air bronchograms": 0.417,
+   "interstitial markings": 0.399,
+   "perihilar opacities": 0.525,
+   "obscured borders": 0.235,
+   "pleural effusion": 0.317,
+   "hyperinflation": 0.245,
+   "normal chest": 0.628
+  },
+  "dropped": [
+   "obscured borders",
+   "hyperinflation"
+  ],
+  "embedding_variance_explained": 0.1551
+ },
+ "n_rows": 5856,
+ "n_test": 624
+}
