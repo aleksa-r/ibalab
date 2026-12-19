@@ -273,9 +273,9 @@ def pictures(spec_path: Path, raw: Path, out_dir: Path, per_proto: int = 6) -> N
                 if col == 0:
                     ax.set_ylabel(_label(name, task_id), fontsize=7, rotation=0, ha="right")
         fig.suptitle(f"{task_id.replace('e38c_', '')}: training images closest to each class prototype used", fontsize=9)
-        fig.tight_layout()
+        fig.tight_layout(rect=(0, 0, 1, 1 - 0.35 / fig.get_figheight()))  # room for the title
         p = out_dir / f"{task_id}_prototypes.png"
-        fig.savefig(p, dpi=150)
+        fig.savefig(p, dpi=110)
         plt.close(fig)
         print("wrote", p, "prototypes:", ", ".join(used))
 
