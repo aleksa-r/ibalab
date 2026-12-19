@@ -165,6 +165,83 @@ def stage2(out: Path) -> None:
     print(out.name, len(datasets), "tasks,", sum(len(d["variants"]) for d in datasets), "studies")
 
 
+FRESH_TASKS = ["e38f_pneumoniamnist", "e38f_braintumormrimnist", "e38f_breastcancermnist"]
+
+
+def fresh(out: Path) -> None:
+    """E38 stage 4: the image form carried forward from stage 3 (named concepts + class prototypes + a probe on the
+    residual, one literal per statement) on three tasks not used before, with stage 2's comparisons. Development
+    selection on the non-test images, then `holdout` as in stage 2. Plan and claims: docs/results/E38_FRESH_PLAN.md."""
+    prepared = Path(os.environ["IBALAB_EXPANSION"])
+    forms_all = None
+    datasets = []
+    for name in FRESH_TASKS:
+        meta = json.loads((prepared / f"{name}.json").read_text())
+        kind, cgroups = meta["kind"], list(meta["source_groups"])
+        fixed = {**FIXED, **(MULTICLASS if kind == "multiclass" else {})}
+        forms_all = stage2_forms(cgroups)
+        variants = {}
+        # the carried-forward form: every grid setting with one literal per statement (8 distinct settings)
+        one = []
+        for setting in GRID:
+            s1 = {**setting, "iba.max_literals": 1}
+            if s1 not in one:
+                one.append(s1)
+        for i, setting in enumerate(one, 1):
+            for c in CS:
+                variants[f"iba.recipe.L{i:02d}.C{c:g}"] = {
+                    **fixed,
+                    **forms_all["concepts_cp_res"],
+                    **setting,
+                    "estimator.params": {"C": c},
+                }
+        for form in ("concepts_cp_res", "probe_cp", "concepts"):  # stage 2's forms, for comparison
+            for i, setting in enumerate(GRID, 1):
+                for c in CS:
+                    variants[f"iba.{form}.G{i:02d}.C{c:g}"] = {
+                        **fixed,
+                        **forms_all[form],
+                        **setting,
+                        "estimator.params": {"C": c},
+                    }
+        grids = comparison_grids(kind)
+        inputs = {
+            "emb": {"groups.exclude": cgroups + ["emb:residual"]},
+            "cemb": {"groups.exclude": ["emb:residual"]},
+            "concepts": {"embeddings.mode": "exclude"},
+        }
+        for model in ("linear", "lasso", "lightgbm"):
+            for what, sel in inputs.items():
+                if model == "lightgbm" and what != "emb":
+                    continue
+                for params in grids[model]:
+                    variants[f"{model}_{what}.{tag(params)}"] = {
+                        "transforms.default": ["raw"],
+                        "iba.representation": "lasso" if model == "lasso" else "raw",
+                        "estimator.name": "linear" if model == "lasso" else model,
+                        **sel,
+                        **({"estimator.params": params} if params else {}),
+                    }
+        datasets.append(
+            {
+                "id": name,
+                "data": {"source": "expansion", "params": {"dataset": name}},
+                "task": {"kind": kind},
+                "variants": variants,
+            }
+        )
+    spec = {
+        "name": "E38_fresh",
+        "stage": "development",
+        "question": "E38 stage 4: does the image form chosen in stages 1-3 (named concepts + class prototypes + a probe "
+        "on the residual, one literal per statement) hold on three image tasks not used before?",
+        "base": BASE,
+        "datasets": datasets,
+    }
+    out.write_text(yaml.safe_dump(spec, sort_keys=False, width=120))
+    print(out.name, len(datasets), "tasks,", sum(len(d["variants"]) for d in datasets), "studies")
+
+
 def holdout(sel_dir: Path, sel_spec: Path, out: Path) -> None:
     """Each form's and each reference's development choice, scored once on the source's test images."""
     spec = yaml.safe_load(sel_spec.read_text())
@@ -204,5 +281,6 @@ if __name__ == "__main__":
     {
         "selection": lambda: selection(Path(a[0])),
         "stage2": lambda: stage2(Path(a[0])),
+        "fresh": lambda: fresh(Path(a[0])),
         "holdout": lambda: holdout(*map(Path, a)),
     }[mode]()
