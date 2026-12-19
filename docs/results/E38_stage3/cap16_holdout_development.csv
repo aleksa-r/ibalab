@@ -1,0 +1,15 @@
+task,model,variant,dev_log_loss,dev_literals
+e38c_breastmnist,iba.concepts,iba.concepts.G15.C0.1,0.45237733597239127,14.0
+e38c_breastmnist,iba.concepts_cp,iba.concepts_cp.G11.C0.1,0.3995718340876609,16.0
+e38c_breastmnist,iba.concepts_cp_res,iba.concepts_cp_res.G11.C1,0.3244068686785189,16.0
+e38c_breastmnist,iba.concepts_res,iba.concepts_res.G11.C1,0.339128686874482,13.5
+e38c_breastmnist,iba.probe,iba.probe.G01.C10,0.331115841230358,1.0
+e38c_breastmnist,iba.probe_cp,iba.probe_cp.G07.C10,0.3185146043607943,4.75
+e38c_breastmnist,iba.proto32,iba.proto32.G07.C1,0.4523493205283523,4.0
+e38c_bloodmnist,iba.concepts,iba.concepts.L1.G03.C0.1,0.6300477665543586,86.75
+e38c_bloodmnist,iba.concepts_cp,iba.concepts_cp.L1.G15.C1,0.16919249037044098,99.0
+e38c_bloodmnist,iba.concepts_cp_res,iba.concepts_cp_res.L1.G03.C0.1,0.08519030538528136,125.0
+e38c_bloodmnist,iba.concepts_res,iba.concepts_res.L1.G03.C0.1,0.09083818032917661,106.0
+e38c_bloodmnist,iba.probe,iba.probe.G03.C10,0.09573029564038361,23.75
+e38c_bloodmnist,iba.probe_cp,iba.probe_cp.G07.C1,0.09469212565205719,54.25
+e38c_bloodmnist,iba.proto32,iba.proto32.G07.C10,0.5104665198030466,27.25

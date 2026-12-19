@@ -1,0 +1,511 @@
+name: E38_concepts_onelit
+stage: development
+question: 'E38 stage 2: do named concepts from two contrastive image-text models, alone or with class prototypes and a probe
+  on what they miss, let IBA reason about images? Development image tasks at 224 px.'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: e38c_breastmnist
+  data:
+    source: expansion
+    params:
+      dataset: e38c_breastmnist
+  task:
+    kind: binary
+  variants:
+    iba.concepts.L1.G16.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    iba.concepts.L1.G16.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 1.0
+    iba.concepts.L1.G16.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 10.0
+    iba.concepts_cp.L1.G08.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      groups.exclude: &id001
+      - emb:residual
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 0.1
+    iba.concepts_cp.L1.G08.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      groups.exclude: *id001
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 1.0
+    iba.concepts_cp.L1.G08.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      groups.exclude: *id001
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 10.0
+    iba.concepts_res.L1.G11.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      groups.exclude: &id002
+      - emb:image
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.concepts_res.L1.G11.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      groups.exclude: *id002
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.concepts_res.L1.G11.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      groups.exclude: *id002
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.concepts_cp_res.L1.G11.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      embeddings.block_modes: &id003
+        residual: probe
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.concepts_cp_res.L1.G11.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      embeddings.block_modes: *id003
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.concepts_cp_res.L1.G11.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      embeddings.block_modes: *id003
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+- id: e38c_bloodmnist
+  data:
+    source: expansion
+    params:
+      dataset: e38c_bloodmnist
+  task:
+    kind: multiclass
+  variants:
+    iba.concepts.L1.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.concepts.L1.G03.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.concepts.L1.G03.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.concepts_cp.L1.G15.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      groups.exclude: &id004
+      - emb:residual
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.concepts_cp.L1.G15.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      groups.exclude: *id004
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.concepts_cp.L1.G15.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      groups.exclude: *id004
+      iba.scaler: minmax
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.concepts_res.L1.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      groups.exclude: &id005
+      - emb:image
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.concepts_res.L1.G03.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      groups.exclude: *id005
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.concepts_res.L1.G03.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: probe
+      embeddings.n_components: 32
+      groups.exclude: *id005
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
+    iba.concepts_cp_res.L1.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      embeddings.block_modes: &id006
+        residual: probe
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    iba.concepts_cp_res.L1.G03.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      embeddings.block_modes: *id006
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 1.0
+    iba.concepts_cp_res.L1.G03.C10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.mode: class_prototype
+      embeddings.n_components: 32
+      embeddings.block_modes: *id006
+      iba.scaler: rank
+      iba.max_literals: 1
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 10.0
