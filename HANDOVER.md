@@ -9,8 +9,9 @@ Read this first in a new session. Owner: Aleksa. Status as of 20 Dec 2026.
 - `infra/expansion`: the image work (E36–E38), 24 commits ahead of the Mac's last fetch of origin; the newest is
   c2fe3f8 (E38 stage 4). **Push it** (`git push origin infra/expansion`).
 - `study2-transfer` (checked out): 4 commits ahead of origin (E23–E26, two marked WIP).
-- Results on the Mac outside the repo: `~/Desktop/iba-new/results/E36`, `E37`, `E38` (`E38_stage3`, `E38_fresh`).
-- Embedding models: `~/Desktop/iba-new/models`; prepared images: `~/Desktop/iba-new/prepared`.
+- Results on the Mac outside the repo: `~/code/ibalab/local/results/E36`, `E37`, `E38` (`E38_stage3`, `E38_fresh`).
+- Embedding models: `~/code/ibalab/local/models`; prepared images: `~/code/ibalab/local/prepared`.
+- Everything local to the repo (raw data, models, Python packages for Claude Science runs, results, snapshots) is in `local/`, which is excluded from git; see `local/README.txt`.
 
 ## Rules
 
