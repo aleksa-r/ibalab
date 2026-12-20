@@ -233,8 +233,8 @@ def fresh(out: Path) -> None:
     spec = {
         "name": "E38_fresh",
         "stage": "development",
-        "question": "E38 stage 4: does the image form chosen in stages 1-3 (named concepts + class prototypes + a probe "
-        "on the residual, one literal per statement) hold on three image tasks not used before?",
+        "question": "E38 stage 4: does the image form chosen in stages 1-3 (named concepts + class prototypes + a "
+        "probe on the residual, one literal per statement) hold on three image tasks not used before?",
         "base": BASE,
         "datasets": datasets,
     }

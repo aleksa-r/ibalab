@@ -28,7 +28,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-from e38_concepts import STABLE, TASKS as STAGE2, Encoders, batches, md5, spearman  # noqa: E402
+from e38_concepts import STABLE, Encoders, batches, md5, spearman  # noqa: E402
+from e38_concepts import TASKS as STAGE2
 
 MD5_KNOWN = {"pneumoniamnist_224": "d6a3c71de1b945ea11211b03746c1fe1"}  # MedMNIST+'s INFO (medmnist 3.0.2)
 HOLDOUT_SHARE, SPLIT_SEED = 0.2, 0
