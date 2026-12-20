@@ -21,3 +21,6 @@ runs/
 
 # bundled multimodal assets are small and part of the package
 !src/ibalab/data/assets/*.parquet
+
+# data, models, run outputs and code snapshots kept on this machine
+/local/
