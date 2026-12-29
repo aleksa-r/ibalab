@@ -9,6 +9,7 @@ Exoplanet Archive (table q1_q17_dr25_koi, DOI 10.26133/NEA5):
     python scripts/e46_kepler.py spec                              # experiments/E46_kepler.yaml (development)
     IBALAB_EXPANSION=PREPARED_DIR python -m ibalab.experiments run experiments/E46_kepler.yaml --root RESULTS
     python scripts/e46_kepler.py freeze RESULTS                    # the check with the test columns, and the hold-out
+    python scripts/e46_kepler.py report RESULTS PREPARED_DIR RAW_CSV OUT_CSV     # hold-out table, resampling stars
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED = 712279371  # expansion/rules.yaml
 MODELS = ("linear", "lasso", "ebm", "lightgbm")
 
-# archive column -> (name in the formulas, description)
+# archive column -> (name in the formulas, description); koi_smet left out by the amendment in the plan
 INPUTS = {
     "koi_period": ("orbital_period", "days between transits"),
     "koi_duration": ("transit_duration", "length of a transit, hours"),
@@ -45,7 +46,6 @@ INPUTS = {
     "koi_srho": ("fitted_star_density", "stellar density implied by the transit, g/cm3"),
     "koi_steff": ("star_temperature", "kelvin"),
     "koi_slogg": ("star_gravity", "log10 cm/s2"),
-    "koi_smet": ("star_metallicity", "dex"),
     "koi_srad": ("star_radius", "solar radii"),
     "koi_smass": ("star_mass", "solar masses"),
     "koi_kepmag": ("magnitude_kepler", "Kepler band; a higher magnitude is a fainter star"),
@@ -143,6 +143,51 @@ def freeze(results: Path) -> None:
            "of them and scored once on the held-out stars.", [_dataset("kepler", v)])  # fmt: skip
 
 
+def _table(d: Path, name: str, prepared: Path) -> pd.DataFrame:
+    """Per-signal probabilities (from the stored log losses), the label and the star, one column per model."""
+    f = pd.read_parquet(prepared / f"{name}.parquet")
+    out = {}
+    for p in sorted(d.glob("*.parquet")):
+        r = pd.read_parquet(p).set_index("row")["loss"]
+        y = f["__y"].to_numpy()[r.index]
+        out[p.name.split(".")[0]] = pd.Series(np.where(y == 1, np.exp(-r), 1 - np.exp(-r)), index=r.index)
+    t = pd.DataFrame(out)
+    return t.assign(__y=f["__y"].to_numpy()[t.index], __group=f["__group"].to_numpy()[t.index])
+
+
+def _loss(y: np.ndarray, p: np.ndarray) -> np.ndarray:
+    p = np.clip(p, 1e-12, 1 - 1e-12)
+    return -np.log(np.where(y == 1, p, 1 - p))
+
+
+def report(results: Path, prepared: Path, raw: Path, out: Path) -> None:
+    from sklearn import metrics as M
+
+    t = _table(results / "E46_kepler_holdout" / "confirmation" / "kepler", "kepler", prepared)
+    y, star = t["__y"].to_numpy(), pd.factorize(t["__group"])[0]
+    loss = {m: _loss(y, t[m].to_numpy()) for m in ("iba", *MODELS)}
+    # signals later confirmed as planets, in the prepared table's row order
+    df = pd.read_csv(raw, low_memory=False).set_index("kepoi_name")
+    f = pd.read_parquet(prepared / "kepler.parquet")
+    key = {(str(k), p): d for k, p, d in zip(df["kepid"], df["koi_period"], df["koi_disposition"], strict=True)}
+    disp = np.array([key[(g, p)] for g, p in zip(f["__group"], f["orbital_period"], strict=True)])[t.index]
+    w = np.random.default_rng(SEED).multinomial(star.max() + 1, np.full(star.max() + 1, 1 / (star.max() + 1)), 10_000)
+    size = np.bincount(star)
+    rows = []
+    for m, lo in loss.items():
+        p = t[m].to_numpy()
+        diff = (w @ np.bincount(star, loss["iba"] - lo)) / (w @ size)
+        rows.append({
+            "model": m, "log_loss": lo.mean(), "iba_minus_model": loss["iba"].mean() - lo.mean(),
+            "low": np.quantile(diff, 0.025), "high": np.quantile(diff, 0.975), "roc_auc": M.roc_auc_score(y, p),
+            "average_precision": M.average_precision_score(y, p), "accuracy": np.mean((p > 0.5) == (y == 1)),
+            "brier": np.mean((p - y) ** 2), "confirmed_called_candidate": np.mean(p[disp == "CONFIRMED"] > 0.5),
+        })  # fmt: skip
+    res = pd.DataFrame(rows).round(4)
+    res.to_csv(out, index=False)
+    print(res.to_string(), "\nconfirmed in the hold-out:", int((disp == "CONFIRMED").sum()), "signals:", len(t))
+
+
 if __name__ == "__main__":
     mode, *a = sys.argv[1:]
-    {"prepare": prepare, "spec": spec, "freeze": freeze}[mode](*map(Path, a))
+    {"prepare": prepare, "spec": spec, "freeze": freeze, "report": report}[mode](*map(Path, a))

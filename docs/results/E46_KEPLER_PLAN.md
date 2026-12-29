@@ -63,3 +63,18 @@ signals) are the hold-out. The rest gives 4 development folds and, inside each, 
 - **Check, development stars only:** the chosen settings again, with the 16 measurement columns that the tests read
   added (`koi_time0*` stays out). It shows how much of the label those columns carry.
 - The hold-out is scored once, after the development results are committed.
+
+## Amendment, 29 December 2026: star metallicity left out (26 inputs)
+
+Made after the first development run and **before the hold-out was opened**. IBA's formulas leaned on "star metallicity
+above 0.075", so its origin was checked on the development stars. The archive's stellar table (`q1_q17_dr25_ks`)
+says how each metallicity was obtained. Where it came from the largest spectroscopic source (code SPE90), 91 % of
+the signals are candidates; where it came from the original catalogue (KIC0), 34 %. The large spectroscopic sources
+measured mostly stars that already had promising candidates, and they give higher metallicities (median 0.08 against
+-0.16). So the column partly says "astronomers had already followed this star up", which is a leak of the label. It is
+removed for every model and the development run is repeated. All else stays as planned.
+
+Temperature, gravity, radius and mass of the same stars partly come from the same sources. They stay, because their
+typical values hardly differ by source, but a small leak through them cannot be ruled out.
+
+Development log loss of the first run, with metallicity: LightGBM 0.316, IBA 0.379, linear 0.429, lasso 0.430, EBM 0.348.
