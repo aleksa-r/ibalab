@@ -187,7 +187,15 @@ def _embedding_blocks(prep: Prepared, train, y_train, task) -> list[tuple[str, n
             continue
         modes = cfg.embeddings.block_modes.get(name, cfg.embeddings.mode).split("+")
         for mode in modes:
-            ep = EmbeddingPredicates(mode, cfg.embeddings.n_components, task, cfg.iba.seed)
+            ep = EmbeddingPredicates(
+                mode,
+                cfg.embeddings.n_components,
+                task,
+                cfg.iba.seed,
+                probe=cfg.embeddings.probe,
+                blocks=None if prep.frame.blocks is None else prep.frame.blocks[train],
+                time_series=prep.frame.time_series,
+            )
             P_tr = ep.fit_transform(E[train], y_train)
             P = ep.transform(E)
             P[train] = P_tr  # training rows keep their out-of-fold (probe) values

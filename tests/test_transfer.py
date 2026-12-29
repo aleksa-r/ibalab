@@ -84,6 +84,7 @@ def test_default_weights_keep_old_fingerprints():
     d["estimator"].pop("calibration")
     d["embeddings"].pop("group_size")  # E38
     d["embeddings"].pop("block_modes")  # E38 stage 2
+    d["embeddings"].pop("probe")
     # the fingerprint of a study without the new options is the fingerprint of the same study before they existed
     import hashlib
     import json

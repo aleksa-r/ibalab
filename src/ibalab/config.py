@@ -111,6 +111,9 @@ class EmbeddingConfig:
     n_components: int = 4  # prototypes / principal components / raw dimensions kept
     group_size: int = 0  # >0: an embedding's predicates are split into groups of this many (0: one group)
     block_modes: dict = field(default_factory=dict)  # per embedding block ("residual": "probe"), over ``mode``
+    # "fixed": the probe of E5 and E38 (C = 0.5; inner folds of shuffled rows). "tuned": its regularisation is chosen on
+    # inner folds of the training rows that keep blocks (days, patients) whole and time in order
+    probe: str = "fixed"
 
 
 @dataclass
@@ -244,6 +247,7 @@ class StudyConfig:
             (self.iba.search, SEARCHES, "iba.search"),
             (self.iba.representation, REPRESENTATIONS, "iba.representation"),
             (self.estimator.name, ESTIMATORS, "estimator.name"),
+            (self.embeddings.probe, ("fixed", "tuned"), "embeddings.probe"),
         ]
         for value, allowed, name in checks:
             if value not in allowed:
@@ -345,6 +349,8 @@ class StudyConfig:
             d["embeddings"].pop("group_size")
         if not d["embeddings"]["block_modes"]:
             d["embeddings"].pop("block_modes")
+        if d["embeddings"]["probe"] == "fixed":
+            d["embeddings"].pop("probe")
         if d["iba"]["link"] == "identity":
             d["iba"].pop("link")
         if d["iba"]["statements"] == 1:
