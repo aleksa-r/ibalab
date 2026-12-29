@@ -153,6 +153,13 @@ folds of the training rows, and one temperature T (searched on log scale in [1/2
 out-of-fold predictions; the test probabilities are rescaled to softmax(log p / T) (`fit_temperature`,
 `apply_temperature`). The ranking of the rows does not change.
 
+**Counts, ordered grades, time to an event** (`families`, `estimator.family`, off by default). For a numeric target the
+model on top can be Poisson regression, a proportional-odds model or Cox's proportional hazards (Breslow's baseline)
+instead of ridge. The statements are chosen exactly as for ridge; only the weights and the link change. All predict
+the expected value of the target; for Cox that is E[min(T, h)], the area under the survival curve up to the horizon
+h, with times of h or more censored at h. A row censored at a time of its own is not supported. Checked against
+statsmodels (`PHReg` with Breslow ties, `OrderedModel`): the same coefficients to four decimals.
+
 **Multiclass and multilabel.** Shared formulas with a multinomial model, or per-class formulas (one class against
 the rest; the default in the app). Multilabel tasks run one binary study per label on shared splits that are
 stratified on the number of labels per row, or with `iba.shared_labels` one formula set for all labels

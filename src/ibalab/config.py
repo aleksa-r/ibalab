@@ -26,6 +26,8 @@ EMBEDDING_MODES = ("prototype", "class_prototype", "probe", "pca", "raw", "exclu
 INITS = ("correlation", "random", "empty", "manual", "llm")
 SEARCHES = ("none", "abc", "pso", "de", "random")
 ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest", "ebm", "ebm_full", "tree", "rulefit", "symreg")
+FAMILIES = ("auto", "poisson", "ordinal", "cox")
+EXTRA_METRICS = ("poisson_deviance", "weighted_kappa", "concordance")
 LITERAL_RULES = ("sqrt", "log2")
 REPRESENTATIONS = ("iba", "raw", "raw_about", "pca", "group_pca", "lasso")
 # IBA options added after the first results: at these values they are left out of the fingerprint, so that studies
@@ -209,6 +211,10 @@ class EstimatorConfig:
     # classification only: "temperature" rescales the predicted probabilities by one temperature fitted on
     # out-of-fold predictions inside the training rows (inner folds, blocks kept whole), against overconfidence
     calibration: str = "none"
+    # the regression family of the linear model on top, for a numeric target (task.kind: regression): "auto" = ridge;
+    # "poisson" = counts, "ordinal" = ordered grades, "cox" = time to an event (params: C, and for cox ``horizon``).
+    # Every family predicts the expected value of the target, so all models are scored alike (see ibalab.families)
+    family: str = "auto"
 
 
 @dataclass
@@ -224,6 +230,7 @@ class EvalConfig:
     inner_splits: int = 3
     seed: int = 0  # fixes the hold-out and the folds (kept apart from iba.seed so that
     # seeds of a randomised method are compared on identical splits)
+    extra_metrics: list[str] = field(default_factory=list)  # regression only: reported next to RMSE, never optimised
 
 
 @dataclass
@@ -318,6 +325,17 @@ class StudyConfig:
             raise ValueError("estimator.calibration must be 'none' or 'temperature'")
         if self.estimator.calibration != "none" and self.task.kind == "regression":
             raise ValueError("estimator.calibration needs a classification task")
+        if self.estimator.family not in FAMILIES:
+            raise ValueError(f"estimator.family must be one of {FAMILIES}")
+        if self.estimator.family != "auto" and (
+            self.task.kind != "regression" or self.estimator.name != "linear" or self.iba.weights == "manual"
+        ):
+            raise ValueError("estimator.family needs task.kind 'regression' and a fitted linear estimator")
+        if self.evaluation.extra_metrics and self.task.kind != "regression":
+            raise ValueError("evaluation.extra_metrics needs task.kind 'regression'")
+        for m in self.evaluation.extra_metrics:
+            if m not in EXTRA_METRICS:
+                raise ValueError(f"evaluation.extra_metrics: {m!r}; choose from {EXTRA_METRICS}")
         if self.iba.weights not in ("fit", "manual"):
             raise ValueError("iba.weights must be 'fit' or 'manual'")
         if self.iba.weights == "manual" and (self.iba.representation != "iba" or self.task.kind == "multiclass"):
@@ -360,6 +378,10 @@ class StudyConfig:
                 d["iba"].pop(k)
         if d["estimator"]["calibration"] == "none":
             d["estimator"].pop("calibration")
+        if d["estimator"]["family"] == "auto":
+            d["estimator"].pop("family")
+        if not d["evaluation"]["extra_metrics"]:
+            d["evaluation"].pop("extra_metrics")
         if d["iba"]["weights"] == "fit":
             for k in ("weights", "manual_weights", "manual_intercept"):
                 d["iba"].pop(k)

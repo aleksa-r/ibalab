@@ -23,6 +23,7 @@ from .embeddings import EmbeddingPredicates
 from .estimators import Estimator, quick_loss, shared_quick_loss
 from .evaluation import (
     PRIMARY,
+    extra_metrics,
     grouped,
     holdout_mask,
     inner_folds,
@@ -885,7 +886,7 @@ def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.nd
         name, params = "frozen", {"weights": weights, "intercept": prep.cfg.iba.manual_intercept}
         info["unweighted"] = [n for n in names if n not in given]  # statements the source had no weight for
         info["unused_weights"] = [n for n in given if n not in names]  # source statements the target lost
-    est = Estimator(name, task, params, prep.cfg.iba.seed).fit(Z[train], y_train)
+    est = Estimator(name, task, params, prep.cfg.iba.seed, prep.cfg.estimator.family).fit(Z[train], y_train)
     pred = est.predict(Z[test])
     if prep.cfg.estimator.calibration == "temperature" and name != "frozen" and not est.constant_:
         temp = fit_temperature(prep, est, Z, train, y_train, task, blocks_train)
@@ -1183,6 +1184,7 @@ def run_study(cfg: StudyConfig, frame: Frame | None = None, prep: Prepared | Non
                 "split": r.info["split"],
                 "n_test": len(r.test),
                 **metrics(task, r.y, r.pred, r.info.get("classes"), naive),
+                **extra_metrics(cfg.evaluation.extra_metrics, r.y, r.pred),
             }
         )
         df = pd.DataFrame({"row": r.test, "split": r.info["split"], "y": r.y})
@@ -1208,6 +1210,7 @@ def run_study(cfg: StudyConfig, frame: Frame | None = None, prep: Prepared | Non
             None,
             pred["naive"].to_numpy() if "naive" in pred else None,
         )
+        overall |= extra_metrics(cfg.evaluation.extra_metrics, pred["y"].to_numpy(), pred["pred"].to_numpy())
     return StudyResult(cfg, results, overall, split_metrics, pred, round(time.time() - t0, 1))
 
 

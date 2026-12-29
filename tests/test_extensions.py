@@ -41,6 +41,8 @@ def test_new_options_at_their_defaults_keep_old_fingerprints():
     for k in LATER_IBA_DEFAULTS:
         d["iba"].pop(k, None)
     d["estimator"].pop("calibration")
+    d["estimator"].pop("family")
+    d["evaluation"].pop("extra_metrics")
     d["embeddings"].pop("group_size")  # E38
     d["embeddings"].pop("block_modes")  # E38 stage 2
     d["embeddings"].pop("probe")

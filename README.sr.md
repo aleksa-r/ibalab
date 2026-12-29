@@ -213,7 +213,7 @@ evaluation: {stage: development, n_splits: 4}
 
 | opcija | vrednosti (prva je podrazumevana) | značenje |
 |---|---|---|
-| `data.source` | `occupancy`, `jena`, `ett`, `ett2`, `beijing`, `skab`, `smd`, `psm`, `appliances`, `crop`, `drybean`, `skippd`, `dsads`, `stocknet`, `emotions`, `yeast`, `csv` | priloženi skup podataka ili vaš CSV (`params: {path, target, kind, time_column, block_column, …}`) |
+| `data.source` | `occupancy`, `jena`, `ett`, `ett2`, `beijing`, `skab`, `smd`, `psm`, `appliances`, `crop`, `drybean`, `skippd`, `dsads`, `stocknet`, `emotions`, `yeast`, `cmapss`, `csv` | priloženi skup podataka ili vaš CSV (`params: {path, target, kind, time_column, block_column, …}`) |
 | `data.max_rows` | nema / broj | zadržava poslednje redove (vremenska serija) ili stratifikovani uzorak |
 | `task.kind` | `regression`, `binary`, `multiclass`, `anomaly`, `multilabel` | šta se predviđa; metrika RMSE, log-gubitak, log-gubitak, PR-AUC, prosečan log-gubitak po oznakama |
 | `task.target` | podrazumevani cilj skupa | ciljna kolona |
@@ -254,9 +254,11 @@ evaluation: {stage: development, n_splits: 4}
 | `estimator.name` | `linear`; `lightgbm`, `xgboost`, `isolation_forest`, `ebm`, `ebm_full`, `tree`, `rulefit`, `symreg` | model iznad formula; `params` prenosi njegova podešavanja |
 | `estimator.params` | `{}` | podešavanja modela, npr. `C` (logistička regresija), `lasso_C` (kazna za `representation: lasso` kod klasa), `max_depth`, `min_samples_leaf` (stablo), `num_leaves`, `max_depth`, `learning_rate`, `n_estimators` (LightGBM, XGBoost), `max_rules` (RuleFit), `parsimony_coefficient` (SR) |
 | `estimator.calibration` | `none`, `temperature` | klase: jedna temperatura, procenjena na predviđanjima van podele unutar redova za učenje, preskalira verovatnoće (E24) |
+| `estimator.family` | `auto`; `poisson`, `ordinal`, `cox` | linearni model iznad formula za brojčani cilj: grebena regresija; brojanja; uređene ocene; vreme do događaja (`params: {C, horizon}`: vremena od `horizon` naviše su tu cenzurisana). Svaki model predviđa očekivanu vrednost, pa se porede istim RMSE |
 | `evaluation.stage` | `development`, `confirmation`, `rolling` | podele razvojnog dela, test skup, ili test skup u `windows` prozora |
 | `evaluation.n_splits`, `repeats`, `inner_splits` | 4, 1, 3 | razvojne podele, ponavljanja stratifikovanih podela, unutrašnje podele |
 | `evaluation.test_fraction`, `seed` | 0,15, 0 | udeo test skupa (osim ako izvor ima svoj test skup); seme podela |
+| `evaluation.extra_metrics` | `[]`; `poisson_deviance`, `weighted_kappa`, `concordance` | regresija: prikazuju se uz RMSE |
 
 **Modeli za poređenje** prolaze kroz isti tok, na istim podelama i istim promenljivama (kolone izabranih grupa sa
 njihovim transformacijama, a reprezentacije kao sirove dimenzije): `iba.representation: raw` sa linearnim modelom,
