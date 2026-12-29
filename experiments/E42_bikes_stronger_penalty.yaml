@@ -1,0 +1,190 @@
+name: E42_bikes_stronger_penalty
+stage: development
+question: 'E42, after the first scores: C of 0.1 to 10 hardly penalises counts in the hundreds, so the count models are refitted
+  with 100 to 100,000 times stronger penalties.'
+base:
+  evaluation:
+    extra_metrics:
+    - poisson_deviance
+datasets:
+- id: seoul_bikes
+  data:
+    source: expansion
+    params:
+      dataset: seoul_bike_sharing_demand
+  task:
+    kind: regression
+variants:
+  iba_ridge.G04:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    groups.mode: auto
+    groups.k_range:
+    - 2
+    - 12
+    groups.max_group_size: 8
+    iba.stable_ties: true
+  iba_poisson.C0.01:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    groups.mode: auto
+    groups.k_range: &id001
+    - 2
+    - 12
+    groups.max_group_size: 8
+    iba.stable_ties: true
+    estimator.family: poisson
+    estimator.params:
+      C: 0.01
+  iba_poisson.C0.001:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    groups.mode: auto
+    groups.k_range: *id001
+    groups.max_group_size: 8
+    iba.stable_ties: true
+    estimator.family: poisson
+    estimator.params:
+      C: 0.001
+  iba_poisson.C0.0001:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    groups.mode: auto
+    groups.k_range: *id001
+    groups.max_group_size: 8
+    iba.stable_ties: true
+    estimator.family: poisson
+    estimator.params:
+      C: 0.0001
+  iba_poisson.C1e-05:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    groups.mode: auto
+    groups.k_range: *id001
+    groups.max_group_size: 8
+    iba.stable_ties: true
+    estimator.family: poisson
+    estimator.params:
+      C: 1.0e-05
+  iba_poisson.C1e-06:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    groups.mode: auto
+    groups.k_range: *id001
+    groups.max_group_size: 8
+    iba.stable_ties: true
+    estimator.family: poisson
+    estimator.params:
+      C: 1.0e-06
+  linear_poisson.C0.01.raw:
+    transforms.default: &id002
+    - raw
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 0.01
+  linear_poisson.C0.001.raw:
+    transforms.default: *id002
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 0.001
+  linear_poisson.C0.0001.raw:
+    transforms.default: *id002
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 0.0001
+  linear_poisson.C1e-05.raw:
+    transforms.default: *id002
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 1.0e-05
+  linear_poisson.C1e-06.raw:
+    transforms.default: *id002
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 1.0e-06
+  linear_poisson.C0.01.raw_diff:
+    transforms.default: &id003
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 0.01
+  linear_poisson.C0.001.raw_diff:
+    transforms.default: *id003
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 0.001
+  linear_poisson.C0.0001.raw_diff:
+    transforms.default: *id003
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 0.0001
+  linear_poisson.C1e-05.raw_diff:
+    transforms.default: *id003
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 1.0e-05
+  linear_poisson.C1e-06.raw_diff:
+    transforms.default: *id003
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 1.0e-06
+reference: iba_ridge.G04
