@@ -12,7 +12,8 @@
 
 Second datasets per domain (``ett2``, ``beijing``, ``smd``, ``psm``, ``appliances``, ``drybean``), finance with text
 (``stocknet``), the multilabel benchmarks (``emotions``, ``yeast``) and the matched pairs of the transfer study
-(``ettm``, ``beijing`` with ``site``, ``smd`` with ``machine``, ``skab`` with ``subset``) follow below.
+(``ettm``, ``beijing`` with ``site``, ``smd`` with ``machine``, ``skab`` with ``subset``) follow below, then NASA's
+simulated jet engines (``cmapss``), a time-to-event task by engine.
 
 Raw files are downloaded on first use and cached in ``~/.cache/ibalab`` (``IBALAB_CACHE``).
 The two multimodal frames are pre-computed (see ``scripts/build_multimodal.py``) and ship with
@@ -977,6 +978,90 @@ def yeast() -> Frame:
             "labels": labels,
             "licence": "research use (MULAN repository)",
             "url": "https://mulan.sourceforge.net/datasets-mlc.html",
+        },
+    )
+
+
+# ----------------------------------------------------------------------------- jet engines run to failure
+CMAPSS_URL = "https://data.nasa.gov/docs/legacy/CMAPSSData.zip"
+CMAPSS = {  # column: (group, meaning), in file order after the engine and its cycle count (Saxena et al., 2008)
+    "altitude": ("flight", "flight altitude setting"),
+    "mach": ("flight", "flight speed (Mach number) setting"),
+    "throttle": ("flight", "throttle resolver angle setting"),
+    "T2": ("temperature", "total temperature at the fan inlet"),
+    "T24": ("temperature", "total temperature at the low-pressure compressor outlet"),
+    "T30": ("temperature", "total temperature at the high-pressure compressor outlet"),
+    "T50": ("temperature", "total temperature at the low-pressure turbine outlet"),
+    "P2": ("pressure", "pressure at the fan inlet"),
+    "P15": ("pressure", "total pressure in the bypass duct"),
+    "P30": ("pressure", "total pressure at the high-pressure compressor outlet"),
+    "Nf": ("speed", "physical fan speed"),
+    "Nc": ("speed", "physical core speed"),
+    "epr": ("pressure", "engine pressure ratio"),
+    "Ps30": ("pressure", "static pressure at the high-pressure compressor outlet"),
+    "phi": ("flow", "ratio of fuel flow to Ps30"),
+    "NRf": ("speed", "corrected fan speed"),
+    "NRc": ("speed", "corrected core speed"),
+    "BPR": ("flow", "bypass ratio"),
+    "farB": ("flow", "burner fuel-air ratio"),
+    "htBleed": ("flow", "bleed enthalpy"),
+    "Nf_dmd": ("speed", "demanded fan speed"),
+    "PCNfR_dmd": ("speed", "demanded corrected fan speed"),
+    "W31": ("flow", "high-pressure turbine coolant bleed"),
+    "W32": ("flow", "low-pressure turbine coolant bleed"),
+}
+
+
+@register("cmapss")
+def cmapss(subset: str = "FD001", horizon: int = 125) -> Frame:
+    """NASA C-MAPSS simulated jet engines: flights left until failure, from settings and sensors after each flight.
+
+    The target is min(flights left, ``horizon``): beyond the horizon an engine only counts as "still running", which a
+    time-to-event model reads as censored there (``estimator.family: cox`` with the same ``horizon``). An engine is one
+    block. The training engines run until they fail. The test engines stop earlier, and NASA gives how many flights
+    each had left: as in the published benchmark, only their last flight is scored (the fixed test set); their earlier
+    flights carry no target and serve only the time-based transformations."""
+    import zipfile
+
+    with zipfile.ZipFile(fetch(CMAPSS_URL, "CMAPSSData.zip")) as z:
+        files = {Path(n).name: n for n in z.namelist()}
+
+        def table(name: str) -> pd.DataFrame:
+            with z.open(files[name]) as fh:
+                return pd.read_csv(fh, sep=r"\s+", header=None)
+
+        train, test, left = (table(f"{part}_{subset}.txt") for part in ("train", "test", "RUL"))
+    return _cmapss_frame(train, test, left[0].to_numpy(), subset, horizon)
+
+
+def _cmapss_frame(train: pd.DataFrame, test: pd.DataFrame, left: np.ndarray, subset: str, horizon: int) -> Frame:
+    names = ["engine", "flights", *CMAPSS]
+    train, test = train.set_axis(names, axis=1), test.set_axis(names, axis=1)
+    if test["engine"].nunique() != len(left):
+        raise ValueError(f"{subset}: {test['engine'].nunique()} test engines but {len(left)} remaining lives")
+    train["left"] = train.groupby("engine")["flights"].transform("max") - train["flights"]
+    last = (test.groupby("engine")["flights"].transform("max") == test["flights"]).to_numpy()
+    test["left"] = np.nan
+    test.loc[last, "left"] = left  # one value per engine, in the order of the engines
+    df = pd.concat([train, test], ignore_index=True)
+    is_test = np.arange(len(df)) >= len(train)
+    df["left"] = df["left"].clip(upper=horizon)
+    groups: dict[str, list[str]] = {"age": ["flights"]}
+    for c, (g, _) in CMAPSS.items():
+        groups.setdefault(g, []).append(c)
+    df[["flights", *CMAPSS]] = df[["flights", *CMAPSS]].astype(float)
+    return Frame(
+        df=df,
+        features=["flights", *CMAPSS],
+        targets={"regression": "left"},
+        groups=groups,
+        blocks=np.where(is_test, "test ", "train ") + df["engine"].astype(int).astype(str).to_numpy(dtype=object),
+        fixed_test={"official test engines": is_test & df["left"].notna().to_numpy()},
+        descriptions={"flights": "flights since the start of the record"} | {c: d for c, (_, d) in CMAPSS.items()},
+        meta={
+            "title": f"NASA C-MAPSS turbofan engine degradation simulation, {subset} (Saxena et al., PHM 2008)",
+            "licence": "public access; NASA's portal states no licence",
+            "url": "https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data",
         },
     )
 
