@@ -1,0 +1,45 @@
+name: E45_engine_attributes
+stage: development
+question: "E45, exploratory: finer cut points, several cut points per variable and 'about' attributes for IBA on NASA's
+  jet engines, training engines of FD001 and FD003 only. Rule: docs/results/E45_ENGINE_ATTRIBUTES.md."
+base: {evaluation: {extra_metrics: [concordance]}}
+datasets:
+  - id: engines_fd001
+    data: {source: cmapss, params: {subset: FD001, horizon: 125}}
+    task: {kind: regression}
+    transforms: &t {candidates: [[raw], [raw, rolling_mean], [raw, rolling_mean, rolling_std]]}
+  - id: engines_fd003
+    data: {source: cmapss, params: {subset: FD003, horizon: 125}}
+    task: {kind: regression}
+    transforms: *t
+variants:
+  base: &base
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    estimator.family: cox
+    estimator.params: {C: 0.1, horizon: 125}
+  no_cuts: {<<: *base, iba.thresholds: "off"}
+  fine: {<<: *base, iba.cut_rounding: spread}
+  cuts3: {<<: *base, iba.cut_rounding: spread, iba.cuts: 3}
+  about: {<<: *base, iba.cut_rounding: spread, iba.about_levels: 3}
+  cuts3_about: {<<: *base, iba.cut_rounding: spread, iba.cuts: 3, iba.about_levels: 3}
+  linear_cox:
+    transforms.default: [raw, rolling_mean, rolling_std]
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params: {C: 0.1, horizon: 125}
+  lightgbm:
+    transforms.default: [raw, rolling_mean, rolling_std]
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params: {num_leaves: 31, learning_rate: 0.03, n_estimators: 600}
+reference: fine
+show_formulas: [fine, cuts3]

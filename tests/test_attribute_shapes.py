@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from ibalab.config import StudyConfig
-from ibalab.pipeline import _best_split, run_study
+from ibalab.pipeline import _best_split, cut_points, run_study, threshold_at, threshold_columns
 
 
 def cfg(kind, **iba):
@@ -69,3 +69,43 @@ def test_cauchy_about_has_heavier_tails(toy_frame):
     assert cfg("binary", about_shape="cauchy").fingerprint() != cfg("binary").fingerprint()
     with pytest.raises(ValueError, match="about_shape"):
         cfg("binary", about_shape="laplace")
+
+
+def test_cut_points_find_every_step_best_first():
+    x = np.random.default_rng(0).uniform(0, 10, 4000)
+    y = 5.0 * (x > 3) + 2.0 * (x > 7)
+    cuts = cut_points(x, y, 3, 20)
+    assert abs(cuts[0] - 3) < 0.3 and abs(cuts[1] - 7) < 0.3
+    assert cuts[0] == _best_split(x, y, 20)[0]  # the first cut is the single best split
+    assert cut_points(x, np.ones(4000), 3, 20) == []
+
+
+def test_rounding_to_the_spread_keeps_a_cut_inside_a_narrow_range():
+    rng = np.random.default_rng(0)
+    x = 2388.1 + 0.07 * rng.normal(size=2000)
+    y = (x > 2388.15).astype(float)
+    rows = np.arange(2000)
+    [(digits, flat)] = threshold_columns(x, rows, y, 1, "digits")
+    [(spread, step)] = threshold_columns(x, rows, y, 1, "spread")
+    assert digits == "2390" and np.ptp(flat) < 1e-6  # above every row: the attribute is constant
+    assert abs(float(spread) - 2388.15) < 0.02 and np.ptp(step) > 0.9
+    assert np.array_equal(step, threshold_at(x, rows, float(spread)))  # the text says what is computed
+
+
+def test_several_cuts_and_about_levels_in_a_study(toy_frame):
+    kw = dict(thresholds="add", max_literals=2)
+    r = run_study(cfg("regression", cuts=3, cut_rounding="spread", about_levels=3, **kw), frame=toy_frame)
+    space = r.splits[0].info["_space"]
+    a = [n for n in space.names if n.startswith("a ")]
+    assert sum(" above " in n for n in a) == 3 and 2 <= sum(" about " in n for n in a) <= 3
+    assert space.P.min() >= 0.01 - 1e-12 and space.P.max() <= 0.99 + 1e-12
+    assert sorted(i for m in space.members for i in m) == list(range(len(space.names)))
+
+
+@pytest.mark.parametrize(
+    "kind, iba",
+    [("binary", {"about_levels": 3}), ("regression", {"cuts": 0}), ("regression", {"cuts": 2, "fold_safe": True})],
+)
+def test_wrong_attribute_options_are_refused(kind, iba):
+    with pytest.raises(ValueError):
+        cfg(kind, **iba)

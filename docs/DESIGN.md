@@ -138,6 +138,11 @@ attribute "x above t" = a logistic step at t that rises from 0.1 to 0.9 across t
 `add` puts it next to "x high", `replace` instead of it. "x about v" can also take a heavier-tailed shape
 (`iba.about_shape: cauchy`, 1 / (1 + z²)).
 
+Options added for E45, off by default: `iba.cuts: k` gives a variable up to k cut points, found as a regression tree on
+that variable alone, best split first. `iba.cut_rounding: spread` rounds a cut to about 1 % of the variable's spread;
+three significant digits can push the cut of a variable that moves little around a large value out of its range (2388.15
+becomes 2390). `iba.about_levels: k` adds "x about v" for a numeric target, v the typical value at each of k levels of it.
+
 **Copula products** (`algebra.CopulaProduct`, `iba.tnorm: copula | gumbel`; E28). The generalized product fitted to
 the training rows of each split. With rank attributes every attribute is uniform, and a generalized product that is a
 copula gives each statement a probability reading: "x high AND y high" = the share of training rows at or below the

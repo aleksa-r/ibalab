@@ -250,6 +250,8 @@ evaluation: {stage: development, n_splits: 4}
 | `iba.add_statements`, `cross_groups`, `add_min_gain` | 0, 0, 0.005 | grow the chosen formula by up to this many statements, each the candidate that best explains what the formula leaves unexplained, kept only if it improves the inner-fold score by this share; with `cross_groups` = k a statement may pair literals of two groups (each group's k strongest) (E27) |
 | `iba.thresholds` | `off`; `add`, `replace` | "x above t", a soft step at each variable's best cut point on the training rows, next to "x high" or instead of it (E29) |
 | `iba.about_shape` | `gaussian`; `cauchy` | the shape of "x about v" (E29) |
+| `iba.cuts`, `cut_rounding` | 1, `digits`; `spread` | how many "x above t" cut points a variable may get; the cut rounded to three significant digits, or to about 1 % of the variable's spread |
+| `iba.about_levels` | 0; 2–5 | regression: "x is about v" for the typical value at each of this many levels of the target |
 | `iba.selection`, `max_statements`, `sparse_choice` | `search`, 0, `1se`; `sparse` | `sparse`: statements read off a lasso path over many candidate statements instead of one formula per group (E27) |
 | `iba.seed` | 0 | seed of the start, the search and the clustering |
 | `iba.representation` | `iba`; `raw`, `lasso`, `pca`, `group_pca`, `raw_about` | IBA formulas, or a comparison representation (below) |

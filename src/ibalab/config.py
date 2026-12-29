@@ -52,6 +52,9 @@ LATER_IBA_DEFAULTS = {
     "stable_ties": False,
     "about_shape": "gaussian",
     "thresholds": "off",
+    "cuts": 1,
+    "cut_rounding": "digits",
+    "about_levels": 0,
     "fixed_statements": {},
 }
 
@@ -145,6 +148,15 @@ class IBAConfig:
     # "x above t": a soft step at each variable's best cut point t on the training rows (see pipeline.with_thresholds);
     # "add" next to "x high", "replace" instead of it, "off" not at all
     thresholds: str = "off"
+    # up to ``cuts`` cut points per variable, each the split that most reduces the error left by the earlier ones
+    cuts: int = 1
+    # the cut point in the text is the one computed, so it is rounded: "digits" = to three significant digits, which can
+    # push the cut of a variable that moves little around a large value out of its range (2388.15 -> 2390);
+    # "spread" = to about 1 % of the variable's own spread on the training rows
+    cut_rounding: str = "digits"
+    # numeric targets: "x about v" for v = the variable's typical value among the training rows in each of this many
+    # levels of the target (3: low, middle, high), for raw variables and their rolling means; 0 = off
+    about_levels: int = 0
     # how formula values enter the model: as degrees of truth, or as their logarithm ("log": a product of literals
     # becomes a sum of log-degrees, which a linear model can weigh like a naive-Bayes score)
     link: str = "identity"
@@ -317,6 +329,12 @@ class StudyConfig:
             raise ValueError("iba.about_shape must be 'gaussian' or 'cauchy'")
         if self.iba.thresholds not in ("off", "add", "replace"):
             raise ValueError("iba.thresholds must be 'off', 'add' or 'replace'")
+        if int(self.iba.cuts) < 1 or self.iba.cut_rounding not in ("digits", "spread"):
+            raise ValueError("iba.cuts must be >= 1 and iba.cut_rounding 'digits' or 'spread'")
+        if self.iba.fold_safe and (self.iba.cuts > 1 or self.iba.cut_rounding != "digits"):
+            raise ValueError("iba.fold_safe supports one cut point per variable, rounded to digits")
+        if self.iba.about_levels and (self.task.kind != "regression" or not 2 <= int(self.iba.about_levels) <= 5):
+            raise ValueError("iba.about_levels is 0 or 2 to 5 and needs a regression task")
         if self.iba.thresholds != "off" and self.task.kind == "multiclass" and not self.iba.per_class:
             raise ValueError("iba.thresholds for multiclass needs iba.per_class (a cut point per class)")
         if self.iba.thresholds != "off" and self.task.kind == "multilabel" and self.iba.shared_labels:
