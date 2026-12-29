@@ -96,7 +96,8 @@ Groups larger than `max_group_size` are split again hierarchically; a group is n
 
 **Embeddings** (`embeddings.py`), fitted on training rows: `prototype` (cosine similarity to k-means centres, rank
 scaled), `probe` (linear or logistic probe; its training-row values are out-of-fold predictions), `pca` (leading
-components), `raw` (each dimension min-max scaled: the 1 − x ablation).
+components), `raw` (each dimension min-max scaled: the 1 − x ablation). `embeddings.probe: tuned` (E40, off by default) chooses
+the probe's regularisation inside the training rows, on folds that keep blocks such as days whole.
 
 **Starting formula** (`formula.correlation_init`): per group, the literal with the largest absolute Spearman
 correlation with the target (correlation ratio for classes), polarity from its sign; then further literals while the
