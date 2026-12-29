@@ -1,0 +1,9 @@
+size,model,setting,log_loss,acc,bal_acc,literals,score_share
+small,IBA,iba.recipe.G03.C0.1,0.1999,0.9292,0.7537,50.0,0.7295
+small,linear,linear.C0.01,0.1861,0.9381,0.7752,,
+small,lasso,lasso.C0.01,0.2168,0.9269,0.7774,,
+small,lightgbm,lightgbm.nl7_lr0.03_n200,0.253,0.923,0.64,,
+large,IBA,iba.recipe.G07.C0.1,0.1876,0.942,0.8045,43.0,0.7283
+large,linear,linear.C0.01,0.1835,0.9414,0.7789,,
+large,lasso,lasso.C0.01,0.2941,0.9169,0.7449,,
+large,lightgbm,lightgbm.nl7_lr0.03_n200,0.2845,0.9057,0.5653,,
