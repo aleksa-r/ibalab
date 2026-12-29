@@ -40,6 +40,15 @@ Compared with: ridge on the same statements; ridge, lasso and the matching regre
 
 - Exploratory. E37 has already scored this hold-out, so only the development folds are used and no claim is made.
 - LightGBM also runs with its own Poisson objective, so that it gets the same help.
+- Added 29 December 2026, before the first score. **Main comparison:** Poisson with C = 1 (the middle value, fixed here)
+  against ridge on the same statements: difference in RMSE over the four development windows, 95 % interval from
+  resampling whole weeks. The Poisson deviance is reported next to it.
+- Every other model has several settings. For each window it uses the setting with the lowest RMSE on the other three
+  windows, so that a model with more settings gains nothing from having them.
+- The rental service was closed for some hours, which count as zero bikes, and the prepared data do not say which. The
+  scores are therefore also given without the hours that have zero bikes.
+- The data cover one year, and every window lies after its training rows, so each window brings weather the model has
+  hardly seen.
 
 ## Order and state
 
