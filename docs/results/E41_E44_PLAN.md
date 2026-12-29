@@ -1,12 +1,15 @@
-# E41–E44 plan: four data sets where the target is not a plain number or class
+# E41–E42 plan: data sets where the target is not a plain number or class
 
 Written 29 December 2026, before any model was fitted on these data for this purpose. Frozen when committed; the
 settings come from development folds only.
 
+**Change, 29 December 2026:** E43 (PetFinder) and E44 (fibre ropes) are dropped. No data were downloaded and nothing was
+fitted, so this does not depend on any result. E41 and E42 are unchanged.
+
 **Question.** The recipe's rule is "the model on top of the IBA statements is the regression that matches the target".
 Does the matching regression do better than ridge on the same statements, and how far is it from LightGBM?
 
-**The same for all four.** One fixed IBA setting (G04 of recipe-v1: rank scaling, at most √n literals per statement,
+**The same for both.** One fixed IBA setting (G04 of recipe-v1: rank scaling, at most √n literals per statement,
 cut points, growth), not a grid. The statements are the same under ridge and under the matching regression. Every model
 predicts the expected value of the target, so one metric compares them all: **RMSE**. No text, no named signs.
 
@@ -14,8 +17,6 @@ predicts the expected value of the target, so one metric compares them all: **RM
 |---|---|---|---|---|---|
 | **E41** | NASA C-MAPSS jet engines | flights left until failure, up to 125 | Cox | engine | concordance |
 | **E42** | Seoul bikes | bikes rented per hour | Poisson | time order | Poisson deviance |
-| **E43** | PetFinder | adoption speed, 5 ordered groups | proportional odds | rescuer | quadratic weighted kappa |
-| **E44** | Fibre ropes | bending cycles left until failure, up to 500 | Cox | rope | concordance |
 
 Compared with: ridge on the same statements; ridge, lasso and the matching regression on the plain inputs; LightGBM.
 
@@ -40,38 +41,15 @@ Compared with: ridge on the same statements; ridge, lasso and the matching regre
 - Exploratory. E37 has already scored this hold-out, so only the development folds are used and no claim is made.
 - LightGBM also runs with its own Poisson objective, so that it gets the same help.
 
-## E43 PetFinder
-
-- One photo per pet as the generic recipe has it (score and typical images, frozen DINOv2), and the tabular data as
-  their own groups. No description text.
-- 15 % of the rescuers are kept aside and scored once. A rescuer's pets are alike, so they never fall on both sides.
-- **Primary claim:** the photo lowers the RMSE of IBA with the proportional-odds model, 95 % interval (resampling
-  rescuers) below zero. **Second:** proportional odds against ridge on the same statements, judged in the same way.
-- Before it starts: the data description is read, and the target's groups and the number of pets are checked against it.
-
-## E44 Fibre ropes
-
-- 11 ropes at 7 loads, about 34,700 photos in bursts of ten. A burst is one row (its ten embeddings averaged); load and
-  cycles so far are the tabular data. Leave one rope out, 11 times; settings fixed in advance, nothing tuned.
-- The unit is the rope, so there are 11 results, not 34,700. **Claim, only if** the model with photos beats the same
-  model without photos on at least 10 of the 11 ropes (two-sided sign test p = 0.012). Otherwise it is a case study.
-- Every rope ran until it broke, so the only censoring is the 500-cycle horizon. The shortest rope lasted 695 cycles.
-
 ## Order and state
 
 | | Data in hand | Code | Runs |
 |---|---|---|---|
 | E41 | public download from NASA (12 MB), no account; loader checked on the real file | ready | first, after the image test |
 | E42 | on the Mac since E37 | ready | right after E41 |
-| E43 | needs a Kaggle account and the competition's rules accepted | model ready, loader not written | when the data are in |
-| E44 | on Kaggle; licence and size to be read there | model ready, loader not written | when the data are in |
 
 ## Sources
 
 - C-MAPSS: [NASA](https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data), marked public, "License not
   specified". Cite Saxena, Goebel, Simon and Eklund, PHM 2008.
 - Seoul bikes: UCI data set 560, prepared for E37 (`expansion/prepared.csv`).
-- PetFinder: [Kaggle competition](https://www.kaggle.com/c/petfinder-adoption-prediction).
-- Ropes: [arXiv 2605.04262](https://arxiv.org/abs/2605.04262),
-  [Kaggle](https://www.kaggle.com/datasets/anu6942/imagery-dataset-for-rul-estimation-of-fibre-ropes),
-  DOI 10.34740/kaggle/dsv/16105762.
