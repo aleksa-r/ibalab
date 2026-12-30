@@ -53,3 +53,22 @@ would have to be installed only for a model that is described and not tested. E1
 tasks. When this was written, the code had been tried on six small tasks (`blood_transfusion`, `mammographic_mass`,
 `national_poll_on_healthy_aging_npha`, `healthcare_insurance_expenses`, `chd_49`, `contraceptive_method_choice`) and
 the per-split values of the first five had been seen. No measure, task or reading rule was changed after that.
+
+## Follow-up: the cut EBM (30 December 2026, written after the four results and before its measurement)
+
+IBA was ahead of EBM in faithfulness (0.70 against 0.40), but EBM had about three times as many parts, and many small
+terms may blur a rank correlation. The first run kept only the predictions of the EBM cut to IBA's number of literals.
+Here its explanations are measured too.
+
+- **Model:** the same cut EBM as in comparison 4, term by term. Its predictions must equal the stored ones.
+- **Two comparisons, IBA against the cut EBM,** with the measures, tasks, splits, rows and test of the plan above:
+  **faithfulness** and **stability**. Holm over the two. The reading rule is the same: ahead if the corrected p is below
+  0.05, otherwise not separable.
+- **What each outcome means.** If IBA is still ahead in faithfulness, the advantage is not only a matter of length. If
+  the two are not separable or the cut EBM is ahead, the thesis may claim the advantage only over EBM as it is normally
+  fitted. If the cut EBM is no longer ahead in stability, EBM's steadier explanations come with its length.
+- **Described, not tested:** the cut EBM against the full EBM on both measures, its parts for 90 % of the importance,
+  and how often its strongest term also matters most.
+
+This is a follow-up to results already seen, on the same splits, so it can qualify the first four results but is not
+independent evidence.
