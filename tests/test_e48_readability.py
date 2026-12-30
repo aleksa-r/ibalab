@@ -1,0 +1,63 @@
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+spec = importlib.util.spec_from_file_location(
+    "e48", Path(__file__).resolve().parents[1] / "scripts" / "e48_readability.py"
+)
+e48 = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(e48)
+
+
+def test_strongest_terms_carry_the_share():
+    imp = np.array([1.0, 6.0, 0.5, 2.5])
+    assert e48.strongest(imp, 0.9).tolist() == [1, 3, 0]
+    assert e48.strongest(imp, 0.6).tolist() == [1]
+    assert e48.strongest(np.zeros(3)).tolist() == []
+
+
+def test_budget_counts_parts_and_keeps_the_strongest():
+    imp, parts = np.array([5.0, 4.0, 3.0, 0.0]), [2, 2, 1, 1]
+    assert e48.within_budget(imp, parts, 3) == [0, 2]  # the second heat map no longer fits, the curve does
+    assert e48.within_budget(imp, parts, 1) == [2]
+    assert e48.within_budget(imp, [2, 2, 2, 2], 1) == [0]
+
+
+def test_a_term_is_shared_among_its_inputs():
+    C = np.array([[[2.0], [3.0]]])
+    A = e48.per_input(C, [["a", "b"], ["b"]], ["a", "b"])
+    assert A[0, :, 0].tolist() == [1.0, 4.0]
+
+
+def test_agreement_bounds():
+    A = np.array([[1.0, -2.0], [0.5, 0.0]])
+    assert e48.agreement(A, A) == 1.0
+    assert e48.agreement(A, -A) == 0.0
+    assert e48.agreement(A, np.zeros_like(A)) == 0.0
+
+
+@pytest.mark.parametrize("clf", [False, True])
+def test_tree_steps_add_up_to_the_prediction(clf):
+    from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(300, 3))
+    y = X[:, 0] * X[:, 1] + X[:, 2]
+    m = (DecisionTreeClassifier if clf else DecisionTreeRegressor)(max_depth=4, random_state=0)
+    m.fit(X, (y > 0).astype(int) if clf else y)
+    A = e48.tree_contributions(m, X, ["a", "b"], ["a", "b", "b"], clf)
+    p = m.predict_proba(X)[:, 1] if clf else m.predict(X)
+    root = m.tree_.value[0, 0]
+    start = root[1] / root.sum() if clf else root[0]
+    assert np.allclose(start + A.sum(axis=(1, 2)), p)
+
+
+def test_holm():
+    assert np.allclose(e48.holm([0.01, 0.04, 0.03, 0.5]), [0.04, 0.09, 0.09, 0.5])
+
+
+def test_literal_text_loses_only_its_cut_value():
+    assert e48.CUT.sub("", "body mass above -3.5e-05") == "body mass"
+    assert e48.CUT.sub("", "smoker is yes") == "smoker is yes"

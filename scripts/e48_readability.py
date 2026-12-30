@@ -12,6 +12,7 @@ development splits; the hold-outs are never scored. One file per task, model and
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import re
 import time
@@ -489,16 +490,153 @@ def scores(out: Path, task: str, model: str, kind: str) -> dict | None:
     return res
 
 
+def agreement(A: np.ndarray, B: np.ndarray) -> float:
+    """1 - sum|A - B| / sum(|A| + |B|): 1 for the same explanation of every row, 0 when nothing agrees."""
+    total = float(np.abs(A).sum() + np.abs(B).sum())
+    return 1.0 - float(np.abs(A - B).sum()) / total if total > 0 else np.nan
+
+
+def jaccard(a, b) -> float:
+    a, b = set(a), set(b)
+    return len(a & b) / len(a | b) if a | b else np.nan
+
+
+def aligned(A: np.ndarray, inputs, classes, all_inputs, all_classes) -> np.ndarray:
+    """rows x inputs x classes on the union of inputs and classes, zero where a model lacks one."""
+    out = np.zeros((A.shape[0], len(all_inputs), len(all_classes)), dtype=np.float64)
+    rows = [all_inputs.index(i) for i in inputs]
+    cols = [all_classes.index(c) for c in classes] if A.shape[2] > 1 else [0]
+    out[np.ix_(range(A.shape[0]), rows, cols)] = A
+    return out
+
+
+def mean(x) -> float:
+    x = [v for v in x if v is not None and np.isfinite(v)]
+    return float(np.mean(x)) if x else np.nan
+
+
+def summarise(out: Path, task: str, model: str) -> dict:
+    """One row per task and model: means over splits and labels, stability over pairs of splits."""
+    files = sorted(out.glob(f"{task}__{model}__*.json"))
+    recs = [json.loads(p.read_text()) for p in files]
+    arrs = [np.load(p.with_suffix(".npz")) for p in files]
+    labels = [r["label"] for r in recs[0]["labels"]]
+    row = {"task": task, "model": model, "kind": recs[0]["kind"], "splits": len(recs)}
+    fits = [lab for r in recs for lab in r["labels"] if not lab.get("constant")]
+    for k in ("terms", "parts"):  # E17's size: added up over labels, since a reader has one model per label
+        row[k] = mean([sum(lab.get(k, 0) for lab in r["labels"]) for r in recs])
+    for k in ("terms90", "parts90"):
+        row[k] = mean([lab.get(k) for lab in fits])
+    for k in ("faithfulness", "faithfulness_weight", "top_agrees", "pair_share", "monotone_share"):
+        row[k] = mean([lab.get(k) for lab in fits])
+    for k in ("cut_terms", "cut_parts"):
+        row[k] = mean([sum(lab.get(k, 0) for lab in r["labels"]) for r in recs]) if model == "ebm" else np.nan
+    same, lits, used, used90 = [], [], [], []
+    for j, lab in enumerate(labels):
+        live = [(r["labels"][j], z) for r, z in zip(recs, arrs) if not r["labels"][j].get("constant")]
+        if not live:
+            continue
+        inputs = sorted({i for r, _ in live for i in r["A_inputs"]})
+        classes = sorted({c for r, _ in live for c in (r["classes"] or ["-"])})
+        As = [aligned(z[f"{lab or 'all'}|A"], r["A_inputs"], r["classes"], inputs, classes) for r, z in live]
+        for a, b in itertools.combinations(range(len(live)), 2):
+            same.append(agreement(As[a], As[b]))
+            used.append(jaccard(live[a][0]["inputs"], live[b][0]["inputs"]))
+            used90.append(jaccard(live[a][0]["inputs90"], live[b][0]["inputs90"]))
+            if model == "iba":
+                lits.append(jaccard(live[a][0]["literals"], live[b][0]["literals"]))
+    row |= {"agreement": mean(same), "same_literals": mean(lits)}
+    row |= {"same_inputs": mean(used), "same_inputs90": mean(used90)}
+    for cut, v in scores(out, task, model, recs[0]["kind"]).items():
+        row["score" if cut == "pred" else f"score_{cut}"] = v
+    return row
+
+
+def gap(iba: float, other: float, kind: str) -> float:
+    """E37's gap in percent, positive when IBA is better."""
+    if not (np.isfinite(iba) and np.isfinite(other)) or other == 0:
+        return np.nan
+    return 100 * ((iba - other) if kind == "anomaly" else (other - iba)) / abs(other)
+
+
+def paired(d: pd.Series) -> dict:
+    """Median paired difference, 95 % bootstrap interval over tasks, two-sided Wilcoxon p."""
+    from scipy.stats import wilcoxon
+
+    d = d.dropna().to_numpy()
+    rng = np.random.default_rng(SEED)
+    boot = np.median(rng.choice(d, (10_000, len(d))), axis=1)
+    lo, hi = np.quantile(boot, [0.025, 0.975])
+    p = float(wilcoxon(d).pvalue) if np.any(d != 0) else 1.0
+    return {"tasks": len(d), "median": float(np.median(d)), "low": float(lo), "high": float(hi), "p": p}
+
+
+def holm(p: list[float]) -> list[float]:
+    order, out, run_max = np.argsort(p), [0.0] * len(p), 0.0
+    for k, i in enumerate(order):
+        run_max = max(run_max, min(1.0, (len(p) - k) * p[i]))
+        out[i] = run_max
+    return out
+
+
+def report(a) -> None:
+    out = Path(a.out)
+    todo = [k for k in studies(a.models.split(",")) if list(out.glob(f"{k[0]}__{k[1]}__*.json"))]
+    with ProcessPoolExecutor(a.jobs) as pool:
+        rows = list(pool.map(summarise, [out] * len(todo), *zip(*todo)))
+    df = pd.DataFrame(rows).sort_values(["task", "model"])
+    DOCS.mkdir(parents=True, exist_ok=True)
+    df.round(6).to_csv(DOCS / "measures.csv", index=False)
+    wide = {k: df.pivot(index="task", columns="model", values=k) for k in df.columns if k not in ("task", "model")}
+    kind = df.drop_duplicates("task").set_index("task").kind
+    iba, ebm = "iba", "ebm"
+
+    def gaps(score: str) -> pd.Series:
+        other = wide[score][ebm]
+        return pd.Series({t: gap(wide["score"][iba][t], other[t], kind[t]) for t in other.index})
+
+    # positive = IBA is better
+    comp = {
+        "length": wide["parts90"][ebm] - wide["parts90"][iba],
+        "stability": wide["agreement"][iba] - wide["agreement"][ebm],
+        "faithfulness": wide["faithfulness"][iba] - wide["faithfulness"][ebm],
+        "accuracy_equal_length": gaps("score_refit"),
+    }
+    more = {
+        "length_terms": wide["terms90"][ebm] - wide["terms90"][iba],
+        "same_inputs90": wide["same_inputs90"][iba] - wide["same_inputs90"][ebm],
+        "top_agrees": wide["top_agrees"][iba] - wide["top_agrees"][ebm],
+        "accuracy_whole_ebm": gaps("score"),
+        "accuracy_ebm_not_refitted_same_parts": gaps("score_drop_parts"),
+        "accuracy_ebm_not_refitted_same_terms": gaps("score_drop_terms"),
+    }
+    tests = {k: {**paired(v), "iba_better": int((v > 0).sum()), "ties": int((v == 0).sum())} for k, v in comp.items()}
+    for k, q in zip(tests, holm([t["p"] for t in tests.values()])):
+        tests[k]["p_holm"] = q
+        ahead = "IBA" if tests[k]["median"] > 0 else "EBM"
+        tests[k]["reading"] = f"{ahead} ahead" if q < 0.05 else "not separable"
+    extra = {k: {**paired(v), "iba_better": int((v > 0).sum()), "ties": int((v == 0).sum())} for k, v in more.items()}
+    med = df.groupby("model").median(numeric_only=True)
+    (DOCS / "tests.json").write_text(json.dumps({"primary": tests, "described": extra}, indent=1))
+    med.round(4).to_csv(DOCS / "medians.csv")
+    pd.DataFrame({**comp, **more}).round(6).to_csv(DOCS / "differences.csv", index_label="task")
+    with pd.option_context("display.width", 200, "display.max_columns", 40):
+        print(med.T.to_string())
+        print(pd.DataFrame(tests).T.to_string())
+        print(pd.DataFrame(extra).T.to_string())
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("run", run), ("check", check)):
+    for name, fn in (("run", run), ("check", check), ("report", report)):
         p = sub.add_parser(name)
         p.add_argument("out")
         p.add_argument("--models", default=",".join(MODELS))
         p.set_defaults(fn=fn)
-        if name == "run":
+        if name != "check":
             p.add_argument("--jobs", type=int, default=4)
+        if name == "run":
             p.add_argument("--only", default="")
             p.add_argument("--cost", default="", help="json of seconds per task/model: the slowest start first")
         if name == "check":
