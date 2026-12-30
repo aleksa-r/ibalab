@@ -63,19 +63,31 @@ def test_literal_text_loses_only_its_cut_value():
     assert e48.CUT.sub("", "smoker is yes") == "smoker is yes"
 
 
-def test_the_cut_ebm_learns_the_event_of_its_own_training_part():
-    """The event is "above the training part's 80 % quantile": the raw target must not reach the cut EBM."""
+def test_the_cut_ebm_learns_the_event_of_its_own_training_part(monkeypatch):
+    """The event is "above the training part's 80 % quantile": the raw target must not reach the cut EBM.
+
+    A stand-in takes EBM's place, so the test also runs where the baselines are not installed."""
     from types import SimpleNamespace
 
-    from ibalab.estimators import Estimator
+    seen = {}
 
+    class StandIn:
+        def __init__(self, name, task, params, seed):
+            self.model_ = SimpleNamespace(term_features_=[(0,)])
+
+        def fit(self, Z, y):
+            seen["y"] = y
+            return self
+
+        def predict(self, Z):
+            return np.zeros(len(Z))
+
+    monkeypatch.setattr(e48, "Estimator", StandIn)
     rng = np.random.default_rng(0)
-    Z = rng.normal(size=(400, 3))
-    y_raw = Z[:, 0] + 0.1 * rng.normal(size=400)
+    Z, y_raw = rng.normal(size=(400, 3)), rng.normal(size=400)
     train, test = np.arange(300), np.arange(300, 400)
-    event = (y_raw > np.quantile(y_raw[train], 0.8)).astype(float)
     prep = SimpleNamespace(y_raw=y_raw, cfg=SimpleNamespace(task=SimpleNamespace(threshold_quantile=0.8)))
-    est = Estimator("ebm", "binary", {"interactions": 0, "outer_bags": 2, "max_rounds": 50}, 0)
-    est.fit(Z[train], event[train])
-    p = e48.refit_ebm(est, Z, train, test, None, [0], "binary", prep)
-    assert p.shape == (100,) and p[event[test] == 1].min() > p[event[test] == 0].mean()
+    full = SimpleNamespace(name="ebm", task="binary", params={}, seed=0)
+    full.model_ = SimpleNamespace(term_features_=[(0,), (1,), (2,)])
+    e48.refit_ebm(full, Z, train, test, None, [0], "binary", prep)
+    assert seen["y"].tolist() == (y_raw[train] > np.quantile(y_raw[train], 0.8)).astype(float).tolist()
