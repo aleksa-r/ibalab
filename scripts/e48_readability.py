@@ -18,6 +18,7 @@ import re
 import time
 import warnings
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -28,12 +29,22 @@ from ibalab.data.sources import load
 from ibalab.estimators import Estimator
 from ibalab.evaluation import metrics, multilabel_metrics, pointwise_loss
 from ibalab.experiments import expand, load_spec
-from ibalab.pipeline import Prepared, _binary_labels, _impute, prepare, run_split, study_splits
+from ibalab.pipeline import (
+    Prepared,
+    _binary_labels,
+    _impute,
+    prepare,
+    represent,
+    resolve_groups,
+    run_split,
+    study_splits,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "experiments" / "E37_confirmation_holdout.yaml"
 DOCS = ROOT / "docs" / "results" / "E48"
 MODELS = ["iba", "ebm", "lasso", "tree"]
+CUT_EBM = "cut"  # the follow-up: EBM cut to IBA's number of literals, asked for by name
 IMAGES = {"ham10000", "pneumoniamnist"}  # nameless inputs, see the plan
 PRIMARY = {"regression": "rmse", "anomaly": "pr_auc"}  # log loss otherwise
 SHARE, MONOTONE_R2, N_COMMON, N_IMPORTANCE, N_FAITH = 0.90, 0.95, 1000, 5000, 5000
@@ -44,6 +55,10 @@ CUT = re.compile(r" (about|above) -?[\d.]+(e[+-]?\d+)?$")
 # ------------------------------------------------------------------------------------------- the fits
 def studies(models=MODELS) -> dict[tuple[str, str], object]:
     """(task, model) -> configuration, with the setting E37 chose, on the development splits."""
+    if CUT_EBM in models:
+        rest = [m for m in models if m != CUT_EBM]
+        ebm = {(t, CUT_EBM): cfg for (t, _), cfg in studies(["ebm"]).items()}
+        return {**(studies(rest) if rest else {}), **ebm}
     spec = load_spec(SPEC)
     spec["datasets"] = [
         {**d, "variants": {v: c for v, c in d["variants"].items() if v.split(".")[0] in models}}
@@ -287,14 +302,24 @@ def measure(task: str, model: str, cfg, split: int, out: Path) -> dict:
     common = np.sort(rng.choice(dev, min(N_COMMON, len(dev)), replace=False))
     imp_rows = train if len(train) <= N_IMPORTANCE else np.sort(rng.choice(train, N_IMPORTANCE, replace=False))
     X_full = _impute(preps[0][1].X, train)
-    budgets = json.loads((out / f"{task}__iba__{split}.json").read_text())["parts"] if model == "ebm" else {}
+    budgets = json.loads((out / f"{task}__iba__{split}.json").read_text())["parts"] if model in ("ebm", CUT_EBM) else {}
+    if model == CUT_EBM:
+        stored = json.loads((out / f"{task}__ebm__{split}.json").read_text())["labels"]
+        full = {r["label"] or "all": r for r in stored}
+        before = np.load(out / f"{task}__ebm__{split}.npz")
     recs, arrays = [], {}
     for lab, prep in preps:
         kind = "binary" if lab else cfg.task.kind
         fit_task = kind if kind in ("regression", "multiclass") else "binary"
-        res = run_split(prep, train, test, X_full)
         key = lab or "all"
+        if model == CUT_EBM:
+            prep = cut_prep(prep, train, X_full, fit_task, full[key], budgets[key]) if key in budgets else prep
+        res = run_split(prep, train, test, X_full)
         arrays[f"{key}|y"], arrays[f"{key}|pred"] = res.y.astype(str) if kind == "multiclass" else res.y, res.pred
+        if model == CUT_EBM:
+            was = before[f"{key}|refit"] if f"{key}|refit" in before else before[f"{key}|pred"]
+            if not np.allclose(res.pred, was, rtol=1e-6, atol=1e-9):
+                raise ValueError(f"not the cut EBM of the first run (off by {np.abs(res.pred - was).max():.3g})")
         classes = res.info["classes"]
         rec = {"label": lab, "classes": classes and [str(c) for c in classes]}
         recs.append(rec)
@@ -371,18 +396,41 @@ def measure(task: str, model: str, cfg, split: int, out: Path) -> dict:
     return rec
 
 
+def cut_params(params: dict, kept: list[tuple[int, ...]], n_inputs: int) -> dict:
+    """EBM's settings with only the kept curves (one input) and heat maps (two)."""
+    mains = {t[0] for t in kept if len(t) == 1}
+    return {
+        **params,
+        "interactions": [t for t in kept if len(t) > 1],
+        "exclude": [(i,) for i in range(n_inputs) if i not in mains],
+    }
+
+
+def cut_prep(prep: Prepared, train, X_full, task: str, full: dict, budget: dict) -> Prepared:
+    """The task with the cut EBM in place of the full one; the terms come from the first run's record."""
+    if full.get("constant"):
+        return prep
+    y = _binary_labels(prep, train) if prep.task in ("binary", "anomaly") else prep.y_raw
+    blocks = None if prep.frame.blocks is None else prep.frame.blocks[train]
+    Z, info = represent(prep, resolve_groups(prep, train), X_full, train, y[train], prep.task, blocks)
+    at = {n: i for i, n in enumerate(info["_input_names"])}
+    terms = [tuple(sorted(at[n] for n in c)) for c in full["columns"]]
+    keep = within_budget(np.array(full["importance"]), [len(t) for t in terms], budget["parts"])
+    if len(keep) != full["cut_terms"]:
+        raise ValueError("other terms than in the first run")
+    if len(keep) == len(terms):
+        return prep
+    params = cut_params(prep.cfg.estimator.params, [terms[j] for j in keep], Z.shape[1])
+    return replace(prep, cfg=override(prep.cfg, **{"estimator.params": params}))
+
+
 def refit_ebm(est, Z, train, test, res, keep: list[int], task: str, prep) -> np.ndarray:
     """The same EBM trained with only the kept curves and heat maps."""
     feats = est.model_.term_features_
     if len(keep) == len(feats):
         return res.pred
     kept = [tuple(int(i) for i in feats[j]) for j in keep]
-    mains = {t[0] for t in kept if len(t) == 1}
-    params = {
-        **est.params,
-        "interactions": [t for t in kept if len(t) > 1],
-        "exclude": [(i,) for i in range(Z.shape[1]) if i not in mains],
-    }
+    params = cut_params(est.params, kept, Z.shape[1])
     # the target the full model was trained on: some tasks set their event threshold on each training part
     y = _binary_labels(prep, train) if est.task in ("binary", "anomaly") else prep.y_raw
     y = y if est.task == "multiclass" else y.astype(float)
@@ -405,7 +453,10 @@ def run(a) -> None:
     cost = json.loads(Path(a.cost).read_text()) if a.cost else {}
     models = a.models.split(",")
     failed = 0
-    for stage in ([m for m in models if m != "ebm"], [m for m in models if m == "ebm"]):  # EBM needs IBA's length
+    last = ("ebm", CUT_EBM)  # EBM needs IBA's length, and the cut EBM needs EBM's terms
+    for stage in ([m for m in models if m not in last], *([m] for m in last if m in models)):
+        if not stage:
+            continue
         units = []
         todo = {k: c for k, c in studies(stage).items() if not a.only or k[0] in a.only.split(",")}
         first = {task: cfg for (task, _), cfg in todo.items()}
@@ -416,7 +467,7 @@ def run(a) -> None:
                 f = out / f"{task}__{model}__{s}.json"
                 if not (f.exists() and json.loads(f.read_text())["fingerprint"] == cfg.fingerprint()):
                     units.append((task, model, cfg, s, out))
-        units.sort(key=lambda u: -cost.get(f"{u[0]}/{u[1]}", 0))
+        units.sort(key=lambda u: -cost.get(f"{u[0]}/{'ebm' if u[1] == CUT_EBM else u[1]}", 0))
         print(f"{'+'.join(stage)}: {len(units)} fits to measure", flush=True)
         with ProcessPoolExecutor(a.jobs) as pool:
             jobs = {pool.submit(_unit, u): u for u in units}
@@ -628,10 +679,41 @@ def report(a) -> None:
         print(pd.DataFrame(extra).T.to_string())
 
 
+def followup(a) -> None:
+    """IBA against the EBM cut to its length: the two comparisons of the follow-up plan."""
+    out = Path(a.out)
+    todo = [k for k in studies([CUT_EBM]) if list(out.glob(f"{k[0]}__{CUT_EBM}__*.json"))]
+    with ProcessPoolExecutor(a.jobs) as pool:
+        cut = pd.DataFrame(pool.map(summarise, [out] * len(todo), *zip(*todo))).set_index("task")
+    first = pd.read_csv(DOCS / "measures.csv").set_index(["model", "task"])
+    iba, ebm = first.loc["iba"], first.loc["ebm"]
+    cols = ["splits", "terms", "parts", "terms90", "parts90", "faithfulness", "top_agrees", "agreement", "score"]
+    cut[cols].round(6).sort_index().to_csv(DOCS / "cut_ebm.csv")
+    comp = {
+        "faithfulness": iba.faithfulness - cut.faithfulness,
+        "stability": iba.agreement - cut.agreement,
+    }
+    more = {
+        "faithfulness_cut_minus_full": cut.faithfulness - ebm.faithfulness,
+        "stability_cut_minus_full": cut.agreement - ebm.agreement,
+        "length_iba_shorter_by": cut.parts90 - iba.parts90,
+        "top_agrees_iba_minus_cut": iba.top_agrees - cut.top_agrees,
+    }
+    both = {k: {**paired(v), "above_0": int((v > 0).sum()), "ties": int((v == 0).sum())} for k, v in comp.items()}
+    for t, q in zip(both.values(), holm([t["p"] for t in both.values()])):
+        t["p_holm"] = q
+        t["reading"] = f"{'IBA' if t['median'] > 0 else 'cut EBM'} ahead" if q < 0.05 else "not separable"
+    extra = {k: {**paired(v), "above_0": int((v > 0).sum()), "ties": int((v == 0).sum())} for k, v in more.items()}
+    (DOCS / "cut_ebm_tests.json").write_text(json.dumps({"primary": both, "described": extra}, indent=1))
+    print(pd.DataFrame({"iba": iba[cols].median(), "cut": cut[cols].median(), "ebm": ebm[cols].median()}).to_string())
+    print(pd.DataFrame(both).T.to_string())
+    print(pd.DataFrame(extra).T.to_string())
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("run", run), ("check", check), ("report", report)):
+    for name, fn in (("run", run), ("check", check), ("report", report), ("followup", followup)):
         p = sub.add_parser(name)
         p.add_argument("out")
         p.add_argument("--models", default=",".join(MODELS))

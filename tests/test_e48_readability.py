@@ -91,3 +91,8 @@ def test_the_cut_ebm_learns_the_event_of_its_own_training_part(monkeypatch):
     full.model_ = SimpleNamespace(term_features_=[(0,), (1,), (2,)])
     e48.refit_ebm(full, Z, train, test, None, [0], "binary", prep)
     assert seen["y"].tolist() == (y_raw[train] > np.quantile(y_raw[train], 0.8)).astype(float).tolist()
+
+
+def test_cut_settings_keep_only_the_named_terms():
+    p = e48.cut_params({"outer_bags": 4, "interactions": 10}, [(2,), (0, 1)], 4)
+    assert p == {"outer_bags": 4, "interactions": [(0, 1)], "exclude": [(0,), (1,), (3,)]}
