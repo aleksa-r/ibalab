@@ -45,3 +45,11 @@ reports the ones where EBM is ahead beside them.
 
 **Limits known now.** The settings were chosen on these same splits, for every model. No person reads anything here:
 these are properties of the models, not of readers. Six tasks are related financial series.
+
+## Amendment before the main run (30 December 2026)
+
+RuleFit is left out. `imodels` does not work with the scikit-learn installed here (1.10), and an older scikit-learn
+would have to be installed only for a model that is described and not tested. E17 has RuleFit's numbers for the earlier
+tasks. When this was written, the code had been tried on six small tasks (`blood_transfusion`, `mammographic_mass`,
+`national_poll_on_healthy_aging_npha`, `healthcare_insurance_expenses`, `chd_49`, `contraceptive_method_choice`) and
+the per-split values of the first five had been seen. No measure, task or reading rule was changed after that.
