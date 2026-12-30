@@ -28,7 +28,7 @@ from ibalab.data.sources import load
 from ibalab.estimators import Estimator
 from ibalab.evaluation import metrics, multilabel_metrics, pointwise_loss
 from ibalab.experiments import expand, load_spec
-from ibalab.pipeline import Prepared, _impute, prepare, run_split, study_splits
+from ibalab.pipeline import Prepared, _binary_labels, _impute, prepare, run_split, study_splits
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "experiments" / "E37_confirmation_holdout.yaml"
@@ -383,7 +383,9 @@ def refit_ebm(est, Z, train, test, res, keep: list[int], task: str, prep) -> np.
         "interactions": [t for t in kept if len(t) > 1],
         "exclude": [(i,) for i in range(Z.shape[1]) if i not in mains],
     }
-    y = prep.y_raw if est.task == "multiclass" else prep.y_raw.astype(float)
+    # the target the full model was trained on: some tasks set their event threshold on each training part
+    y = _binary_labels(prep, train) if est.task in ("binary", "anomaly") else prep.y_raw
+    y = y if est.task == "multiclass" else y.astype(float)
     cut = Estimator("ebm", est.task, params, est.seed).fit(Z[train], y[train])
     if {tuple(t) for t in cut.model_.term_features_} != set(kept):
         raise ValueError("the cut EBM has other terms than asked for")

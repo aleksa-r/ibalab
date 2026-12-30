@@ -61,3 +61,21 @@ def test_holm():
 def test_literal_text_loses_only_its_cut_value():
     assert e48.CUT.sub("", "body mass above -3.5e-05") == "body mass"
     assert e48.CUT.sub("", "smoker is yes") == "smoker is yes"
+
+
+def test_the_cut_ebm_learns_the_event_of_its_own_training_part():
+    """The event is "above the training part's 80 % quantile": the raw target must not reach the cut EBM."""
+    from types import SimpleNamespace
+
+    from ibalab.estimators import Estimator
+
+    rng = np.random.default_rng(0)
+    Z = rng.normal(size=(400, 3))
+    y_raw = Z[:, 0] + 0.1 * rng.normal(size=400)
+    train, test = np.arange(300), np.arange(300, 400)
+    event = (y_raw > np.quantile(y_raw[train], 0.8)).astype(float)
+    prep = SimpleNamespace(y_raw=y_raw, cfg=SimpleNamespace(task=SimpleNamespace(threshold_quantile=0.8)))
+    est = Estimator("ebm", "binary", {"interactions": 0, "outer_bags": 2, "max_rounds": 50}, 0)
+    est.fit(Z[train], event[train])
+    p = e48.refit_ebm(est, Z, train, test, None, [0], "binary", prep)
+    assert p.shape == (100,) and p[event[test] == 1].min() > p[event[test] == 0].mean()

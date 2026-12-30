@@ -1,0 +1,104 @@
+{
+ "primary": {
+  "length": {
+   "tasks": 64,
+   "median": 13.0,
+   "low": 6.5,
+   "high": 17.753794642857088,
+   "p": 7.695613831215714e-09,
+   "iba_better": 56,
+   "ties": 1,
+   "p_holm": 2.308684149364714e-08,
+   "reading": "IBA ahead"
+  },
+  "stability": {
+   "tasks": 64,
+   "median": -0.11036318260271549,
+   "low": -0.16197769669118134,
+   "high": -0.07457616327518402,
+   "p": 1.6381323101439125e-07,
+   "iba_better": 10,
+   "ties": 0,
+   "p_holm": 3.276264620287825e-07,
+   "reading": "EBM ahead"
+  },
+  "faithfulness": {
+   "tasks": 62,
+   "median": 0.17818358642790041,
+   "low": 0.10955417755826873,
+   "high": 0.23839482818373223,
+   "p": 1.2944539317881502e-09,
+   "iba_better": 55,
+   "ties": 0,
+   "p_holm": 5.177815727152601e-09,
+   "reading": "IBA ahead"
+  },
+  "accuracy_equal_length": {
+   "tasks": 64,
+   "median": -1.6716980013096547,
+   "low": -4.531814664428316,
+   "high": -0.1712753377633527,
+   "p": 0.002422767641247732,
+   "iba_better": 21,
+   "ties": 1,
+   "p_holm": 0.002422767641247732,
+   "reading": "EBM ahead"
+  }
+ },
+ "described": {
+  "length_terms": {
+   "tasks": 64,
+   "median": 13.482142857142858,
+   "low": 7.75,
+   "high": 19.375,
+   "p": 3.744268496340226e-10,
+   "iba_better": 59,
+   "ties": 1
+  },
+  "same_inputs90": {
+   "tasks": 64,
+   "median": -0.1998356039740311,
+   "low": -0.2710764967410638,
+   "high": -0.13762743885139728,
+   "p": 2.859885016947901e-10,
+   "iba_better": 6,
+   "ties": 6
+  },
+  "top_agrees": {
+   "tasks": 62,
+   "median": 0.0,
+   "low": 0.0,
+   "high": 0.25,
+   "p": 0.0011241322545696684,
+   "iba_better": 27,
+   "ties": 25
+  },
+  "accuracy_whole_ebm": {
+   "tasks": 64,
+   "median": -1.3124691434394764,
+   "low": -6.039866247020678,
+   "high": -0.7575179814892657,
+   "p": 0.0014901636074527381,
+   "iba_better": 21,
+   "ties": 1
+  },
+  "accuracy_ebm_not_refitted_same_parts": {
+   "tasks": 64,
+   "median": -0.28419555270451535,
+   "low": -2.159239349644459,
+   "high": 0.8164952653521435,
+   "p": 0.1752491990454157,
+   "iba_better": 28,
+   "ties": 1
+  },
+  "accuracy_ebm_not_refitted_same_terms": {
+   "tasks": 64,
+   "median": 0.6746379800972805,
+   "low": -1.1164869370088581,
+   "high": 1.6379856854207309,
+   "p": 0.9786591181478094,
+   "iba_better": 35,
+   "ties": 0
+  }
+ }
+}
