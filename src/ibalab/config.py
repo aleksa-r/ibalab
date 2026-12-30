@@ -26,6 +26,8 @@ EMBEDDING_MODES = ("prototype", "class_prototype", "probe", "pca", "raw", "exclu
 INITS = ("correlation", "random", "empty", "manual", "llm")
 SEARCHES = ("none", "abc", "pso", "de", "random")
 ESTIMATORS = ("linear", "lightgbm", "xgboost", "isolation_forest", "ebm", "ebm_full", "tree", "rulefit", "symreg")
+FAMILIES = ("auto", "poisson", "ordinal", "cox")
+EXTRA_METRICS = ("poisson_deviance", "weighted_kappa", "concordance")
 LITERAL_RULES = ("sqrt", "log2")
 REPRESENTATIONS = ("iba", "raw", "raw_about", "pca", "group_pca", "lasso")
 # IBA options added after the first results: at these values they are left out of the fingerprint, so that studies
@@ -50,6 +52,9 @@ LATER_IBA_DEFAULTS = {
     "stable_ties": False,
     "about_shape": "gaussian",
     "thresholds": "off",
+    "cuts": 1,
+    "cut_rounding": "digits",
+    "about_levels": 0,
     "fixed_statements": {},
 }
 
@@ -111,6 +116,9 @@ class EmbeddingConfig:
     n_components: int = 4  # prototypes / principal components / raw dimensions kept
     group_size: int = 0  # >0: an embedding's predicates are split into groups of this many (0: one group)
     block_modes: dict = field(default_factory=dict)  # per embedding block ("residual": "probe"), over ``mode``
+    # "fixed": the probe of E5 and E38 (C = 0.5; inner folds of shuffled rows). "tuned": its regularisation is chosen on
+    # inner folds of the training rows that keep blocks (days, patients) whole and time in order
+    probe: str = "fixed"
 
 
 @dataclass
@@ -140,6 +148,15 @@ class IBAConfig:
     # "x above t": a soft step at each variable's best cut point t on the training rows (see pipeline.with_thresholds);
     # "add" next to "x high", "replace" instead of it, "off" not at all
     thresholds: str = "off"
+    # up to ``cuts`` cut points per variable, each the split that most reduces the error left by the earlier ones
+    cuts: int = 1
+    # the cut point in the text is the one computed, so it is rounded: "digits" = to three significant digits, which can
+    # push the cut of a variable that moves little around a large value out of its range (2388.15 -> 2390);
+    # "spread" = to about 1 % of the variable's own spread on the training rows
+    cut_rounding: str = "digits"
+    # numeric targets: "x about v" for v = the variable's typical value among the training rows in each of this many
+    # levels of the target (3: low, middle, high), for raw variables and their rolling means; 0 = off
+    about_levels: int = 0
     # how formula values enter the model: as degrees of truth, or as their logarithm ("log": a product of literals
     # becomes a sum of log-degrees, which a linear model can weigh like a naive-Bayes score)
     link: str = "identity"
@@ -206,6 +223,10 @@ class EstimatorConfig:
     # classification only: "temperature" rescales the predicted probabilities by one temperature fitted on
     # out-of-fold predictions inside the training rows (inner folds, blocks kept whole), against overconfidence
     calibration: str = "none"
+    # the regression family of the linear model on top, for a numeric target (task.kind: regression): "auto" = ridge;
+    # "poisson" = counts, "ordinal" = ordered grades, "cox" = time to an event (params: C, and for cox ``horizon``).
+    # Every family predicts the expected value of the target, so all models are scored alike (see ibalab.families)
+    family: str = "auto"
 
 
 @dataclass
@@ -221,6 +242,7 @@ class EvalConfig:
     inner_splits: int = 3
     seed: int = 0  # fixes the hold-out and the folds (kept apart from iba.seed so that
     # seeds of a randomised method are compared on identical splits)
+    extra_metrics: list[str] = field(default_factory=list)  # regression only: reported next to RMSE, never optimised
 
 
 @dataclass
@@ -244,6 +266,7 @@ class StudyConfig:
             (self.iba.search, SEARCHES, "iba.search"),
             (self.iba.representation, REPRESENTATIONS, "iba.representation"),
             (self.estimator.name, ESTIMATORS, "estimator.name"),
+            (self.embeddings.probe, ("fixed", "tuned"), "embeddings.probe"),
         ]
         for value, allowed, name in checks:
             if value not in allowed:
@@ -306,6 +329,12 @@ class StudyConfig:
             raise ValueError("iba.about_shape must be 'gaussian' or 'cauchy'")
         if self.iba.thresholds not in ("off", "add", "replace"):
             raise ValueError("iba.thresholds must be 'off', 'add' or 'replace'")
+        if int(self.iba.cuts) < 1 or self.iba.cut_rounding not in ("digits", "spread"):
+            raise ValueError("iba.cuts must be >= 1 and iba.cut_rounding 'digits' or 'spread'")
+        if self.iba.fold_safe and (self.iba.cuts > 1 or self.iba.cut_rounding != "digits"):
+            raise ValueError("iba.fold_safe supports one cut point per variable, rounded to digits")
+        if self.iba.about_levels and (self.task.kind != "regression" or not 2 <= int(self.iba.about_levels) <= 5):
+            raise ValueError("iba.about_levels is 0 or 2 to 5 and needs a regression task")
         if self.iba.thresholds != "off" and self.task.kind == "multiclass" and not self.iba.per_class:
             raise ValueError("iba.thresholds for multiclass needs iba.per_class (a cut point per class)")
         if self.iba.thresholds != "off" and self.task.kind == "multilabel" and self.iba.shared_labels:
@@ -314,6 +343,17 @@ class StudyConfig:
             raise ValueError("estimator.calibration must be 'none' or 'temperature'")
         if self.estimator.calibration != "none" and self.task.kind == "regression":
             raise ValueError("estimator.calibration needs a classification task")
+        if self.estimator.family not in FAMILIES:
+            raise ValueError(f"estimator.family must be one of {FAMILIES}")
+        if self.estimator.family != "auto" and (
+            self.task.kind != "regression" or self.estimator.name != "linear" or self.iba.weights == "manual"
+        ):
+            raise ValueError("estimator.family needs task.kind 'regression' and a fitted linear estimator")
+        if self.evaluation.extra_metrics and self.task.kind != "regression":
+            raise ValueError("evaluation.extra_metrics needs task.kind 'regression'")
+        for m in self.evaluation.extra_metrics:
+            if m not in EXTRA_METRICS:
+                raise ValueError(f"evaluation.extra_metrics: {m!r}; choose from {EXTRA_METRICS}")
         if self.iba.weights not in ("fit", "manual"):
             raise ValueError("iba.weights must be 'fit' or 'manual'")
         if self.iba.weights == "manual" and (self.iba.representation != "iba" or self.task.kind == "multiclass"):
@@ -345,6 +385,8 @@ class StudyConfig:
             d["embeddings"].pop("group_size")
         if not d["embeddings"]["block_modes"]:
             d["embeddings"].pop("block_modes")
+        if d["embeddings"]["probe"] == "fixed":
+            d["embeddings"].pop("probe")
         if d["iba"]["link"] == "identity":
             d["iba"].pop("link")
         if d["iba"]["statements"] == 1:
@@ -354,6 +396,10 @@ class StudyConfig:
                 d["iba"].pop(k)
         if d["estimator"]["calibration"] == "none":
             d["estimator"].pop("calibration")
+        if d["estimator"]["family"] == "auto":
+            d["estimator"].pop("family")
+        if not d["evaluation"]["extra_metrics"]:
+            d["evaluation"].pop("extra_metrics")
         if d["iba"]["weights"] == "fit":
             for k in ("weights", "manual_weights", "manual_intercept"):
                 d["iba"].pop(k)

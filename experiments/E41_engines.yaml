@@ -1,0 +1,434 @@
+name: E41_engines
+stage: development
+question: 'E41, development: flights left until failure (at most 125) of NASA''s simulated jet engines, FD001 training engines
+  only, whole engines per fold. Does a time-to-event model on top of the IBA statements beat ridge?'
+base:
+  evaluation:
+    extra_metrics:
+    - concordance
+datasets:
+- id: engines_fd001
+  data:
+    source: cmapss
+    params:
+      subset: FD001
+      horizon: 125
+  task:
+    kind: regression
+  transforms:
+    candidates:
+    - - raw
+    - - raw
+      - rolling_mean
+    - - raw
+      - rolling_mean
+      - rolling_std
+variants:
+  iba_ridge.G04:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+  iba_cox.C0.1:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    estimator.family: cox
+    estimator.params:
+      C: 0.1
+      horizon: 125
+  iba_cox.C1:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    estimator.family: cox
+    estimator.params:
+      C: 1.0
+      horizon: 125
+  iba_cox.C10:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    estimator.family: cox
+    estimator.params:
+      C: 10.0
+      horizon: 125
+  linear_ridge.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+  linear_cox.C0.1.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params:
+      C: 0.1
+      horizon: 125
+  linear_cox.C1.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params:
+      C: 1.0
+      horizon: 125
+  linear_cox.C10.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params:
+      C: 10.0
+      horizon: 125
+  lasso.raw:
+    transforms.default:
+    - raw
+    iba.representation: lasso
+  lightgbm.nl7_lr0.03_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm.nl7_lr0.03_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm.nl7_lr0.1_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm.nl7_lr0.1_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 600
+  lightgbm.nl31_lr0.03_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm.nl31_lr0.03_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm.nl31_lr0.1_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm.nl31_lr0.1_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 600
+  linear_ridge.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+  linear_cox.C0.1.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params:
+      C: 0.1
+      horizon: 125
+  linear_cox.C1.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params:
+      C: 1.0
+      horizon: 125
+  linear_cox.C10.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params:
+      C: 10.0
+      horizon: 125
+  lasso.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: lasso
+  lightgbm.nl7_lr0.03_n200.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm.nl7_lr0.03_n600.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm.nl7_lr0.1_n200.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm.nl7_lr0.1_n600.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 600
+  lightgbm.nl31_lr0.03_n200.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm.nl31_lr0.03_n600.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm.nl31_lr0.1_n200.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm.nl31_lr0.1_n600.mean:
+    transforms.default:
+    - raw
+    - rolling_mean
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 600
+  linear_ridge.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+  linear_cox.C0.1.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params:
+      C: 0.1
+      horizon: 125
+  linear_cox.C1.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params:
+      C: 1.0
+      horizon: 125
+  linear_cox.C10.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params:
+      C: 10.0
+      horizon: 125
+  lasso.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: lasso
+  lightgbm.nl7_lr0.03_n200.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm.nl7_lr0.03_n600.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm.nl7_lr0.1_n200.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm.nl7_lr0.1_n600.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 600
+  lightgbm.nl31_lr0.03_n200.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm.nl31_lr0.03_n600.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm.nl31_lr0.1_n200.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm.nl31_lr0.1_n600.mean_std:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 600
+reference: iba_ridge.G04

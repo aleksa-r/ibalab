@@ -1,0 +1,701 @@
+name: E42_bikes
+stage: development
+question: 'E42, exploratory (E37 has already scored this hold-out): bikes rented in Seoul per hour, development folds only.
+  Does a count model on top of the IBA statements beat ridge?'
+base:
+  evaluation:
+    extra_metrics:
+    - poisson_deviance
+datasets:
+- id: seoul_bikes
+  data:
+    source: expansion
+    params:
+      dataset: seoul_bike_sharing_demand
+  task:
+    kind: regression
+variants:
+  iba_ridge.G04:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    groups.mode: auto
+    groups.k_range:
+    - 2
+    - 12
+    groups.max_group_size: 8
+    iba.stable_ties: true
+  iba_poisson.C0.1:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    groups.mode: auto
+    groups.k_range:
+    - 2
+    - 12
+    groups.max_group_size: 8
+    iba.stable_ties: true
+    estimator.family: poisson
+    estimator.params:
+      C: 0.1
+  iba_poisson.C1:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    groups.mode: auto
+    groups.k_range:
+    - 2
+    - 12
+    groups.max_group_size: 8
+    iba.stable_ties: true
+    estimator.family: poisson
+    estimator.params:
+      C: 1.0
+  iba_poisson.C10:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    groups.mode: auto
+    groups.k_range:
+    - 2
+    - 12
+    groups.max_group_size: 8
+    iba.stable_ties: true
+    estimator.family: poisson
+    estimator.params:
+      C: 10.0
+  linear_ridge.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+  linear_poisson.C0.1.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 0.1
+  linear_poisson.C1.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 1.0
+  linear_poisson.C10.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 10.0
+  lasso.raw:
+    transforms.default:
+    - raw
+    iba.representation: lasso
+  lightgbm.nl7_lr0.03_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm_poisson.nl7_lr0.03_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl7_lr0.03_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm_poisson.nl7_lr0.03_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 600
+      objective: poisson
+  lightgbm.nl7_lr0.1_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm_poisson.nl7_lr0.1_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl7_lr0.1_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 600
+  lightgbm_poisson.nl7_lr0.1_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 600
+      objective: poisson
+  lightgbm.nl31_lr0.03_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm_poisson.nl31_lr0.03_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl31_lr0.03_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm_poisson.nl31_lr0.03_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 600
+      objective: poisson
+  lightgbm.nl31_lr0.1_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm_poisson.nl31_lr0.1_n200.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl31_lr0.1_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 600
+  lightgbm_poisson.nl31_lr0.1_n600.raw:
+    transforms.default:
+    - raw
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 600
+      objective: poisson
+  linear_ridge.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+  linear_poisson.C0.1.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 0.1
+  linear_poisson.C1.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 1.0
+  linear_poisson.C10.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 10.0
+  lasso.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: lasso
+  lightgbm.nl7_lr0.03_n200.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm_poisson.nl7_lr0.03_n200.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl7_lr0.03_n600.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm_poisson.nl7_lr0.03_n600.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 600
+      objective: poisson
+  lightgbm.nl7_lr0.1_n200.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm_poisson.nl7_lr0.1_n200.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl7_lr0.1_n600.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 600
+  lightgbm_poisson.nl7_lr0.1_n600.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 600
+      objective: poisson
+  lightgbm.nl31_lr0.03_n200.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm_poisson.nl31_lr0.03_n200.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl31_lr0.03_n600.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm_poisson.nl31_lr0.03_n600.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 600
+      objective: poisson
+  lightgbm.nl31_lr0.1_n200.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm_poisson.nl31_lr0.1_n200.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl31_lr0.1_n600.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 600
+  lightgbm_poisson.nl31_lr0.1_n600.raw_diff:
+    transforms.default:
+    - raw
+    - diff
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 600
+      objective: poisson
+  linear_ridge.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+  linear_poisson.C0.1.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 0.1
+  linear_poisson.C1.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 1.0
+  linear_poisson.C10.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.family: poisson
+    estimator.params:
+      C: 10.0
+  lasso.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: lasso
+  lightgbm.nl7_lr0.03_n200.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm_poisson.nl7_lr0.03_n200.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl7_lr0.03_n600.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm_poisson.nl7_lr0.03_n600.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.03
+      n_estimators: 600
+      objective: poisson
+  lightgbm.nl7_lr0.1_n200.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm_poisson.nl7_lr0.1_n200.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl7_lr0.1_n600.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 600
+  lightgbm_poisson.nl7_lr0.1_n600.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 7
+      learning_rate: 0.1
+      n_estimators: 600
+      objective: poisson
+  lightgbm.nl31_lr0.03_n200.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 200
+  lightgbm_poisson.nl31_lr0.03_n200.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl31_lr0.03_n600.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 600
+  lightgbm_poisson.nl31_lr0.03_n600.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 600
+      objective: poisson
+  lightgbm.nl31_lr0.1_n200.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 200
+  lightgbm_poisson.nl31_lr0.1_n200.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 200
+      objective: poisson
+  lightgbm.nl31_lr0.1_n600.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 600
+  lightgbm_poisson.nl31_lr0.1_n600.raw_diff_z:
+    transforms.default:
+    - raw
+    - diff
+    - zscore
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.1
+      n_estimators: 600
+      objective: poisson
+reference: iba_ridge.G04

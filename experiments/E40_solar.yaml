@@ -1,0 +1,828 @@
+name: E40_nonmedical
+stage: development
+question: 'One generic image recipe for IBA: does it hold on non-medical images, with and without tables?'
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: skippd
+  data:
+    source: skippd
+  task:
+    kind: regression
+  variants:
+    iba.tabular.G01:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+    iba.tabular.G02:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: add
+    iba.tabular.G03:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.tabular.G04:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.tabular.G05:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+    iba.tabular.G06:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.thresholds: add
+    iba.tabular.G07:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.tabular.G08:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.tabular.G09:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+    iba.tabular.G10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: add
+    iba.tabular.G11:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.tabular.G12:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.tabular.G13:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+    iba.tabular.G14:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: add
+    iba.tabular.G15:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.tabular.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.mode: exclude
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.today.G01:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+    iba.today.G02:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: add
+    iba.today.G03:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.today.G04:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.today.G05:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+    iba.today.G06:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.thresholds: add
+    iba.today.G07:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.today.G08:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.today.G09:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+    iba.today.G10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: add
+    iba.today.G11:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.today.G12:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.today.G13:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+    iba.today.G14:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: add
+    iba.today.G15:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.today.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.recipe.G01:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+    iba.recipe.G02:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.thresholds: add
+    iba.recipe.G03:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.recipe.G04:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.recipe.G05:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+    iba.recipe.G06:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.thresholds: add
+    iba.recipe.G07:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.recipe.G08:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.recipe.G09:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: 'off'
+    iba.recipe.G10:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.thresholds: add
+    iba.recipe.G11:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.recipe.G12:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: minmax
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    iba.recipe.G13:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: 'off'
+    iba.recipe.G14:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.thresholds: add
+    iba.recipe.G15:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+    iba.recipe.G16:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: source
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+prototype
+      iba.scaler: minmax
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+    linear_tabular.default:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      embeddings.mode: exclude
+    linear_both.default:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+    lasso_tabular.default:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      embeddings.mode: exclude
+    lasso_both.default:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+    lightgbm_tabular.nl7_lr0.03_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id001
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+      embeddings.mode: exclude
+    lightgbm_both.nl7_lr0.03_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id001
+    lightgbm_tabular.nl7_lr0.03_n600:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id002
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 600
+      embeddings.mode: exclude
+    lightgbm_both.nl7_lr0.03_n600:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id002
+    lightgbm_tabular.nl7_lr0.1_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id003
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 200
+      embeddings.mode: exclude
+    lightgbm_both.nl7_lr0.1_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id003
+    lightgbm_tabular.nl7_lr0.1_n600:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id004
+        num_leaves: 7
+        learning_rate: 0.1
+        n_estimators: 600
+      embeddings.mode: exclude
+    lightgbm_both.nl7_lr0.1_n600:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id004
+    lightgbm_tabular.nl31_lr0.03_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id005
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+      embeddings.mode: exclude
+    lightgbm_both.nl31_lr0.03_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id005
+    lightgbm_tabular.nl31_lr0.03_n600:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id006
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 600
+      embeddings.mode: exclude
+    lightgbm_both.nl31_lr0.03_n600:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id006
+    lightgbm_tabular.nl31_lr0.1_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id007
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 200
+      embeddings.mode: exclude
+    lightgbm_both.nl31_lr0.1_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id007
+    lightgbm_tabular.nl31_lr0.1_n600:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: &id008
+        num_leaves: 31
+        learning_rate: 0.1
+        n_estimators: 600
+      embeddings.mode: exclude
+    lightgbm_both.nl31_lr0.1_n600:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params: *id008

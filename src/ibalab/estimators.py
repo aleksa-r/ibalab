@@ -66,8 +66,10 @@ def _patch_gplearn() -> None:
 
 
 class Estimator:
-    def __init__(self, name: str, task: str, params: dict[str, Any] | None = None, seed: int = 0):
-        self.name, self.task, self.params, self.seed = name, task, dict(params or {}), seed
+    def __init__(
+        self, name: str, task: str, params: dict[str, Any] | None = None, seed: int = 0, family: str = "auto"
+    ):
+        self.name, self.task, self.params, self.seed, self.family = name, task, dict(params or {}), seed, family
 
     def _model(self):
         clf = self.task != "regression"
@@ -76,6 +78,10 @@ class Estimator:
             from sklearn.pipeline import make_pipeline
             from sklearn.preprocessing import StandardScaler
 
+            if self.family != "auto":
+                from .families import make_family
+
+                return make_pipeline(StandardScaler(), make_family(self.family, self.params))
             if not clf:
                 return make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-3, 3, 13)))
             return make_pipeline(StandardScaler(), logistic_regression(C=self.params.get("C", 1.0), max_iter=2000))
@@ -210,7 +216,7 @@ class Estimator:
         """Weights and intercept of a fitted linear model on its unstandardised inputs (regression, binary, anomaly):
         the standardisation folded into the coefficients, so that ``intercept + Z @ weights`` is the model's linear
         score (through the logistic function for classes). These are the weights a frozen model takes."""
-        if self.name != "linear" or self.constant_ or self.task == "multiclass":
+        if self.name != "linear" or self.constant_ or self.task == "multiclass" or self.family != "auto":
             return None
         scaler, model = self.model_[0], self.model_[-1]
         coef = np.atleast_2d(model.coef_)[0]

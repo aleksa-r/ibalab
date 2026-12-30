@@ -143,6 +143,44 @@ def metrics(task: str, y, pred, classes=None, naive=None) -> dict[str, float]:
     return out
 
 
+def poisson_deviance(y, pred) -> float:
+    """Mean Poisson deviance of predicted counts (raised to at least 1e-6: a count model never predicts below 0)."""
+    from scipy.special import xlogy
+
+    y, mu = np.asarray(y, float), np.maximum(np.asarray(pred, float), 1e-6)
+    return float(np.mean(2 * (xlogy(y, y / mu) - y + mu)))
+
+
+def weighted_kappa(y, pred) -> float:
+    """Quadratic weighted kappa of ordered grades, the predicted value rounded to the nearest grade in range."""
+    from sklearn.metrics import cohen_kappa_score
+
+    y = np.asarray(y, float).round().astype(int)
+    grade = np.clip(np.rint(np.asarray(pred, float)), y.min(), y.max()).astype(int)
+    return float(cohen_kappa_score(y, grade, weights="quadratic"))
+
+
+def concordance(y, pred) -> float:
+    """Share of row pairs with different targets that the prediction puts in the right order (a tie counts half).
+    Rows at a cap are tied with one another, so for a time capped at a horizon this is the concordance index with
+    the rows beyond the horizon censored there."""
+    y, pred = np.asarray(y, float), np.asarray(pred, float)
+    right, pairs = 0.0, 0
+    for v in np.unique(y)[:-1]:
+        later = np.sort(pred[y > v])
+        p = pred[y == v]
+        lo, hi = np.searchsorted(later, p, "left"), np.searchsorted(later, p, "right")
+        right += float(np.sum(len(later) - hi) + 0.5 * np.sum(hi - lo))
+        pairs += len(later) * len(p)
+    return right / pairs if pairs else float("nan")
+
+
+def extra_metrics(names, y, pred) -> dict[str, float]:
+    """The metrics named in ``evaluation.extra_metrics``, for a numeric target."""
+    fns = {"poisson_deviance": poisson_deviance, "weighted_kappa": weighted_kappa, "concordance": concordance}
+    return {n: fns[n](y, pred) for n in names}
+
+
 def multilabel_metrics(Y, P) -> dict[str, float]:
     """Y, P: (rows, labels) 0/1 truth and probabilities. Log loss and Brier are means over labels."""
     from sklearn import metrics as M
@@ -182,6 +220,8 @@ HIGHER_IS_BETTER = {
     "macro_roc_auc",
     "micro_f1",
     "subset_accuracy",
+    "weighted_kappa",
+    "concordance",
 }
 
 

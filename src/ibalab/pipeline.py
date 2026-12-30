@@ -23,6 +23,7 @@ from .embeddings import EmbeddingPredicates
 from .estimators import Estimator, quick_loss, shared_quick_loss
 from .evaluation import (
     PRIMARY,
+    extra_metrics,
     grouped,
     holdout_mask,
     inner_folds,
@@ -187,7 +188,15 @@ def _embedding_blocks(prep: Prepared, train, y_train, task) -> list[tuple[str, n
             continue
         modes = cfg.embeddings.block_modes.get(name, cfg.embeddings.mode).split("+")
         for mode in modes:
-            ep = EmbeddingPredicates(mode, cfg.embeddings.n_components, task, cfg.iba.seed)
+            ep = EmbeddingPredicates(
+                mode,
+                cfg.embeddings.n_components,
+                task,
+                cfg.iba.seed,
+                probe=cfg.embeddings.probe,
+                blocks=None if prep.frame.blocks is None else prep.frame.blocks[train],
+                time_series=prep.frame.time_series,
+            )
             P_tr = ep.fit_transform(E[train], y_train)
             P = ep.transform(E)
             P[train] = P_tr  # training rows keep their out-of-fold (probe) values
@@ -280,6 +289,16 @@ def with_thresholds(
                 out.append(j)
                 continue
             x = X_full[:, cols[name]]
+            if prep.cfg.iba.cuts > 1 or prep.cfg.iba.cut_rounding == "spread":
+                new = threshold_columns(x, train, y, int(prep.cfg.iba.cuts), prep.cfg.iba.cut_rounding)
+                if mode == "add" or not new:
+                    out.append(j)
+                for text, values in new:
+                    P.append(values[:, None])
+                    names.append(f"{name} above {text}")
+                    out.append(k)
+                    k += 1
+                continue
             col = threshold_column(x, train, y)
             if col is None:
                 out.append(j)
@@ -310,6 +329,96 @@ def threshold_column(x: np.ndarray, rows: np.ndarray, y: np.ndarray) -> tuple[fl
         s = max(0.05 * float(np.std(x[rows])), 1e-9)
     z = np.clip((x - t) / s, -50, 50)
     return t, np.clip(1.0 / (1.0 + np.exp(-z)), eps, 1 - eps)
+
+
+def cut_points(x: np.ndarray, y: np.ndarray, k: int, min_leaf: int) -> list[float]:
+    """Up to ``k`` cut points of ``x``, in the order found: each splits one of the current intervals where that most
+    reduces the squared error of ``y`` (a regression tree on one variable, grown best split first)."""
+
+    def candidate(rows):
+        cut = _best_split(x[rows], y[rows], min_leaf) if len(rows) >= 2 * min_leaf else None
+        if cut is None:
+            return None
+        low = x[rows] <= cut[0]
+        a, b = rows[low], rows[~low]
+        if not len(a) or not len(b):
+            return None
+        gain = float(np.sum((y[rows] - y[rows].mean()) ** 2) - sum(np.sum((y[r] - y[r].mean()) ** 2) for r in (a, b)))
+        return (gain, cut[0], a, b) if gain > 0 else None
+
+    found, open_ = [], [candidate(np.arange(len(x)))]
+    while len(found) < k and any(open_):
+        i = max((i for i, c in enumerate(open_) if c), key=lambda i: open_[i][0])
+        _, t, a, b = open_.pop(i)
+        found.append(t)
+        open_ += [candidate(a), candidate(b)]
+    return found
+
+
+def spread_text(v: float, x: np.ndarray) -> str:
+    """``v`` rounded to a power of ten at most about 1 % of the spread (5 % to 95 %) of ``x``, as text."""
+    lo, hi = np.quantile(x, [0.05, 0.95])
+    width = float(hi - lo) or float(np.std(x)) or 1.0
+    digits = int(np.ceil(-np.log10(0.02 * width)))
+    return f"{round(float(v), digits):.12g}"
+
+
+def threshold_columns(x: np.ndarray, rows: np.ndarray, y: np.ndarray, k: int, rounding: str):
+    """The texts and soft steps of up to ``k`` cut points of ``x`` chosen on ``rows`` (``iba.cuts``)."""
+    out = {}
+    for t in cut_points(x[rows], y, k, max(5, len(rows) // 200)):
+        text = spread_text(t, x[rows]) if rounding == "spread" else f"{float(f'{t:.3g}'):g}"
+        if text not in out:
+            out[text] = threshold_at(x, rows, float(text))
+    return list(out.items())
+
+
+def with_about_levels(
+    prep: Prepared, space: PredicateSpace, X_full: np.ndarray, train: np.ndarray, y_train: np.ndarray
+) -> PredicateSpace:
+    """The attributes "x about v" for a numeric target: the membership of :func:`with_about` around the variable's
+    typical value among the training rows in each of ``iba.about_levels`` levels of the target (equal shares of the
+    rows, ties kept together), for raw variables and their rolling means."""
+    n = int(prep.cfg.iba.about_levels)
+    y = np.asarray(y_train, dtype=np.float64)
+    level = np.searchsorted(np.quantile(y, np.arange(1, n) / n), y, side="right")
+    cols = {c: i for i, c in enumerate(prep.X.columns)}
+    P, names, members = [space.P], list(space.names), []
+    k = space.P.shape[1]
+    for m in space.members:
+        out = list(m)
+        for j in m:
+            name = space.names[j]
+            if name not in cols or transform_of(name) not in ("raw", "rolling_mean") or is_indicator(prep, name):
+                continue
+            x = X_full[:, cols[name]]
+            seen = set()
+            for lev in np.unique(level):
+                xc = x[train][level == lev]
+                if len(xc) < 3:
+                    continue
+                mu, s = _typical(xc)
+                text = spread_text(mu, x[train])
+                if text in seen:
+                    continue
+                seen.add(text)
+                P.append(_membership((x - float(text)) / s, prep.cfg.iba.about_shape)[:, None])
+                names.append(f"{name} about {text}")
+                out.append(k)
+                k += 1
+        members.append(out)
+    return PredicateSpace(np.hstack(P), names, space.groups, members, refit=space.refit)
+
+
+def _typical(xc: np.ndarray) -> tuple[float, float]:
+    """Median and robust spread, as in :func:`with_about`."""
+    mu = float(np.median(xc))
+    q75, q25 = np.percentile(xc, [75, 25])
+    return mu, max((q75 - q25) / 1.349, 0.5 * float(np.std(xc)), 1e-6 * (abs(mu) + 1.0))
+
+
+def _membership(z: np.ndarray, shape: str, eps: float = 0.01) -> np.ndarray:
+    return np.clip(1.0 / (1.0 + z**2) if shape == "cauchy" else np.exp(-0.5 * z**2), eps, 1 - eps)
 
 
 def threshold_at(x: np.ndarray, rows: np.ndarray, t: float) -> np.ndarray:
@@ -762,6 +871,8 @@ def represent(prep: Prepared, groups, X_full, train, y_train, task, blocks_train
             }
         if prep.cfg.iba.thresholds != "off":
             space = with_thresholds(prep, space, X_full, train, y_train)
+        if prep.cfg.iba.about_levels:
+            space = with_about_levels(prep, space, X_full, train, y_train)
         if prep.cfg.iba.about and task in ("binary", "anomaly"):  # "x about v": v typical of the event class
             space = with_about(prep, space, X_full, train, y_train == 1)
         space = space.with_copula(prep.cfg.iba.tnorm, train)
@@ -877,7 +988,7 @@ def run_split(prep: Prepared, train: np.ndarray, test: np.ndarray, X_full: np.nd
         name, params = "frozen", {"weights": weights, "intercept": prep.cfg.iba.manual_intercept}
         info["unweighted"] = [n for n in names if n not in given]  # statements the source had no weight for
         info["unused_weights"] = [n for n in given if n not in names]  # source statements the target lost
-    est = Estimator(name, task, params, prep.cfg.iba.seed).fit(Z[train], y_train)
+    est = Estimator(name, task, params, prep.cfg.iba.seed, prep.cfg.estimator.family).fit(Z[train], y_train)
     pred = est.predict(Z[test])
     if prep.cfg.estimator.calibration == "temperature" and name != "frozen" and not est.constant_:
         temp = fit_temperature(prep, est, Z, train, y_train, task, blocks_train)
@@ -1175,6 +1286,7 @@ def run_study(cfg: StudyConfig, frame: Frame | None = None, prep: Prepared | Non
                 "split": r.info["split"],
                 "n_test": len(r.test),
                 **metrics(task, r.y, r.pred, r.info.get("classes"), naive),
+                **extra_metrics(cfg.evaluation.extra_metrics, r.y, r.pred),
             }
         )
         df = pd.DataFrame({"row": r.test, "split": r.info["split"], "y": r.y})
@@ -1200,6 +1312,7 @@ def run_study(cfg: StudyConfig, frame: Frame | None = None, prep: Prepared | Non
             None,
             pred["naive"].to_numpy() if "naive" in pred else None,
         )
+        overall |= extra_metrics(cfg.evaluation.extra_metrics, pred["y"].to_numpy(), pred["pred"].to_numpy())
     return StudyResult(cfg, results, overall, split_metrics, pred, round(time.time() - t0, 1))
 
 

@@ -1,0 +1,116 @@
+name: E47_mars
+stage: confirmation
+base:
+  iba:
+    init: correlation
+    budget: 400
+question: 'One generic image recipe for IBA: does it hold on non-medical images, with and without tables?'
+datasets:
+- id: e47_mars_small
+  data:
+    source: expansion
+    params:
+      dataset: e47_mars_small
+  task:
+    kind: multiclass
+  variants:
+    iba.recipe.G03.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+class_prototype
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    linear.C0.01:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.01
+    lasso.C0.01:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.03_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200
+- id: e47_mars_large
+  data:
+    source: expansion
+    params:
+      dataset: e47_mars_large
+  task:
+    kind: multiclass
+  variants:
+    iba.recipe.G07.C0.1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      iba.per_class: true
+      iba.about: true
+      iba.link: log
+      iba.link_floor: 1.0e-06
+      estimator.calibration: temperature
+      embeddings.n_components: 32
+      embeddings.probe: tuned
+      embeddings.mode: probe+class_prototype
+      iba.scaler: rank
+      iba.max_literals: 3
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: 'off'
+      estimator.params:
+        C: 0.1
+    linear.C0.01:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 0.01
+    lasso.C0.01:
+      transforms.default:
+      - raw
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.01
+    lightgbm.nl7_lr0.03_n200:
+      transforms.default:
+      - raw
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 7
+        learning_rate: 0.03
+        n_estimators: 200

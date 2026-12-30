@@ -1,0 +1,15 @@
+model,minus,hours,difference,low,high
+iba_poisson_C1,iba_ridge,all hours,-10.11,-23.07,4.22
+iba_poisson_C1,iba_ridge,without zero hours,-7.96,-21.91,7.45
+iba_poisson,iba_ridge,all hours,-10.11,-23.07,4.22
+iba_poisson,iba_ridge,without zero hours,-7.96,-21.91,7.45
+linear_poisson,linear_ridge,all hours,92.16,-35.85,221.73
+linear_poisson,linear_ridge,without zero hours,99.89,-33.56,232.37
+iba_poisson_C1,linear_poisson,all hours,-173.77,-329.84,-25.05
+iba_poisson_C1,linear_poisson,without zero hours,-188.5,-348.63,-32.64
+iba_ridge,linear_ridge,all hours,-71.51,-113.23,-34.62
+iba_ridge,linear_ridge,without zero hours,-80.65,-121.53,-43.31
+iba_ridge,lightgbm,all hours,107.87,76.54,138.33
+iba_ridge,lightgbm,without zero hours,135.63,117.75,153.3
+iba_poisson_C1,lightgbm_poisson,all hours,117.46,79.51,157.53
+iba_poisson_C1,lightgbm_poisson,without zero hours,151.81,126.35,179.65

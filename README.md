@@ -215,7 +215,7 @@ evaluation: {stage: development, n_splits: 4}
 
 | option | values (default first) | meaning |
 |---|---|---|
-| `data.source` | `occupancy`, `jena`, `ett`, `ett2`, `beijing`, `skab`, `smd`, `psm`, `appliances`, `crop`, `drybean`, `skippd`, `dsads`, `stocknet`, `emotions`, `yeast`, `csv` | built-in dataset, or your own CSV (`params: {path, target, kind, time_column, block_column, …}`) |
+| `data.source` | `occupancy`, `jena`, `ett`, `ett2`, `beijing`, `skab`, `smd`, `psm`, `appliances`, `crop`, `drybean`, `skippd`, `dsads`, `stocknet`, `emotions`, `yeast`, `cmapss`, `csv` | built-in dataset, or your own CSV (`params: {path, target, kind, time_column, block_column, …}`) |
 | `data.max_rows` | none / number | keep the last rows (time series) or a stratified sample |
 | `task.kind` | `regression`, `binary`, `multiclass`, `anomaly`, `multilabel` | what is predicted; metric RMSE, log loss, log loss, PR-AUC, mean log loss over labels |
 | `task.target` | the dataset's default | target column |
@@ -250,15 +250,19 @@ evaluation: {stage: development, n_splits: 4}
 | `iba.add_statements`, `cross_groups`, `add_min_gain` | 0, 0, 0.005 | grow the chosen formula by up to this many statements, each the candidate that best explains what the formula leaves unexplained, kept only if it improves the inner-fold score by this share; with `cross_groups` = k a statement may pair literals of two groups (each group's k strongest) (E27) |
 | `iba.thresholds` | `off`; `add`, `replace` | "x above t", a soft step at each variable's best cut point on the training rows, next to "x high" or instead of it (E29) |
 | `iba.about_shape` | `gaussian`; `cauchy` | the shape of "x about v" (E29) |
+| `iba.cuts`, `cut_rounding` | 1, `digits`; `spread` | how many "x above t" cut points a variable may get; the cut rounded to three significant digits, or to about 1 % of the variable's spread |
+| `iba.about_levels` | 0; 2–5 | regression: "x is about v" for the typical value at each of this many levels of the target |
 | `iba.selection`, `max_statements`, `sparse_choice` | `search`, 0, `1se`; `sparse` | `sparse`: statements read off a lasso path over many candidate statements instead of one formula per group (E27) |
 | `iba.seed` | 0 | seed of the start, the search and the clustering |
 | `iba.representation` | `iba`; `raw`, `lasso`, `pca`, `group_pca`, `raw_about` | IBA formulas, or a comparison representation (below) |
 | `estimator.name` | `linear`; `lightgbm`, `xgboost`, `isolation_forest`, `ebm`, `ebm_full`, `tree`, `rulefit`, `symreg` | model on top; `params` passes its settings |
 | `estimator.params` | `{}` | the model's settings, e.g. `C` (logistic regression), `lasso_C` (penalty of `representation: lasso` for classes), `max_depth`, `min_samples_leaf` (tree), `num_leaves`, `max_depth`, `learning_rate`, `n_estimators` (LightGBM, XGBoost), `max_rules` (RuleFit), `parsimony_coefficient` (SR) |
 | `estimator.calibration` | `none`, `temperature` | classes: one temperature fitted on out-of-fold predictions inside the training rows rescales the probabilities (E24) |
+| `estimator.family` | `auto`; `poisson`, `ordinal`, `cox` | the linear model on top for a numeric target: ridge; counts; ordered grades; time to an event (`params: {C, horizon}`: times of `horizon` or more are censored there). Every family predicts the expected value, so RMSE compares them |
 | `evaluation.stage` | `development`, `confirmation`, `rolling` | splits of the development part, the hold-out, or the hold-out in `windows` windows |
 | `evaluation.n_splits`, `repeats`, `inner_splits` | 4, 1, 3 | development splits, repeats of stratified folds, inner folds |
 | `evaluation.test_fraction`, `seed` | 0.15, 0 | hold-out share (unless the source has its own test set); seed of the splits |
+| `evaluation.extra_metrics` | `[]`; `poisson_deviance`, `weighted_kappa`, `concordance` | regression: reported next to RMSE |
 
 **Comparison models** run through the same pipeline, on the same splits and the same variables (the selected groups'
 columns with their transformations, and the embeddings as raw dimensions): `iba.representation: raw` with a linear

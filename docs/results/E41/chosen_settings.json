@@ -1,0 +1,26 @@
+{
+ "lightgbm": {
+  "variant": "lightgbm.nl31_lr0.03_n600.mean_std",
+  "rmse_development": 16.31354808150038
+ },
+ "linear_cox": {
+  "variant": "linear_cox.C0.1.mean_std",
+  "rmse_development": 17.879937087451335
+ },
+ "iba_cox": {
+  "variant": "iba_cox.C0.1",
+  "rmse_development": 18.188452331092115
+ },
+ "iba_ridge": {
+  "variant": "iba_ridge.G04",
+  "rmse_development": 18.26141845420916
+ },
+ "linear_ridge": {
+  "variant": "linear_ridge.mean_std",
+  "rmse_development": 19.76753400365173
+ },
+ "lasso": {
+  "variant": "lasso.mean_std",
+  "rmse_development": 19.781728364858864
+ }
+}

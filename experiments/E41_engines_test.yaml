@@ -1,0 +1,102 @@
+name: E41_engines_test
+stage: confirmation
+question: 'E41, test: the settings chosen on FD001''s training engines, scored once on NASA''s official test engines (last
+  recorded flight of each). FD003, a second kind of fault, is refitted with the same settings.'
+base:
+  evaluation:
+    extra_metrics:
+    - concordance
+datasets:
+- id: engines_fd001
+  data:
+    source: cmapss
+    params:
+      subset: FD001
+      horizon: 125
+  task:
+    kind: regression
+  transforms:
+    candidates:
+    - - raw
+    - - raw
+      - rolling_mean
+    - - raw
+      - rolling_mean
+      - rolling_std
+- id: engines_fd003
+  data:
+    source: cmapss
+    params:
+      subset: FD003
+      horizon: 125
+  task:
+    kind: regression
+  transforms:
+    candidates:
+    - - raw
+    - - raw
+      - rolling_mean
+    - - raw
+      - rolling_mean
+      - rolling_std
+variants:
+  lightgbm:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.name: lightgbm
+    estimator.params:
+      num_leaves: 31
+      learning_rate: 0.03
+      n_estimators: 600
+  linear_cox:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+    estimator.family: cox
+    estimator.params:
+      C: 0.1
+      horizon: 125
+  iba_cox:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+    estimator.family: cox
+    estimator.params:
+      C: 0.1
+      horizon: 125
+  iba_ridge:
+    transforms.select: auto
+    iba.init: correlation
+    iba.search: none
+    iba.unique_statements: true
+    iba.search_link: true
+    iba.max_literals: sqrt
+    iba.thresholds: add
+    iba.add_statements: -1
+    iba.add_rule: folds
+    iba.cross_groups: 2
+  linear_ridge:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: raw
+  lasso:
+    transforms.default:
+    - raw
+    - rolling_mean
+    - rolling_std
+    iba.representation: lasso
+reference: iba_cox

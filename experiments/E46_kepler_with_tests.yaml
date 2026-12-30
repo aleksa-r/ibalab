@@ -1,0 +1,63 @@
+name: E46_kepler_with_tests
+stage: development
+question: The same settings when the models may also read the measurements that NASA's tests use.
+base:
+  iba:
+    init: correlation
+    budget: 400
+datasets:
+- id: kepler_with_tests
+  data:
+    source: expansion
+    params:
+      dataset: kepler_with_tests
+  task:
+    kind: binary
+  variants:
+    ebm.default.raw:
+      transforms.default: &id001
+      - raw
+      iba.representation: raw
+      estimator.name: ebm
+    iba.G04.C1:
+      estimator.name: linear
+      transforms.select: auto
+      iba.tnorm: product
+      iba.search: none
+      iba.unique_statements: true
+      iba.search_link: true
+      groups.mode: auto
+      groups.method: hierarchical
+      groups.k_range:
+      - 2
+      - 12
+      groups.max_group_size: 8
+      iba.stable_ties: true
+      iba.scaler: rank
+      iba.max_literals: sqrt
+      iba.add_statements: -1
+      iba.add_rule: folds
+      iba.cross_groups: 2
+      iba.thresholds: add
+      estimator.params:
+        C: 1.0
+    lasso.C0.2.raw:
+      transforms.default: *id001
+      iba.representation: lasso
+      estimator.name: linear
+      estimator.params:
+        lasso_C: 0.2
+    lightgbm.nl31_lr0.03_n200.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: lightgbm
+      estimator.params:
+        num_leaves: 31
+        learning_rate: 0.03
+        n_estimators: 200
+    linear.C10.raw:
+      transforms.default: *id001
+      iba.representation: raw
+      estimator.name: linear
+      estimator.params:
+        C: 10.0

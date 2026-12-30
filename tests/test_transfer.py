@@ -82,8 +82,11 @@ def test_default_weights_keep_old_fingerprints():
     for k in LATER_IBA_DEFAULTS:  # later options (E24 onwards), left out at their defaults
         d["iba"].pop(k)
     d["estimator"].pop("calibration")
+    d["estimator"].pop("family")
+    d["evaluation"].pop("extra_metrics")
     d["embeddings"].pop("group_size")  # E38
     d["embeddings"].pop("block_modes")  # E38 stage 2
+    d["embeddings"].pop("probe")
     # the fingerprint of a study without the new options is the fingerprint of the same study before they existed
     import hashlib
     import json
